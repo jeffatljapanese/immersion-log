@@ -555,16 +555,16 @@ function niceStep(max){const r=max/4,p=Math.pow(10,Math.floor(Math.log10(r)));co
 function draw(){const sv=$('svg'),W=sv.clientWidth,H=sv.clientHeight;if(!W)return;const narrow=W<520,L=narrow?30:40,R=8,T=10,B=26,iw=W-L-R,ih=H-T-B;let g='',k=[],cap='';
   const axis=(max,fmt)=>{let o='';const st=niceStep(max);for(let v=0;v<=max+1e-9;v+=st){const y=T+ih-v/max*ih;o+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#404040"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#a3a3a3">${fmt(v)}</text>`}return o};
   const lab=(x,t)=>`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="11" fill="#a3a3a3">${t}</text>`;
-  if(chart==='year'){const all=series(),s0=all[0].d,y=+$('yr').value||1;const ys=new Date(s0.getFullYear()+y-1,s0.getMonth(),s0.getDate()),ye=new Date(s0.getFullYear()+y,s0.getMonth(),s0.getDate()-1);
+  if(chart==='year'){const all=series(),s0=all[0].d,y=+$('yr').value||1;const isAll=$('yr').value==='all';const ys=isAll?new Date(s0):new Date(s0.getFullYear()+y-1,s0.getMonth(),s0.getDate()),ye=isAll?today():new Date(s0.getFullYear()+y,s0.getMonth(),s0.getDate()-1);
     const idx=all.map((x,i)=>i).filter(i=>all[i].d>=ys&&all[i].d<=ye);const total=Math.round((ye-ys)/864e5)+1;
     const roll=(n,f)=>idx.map(i=>{const a=all.slice(Math.max(0,i-n+1),i+1);return a.reduce((p,z)=>p+f(z),0)/a.length/60});
-    const a7=roll(7,z=>z.lis+z.read),a30=roll(30,z=>z.lis+z.read+z.srs),s30=roll(30,z=>z.srs);const max=Math.max(.5,...a7,...a30)*1.1;
+    const a7=roll(isAll?30:7,z=>z.lis+z.read),a30=roll(30,z=>z.lis+z.read+z.srs),s30=roll(30,z=>z.srs);const max=Math.max(.5,...a7,...a30)*1.1;
     g+=axis(max,v=>v<1?Math.round(v*60)+'m':v.toFixed(1)+'h');
     const line=(arr,col,wd)=>arr.length?`<polyline fill="none" stroke="${col}" stroke-width="${wd}" points="${arr.map((v,i)=>(L+i/Math.max(1,total-1)*iw).toFixed(1)+','+(T+ih-v/max*ih).toFixed(1)).join(' ')}"/>`:'';
     g+=line(a7,'#7c9cff',1.5)+line(a30,'#fff',2.5)+line(s30,'#fbbf24',2);
-    for(let m=0;m<12;m+=narrow?3:2){const d=new Date(ys.getFullYear(),ys.getMonth()+m,1);const x=L+Math.max(0,(d-ys)/864e5)/Math.max(1,total-1)*iw;g+=lab(x,d.toLocaleDateString('en-US',{month:'short'}))}
-    k=[['#7c9cff','Immersion, 7-day average'],['#fff','Daily total, 30-day average'],['#fbbf24','SRS and Grammar, 30-day average']];
-    cap=`Year ${y}: ${ys.toLocaleDateString()} to ${ye.toLocaleDateString()}. A new year starts on the anniversary of your first logged day.`}
+    const nm=Math.ceil(total/30.4),stp=isAll?Math.max(3,Math.ceil(nm/(narrow?4:8)/3)*3):(narrow?3:2);for(let m=isAll?1:0;m<(isAll?nm:12);m+=stp){const d=new Date(ys.getFullYear(),ys.getMonth()+m,1);const x=L+Math.max(0,(d-ys)/864e5)/Math.max(1,total-1)*iw;g+=lab(x,d.toLocaleDateString('en-US',isAll?{month:'short',year:'2-digit'}:{month:'short'}))}
+    k=[['#7c9cff','Immersion, '+(isAll?'30':'7')+'-day average'],['#fff','Daily total, 30-day average'],['#fbbf24','SRS and Grammar, 30-day average']];
+    cap=isAll?`All time: ${ys.toLocaleDateString()} to ${ye.toLocaleDateString()}.`:`Year ${y}: ${ys.toLocaleDateString()} to ${ye.toLocaleDateString()}. A new year starts on the anniversary of your first logged day.`}
   else if(chart==='recent'){const s=series().slice(-90),n=s.length,bw=iw/Math.max(n,1);const tot=s.map(x=>(x.lis+x.read+x.srs)/60);
     const a7=tot.map((v,i)=>{const a=tot.slice(Math.max(0,i-6),i+1);return a.reduce((p,q)=>p+q,0)/a.length});
     const max=Math.max(.5,...tot)*1.1;g+=axis(max,v=>v<1?Math.round(v*60)+'m':v.toFixed(1)+'h');
@@ -592,7 +592,7 @@ function drawAll(){const sv=$('svg2'),W=sv.clientWidth,H=sv.clientHeight;if(!W)r
   const step=Math.max(1,Math.ceil(n/(narrow?4:8)));for(let i=0;i<n;i+=step)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#a3a3a3">${s[i].d.toLocaleDateString('en-US',{month:'short',year:'2-digit'})}</text>`;
   sv.innerHTML=g;$('cap2').textContent=!lastK?'Your all-time graph starts once you log a day.':n?`${(A[n-1]||0).toFixed(1)} hours from ${s[0].d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})} to ${s[n-1].d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}: ${(I[n-1]||0).toFixed(1)}h immersion and ${(S[n-1]||0).toFixed(1)}h SRS and Grammar.`:''}
 function years(){const s=series(),t=today(),sel=$('yr'),keep=sel.value;const s0=s[0].d;let n=1;while(new Date(s0.getFullYear()+n,s0.getMonth(),s0.getDate())<=t)n++;
-  sel.textContent='';for(let y=1;y<=n;y++){const o=document.createElement('option');o.value=y;o.textContent='Year '+y;sel.append(o)}sel.value=keep&&+keep<=n?keep:String(n)}
+  sel.textContent='';for(let y=1;y<=n;y++){const o=document.createElement('option');o.value=y;o.textContent='Year '+y;sel.append(o)}{const o=document.createElement('option');o.value='all';o.textContent='All time';sel.append(o)}sel.value=keep==='all'?'all':keep&&+keep<=n?keep:String(n)}
 
 let imp=null,impWords=0,impHist=null;
 function impSummary(){if(!imp)return;const est=$('impEst').checked;const timed=imp.filter(x=>x.ms>0),un=imp.filter(x=>!x.ms&&x.r>0);
