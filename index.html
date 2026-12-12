@@ -1090,6 +1090,8 @@ function titleList(box,src,items,note){const have=new Set([...st.finished.map(f=
   items.forEach(x=>{if(x.vols){x.vols.forEach(v=>v.dup=v.names.some(n=>n&&have.has(norm(n))));x.dup=x.vols.every(v=>v.dup)}else x.dup=x.names.some(n=>n&&have.has(norm(n)))});
   const done=items.filter(x=>x.st==='done').sort((a,b)=>(b.d||'')<(a.d||'')?-1:1),cur=items.filter(x=>x.st==='cur'&&x.v>0),skip=items.filter(x=>x.st==='cur'&&!(x.v>0));
   if(!done.length&&!cur.length){box.innerHTML=`<p class="mute">No finished or in-progress titles found${note?'. '+note:''}.</p>`;return}
+  const flat=items.flatMap(x=>x.vols?x.vols:[x]),idx=new Map();st.finished.forEach(f=>idx.set(norm(f[2]),f));
+  const upd=flat.filter(x=>x.dup&&x.m&&x.st==='done'&&Object.keys(x.m).length).map(x=>[x,idx.get(norm(x.t))]).filter(([x,f])=>f&&Object.keys(x.m).some(k=>!(f[3]||{})[k]));
   const from=st.days.length?st.days[0][0]:'';
   const row=(x,i)=>`<label class="chk"><input type="checkbox" data-i="${i}"${x.dup?' disabled':''}><span>${esc(x.t)} <em>${esc(x.y)}${x.st==='done'?(x.d?' · '+fmtD(x.d):' · no finish date'):' · '+x.r+' / '+x.v+' '+unit(x)}${x.dup?' · already in your log':''}</em></span></label>`;
   const all=[...done,...cur];
@@ -1097,12 +1099,13 @@ function titleList(box,src,items,note){const have=new Set([...st.finished.map(f=
     ${src==='al'?'<div class="maps"><label>Show titles in<select data-k="lang"><option value="ja">Japanese</option><option value="ro">Romaji</option><option value="en">English</option></select></label></div>':''}
     ${done.length?`<div class="row"><label class="mute small" for="${src}From">Check finished titles from</label><input type="date" id="${src}From" value="${from}"></div><p class="mute small" style="margin:6px 0 0">Older titles are often ones you watched or read in English. Uncheck anything you didn't do in Japanese.</p>`:''}
     <div class="ilist">${done.length?'<h4>Finished</h4>':''}${done.map(x=>row(x,all.indexOf(x))).join('')}${cur.length?'<h4>In progress</h4>':''}${cur.map(x=>row(x,all.indexOf(x))).join('')}</div>
-    <div class="row"><button type="button" data-k="go">Add checked titles</button><span class="mute small" data-k="st"></span></div>`;
+    ${upd.length?`<p class="mute small" style="margin:10px 0 4px">${upd.length} ${upd.length===1?'title is':'titles are'} already in your log. <button type="button" class="textbtn" data-k="upd" style="color:var(--pur)">Add their levels, pages and covers</button></p>`:''}<div class="row"><button type="button" data-k="go">Add checked titles</button><span class="mute small" data-k="st"></span></div>`;
   const boxes=[...box.querySelectorAll('input[data-i]')];
   const check=()=>{const f=box.querySelector('input[type=date]');const v=f?f.value:'';boxes.forEach(c=>{const x=all[+c.dataset.i];if(x.dup)return;c.checked=x.st==='cur'||(!v?true:!!x.d&&x.d>=v)})};
   const label=()=>{const lang=(box.querySelector('[data-k=lang]')||{}).value;boxes.forEach(c=>{const x=all[+c.dataset.i];if(lang)x.t=x.pick(lang);c.nextElementSibling.firstChild.textContent=x.t+' '})};
   const ls=box.querySelector('[data-k=lang]');if(ls){try{ls.value=localStorage.getItem(STORE+'-allang')||'ja'}catch(e){}ls.onchange=()=>{try{localStorage.setItem(STORE+'-allang',ls.value)}catch(e){}label()};label()}
   const df=box.querySelector('input[type=date]');if(df)df.onchange=check;check();
+  const ub=box.querySelector('[data-k=upd]');if(ub)ub.onclick=()=>{let n=0;upd.forEach(([x,f])=>{const m=f[3]||{};let ch=false;Object.entries(x.m).forEach(([k,v])=>{if(!m[k]){m[k]=v;ch=true}});if(m.c)delete m.nc;if(ch){f[3]=m;n++}});refresh();ub.parentElement.textContent=`Updated ${n} ${n===1?'title':'titles'} in 作品.`};
   box.querySelector('[data-k=go]').onclick=e=>{const pick=boxes.filter(c=>c.checked&&!c.disabled).map(c=>all[+c.dataset.i]);if(!pick.length){box.querySelector('[data-k=st]').textContent='Nothing checked.';return}
     let nf_=0,nc=0;pick.flatMap(x=>x.vols?x.vols.filter(v=>!v.dup):[x]).forEach(x=>{if(x.st==='done'){const m=x.m||{};st.finished.push([x.d||key(today()),x.y,x.t,...(Object.keys(m).length?[m]:[])]);nf_++}else{const m=x.m||{},b={t:x.t,y:x.y,v:x.v,r:Math.min(x.r,x.v)};if(x.u&&x.u!==defU(x.y))b.u=x.u;if(m.c)b.c=m.c;if(m.lv)b.lv=m.lv;if(m.s)b.s=m.s;st.bc.push(b);nc++}x.dup=true});
     pick.forEach(x=>x.dup=true);st.finished.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);refresh();
