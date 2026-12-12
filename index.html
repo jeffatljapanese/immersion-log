@@ -688,7 +688,11 @@ let libView='shelf',libFilt='all',libGroup=true,libYear=String(today().getFullYe
 try{const o=JSON.parse(localStorage.getItem(STORE+'-lib')||'{}');if(o.v)libView=o.v;if(o.g===false)libGroup=false}catch(e){}
 const libSave=()=>{try{localStorage.setItem(STORE+'-lib',JSON.stringify({v:libView,g:libGroup}))}catch(e){}};
 function hue(s){let h=0;for(const c of String(s))h=(h*31+c.codePointAt(0))%360;return h}
-function coverHTML(t,c,lv,extra){return `<div class="lcv"><div class="lgen" style="background:hsl(${hue(t)} 36% 30%)"><span>${esc(t)}</span></div>${c?`<img src="${esc(c)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${lv?`<span class="llv">Lv ${lv}</span>`:''}${extra||''}</div>`}
+// Book covers: Amazon by ISBN-10 (sharper, and it has most Japanese editions). Google Books sends a gray 128x184 "no image" picture instead of an error, so that one is hidden.
+function isbn10(i){i=String(i||'').replace(/[^0-9X]/gi,'').toUpperCase();if(i.length===10)return i;if(i.length!==13||!i.startsWith('978'))return null;const b=i.slice(3,12);let s=0;for(let k=0;k<9;k++)s+=(10-k)*+b[k];const c=(11-s%11)%11;return b+(c===10?'X':String(c))}
+const amz=i=>{const t=isbn10(i);return t?`https://m.media-amazon.com/images/P/${t}.09._SCLZZZZZZZ_.jpg`:null};
+function fixC(c){const m=String(c||'').match(/books\.google\.com\/books\/content\?vid=ISBN([0-9X]{10,13})/i);return m&&amz(m[1])||c}
+function coverHTML(t,c,lv,extra){c=fixC(c);return `<div class="lcv"><div class="lgen" style="background:hsl(${hue(t)} 36% 30%)"><span>${esc(t)}</span></div>${c?`<img src="${esc(c)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" onload="if(this.naturalWidth<10||(this.naturalWidth===128&amp;&amp;this.naturalHeight===184&amp;&amp;this.src.includes('books.google')))this.remove()">`:''}${lv?`<span class="llv">Lv ${lv}</span>`:''}${extra||''}</div>`}
 function lsheet(html,onclick){const s=document.createElement('div');s.className='lscrim';s.innerHTML=`<div class="lsheet" role="dialog" aria-modal="true">${html}</div>`;
   const close=()=>{s.remove();document.removeEventListener('keydown',esck)},esck=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esck);
   s.onclick=e=>{if(e.target===s||e.target.closest('[data-close]'))return close();onclick&&onclick(e,close)};document.body.append(s);const f=s.querySelector('input,button.prim');if(f&&f.tagName==='INPUT')setTimeout(()=>f.focus(),30);return{el:s,close}}
@@ -755,7 +759,7 @@ async function coverPick(fs){const f=fs[0],q=KIND(f[1])==='manga'?serOf(f[2],met
 async function findCovers(btn){const todo=st.finished.map((f,i)=>[f,i]).filter(([f])=>!meta(f).c&&!meta(f).nc);if(!todo.length)return;btn.disabled=true;const cache=new Map();let found=0,n=0;
   for(const [f] of todo){n++;btn.textContent=`Finding covers… ${n} of ${todo.length}`;const k=KIND(f[1]),q=k==='manga'?serOf(f[2],meta(f)):f[2],ck=k+'|'+q;
     if(!cache.has(ck)){let hit=null;try{if(k==='manga'||k==='anime'||k==='book'){const r=await alSearch(q,k==='anime'?'ANIME':'MANGA');hit=r.find(h=>norm(h.t)===norm(q))||r[0]}
-        if(!hit&&k!=='anime'&&k!=='manga'){const r=await wdSearch(q);hit=r[0]}}catch(e){}cache.set(ck,hit&&hit.c?hit.c:null);await new Promise(r=>setTimeout(r,700))}
+        if(!hit&&(k==='book'||k==='manga')){const r=await gbSearch(f[2]);hit=r.find(h=>h.c)}if(!hit&&k!=='anime'&&k!=='manga'){const r=await wdSearch(q);hit=r.find(h=>h.c)}}catch(e){}cache.set(ck,hit&&hit.c?hit.c:null);await new Promise(r=>setTimeout(r,700))}
     const c=cache.get(ck),m=meta(f);if(c){m.c=c;found++}else m.nc=1;f[3]=m}
   banner(`Found covers for ${found} of ${todo.length}. Tap any title to change its cover.`);refresh()}
 // ---------- stats and year ----------
@@ -811,7 +815,7 @@ async function wdSearch(q){const s=await(await fetch('https://www.wikidata.org/w
   await Promise.all(out.map(async o=>{if(!o.en)return;try{const p=await(await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(o.en))).json();o.c=p.thumbnail&&p.thumbnail.source}catch(e){}}));return out}
 async function gbSearch(q){const r=await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=8&printType=books&q='+encodeURIComponent(q)+(GB_KEY?'&key='+GB_KEY:''));if(!r.ok)return[];const j=await r.json();
   return(j.items||[]).map(it=>{const v=it.volumeInfo||{},ids=v.industryIdentifiers||[],isbn=(ids.find(i=>i.type==='ISBN_13')||ids[0]||{}).identifier,comic=(v.categories||[]).some(c=>/comic|graphic|manga/i.test(c));
-    return{t:[v.title,v.subtitle].filter(Boolean).join(' '),y:comic?'Manga':'Novel',c:v.imageLinks&&(v.imageLinks.thumbnail||'').replace('http:','https:'),pages:v.pageCount||0,src:'Google Books',one:true,sub:[comic?'Manga volume':'Book',v.pageCount?v.pageCount+' pages':'',(v.authors||[])[0]].filter(Boolean).join(' · ')}}).filter(x=>x.t)}
+    return{t:[v.title,v.subtitle].filter(Boolean).join(' '),y:comic?'Manga':'Novel',c:amz(isbn)||(v.imageLinks&&(v.imageLinks.thumbnail||'').replace('http:','https:')),pages:v.pageCount||0,src:'Google Books',one:true,sub:[comic?'Manga volume':'Book',v.pageCount?v.pageCount+' pages':'',(v.authors||[])[0]].filter(Boolean).join(' · ')}}).filter(x=>x.t)}
 $('libAdd').onclick=()=>{const sh=lsheet(`<h3>Add a title<button class="x" data-close aria-label="Close">×</button></h3><input id="lq" placeholder="Search manga, books, anime, shows, movies" autocomplete="off" aria-label="Search for a title"><div id="lrs" aria-live="polite"></div><button class="textbtn" id="lman" style="margin-top:10px">Can't find it? Add it yourself</button>`,
   (e,close)=>{if(e.target.id==='lman'){close();return addPick({t:sh.el.querySelector('#lq').value.trim(),y:'Manga',src:'',manual:true})}const b=e.target.closest('.lres');if(b){close();addPick(hits[+b.dataset.i])}});
   let hits=[],tm,seq=0;const rs=sh.el.querySelector('#lrs');
@@ -1277,7 +1281,7 @@ $('natGo').onclick=()=>{const r=natTimeRows();if(!r)return;const l=$('natL').che
   const rows=r.rows.map(([d,v])=>[d,[null,l?v[1]:null,rd?v[2]:null]]).filter(([,v])=>(v[1]||0)>=.5||(v[2]||0)>=.5);
   const res=mergeDays(rows,$('natRep').checked);refresh();say('natSt','Done: '+doneMsg(res)+'.');confetti($('natGo').getBoundingClientRect(),40,1)};
 function natTitles(){if(!nat)return;const items=[],bySer=true,ser={};
-  const bookType=t=>t==='manga'?'Manga':'Novel',gbc=i=>i?`https://books.google.com/books/content?vid=ISBN${i.replace(/[^0-9X]/gi,'')}&printsec=frontcover&img=1&zoom=1`:null;
+  const bookType=t=>t==='manga'?'Manga':'Novel',gbc=i=>i?amz(i):null;
   (nat.books||[]).forEach(x=>{const st_=x.Status==='finished'?'done':x.Status==='in_progress'?'cur':null;if(!st_)return;const y=bookType(x['Book Type']),title=x['Book Title'].replace(/\s+$/,''),pages=+x['My Total Page Count']||+x['Book Page Count']||0;
     const m={};if(+x['Difficulty Level'])m.lv=+x['Difficulty Level'];if(st_==='done'&&pages)m.p=pages;if(x['Series Title']&&y==='Manga')m.s=x['Series Title'].trim();const c=gbc(x['Book ISBN']);if(c)m.c=c;
     const it={names:[title,x['Series Title']].filter(Boolean),t:title,y,st:st_,d:nDate(x['Date Finished']),v:st_==='cur'?pages:0,r:st_==='cur'?(+x['Current Page']||0):0,u:'pages',m};
