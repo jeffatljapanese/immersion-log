@@ -270,6 +270,43 @@ $('jxOut').onclick=()=>{jxSet(null);jxShow('Disconnected. To fully remove access
   const due=()=>{const c=jxGet();return c&&(!c.at||Date.now()-c.at>6*3600e3)};if(due())jxPull(false);
   addEventListener('focus',()=>{if(due())jxPull(false)})})();
 
+// ----- Toggl Track (Reports > Detailed > export CSV) -----
+// Entries are grouped by project (or description when there's no project). The student says what each group is, then time is added by day.
+let tg=null;
+const tgDur=v=>{v=String(v||'').trim();const m=v.match(/^(\d+):(\d{1,2}):(\d{1,2})$/);if(m)return +m[1]*60+ +m[2]+ +m[3]/60;const n=parseFloat(v);return isNaN(n)?0:n*60};
+const tgGuess=n=>/srs|anki|jiten|jpdb|review|grammar|flash|wanikani|genki|quartet|textbook|study|勉強/i.test(n)?'0':/listen|watch|anime|audio|podcast|movie|film|drama|tv|youtube|聞|聴/i.test(n)?'1':/read|manga|novel|book|game|\bvn\b|読/i.test(n)?'2':'';
+$('tgFile').onchange=async()=>{const f=$('tgFile').files[0];tg=null;$('tgBox').innerHTML='';say('tgPrev','');if(!f)return;
+  try{const r=parseCSV(await f.text()),h=(r[0]||[]).map(x=>x.trim().toLowerCase()),col=re=>h.findIndex(x=>re.test(x));
+    const di=col(/^start date$/),du=col(/^duration$/),pi=col(/^project$/),de=col(/^description$/);if(di<0||du<0)throw 0;
+    const groups=new Map();r.slice(1).forEach(row=>{const d=String(row[di]||'').trim().slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return;const m=tgDur(row[du]);if(!(m>0))return;
+      const g=(pi>=0&&String(row[pi]||'').trim())||(de>=0&&String(row[de]||'').trim())||'(no project)';const e=groups.get(g)||{n:g,mins:0,days:{}};e.mins+=m;e.days[d]=(e.days[d]||0)+m;groups.set(g,e)});
+    tg=[...groups.values()].sort((a,b)=>b.mins-a.mins);if(!tg.length)throw 0;
+    say('tgPrev',`Found ${tg.length} ${tg.length===1?'project':'projects'} with ${(tg.reduce((p,g)=>p+g.mins,0)/60).toFixed(1)} hours.`);
+    $('tgBox').innerHTML=`<div class="ilist">${tg.map((g,i)=>`<div class="row" style="justify-content:space-between;gap:10px;margin:6px 0"><span>${esc(g.n)} <em class="mute small">${(g.mins/60).toFixed(1)} h</em></span><select data-tg="${i}" aria-label="What ${esc(g.n)} is"><option value="">Skip</option><option value="1">Listening</option><option value="2">Reading</option><option value="0">SRS and Grammar</option></select></div>`).join('')}</div>
+      <label class="chk"><input type="checkbox" id="tgRep"><span>Replace time I already logged on those days</span></label><p id="tgNet" class="mute small"></p><div class="row"><button type="button" id="tgGo">Add this time</button><span id="tgSt" class="mute small"></span></div>`;
+    $('tgBox').querySelectorAll('[data-tg]').forEach(s=>{s.value=tgGuess(tg[+s.dataset.tg].n);s.onchange=tgSum});$('tgRep').onchange=tgSum;$('tgGo').onclick=tgGo;tgSum()}
+  catch(e){tg=null;say('tgPrev',"That doesn't look like a Toggl Detailed report. Export it from Reports, Detailed, as CSV.",true)}};
+function tgRows(){const per={};$('tgBox').querySelectorAll('[data-tg]').forEach(s=>{if(s.value==='')return;const c=+s.value,g=tg[+s.dataset.tg];Object.entries(g.days).forEach(([d,m])=>{(per[d]=per[d]||[0,0,0])[c]+=m})});
+  const t0=key(today());return Object.keys(per).filter(d=>d<=t0).sort().map(d=>[d,per[d].map(m=>m>=.5?m:null)])}
+function tgSum(){const rows=tgRows();say('tgNet',rows.length?netMsg(rows,$('tgRep').checked):'Pick at least one project to add.')}
+function tgGo(){const rows=tgRows();if(!rows.length){say('tgSt','Nothing picked.');return}const res=mergeDays(rows,$('tgRep').checked);refresh();say('tgSt','Done: '+doneMsg(res)+'.');tgSum();confetti($('tgGo').getBoundingClientRect(),40,1)}
+// ----- Your data: backup and CSV downloads, restore from a backup -----
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const csvQ=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const csvOut=rows=>'﻿'+rows.map(r=>r.map(csvQ).join(',')).join('\r\n');
+const stamp=()=>key(today());
+$('exJson').onclick=()=>{const o=JSON.parse(JSON.stringify(st));delete o.timer;Object.keys(o).filter(k=>k[0]==='_').forEach(k=>delete o[k]);
+  dl(`tsumiage-backup-${stamp()}.json`,JSON.stringify({app:'Tsumiage',version:1,saved:new Date().toISOString(),data:o},null,1),'application/json');say('exSt','Backup downloaded.')};
+$('exDays').onclick=()=>{const rows=st.days.filter(r=>r[1]||r[2]||r[3]).sort((a,b)=>a[0]<b[0]?-1:1).map(r=>[r[0],r[2]||0,r[3]||0,r[1]||0,(r[1]||0)+(r[2]||0)+(r[3]||0)]);
+  dl(`tsumiage-days-${stamp()}.csv`,csvOut([['Date','Listening (min)','Reading (min)','SRS and Grammar (min)','Total (min)'],...rows]),'text/csv');say('exSt','Days downloaded.')};
+$('exLib').onclick=()=>{const rows=[...st.bc.map(b=>[b.t,b.y,b.st==='hold'?'On hold':b.st==='drop'?'Dropped':'In progress','',b.r,b.v||'',uOf(b)==='none'?'':W[uOf(b)],b.min||'',b.c||'']),...st.finished.map(f=>{const m=f[3]||{};return[f[2],f[1],'Finished',f[0],'','',m.p?'pages':'',m.min||'',m.c||'']})];
+  dl(`tsumiage-titles-${stamp()}.csv`,csvOut([['Title','Type','Status','Finished on','Progress','Total','Tracked by','Minutes logged','Cover'],...rows]),'text/csv');say('exSt','Titles downloaded.')};
+$('imJson').onchange=async()=>{const f=$('imJson').files[0];$('imJson').value='';if(!f)return;
+  try{const j=JSON.parse(await f.text()),d=j&&j.data;if(!d||!Array.isArray(d.days))throw 0;
+    const n=d.days.filter(r=>r[1]||r[2]||r[3]).length,t=(d.finished||[]).length+(d.bc||[]).length;
+    if(!confirm(`Replace the log on this device with this backup? It has ${n} days and ${t} titles, saved ${j.saved?new Date(j.saved).toLocaleDateString():'earlier'}. If you're signed in, your sheet will be updated to match.`))return;
+    const keep=st.timer;st=Object.assign(blank(),d);if(keep)st.timer=keep;refresh();say('exSt',`Restored ${n} days and ${t} titles.`)}
+  catch(e){say('exSt',"That doesn't look like a Tsumiage backup file.",true)}};
 // ----- Natively (learnnatively.com data download) -----
 function csvObjs(t){const r=parseCSV(t);if(r.length<1)return{h:[],rows:[]};const h=r[0].map(x=>x.trim());return{h,rows:r.slice(1).map(a=>{const o={};h.forEach((k,i)=>o[k]=(a[i]||'').trim());return o})}}
 const natKind=h=>{const has=k=>h.includes(k);

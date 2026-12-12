@@ -184,6 +184,7 @@ body.ja .jp,body.ja .nav button span{display:none}
 .lopt#suG,.lopt#suK{flex-direction:row;flex-wrap:wrap}.lopt#suG button,.lopt#suK button{flex:1;min-width:64px;min-height:44px;text-align:center}
 #impDet>summary{cursor:pointer;list-style:none}#impDet>summary::-webkit-details-marker{display:none}#impDet>summary::before{content:"▸ ";color:var(--pur)}#impDet[open]>summary::before{content:"▾ "}
 .undobar{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:14px;background:#262b45;border:1px solid var(--pur);border-radius:10px;padding:10px 12px 10px 16px;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.5)}.undobar[hidden]{display:none}@media(min-width:760px){.undobar{bottom:20px}}.undobar button{flex:none;font-weight:700;color:var(--pur);background:transparent;border:1px solid var(--pur);padding:6px 14px}
+#stageCard.nopath .stagehead,#stageCard.nopath .ladder,#stageCard.nopath .ladlab,#stageCard.nopath #stBars,#stageCard.nopath .focus,#stageCard.nopath #share,#stageCard.nopath .pacerow,#stageCard.nopath #pace,#stageCard.nopath .pathnote{display:none!important}
 .llv{position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.8);border-radius:5px;font-size:11px;font-weight:700;padding:1px 6px;color:#fff}
 .lstk{position:absolute;left:4px;bottom:4px;background:var(--ver);color:#0b1033;border-radius:5px;font-size:11px;font-weight:900;padding:0 6px}
 .lseg{display:flex;background:#0a0a0a;border:1px solid var(--line2);border-radius:12px;padding:4px;gap:4px;margin:16px 0}
@@ -327,14 +328,15 @@ input.bad{border-color:var(--red)}
         <div class="fig1"><b id="k-365">0:00</b><span>Past year average</span></div>
         <div class="fig1"><b id="k-all">0</b><span>All-time hours</span></div>
       </div>
-      <p class="mute small" style="margin:10px 0 0">Averages count every day, including days off. Your streak counts days in a row with any listening or reading.</p>
+      <p class="mute small" style="margin:10px 0 0">Averages count every day, including days off. Your streak counts days in a row with any listening or reading. One day off a week doesn't break it.</p>
     </section>
     <section class="card wide" id="recCard">
       <h2>Personal records <span class="jp">ベスト</span></h2>
       <div class="figs recs" id="recs"></div>
     </section>
-    <section class="card">
-      <h2>Stage <span class="jp">段階</span></h2>
+    <section class="card" id="stageCard">
+      <h2><span id="stH">Stage</span> <span class="jp">段階</span></h2>
+      <p class="mute small pathnote" style="margin:-6px 0 10px">The ATLJapanese learning path. You can turn it off in Settings.</p>
       <div class="stagehead"><div class="numeral" id="stNum">II</div><div><h3 id="stName">Intermediate</h3><div class="lvl" id="stLvl"></div></div></div>
       <div class="ladder" id="ladder"></div><div class="ladlab"><span>0</span><span>I</span><span>II</span><span>III</span><span>IV</span><span>V</span><span>VI</span></div>
       <div id="stBars"></div>
@@ -345,7 +347,7 @@ input.bad{border-color:var(--red)}
         <div><label for="nKanji">Known kanji</label><input id="nKanji" inputmode="numeric"></div>
       </div>
       <label class="chkrow"><input type="checkbox" id="nKana"><span>I can read hiragana and katakana</span></label>
-      <label class="chkrow"><input type="checkbox" id="paceOn"><span>Show my pace to the next stage</span></label>
+      <label class="chkrow pacerow"><input type="checkbox" id="paceOn"><span>Show my pace to the next stage</span></label>
       <p id="pace" class="pace" hidden></p>
       <p class="mute small" style="margin:12px 0 0">Known words and kanji fill in when you import your Jiten backup in Settings, or you can type them here. A kanji counts as known once you know at least one word that uses it.</p>
     </section>
@@ -418,6 +420,18 @@ input.bad{border-color:var(--red)}
         <a id="aSheet" class="btnlink" target="_blank" rel="noopener" hidden>Open my sheet</a>
       </div>
     </section>
+    <section class="sset" id="dataSet">
+      <h3>Your data</h3>
+      <p class="mute small" style="margin:0 0 10px">Download your whole log anytime. Keep a backup, move it to another app, or open it in a spreadsheet. If you don't sign in, your log lives only in this browser, so download a backup now and then.</p>
+      <div class="acctbtns"><button type="button" id="exJson">Download a backup</button><button type="button" id="exDays">Days as CSV</button><button type="button" id="exLib">Titles as CSV</button></div>
+      <label class="btnlink" style="display:inline-block;margin-top:10px;cursor:pointer">Restore a backup<input type="file" id="imJson" accept=".json,application/json" hidden></label>
+      <p id="exSt" class="mute small" style="margin:6px 0 0"></p>
+    </section>
+    <section class="sset">
+      <h3>Learning path</h3>
+      <label class="chkrow"><input type="checkbox" id="pathSet"><span>Show the ATLJapanese learning path (stages 0 to VI)</span></label>
+      <p class="mute small" style="margin:6px 0 0">The stages your teacher uses, with tips for each one. Turn it off to just track your known words and kanji.</p>
+    </section>
     <section class="sset">
       <h3>Language</h3>
       <label class="chkrow"><input type="checkbox" id="jaSet"><span>Show labels in Japanese (日本語表示)</span></label>
@@ -433,7 +447,7 @@ input.bad{border-color:var(--red)}
         <details id="impDet"><summary><h3 style="display:inline">Import</h3> <span class="mute small">history from another app</span></summary>
         <p class="mute small" style="margin:0 0 10px">Bring in history you tracked somewhere else when you start using the app. After that, log here. Imports can go in any order. They only fill in days you haven't logged unless you check Replace.</p>
         <div class="srcs" role="tablist" aria-label="Import from">
-          <button type="button" role="tab" data-src="jiten" aria-selected="true">Jiten</button><button type="button" role="tab" data-src="csv" aria-selected="false">Spreadsheet</button><button type="button" role="tab" data-src="anilist" aria-selected="false">AniList</button><button type="button" role="tab" data-src="mal" aria-selected="false">MyAnimeList</button><button type="button" role="tab" data-src="nat" aria-selected="false">Natively</button><button type="button" role="tab" data-src="gr" aria-selected="false">Goodreads</button><button type="button" role="tab" data-src="wk" aria-selected="false">WaniKani</button><button type="button" role="tab" data-src="jpdb" aria-selected="false">JPDB</button><button type="button" role="tab" data-src="anki" aria-selected="false">Anki</button>
+          <button type="button" role="tab" data-src="jiten" aria-selected="true">Jiten</button><button type="button" role="tab" data-src="csv" aria-selected="false">Spreadsheet</button><button type="button" role="tab" data-src="toggl" aria-selected="false">Toggl</button><button type="button" role="tab" data-src="anilist" aria-selected="false">AniList</button><button type="button" role="tab" data-src="mal" aria-selected="false">MyAnimeList</button><button type="button" role="tab" data-src="nat" aria-selected="false">Natively</button><button type="button" role="tab" data-src="gr" aria-selected="false">Goodreads</button><button type="button" role="tab" data-src="wk" aria-selected="false">WaniKani</button><button type="button" role="tab" data-src="jpdb" aria-selected="false">JPDB</button><button type="button" role="tab" data-src="anki" aria-selected="false">Anki</button>
         </div>
         <div class="ipan" data-src="jiten">
         <div id="jx" hidden>
@@ -464,6 +478,12 @@ input.bad{border-color:var(--red)}
           </div>
           <div class="row"><button type="button" id="impGo">Import</button><span id="impStatus" class="mute small"></span></div>
         </div>
+        </div>
+        <div class="ipan" data-src="toggl" hidden>
+          <ol><li>In Toggl Track, open Reports, choose Detailed, set the date range (All time is fine), and export it as CSV.</li><li>Choose the file here.</li><li>Tell the app which of your projects are listening, reading, or SRS and grammar. Anything you mark Skip isn't added.</li></ol>
+          <input type="file" id="tgFile" accept=".csv,text/csv" aria-label="Toggl CSV export">
+          <p id="tgPrev" class="mute"></p>
+          <div id="tgBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
           <ol><li>If your tracker is a Google Sheet, choose it from your Drive. The app can read only the sheet you pick, and it never changes it.</li><li>For Excel or another app, save it as a .csv file and upload that.</li><li>Check the preview. If a column landed in the wrong place, change it.</li></ol>
@@ -595,8 +615,10 @@ function stats(){const s=series();
   $('k-all').textContent=Math.round(s.reduce((p,x)=>p+tot(x),0)/60);}
 
 const monday=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return key(x)};
-function streaks(s){let best=0,run=0;s.forEach(x=>{run=imm(x)>0?run+1:0;best=Math.max(best,run)});
-  let cur=0;for(let i=s.length-1;i>=0;i--){if(imm(s[i])>0)cur++;else if(i===s.length-1)continue;else break}return{cur,best:Math.max(best,cur)}}
+// Streak: days in a row with listening or reading. One day off per Mon-Sun week is a rest day and doesn't break it. Today doesn't count against you until it's over.
+function streaks(s){const walk=a=>{let best=0,run=0,wk='',used=false;a.forEach(x=>{const w=monday(x.d);if(w!==wk){wk=w;used=false}
+    if(imm(x)>0)run++;else if(run>0&&!used)used=true;else run=0;best=Math.max(best,run)});return{run,best}};
+  const last=s[s.length-1],a=last&&imm(last)>0?s:s.slice(0,-1),r=walk(a);return{cur:r.run,best:r.best}}
 function week(){const s=series(),m0=monday(today());const wk=s.filter(x=>key(x.d)>=m0);return{list:wk,mins:wk.reduce((p,x)=>p+tot(x),0),days:wk.filter(x=>tot(x)>0).length,lis:wk.reduce((p,x)=>p+x.lis,0),read:wk.reduce((p,x)=>p+x.read,0),srs:wk.reduce((p,x)=>p+x.srs,0),start:m0}}
 // ---------- badges ----------
 const BADGES=[
@@ -673,7 +695,8 @@ function goal(){const g=st.goal||30,s=series(),last=s[s.length-1]||{lis:0,read:0
   const m0=parse(monday(today())),tk=key(today());$('week').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=new Date(m0);d.setDate(d.getDate()+i);const k=key(d),v=map.get(k)||[0,0,0],t=(v[0]||0)+(v[1]||0)+(v[2]||0);
     return `<span class="${t>=g?'on':t>0?'some':''}${k===tk?' today':''}${k>tk?' future':''}" title="${d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}${t?': '+hm(t):''}">${'月火水木金土日'[i]}</span>`}).join('')}
 function curStage(){if(!st.kana)return 0;let i=1;for(let j=2;j<STAGES.length;j++){const s=STAGES[j];if(st.words>=s.w&&st.kanji>=s.k)i=j;else break}return i}
-function stage(){const i=curStage(),s=STAGES[i],nx=STAGES[i+1];
+function stage(){const np=!!st.noPath;$('stageCard').classList.toggle('nopath',np);$('stH').textContent=np?'Words and kanji':'Stage';$('pathSet').checked=!np;
+  const i=curStage(),s=STAGES[i],nx=STAGES[i+1];
   $('stNum').textContent=s.n.replace('Stage ','');$('stName').textContent=s.name;$('stLvl').textContent=s.lvl;
   $('ladder').innerHTML=STAGES.map((_,j)=>`<span class="${j<i?'on':j===i?'cur':''}"></span>`).join('');
   const bar=(l,n,g)=>`<div class="bar"><div class="lab"><span>${l}</span><span>${n.toLocaleString()} of ${g.toLocaleString()}</span></div><div class="trk"><div class="fill" data-w="${Math.min(100,n/g*100)}"></div></div></div>`;
@@ -714,6 +737,9 @@ const W={pages:'pages',eps:'episodes',vols:'volumes',vids:'videos',ch:'chapters'
 const ULAB=k=>k==='none'?"Nothing, just log time":W[k];
 // What each kind of title can be tracked by. A single book or manga volume: pages or chapters. A series: volumes or chapters. Shows: episodes. YouTube: videos. Movies and games: just time.
 function unitsFor(y,one){const b=y==='Manga'||y==='Novel'||y==='Graded reader'?(one?['pages','ch']:['vols','ch']):y==='Anime'||y==='Drama'||y==='Podcast'?['eps']:y==='YouTube'?['vids']:[];return [...b,'none']}
+// Episodes and videos can carry a runtime, so tapping + also logs that much listening time today. Anime 24 min and dramas 45 min by default; 0 turns it off.
+const rtOf=x=>{const u=uOf(x);if(u!=='eps'&&u!=='vids')return 0;return x.rt!=null?x.rt:x.y==='Anime'?24:x.y==='Drama'?45:0};
+function addToday(cat,m){if(!m)return;const d=key(today());let r=st.days.find(z=>z[0]===d);if(!r){r=[d,0,0,0,0,0];st.days.push(r)}r[cat+1]=Math.max(0,(r[cat+1]||0)+m);if($('date').value===d)fill()}
 const isOne=x=>uOf(x)!=='vols'&&(x.y!=='Manga'||!!x.s||uOf(x)==='pages'||volOf(x.t)!=null);
 const GB_KEY='AIzaSyCCXt6Xjm0HlYOPYdyxxlqJsWhN9GiFn2Y';// same restricted key as the picker; allowed for Picker and Books APIs on this site only
 const meta=f=>f[3]||{};
@@ -774,7 +800,9 @@ function bookclub(){ttlFill();const now=st.bc.map((b,i)=>[b,i]).filter(([b])=>!b
 function libFinish(i,d,pre){const snap=pre||libSnap(),x=st.bc.splice(i,1)[0],m={};if(x.c)m.c=x.c;if(x.min)m.min=x.min;if(x.lv)m.lv=x.lv;if(x.s)m.s=x.s;if(uOf(x)==='pages')m.p=x.v;
   st.finished.push([d||key(today()),x.y,x.t,...(Object.keys(m).length?[m]:[])]);st.finished.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);refresh();undoBar(`Finished ${x.t}. It's on your shelf.`,snap);setTimeout(()=>confetti(center(),140,1.6),30)}
 $('lnow').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.a){const i=+b.dataset.i,x=st.bc[i],rc=b.getBoundingClientRect(),pre=libSnap();x.r=Math.max(0,x.v?Math.min(x.v,x.r+ +b.dataset.a):x.r+ +b.dataset.a);if(x.v&&x.r>=x.v)return libFinish(i,null,pre);if(+b.dataset.a>0){floatAt(rc,'+1','#7c9cff');confetti(rc,12,.8)}}
+  if(b.dataset.a){const i=+b.dataset.i,x=st.bc[i],rc=b.getBoundingClientRect(),pre=libSnap(),before=x.r;x.r=Math.max(0,x.v?Math.min(x.v,x.r+ +b.dataset.a):x.r+ +b.dataset.a);const step=x.r-before,rt=rtOf(x);
+    if(step&&rt){addToday(1,step*rt);x.min=Math.max(0,(x.min||0)+step*rt)}
+    if(x.v&&x.r>=x.v)return libFinish(i,null,pre);if(step>0){floatAt(rc,rt?'+'+hm(rt):'+1','#7c9cff');confetti(rc,12,.8)}}
   else if(b.dataset.d)return libFinish(+b.dataset.d);
   else if(b.dataset.m)return libMore(+b.dataset.m);
   else if(b.dataset.res){delete st.bc[+b.dataset.res].st;banner('Back in Reading now.')}
@@ -789,7 +817,7 @@ function undoBar(msg,snap){let el=$('undoBar');if(!el){el=document.createElement
 // Edit sheet: changes save as you make them. Switching what you track by clears the numbers, since 241 pages isn't 241 volumes.
 function libMore(i){const x=st.bc[i];
   const sh=lsheet(`<h3>${esc(x.t)}<button class="x" data-close aria-label="Close">×</button></h3>
-   <div class="lform2"><label id="erl">done<input id="er" inputmode="numeric"></label><label id="evl">Out of<input id="ev" inputmode="numeric"></label>
+   <div class="lform2"><label id="erl">done<input id="er" inputmode="numeric"></label><label id="evl">Out of<input id="ev" inputmode="numeric"></label><label id="ertl" style="grid-column:1/-1">Minutes per episode<input id="ert" inputmode="numeric"><small class="mute" style="display:block;font-weight:400">Tapping + also adds this much listening time to today. Use 0 to turn that off.</small></label>
    <label>Track progress by<select id="eu"></select></label><label>Type<select id="ey">${TYPES.map(t=>`<option>${t}</option>`).join('')}</select></label></div>
    <p class="mute small" id="esv" style="margin:6px 0 0;min-height:1.2em"></p>
    <button id="sv" class="prim" style="width:100%;margin-top:6px">Done</button>
@@ -803,11 +831,12 @@ function libMore(i){const x=st.bc[i];
     x.st=o;refresh();undoBar(o==='hold'?`${x.t} is on hold, under "On hold and dropped."`:`Dropped ${x.t}. It's under "On hold and dropped."`,snap)});
   const q=id=>sh.el.querySelector(id),open=()=>x.y==='YouTube'||x.y==='Podcast';
   const paint=()=>{const u=uOf(x),none=u==='none',opts=unitsFor(x.y,isOne(x));if(!opts.includes(u))opts.unshift(u);q('#eu').innerHTML=opts.map(k=>`<option value="${k}">${ULAB(k)}</option>`).join('');q('#eu').value=u;q('#ey').value=x.y;q('#erl').hidden=q('#evl').hidden=none;
-    q('#erl').firstChild.textContent=(W[u][0].toUpperCase()+W[u].slice(1))+' done';q('#evl').firstChild.textContent='Out of'+(open()?' (optional)':'');q('#er').value=x.r;q('#ev').value=x.v||''};
+    q('#erl').firstChild.textContent=(W[u][0].toUpperCase()+W[u].slice(1))+' done';q('#evl').firstChild.textContent='Out of'+(open()?' (optional)':'');q('#er').value=x.r;q('#ev').value=x.v||'';const eps=u==='eps'||u==='vids';q('#ertl').hidden=!eps;if(eps){q('#ertl').firstChild.textContent=u==='vids'?'Minutes per video':'Minutes per episode';q('#ert').value=rtOf(x)}};
   const saved=()=>{refresh();q('#esv').textContent='Saved.'};
   q('#eu').onchange=()=>{const nu=q('#eu').value;if(nu===uOf(x))return;if(nu===defU(x.y))delete x.u;else x.u=nu;x.r=0;x.v=0;paint();saved();if(nu!=='none')q('#ev').focus()};
   q('#ey').onchange=()=>{const old=uOf(x),one=isOne(x);x.y=q('#ey').value;const ok=unitsFor(x.y,one);if(!ok.includes(uOf(x))){const nu=ok[0];if(nu===defU(x.y))delete x.u;else x.u=nu}if(uOf(x)!==old){x.r=0;x.v=0}paint();saved()};
   q('#ev').onchange=()=>{const t=q('#ev').value.trim(),v=parseInt(t,10);if(v>0)x.v=v;else if(!t)x.v=0;else return paint();if(x.v&&x.r>x.v)x.r=x.v;paint();saved()};
+  q('#ert').onchange=()=>{const v=parseInt(q('#ert').value,10);if(!(v>=0)||v>600)return paint();x.rt=v;paint();saved()};
   q('#er').onchange=()=>{const r=parseInt(q('#er').value,10);if(!(r>=0))return paint();x.r=x.v?Math.min(x.v,r):r;paint();saved()};
   paint()}
 // ---------- shelf ----------
@@ -916,7 +945,7 @@ const anyYears=()=>[...new Set([...libYears(),...st.days.filter(r=>r[1]||r[2]||r
 function drawLYear(){const ys=anyYears();if(!ys.length){$('lv-year').innerHTML='<p class="mute small">Your year in review shows up once you log some time.</p>';return}
   const chips=yearChips(ys),f=st.finished.filter(x=>x[0].startsWith(libYear)&&KIND(x[1])!=='web'),all=series(),yr=all.filter(x=>key(x.d).startsWith(libYear)),py=all.filter(x=>key(x.d).startsWith(String(+libYear-1)));
   const sum=(a,g)=>a.reduce((p,x)=>p+g(x),0),H=m=>Math.round(m/60),T=sum(yr,tot),pT=sum(py,tot),L=sum(yr,x=>x.lis),R=sum(yr,x=>x.read),S=sum(yr,x=>x.srs),dn=yr.filter(x=>tot(x)>0).length,sk=streaks(yr).best,big=yr.reduce((m,x)=>tot(x)>(m?tot(m):0)?x:m,null);
-  const thisYear=libYear===String(today().getFullYear()),stg=STAGES[curStage()],share=T?Math.round((L+R)/T*100):0,tgt=thisYear&&stg.imm!=null?Math.round(stg.imm*100):null;
+  const thisYear=libYear===String(today().getFullYear()),stg=STAGES[curStage()],share=T?Math.round((L+R)/T*100):0,tgt=thisYear&&!st.noPath&&stg.imm!=null?Math.round(stg.imm*100):null;
   const vs=pT>=600?` (${T>=pT?'up':'down'} from ${H(pT)} in ${+libYear-1})`:'';
   const fd=d=>d.toLocaleDateString('en-US',{month:'long',day:'numeric'});
   const timeCard=T?`<div class="card lcard"><h3>Time</h3><div class="lnums"><div><b>${H(T).toLocaleString()}</b><span>hours${vs}</span></div><div><b>${dn}</b><span>${dn===1?'day':'days'} with study</span></div><div><b>${sk}</b><span>${sk===1?'day':'days'} longest streak</span></div></div>
@@ -1006,6 +1035,7 @@ $('gMin').onchange=()=>{const v=parseInt($('gMin').value,10);if(v>0&&v<=600){st.
 $('nWords').onchange=()=>{st.words=Math.max(0,parseInt($('nWords').value.replace(/,/g,''),10)||0);st.wH=snap(st.wH,st.words);refresh()};
 $('nKanji').onchange=()=>{st.kanji=Math.max(0,parseInt($('nKanji').value.replace(/,/g,''),10)||0);st.kH=snap(st.kH,st.kanji);refresh()};
 $('nKana').onchange=()=>{st.kana=$('nKana').checked;refresh()};
+$('pathSet').onchange=()=>{st.noPath=!$('pathSet').checked;refresh()};
 function banner(t,bad){const b=$('banner');b.textContent=t||'';b.classList.toggle('on',!!t);b.classList.toggle('bad',!!bad)}
 function months(){const s=series(),out=[];const by=new Map();
   s.forEach(x=>{const k=x.d.getFullYear()+'-'+x.d.getMonth();if(!by.has(k))by.set(k,{d:new Date(x.d.getFullYear(),x.d.getMonth(),1),imm:0,srs:0,days:0});const m=by.get(k);m.imm+=(x.lis+x.read)/60;m.srs+=x.srs/60;if(x.lis+x.read>0)m.days++});
@@ -1445,6 +1475,43 @@ $('jxOut').onclick=()=>{jxSet(null);jxShow('Disconnected. To fully remove access
   const due=()=>{const c=jxGet();return c&&(!c.at||Date.now()-c.at>6*3600e3)};if(due())jxPull(false);
   addEventListener('focus',()=>{if(due())jxPull(false)})})();
 
+// ----- Toggl Track (Reports > Detailed > export CSV) -----
+// Entries are grouped by project (or description when there's no project). The student says what each group is, then time is added by day.
+let tg=null;
+const tgDur=v=>{v=String(v||'').trim();const m=v.match(/^(\d+):(\d{1,2}):(\d{1,2})$/);if(m)return +m[1]*60+ +m[2]+ +m[3]/60;const n=parseFloat(v);return isNaN(n)?0:n*60};
+const tgGuess=n=>/srs|anki|jiten|jpdb|review|grammar|flash|wanikani|genki|quartet|textbook|study|勉強/i.test(n)?'0':/listen|watch|anime|audio|podcast|movie|film|drama|tv|youtube|聞|聴/i.test(n)?'1':/read|manga|novel|book|game|\bvn\b|読/i.test(n)?'2':'';
+$('tgFile').onchange=async()=>{const f=$('tgFile').files[0];tg=null;$('tgBox').innerHTML='';say('tgPrev','');if(!f)return;
+  try{const r=parseCSV(await f.text()),h=(r[0]||[]).map(x=>x.trim().toLowerCase()),col=re=>h.findIndex(x=>re.test(x));
+    const di=col(/^start date$/),du=col(/^duration$/),pi=col(/^project$/),de=col(/^description$/);if(di<0||du<0)throw 0;
+    const groups=new Map();r.slice(1).forEach(row=>{const d=String(row[di]||'').trim().slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return;const m=tgDur(row[du]);if(!(m>0))return;
+      const g=(pi>=0&&String(row[pi]||'').trim())||(de>=0&&String(row[de]||'').trim())||'(no project)';const e=groups.get(g)||{n:g,mins:0,days:{}};e.mins+=m;e.days[d]=(e.days[d]||0)+m;groups.set(g,e)});
+    tg=[...groups.values()].sort((a,b)=>b.mins-a.mins);if(!tg.length)throw 0;
+    say('tgPrev',`Found ${tg.length} ${tg.length===1?'project':'projects'} with ${(tg.reduce((p,g)=>p+g.mins,0)/60).toFixed(1)} hours.`);
+    $('tgBox').innerHTML=`<div class="ilist">${tg.map((g,i)=>`<div class="row" style="justify-content:space-between;gap:10px;margin:6px 0"><span>${esc(g.n)} <em class="mute small">${(g.mins/60).toFixed(1)} h</em></span><select data-tg="${i}" aria-label="What ${esc(g.n)} is"><option value="">Skip</option><option value="1">Listening</option><option value="2">Reading</option><option value="0">SRS and Grammar</option></select></div>`).join('')}</div>
+      <label class="chk"><input type="checkbox" id="tgRep"><span>Replace time I already logged on those days</span></label><p id="tgNet" class="mute small"></p><div class="row"><button type="button" id="tgGo">Add this time</button><span id="tgSt" class="mute small"></span></div>`;
+    $('tgBox').querySelectorAll('[data-tg]').forEach(s=>{s.value=tgGuess(tg[+s.dataset.tg].n);s.onchange=tgSum});$('tgRep').onchange=tgSum;$('tgGo').onclick=tgGo;tgSum()}
+  catch(e){tg=null;say('tgPrev',"That doesn't look like a Toggl Detailed report. Export it from Reports, Detailed, as CSV.",true)}};
+function tgRows(){const per={};$('tgBox').querySelectorAll('[data-tg]').forEach(s=>{if(s.value==='')return;const c=+s.value,g=tg[+s.dataset.tg];Object.entries(g.days).forEach(([d,m])=>{(per[d]=per[d]||[0,0,0])[c]+=m})});
+  const t0=key(today());return Object.keys(per).filter(d=>d<=t0).sort().map(d=>[d,per[d].map(m=>m>=.5?m:null)])}
+function tgSum(){const rows=tgRows();say('tgNet',rows.length?netMsg(rows,$('tgRep').checked):'Pick at least one project to add.')}
+function tgGo(){const rows=tgRows();if(!rows.length){say('tgSt','Nothing picked.');return}const res=mergeDays(rows,$('tgRep').checked);refresh();say('tgSt','Done: '+doneMsg(res)+'.');tgSum();confetti($('tgGo').getBoundingClientRect(),40,1)}
+// ----- Your data: backup and CSV downloads, restore from a backup -----
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const csvQ=v=>{v=v==null?'':String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const csvOut=rows=>'﻿'+rows.map(r=>r.map(csvQ).join(',')).join('\r\n');
+const stamp=()=>key(today());
+$('exJson').onclick=()=>{const o=JSON.parse(JSON.stringify(st));delete o.timer;Object.keys(o).filter(k=>k[0]==='_').forEach(k=>delete o[k]);
+  dl(`tsumiage-backup-${stamp()}.json`,JSON.stringify({app:'Tsumiage',version:1,saved:new Date().toISOString(),data:o},null,1),'application/json');say('exSt','Backup downloaded.')};
+$('exDays').onclick=()=>{const rows=st.days.filter(r=>r[1]||r[2]||r[3]).sort((a,b)=>a[0]<b[0]?-1:1).map(r=>[r[0],r[2]||0,r[3]||0,r[1]||0,(r[1]||0)+(r[2]||0)+(r[3]||0)]);
+  dl(`tsumiage-days-${stamp()}.csv`,csvOut([['Date','Listening (min)','Reading (min)','SRS and Grammar (min)','Total (min)'],...rows]),'text/csv');say('exSt','Days downloaded.')};
+$('exLib').onclick=()=>{const rows=[...st.bc.map(b=>[b.t,b.y,b.st==='hold'?'On hold':b.st==='drop'?'Dropped':'In progress','',b.r,b.v||'',uOf(b)==='none'?'':W[uOf(b)],b.min||'',b.c||'']),...st.finished.map(f=>{const m=f[3]||{};return[f[2],f[1],'Finished',f[0],'','',m.p?'pages':'',m.min||'',m.c||'']})];
+  dl(`tsumiage-titles-${stamp()}.csv`,csvOut([['Title','Type','Status','Finished on','Progress','Total','Tracked by','Minutes logged','Cover'],...rows]),'text/csv');say('exSt','Titles downloaded.')};
+$('imJson').onchange=async()=>{const f=$('imJson').files[0];$('imJson').value='';if(!f)return;
+  try{const j=JSON.parse(await f.text()),d=j&&j.data;if(!d||!Array.isArray(d.days))throw 0;
+    const n=d.days.filter(r=>r[1]||r[2]||r[3]).length,t=(d.finished||[]).length+(d.bc||[]).length;
+    if(!confirm(`Replace the log on this device with this backup? It has ${n} days and ${t} titles, saved ${j.saved?new Date(j.saved).toLocaleDateString():'earlier'}. If you're signed in, your sheet will be updated to match.`))return;
+    const keep=st.timer;st=Object.assign(blank(),d);if(keep)st.timer=keep;refresh();say('exSt',`Restored ${n} days and ${t} titles.`)}
+  catch(e){say('exSt',"That doesn't look like a Tsumiage backup file.",true)}};
 // ----- Natively (learnnatively.com data download) -----
 function csvObjs(t){const r=parseCSV(t);if(r.length<1)return{h:[],rows:[]};const h=r[0].map(x=>x.trim());return{h,rows:r.slice(1).map(a=>{const o={};h.forEach((k,i)=>o[k]=(a[i]||'').trim());return o})}}
 const natKind=h=>{const has=k=>h.includes(k);
@@ -1585,14 +1652,14 @@ async function ensureSheet(){let id=ls.get(K.sid);freshSheet=false;
     await api(`https://www.googleapis.com/drive/v3/files/${id}`,{method:'PATCH',body:JSON.stringify({appProperties:{immersionLogApp:'1'}})})}
   ls.set(K.sid,id);sheetChecked=true;return id}
 
-const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH'];
+const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH','noPath'];
 function proj(s){const days={};s.days.forEach(r=>{if(r[1]||r[2]||r[3])days[r[0]]=[+r[1]||0,+r[2]||0,+r[3]||0]});
   const prof={};PROF.forEach(k=>prof[k]=JSON.stringify(s[k]===undefined?null:s[k]));
   return{days,lib:JSON.stringify({bc:s.bc||[],fin:s.finished||[]}),prof}}
 const baseProj=()=>{try{const b=JSON.parse(ls.get(K.base));if(b)return b}catch(e){}return Object.assign(proj(blank()),{days:{},lib:JSON.stringify({bc:[],fin:[]})})};
 function localChanged(){const L=proj(st),B=baseProj();if(JSON.stringify(L.days)!==JSON.stringify(B.days))return true;if(L.lib!==B.lib)return true;return PROF.some(k=>L.prof[k]!==B.prof[k])}
 
-async function pull(id){const r=await api(`${SHEETS}/${id}/values:batchGet?ranges=Days!A2:D&ranges=Library!A2:L&ranges=Profile!A1:B&valueRenderOption=UNFORMATTED_VALUE`);
+async function pull(id){const r=await api(`${SHEETS}/${id}/values:batchGet?ranges=Days!A2:D&ranges=Library!A2:M&ranges=Profile!A1:B&valueRenderOption=UNFORMATTED_VALUE`);
   const [d,l,p]=r.valueRanges.map(v=>v.values||[]);
   // Dates may come back as text (2026-12-11) or, if someone edited the sheet by hand, as Sheets date numbers.
   const dk=v=>{if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);return d.toISOString().slice(0,10)}
@@ -1600,7 +1667,7 @@ async function pull(id){const r=await api(`${SHEETS}/${id}/values:batchGet?range
   const days={};d.forEach(x=>{const k=dk(x[0]);if(/^\d{4}-\d{2}-\d{2}$/.test(k))days[k]=[+x[1]||0,+x[2]||0,+x[3]||0]});
   const bc=[],fin=[];l.forEach(x=>{if(!x[0])return;const t=String(x[0]),y=String(x[1]||'Manga');if(x[4])fin.push([dk(x[4]),y,t]);const m={};if(+x[7])m.lv=+x[7];if(+x[8])m.p=+x[8];if(x[9])m.s=String(x[9]);if(x[10]==='-')m.nc=1;else if(x[10])m.c=String(x[10]);if(+x[11])m.min=+x[11];
     if(x[4]){if(Object.keys(m).length)fin[fin.length-1].push(m)}
-    else{const b={t,y,v:String(x[2])==='0'?0:(+x[2]||1),r:+x[3]||0};const u=String(x[5]||'');if(/^(vols|pages|eps|vids|ch|none)$/.test(u))b.u=u;if(x[6]==='hold'||x[6]==='drop')b.st=String(x[6]);if(m.lv)b.lv=m.lv;if(m.s)b.s=m.s;if(m.c)b.c=m.c;if(m.min)b.min=m.min;bc.push(b)}});
+    else{const b={t,y,v:String(x[2])==='0'?0:(+x[2]||1),r:+x[3]||0};const u=String(x[5]||'');if(/^(vols|pages|eps|vids|ch|none)$/.test(u))b.u=u;if(x[6]==='hold'||x[6]==='drop')b.st=String(x[6]);if(m.lv)b.lv=m.lv;if(m.s)b.s=m.s;if(m.c)b.c=m.c;if(m.min)b.min=m.min;if(x[12]!==''&&x[12]!=null&&!isNaN(+x[12]))b.rt=+x[12];bc.push(b)}});
   const prof={};p.forEach(x=>{if(PROF.includes(x[0]))prof[x[0]]=String(x[1]??'null')});
   return{days,bc,fin,prof,empty:!d.length&&!l.length&&!p.length}}
 
@@ -1615,13 +1682,13 @@ function merge(R){const L=proj(st),B=baseProj();
   PROF.forEach(k=>{if(L.prof[k]===B.prof[k]&&R.prof[k]!==undefined){try{st[k]=JSON.parse(R.prof[k])}catch(e){}}})}
 
 async function push(id){const days=st.days.filter(r=>r[1]||r[2]||r[3]).map(r=>[r[0],r[1],r[2],r[3]]);
-  const lib=[...st.bc.map(b=>[b.t,b.y,b.v,b.r,'',b.u||'',b.st||'',b.lv||'','',b.s||'',b.c||'',b.min||'']),...st.finished.map(f=>{const m=f[3]||{};return[f[2],f[1],'','',f[0],'','',m.lv||'',m.p||'',m.s||'',m.c||(m.nc?'-':''),m.min||'']})];
+  const lib=[...st.bc.map(b=>[b.t,b.y,b.v,b.r,'',b.u||'',b.st||'',b.lv||'','',b.s||'',b.c||'',b.min||'',b.rt!=null?b.rt:'']),...st.finished.map(f=>{const m=f[3]||{};return[f[2],f[1],'','',f[0],'','',m.lv||'',m.p||'',m.s||'',m.c||(m.nc?'-':''),m.min||'','']})];
   const prof=PROF.map(k=>[k,JSON.stringify(st[k]===undefined?null:st[k])]);
   await api(`${SHEETS}/${id}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'RAW',data:[
     {range:'Days!A1',values:[['Date','SRS and Grammar (min)','Listening (min)','Reading (min)'],...days]},
-    {range:'Library!A1',values:[['Title','Type','Total','Progress','Finished on','Count by','Status','Level','Pages','Series','Cover','Minutes'],...lib]},
+    {range:'Library!A1',values:[['Title','Type','Total','Progress','Finished on','Count by','Status','Level','Pages','Series','Cover','Minutes','Episode minutes'],...lib]},
     {range:'Profile!A1',values:prof}]})});
-  await api(`${SHEETS}/${id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:[`Days!A${days.length+2}:D`,`Library!A${lib.length+2}:L`,`Profile!A${prof.length+1}:B`]})})}
+  await api(`${SHEETS}/${id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:[`Days!A${days.length+2}:D`,`Library!A${lib.length+2}:M`,`Profile!A${prof.length+1}:B`]})})}
 
 let inSync=false;
 async function sync(){if(!everSigned()){setSync('local');return}

@@ -41,8 +41,10 @@ function stats(){const s=series();
   $('k-all').textContent=Math.round(s.reduce((p,x)=>p+tot(x),0)/60);}
 
 const monday=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return key(x)};
-function streaks(s){let best=0,run=0;s.forEach(x=>{run=imm(x)>0?run+1:0;best=Math.max(best,run)});
-  let cur=0;for(let i=s.length-1;i>=0;i--){if(imm(s[i])>0)cur++;else if(i===s.length-1)continue;else break}return{cur,best:Math.max(best,cur)}}
+// Streak: days in a row with listening or reading. One day off per Mon-Sun week is a rest day and doesn't break it. Today doesn't count against you until it's over.
+function streaks(s){const walk=a=>{let best=0,run=0,wk='',used=false;a.forEach(x=>{const w=monday(x.d);if(w!==wk){wk=w;used=false}
+    if(imm(x)>0)run++;else if(run>0&&!used)used=true;else run=0;best=Math.max(best,run)});return{run,best}};
+  const last=s[s.length-1],a=last&&imm(last)>0?s:s.slice(0,-1),r=walk(a);return{cur:r.run,best:r.best}}
 function week(){const s=series(),m0=monday(today());const wk=s.filter(x=>key(x.d)>=m0);return{list:wk,mins:wk.reduce((p,x)=>p+tot(x),0),days:wk.filter(x=>tot(x)>0).length,lis:wk.reduce((p,x)=>p+x.lis,0),read:wk.reduce((p,x)=>p+x.read,0),srs:wk.reduce((p,x)=>p+x.srs,0),start:m0}}
 // ---------- badges ----------
 const BADGES=[
@@ -119,7 +121,8 @@ function goal(){const g=st.goal||30,s=series(),last=s[s.length-1]||{lis:0,read:0
   const m0=parse(monday(today())),tk=key(today());$('week').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=new Date(m0);d.setDate(d.getDate()+i);const k=key(d),v=map.get(k)||[0,0,0],t=(v[0]||0)+(v[1]||0)+(v[2]||0);
     return `<span class="${t>=g?'on':t>0?'some':''}${k===tk?' today':''}${k>tk?' future':''}" title="${d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}${t?': '+hm(t):''}">${'月火水木金土日'[i]}</span>`}).join('')}
 function curStage(){if(!st.kana)return 0;let i=1;for(let j=2;j<STAGES.length;j++){const s=STAGES[j];if(st.words>=s.w&&st.kanji>=s.k)i=j;else break}return i}
-function stage(){const i=curStage(),s=STAGES[i],nx=STAGES[i+1];
+function stage(){const np=!!st.noPath;$('stageCard').classList.toggle('nopath',np);$('stH').textContent=np?'Words and kanji':'Stage';$('pathSet').checked=!np;
+  const i=curStage(),s=STAGES[i],nx=STAGES[i+1];
   $('stNum').textContent=s.n.replace('Stage ','');$('stName').textContent=s.name;$('stLvl').textContent=s.lvl;
   $('ladder').innerHTML=STAGES.map((_,j)=>`<span class="${j<i?'on':j===i?'cur':''}"></span>`).join('');
   const bar=(l,n,g)=>`<div class="bar"><div class="lab"><span>${l}</span><span>${n.toLocaleString()} of ${g.toLocaleString()}</span></div><div class="trk"><div class="fill" data-w="${Math.min(100,n/g*100)}"></div></div></div>`;
@@ -156,6 +159,7 @@ $('gMin').onchange=()=>{const v=parseInt($('gMin').value,10);if(v>0&&v<=600){st.
 $('nWords').onchange=()=>{st.words=Math.max(0,parseInt($('nWords').value.replace(/,/g,''),10)||0);st.wH=snap(st.wH,st.words);refresh()};
 $('nKanji').onchange=()=>{st.kanji=Math.max(0,parseInt($('nKanji').value.replace(/,/g,''),10)||0);st.kH=snap(st.kH,st.kanji);refresh()};
 $('nKana').onchange=()=>{st.kana=$('nKana').checked;refresh()};
+$('pathSet').onchange=()=>{st.noPath=!$('pathSet').checked;refresh()};
 function banner(t,bad){const b=$('banner');b.textContent=t||'';b.classList.toggle('on',!!t);b.classList.toggle('bad',!!bad)}
 /*CHARTS*/
 let imp=null,impWords=0,impHist=null,impKanji=0,impKHist=null;

@@ -78,14 +78,15 @@
         <div class="fig1"><b id="k-365">0:00</b><span>Past year average</span></div>
         <div class="fig1"><b id="k-all">0</b><span>All-time hours</span></div>
       </div>
-      <p class="mute small" style="margin:10px 0 0">Averages count every day, including days off. Your streak counts days in a row with any listening or reading.</p>
+      <p class="mute small" style="margin:10px 0 0">Averages count every day, including days off. Your streak counts days in a row with any listening or reading. One day off a week doesn't break it.</p>
     </section>
     <section class="card wide" id="recCard">
       <h2>Personal records <span class="jp">ベスト</span></h2>
       <div class="figs recs" id="recs"></div>
     </section>
-    <section class="card">
-      <h2>Stage <span class="jp">段階</span></h2>
+    <section class="card" id="stageCard">
+      <h2><span id="stH">Stage</span> <span class="jp">段階</span></h2>
+      <p class="mute small pathnote" style="margin:-6px 0 10px">The ATLJapanese learning path. You can turn it off in Settings.</p>
       <div class="stagehead"><div class="numeral" id="stNum">II</div><div><h3 id="stName">Intermediate</h3><div class="lvl" id="stLvl"></div></div></div>
       <div class="ladder" id="ladder"></div><div class="ladlab"><span>0</span><span>I</span><span>II</span><span>III</span><span>IV</span><span>V</span><span>VI</span></div>
       <div id="stBars"></div>
@@ -96,7 +97,7 @@
         <div><label for="nKanji">Known kanji</label><input id="nKanji" inputmode="numeric"></div>
       </div>
       <label class="chkrow"><input type="checkbox" id="nKana"><span>I can read hiragana and katakana</span></label>
-      <label class="chkrow"><input type="checkbox" id="paceOn"><span>Show my pace to the next stage</span></label>
+      <label class="chkrow pacerow"><input type="checkbox" id="paceOn"><span>Show my pace to the next stage</span></label>
       <p id="pace" class="pace" hidden></p>
       <p class="mute small" style="margin:12px 0 0">Known words and kanji fill in when you import your Jiten backup in Settings, or you can type them here. A kanji counts as known once you know at least one word that uses it.</p>
     </section>
@@ -169,6 +170,18 @@
         <a id="aSheet" class="btnlink" target="_blank" rel="noopener" hidden>Open my sheet</a>
       </div>
     </section>
+    <section class="sset" id="dataSet">
+      <h3>Your data</h3>
+      <p class="mute small" style="margin:0 0 10px">Download your whole log anytime. Keep a backup, move it to another app, or open it in a spreadsheet. If you don't sign in, your log lives only in this browser, so download a backup now and then.</p>
+      <div class="acctbtns"><button type="button" id="exJson">Download a backup</button><button type="button" id="exDays">Days as CSV</button><button type="button" id="exLib">Titles as CSV</button></div>
+      <label class="btnlink" style="display:inline-block;margin-top:10px;cursor:pointer">Restore a backup<input type="file" id="imJson" accept=".json,application/json" hidden></label>
+      <p id="exSt" class="mute small" style="margin:6px 0 0"></p>
+    </section>
+    <section class="sset">
+      <h3>Learning path</h3>
+      <label class="chkrow"><input type="checkbox" id="pathSet"><span>Show the ATLJapanese learning path (stages 0 to VI)</span></label>
+      <p class="mute small" style="margin:6px 0 0">The stages your teacher uses, with tips for each one. Turn it off to just track your known words and kanji.</p>
+    </section>
     <section class="sset">
       <h3>Language</h3>
       <label class="chkrow"><input type="checkbox" id="jaSet"><span>Show labels in Japanese (日本語表示)</span></label>
@@ -184,7 +197,7 @@
         <details id="impDet"><summary><h3 style="display:inline">Import</h3> <span class="mute small">history from another app</span></summary>
         <p class="mute small" style="margin:0 0 10px">Bring in history you tracked somewhere else when you start using the app. After that, log here. Imports can go in any order. They only fill in days you haven't logged unless you check Replace.</p>
         <div class="srcs" role="tablist" aria-label="Import from">
-          <button type="button" role="tab" data-src="jiten" aria-selected="true">Jiten</button><button type="button" role="tab" data-src="csv" aria-selected="false">Spreadsheet</button><button type="button" role="tab" data-src="anilist" aria-selected="false">AniList</button><button type="button" role="tab" data-src="mal" aria-selected="false">MyAnimeList</button><button type="button" role="tab" data-src="nat" aria-selected="false">Natively</button><button type="button" role="tab" data-src="gr" aria-selected="false">Goodreads</button><button type="button" role="tab" data-src="wk" aria-selected="false">WaniKani</button><button type="button" role="tab" data-src="jpdb" aria-selected="false">JPDB</button><button type="button" role="tab" data-src="anki" aria-selected="false">Anki</button>
+          <button type="button" role="tab" data-src="jiten" aria-selected="true">Jiten</button><button type="button" role="tab" data-src="csv" aria-selected="false">Spreadsheet</button><button type="button" role="tab" data-src="toggl" aria-selected="false">Toggl</button><button type="button" role="tab" data-src="anilist" aria-selected="false">AniList</button><button type="button" role="tab" data-src="mal" aria-selected="false">MyAnimeList</button><button type="button" role="tab" data-src="nat" aria-selected="false">Natively</button><button type="button" role="tab" data-src="gr" aria-selected="false">Goodreads</button><button type="button" role="tab" data-src="wk" aria-selected="false">WaniKani</button><button type="button" role="tab" data-src="jpdb" aria-selected="false">JPDB</button><button type="button" role="tab" data-src="anki" aria-selected="false">Anki</button>
         </div>
         <div class="ipan" data-src="jiten">
         <div id="jx" hidden>
@@ -215,6 +228,12 @@
           </div>
           <div class="row"><button type="button" id="impGo">Import</button><span id="impStatus" class="mute small"></span></div>
         </div>
+        </div>
+        <div class="ipan" data-src="toggl" hidden>
+          <ol><li>In Toggl Track, open Reports, choose Detailed, set the date range (All time is fine), and export it as CSV.</li><li>Choose the file here.</li><li>Tell the app which of your projects are listening, reading, or SRS and grammar. Anything you mark Skip isn't added.</li></ol>
+          <input type="file" id="tgFile" accept=".csv,text/csv" aria-label="Toggl CSV export">
+          <p id="tgPrev" class="mute"></p>
+          <div id="tgBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
           <ol><li>If your tracker is a Google Sheet, choose it from your Drive. The app can read only the sheet you pick, and it never changes it.</li><li>For Excel or another app, save it as a .csv file and upload that.</li><li>Check the preview. If a column landed in the wrong place, change it.</li></ol>
