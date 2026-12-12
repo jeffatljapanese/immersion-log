@@ -78,6 +78,10 @@
       </div>
       <p class="mute small" style="margin:10px 0 0">Averages count every day, including days off. Your streak counts days in a row with any listening or reading.</p>
     </section>
+    <section class="card wide">
+      <h2>Personal records <span class="jp">ベスト</span></h2>
+      <div class="figs recs" id="recs"></div>
+    </section>
     <section class="card">
       <h2>Stage <span class="jp">段階</span></h2>
       <div class="stagehead"><div class="numeral" id="stNum">II</div><div><h3 id="stName">Intermediate</h3><div class="lvl" id="stLvl"></div></div></div>
@@ -136,7 +140,13 @@
 <section class="panel" id="p-charts" hidden>
   <div class="stack">
     <section class="card">
-      <div class="tabs"><button data-c="hours" aria-pressed="true">Hours by month</button><button data-c="days" aria-pressed="false">Days by month</button><button data-c="recent" aria-pressed="false">Last 90 days</button><button data-c="year" aria-pressed="false">By year</button><select id="yr" aria-label="Year" hidden style="width:auto;margin-left:auto"></select></div>
+      <h2>Past year <span class="jp">カレンダー</span></h2>
+      <div id="heat" class="heat"></div>
+      <div class="heatkey" id="heatKey"></div>
+      <p class="mute small" id="heatCap" style="margin:8px 0 0"></p>
+    </section>
+    <section class="card">
+      <div class="tabs"><button data-c="hours" aria-pressed="true">Hours by month</button><button data-c="days" aria-pressed="false">Days by month</button><button data-c="mix" aria-pressed="false">Mix by month</button><button data-c="words" aria-pressed="false">Words by month</button><button data-c="weekday" aria-pressed="false">By weekday</button><button data-c="recent" aria-pressed="false">Last 90 days</button><button data-c="year" aria-pressed="false">By year</button><select id="yr" aria-label="Year" hidden style="width:auto;margin-left:auto"></select></div>
       <div class="fig"><svg id="svg" role="img" aria-label="Chart"></svg></div>
       <div class="key" id="key"></div>
       <p class="mute small" id="cap" style="margin:8px 0 0"></p>

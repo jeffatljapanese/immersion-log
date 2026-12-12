@@ -109,7 +109,7 @@ async function connect(first){try{await requestToken(first);$('welcome').hidden=
     else if(!(e&&e.message==='gis'))banner('Could not sign in. Try again in a moment.',true)}}
 function openSettings(){acct();$('settings').hidden=false;$('setClose').focus()}
 function closeSettings(){$('settings').hidden=true}
-$('sync').onclick=()=>{if(everSigned()&&!tokenOk())connect(false);else openSettings()};
+$('sync').onclick=()=>{if(!everSigned())openSettings();else if(!tokenOk())connect(false);else{setSync('busy','Saving…');sync()}};
 $('gear').onclick=openSettings;$('setClose').onclick=closeSettings;
 $('settings').onclick=e=>{if(e.target===$('settings'))closeSettings()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('settings').hidden)closeSettings()});

@@ -1,4 +1,4 @@
-function draw(){const sv=$('svg'),W=sv.clientWidth,H=sv.clientHeight;if(!W)return;const narrow=W<520,L=narrow?30:40,R=8,T=10,B=26,iw=W-L-R,ih=H-T-B;let g='',k=[],cap='';
+function draw(){const sv=$('svg'),W=sv.clientWidth,H=sv.clientHeight;if(!W)return;if(chart==='mix'||chart==='words'||chart==='weekday')return drawExtra(sv,W,H);const narrow=W<520,L=narrow?30:40,R=8,T=10,B=26,iw=W-L-R,ih=H-T-B;let g='',k=[],cap='';
   const axis=(max,fmt)=>{let o='';const st=niceStep(max);for(let v=0;v<=max+1e-9;v+=st){const y=T+ih-v/max*ih;o+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#404040"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#a3a3a3">${fmt(v)}</text>`}return o};
   const lab=(x,t)=>`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="11" fill="#a3a3a3">${t}</text>`;
   if(chart==='year'){const all=series(),s0=all[0].d,y=+$('yr').value||1;const isAll=$('yr').value==='all';const ys=isAll?new Date(s0):new Date(s0.getFullYear()+y-1,s0.getMonth(),s0.getDate()),ye=isAll?today():new Date(s0.getFullYear()+y,s0.getMonth(),s0.getDate()-1);
