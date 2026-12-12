@@ -208,7 +208,7 @@ $('form').onsubmit=e=>{e.preventDefault();const s=$('status'),v=[];s.classList.r
   if(d===key(today())){pop($('ring').closest('.ringwrap'));if(was<g&&now>=g){const rr=$('ring').getBoundingClientRect();setTimeout(()=>confetti(rr,90,1.4),150);banner('Daily goal met. 🎉')}else if(now>was)confetti(gb.getBoundingClientRect(),18,.7)}};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{chart=b.dataset.c;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('yr').hidden=chart!=='year';draw()});
 $('yr').onchange=()=>draw();
-const tabs=[...document.querySelectorAll('.nav button')];function show(t){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{draw();drawAll();heatmap()});scrollTo(0,0)}
+const tabs=[...document.querySelectorAll('.nav button')];function show(t){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{draw();drawAll();heatmap()});if(t==='library')libDraw();scrollTo(0,0)}
 tabs.forEach(b=>b.onclick=()=>show(b.dataset.tab));
 st=load();setDate(today());try{const t=localStorage.getItem(STORE+'-tab');if(t)show(t)}catch(e){}
 new ResizeObserver(draw).observe($('svg'));new ResizeObserver(drawAll).observe($('svg2'));

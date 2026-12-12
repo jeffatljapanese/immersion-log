@@ -15,7 +15,7 @@ function hue(s){let h=0;for(const c of String(s))h=(h*31+c.codePointAt(0))%360;r
 function isbn10(i){i=String(i||'').replace(/[^0-9X]/gi,'').toUpperCase();if(i.length===10)return i;if(i.length!==13||!i.startsWith('978'))return null;const b=i.slice(3,12);let s=0;for(let k=0;k<9;k++)s+=(10-k)*+b[k];const c=(11-s%11)%11;return b+(c===10?'X':String(c))}
 const amz=i=>{const t=isbn10(i);return t?`https://m.media-amazon.com/images/P/${t}.09._SCLZZZZZZZ_.jpg`:null};
 function fixC(c){const m=String(c||'').match(/books\.google\.com\/books\/content\?vid=ISBN([0-9X]{10,13})/i);return m&&amz(m[1])||c}
-function coverHTML(t,c,lv,extra){c=fixC(c);return `<div class="lcv"><div class="lgen" style="background:hsl(${hue(t)} 36% 30%)"><span>${esc(t)}</span></div>${c?`<img src="${esc(c)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" onload="if(this.naturalWidth<10||(this.naturalWidth===128&amp;&amp;this.naturalHeight===184&amp;&amp;this.src.includes('books.google')))this.remove()">`:''}${lv?`<span class="llv">Lv ${lv}</span>`:''}${extra||''}</div>`}
+function coverHTML(t,c,lv,extra){c=fixC(c);return `<div class="lcv"><div class="lgen" style="background:hsl(${hue(t)} 36% 30%)"><span>${esc(t)}</span></div>${c?`<img src="${esc(c)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="window.__lcf&amp;&amp;__lcf(this.src);this.remove()" onload="if(this.naturalWidth<10||(this.naturalWidth===128&amp;&amp;this.naturalHeight===184&amp;&amp;this.src.includes('books.google'))){window.__lcf&amp;&amp;__lcf(this.src);this.remove()}">`:''}${lv?`<span class="llv">Lv ${lv}</span>`:''}${extra||''}</div>`}
 function lsheet(html,onclick){const s=document.createElement('div');s.className='lscrim';s.innerHTML=`<div class="lsheet" role="dialog" aria-modal="true">${html}</div>`;
   const close=()=>{s.remove();document.removeEventListener('keydown',esck)},esck=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esck);
   s.onclick=e=>{if(e.target===s||e.target.closest('[data-close]'))return close();onclick&&onclick(e,close)};document.body.append(s);const f=s.querySelector('input,button.prim');if(f&&f.tagName==='INPUT')setTimeout(()=>f.focus(),30);return{el:s,close}}
@@ -55,12 +55,11 @@ function libItems(){const out=[];st.finished.forEach((f,i)=>{const m=meta(f),k=K
     e.n++;e.ids.push(x.i);if(x.lv)e.lvs.push(x.lv);if(x.d>e.d)e.d=x.d;if(!e.c&&x.c)e.c=x.c;e.p=(e.p||0)+(x.p||0)});
   return [...g.values()].map(e=>({...e,lv:e.lvs.length?Math.round(e.lvs.reduce((a,b)=>a+b,0)/e.lvs.length):0}))}
 function drawShelf(){const items=libItems().sort((a,b)=>a.d<b.d?1:-1),by={};items.forEach(x=>(by[x.d.slice(0,4)]=by[x.d.slice(0,4)]||[]).push(x));
-  const kinds=['all',...Object.keys(KN).filter(k=>st.finished.some(f=>KIND(f[1])===k))],miss=st.finished.filter(f=>!meta(f).c&&!meta(f).nc).length;
+  const kinds=['all',...Object.keys(KN).filter(k=>st.finished.some(f=>KIND(f[1])===k))];if(!covRun&&!$('p-library').hidden&&st.finished.some(needsCover))setTimeout(findCovers,800);
   $('lv-shelf').innerHTML=`<div class="lchips">${kinds.map(k=>`<button data-f="${k}" aria-pressed="${libFilt===k}">${k==='all'?'All':KN[k]}</button>`).join('')}<label><input type="checkbox" id="lgrp"${libGroup?' checked':''}>Group manga by series</label></div>`
-   +(miss?`<p class="small mute lfind"><button class="textbtn" id="lfind">Find covers</button> for ${miss} ${miss===1?'title':'titles'} without one</p>`:'')
+   +`<p class="small mute lfind" id="lfindMsg">${covRun?'Finding covers…':''}</p>`
    +(Object.keys(by).sort().reverse().map(y=>`<div class="lyr"><b>${y}</b><span class="mute small">${by[y].reduce((p,x)=>p+x.n,0)} finished</span></div><div class="lgrid">${by[y].map(x=>`<button class="ltile" data-ids="${(x.ids||[x.i]).join(',')}" aria-label="${esc(x.t)}">${coverHTML(x.t,x.c,x.lv,x.n>1?`<span class="lstk">${x.n} vols</span>`:'')}<span class="lcap">${esc(x.t)}</span></button>`).join('')}</div>`).join('')||'<p class="mute small">Nothing finished yet. When you finish something it shows up here.</p>')}
 $('lv-shelf').onclick=e=>{const f=e.target.closest('[data-f]');if(f){libFilt=f.dataset.f;return drawShelf()}
-  if(e.target.id==='lfind')return findCovers(e.target);
   const t=e.target.closest('.ltile');if(t)tileSheet(t.dataset.ids.split(',').map(Number))};
 $('lv-shelf').onchange=e=>{if(e.target.id==='lgrp'){libGroup=e.target.checked;libSave();drawShelf()}};
 function tileSheet(ids){const fs=ids.map(i=>st.finished[i]).filter(Boolean);if(!fs.length)return;const one=fs.length===1,f=fs[0],m=meta(f);
@@ -85,12 +84,22 @@ async function coverPick(fs){const f=fs[0],q=KIND(f[1])==='manga'?serOf(f[2],met
   const run=async()=>{const v=sh.el.querySelector('#cq').value.trim();const r=sh.el.querySelector('#cr');r.innerHTML='<p class="mute small">Searching…</p>';const hits=(await Promise.all([alSearch(v).catch(()=>[]),wdSearch(v).catch(()=>[])])).flat().filter(h=>h.c);
     r.innerHTML=hits.length?hits.map(h=>`<button data-c="${esc(h.c)}" aria-label="${esc(h.t)}">${coverHTML(h.t,h.c)}<span class="lcap">${esc(h.t)}<br><span class="mute">${esc(h.sub||'')}</span></span></button>`).join(''):'<p class="mute small">No covers found. Try another spelling.</p>'};
   let tm;sh.el.querySelector('#cq').oninput=()=>{clearTimeout(tm);tm=setTimeout(run,450)};run()}
-async function findCovers(btn){const todo=st.finished.map((f,i)=>[f,i]).filter(([f])=>!meta(f).c&&!meta(f).nc);if(!todo.length)return;btn.disabled=true;const cache=new Map();let found=0,n=0;
-  for(const [f] of todo){n++;btn.textContent=`Finding covers… ${n} of ${todo.length}`;const k=KIND(f[1]),q=k==='manga'?serOf(f[2],meta(f)):f[2],ck=k+'|'+q;
-    if(!cache.has(ck)){let hit=null;try{if(k==='manga'||k==='anime'||k==='book'){const r=await alSearch(q,k==='anime'?'ANIME':'MANGA');hit=r.find(h=>norm(h.t)===norm(q))||r[0]}
-        if(!hit&&(k==='book'||k==='manga')){const r=await gbSearch(f[2]);hit=r.find(h=>h.c)}if(!hit&&k!=='anime'&&k!=='manga'){const r=await wdSearch(q);hit=r.find(h=>h.c)}}catch(e){}cache.set(ck,hit&&hit.c?hit.c:null);await new Promise(r=>setTimeout(r,700))}
-    const c=cache.get(ck),m=meta(f);if(c){m.c=c;found++}else m.nc=1;f[3]=m}
-  banner(`Found covers for ${found} of ${todo.length}. Tap any title to change its cover.`);refresh()}
+const badCov=new Set();let covRun=false,covAuto=false;
+window.__lcf=src=>{if(badCov.has(src))return;badCov.add(src);clearTimeout(window.__lcfT);window.__lcfT=setTimeout(()=>findCovers(),1500)};
+const imgOK=u=>new Promise(r=>{if(!u)return r(false);const i=new Image();i.referrerPolicy='no-referrer';const t=setTimeout(()=>r(false),8000);i.onload=()=>{clearTimeout(t);r(i.naturalWidth>=10&&!(i.naturalWidth===128&&i.naturalHeight===184&&u.includes('books.google')))};i.onerror=()=>{clearTimeout(t);r(false)};i.src=u});
+const needsCover=f=>{const m=meta(f);return (!m.c&&!m.nc)||(m.c&&badCov.has(fixC(m.c)))};
+async function coverFor(f){const k=KIND(f[1]),title=String(f[2]).replace(/[(（]\s*(\d+)\s*[)）]/g,' $1').replace(/\s+/g,' ').trim(),ser=k==='manga'?serOf(f[2],meta(f)):title,tries=[];
+  if(k==='book'||k==='manga'){try{const r=await gbSearch(title),exact=r.filter(h=>norm(h.t)===norm(title)||norm(h.t).includes(norm(title)));for(const h of [...exact,...r.slice(0,2)]){if(h.isbn)tries.push(amz(h.isbn));if(h.thumb)tries.push(h.thumb)}}catch(e){}}
+  for(const u of [...new Set(tries.filter(Boolean))])if(await imgOK(u))return u;
+  if(k==='manga'||k==='anime'||k==='book'){try{const r=await alSearch(ser,k==='anime'?'ANIME':'MANGA');const h=r.find(x=>norm(x.t)===norm(ser))||(k!=='book'&&r[0]);if(h&&h.c&&await imgOK(h.c))return h.c}catch(e){}await new Promise(r=>setTimeout(r,700))}
+  if(k!=='manga'&&k!=='anime'){try{const r=await wdSearch(title);for(const h of r)if(h.c&&await imgOK(h.c))return h.c}catch(e){}}
+  return null}
+async function findCovers(){if(covRun)return;const todo=st.finished.filter(needsCover);if(!todo.length)return;covRun=true;const cache=new Map();let found=0,n=0;
+  const say=t=>{const e=$('lfindMsg');if(e)e.textContent=t};
+  for(const f of todo){n++;say(`Finding covers… ${n} of ${todo.length}`);const k=KIND(f[1]),ck=k+'|'+f[2];
+    if(!cache.has(ck))cache.set(ck,await coverFor(f));const c=cache.get(ck),m=meta(f);if(c){m.c=c;delete m.nc;found++}else{delete m.c;m.nc=1}f[3]=m;
+    if(n%8===0){save();if(libView==='shelf'&&!$('p-library').hidden)drawShelf()}}
+  covRun=false;say('');refresh()}
 // ---------- stats and year ----------
 const libYears=()=>[...new Set(st.finished.map(f=>f[0].slice(0,4)))].sort();
 function yearChips(){const ys=libYears();if(!ys.includes(libYear))libYear=ys[ys.length-1]||libYear;return `<div class="lchips">${ys.map(y=>`<button data-y="${y}" aria-pressed="${y===libYear}">${y}</button>`).join('')}</div>`}
@@ -144,7 +153,7 @@ async function wdSearch(q){const s=await(await fetch('https://www.wikidata.org/w
   await Promise.all(out.map(async o=>{if(!o.en)return;try{const p=await(await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(o.en))).json();o.c=p.thumbnail&&p.thumbnail.source}catch(e){}}));return out}
 async function gbSearch(q){const r=await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=8&printType=books&q='+encodeURIComponent(q)+(GB_KEY?'&key='+GB_KEY:''));if(!r.ok)return[];const j=await r.json();
   return(j.items||[]).map(it=>{const v=it.volumeInfo||{},ids=v.industryIdentifiers||[],isbn=(ids.find(i=>i.type==='ISBN_13')||ids[0]||{}).identifier,comic=(v.categories||[]).some(c=>/comic|graphic|manga/i.test(c));
-    return{t:[v.title,v.subtitle].filter(Boolean).join(' '),y:comic?'Manga':'Novel',c:amz(isbn)||(v.imageLinks&&(v.imageLinks.thumbnail||'').replace('http:','https:')),pages:v.pageCount||0,src:'Google Books',one:true,sub:[comic?'Manga volume':'Book',v.pageCount?v.pageCount+' pages':'',(v.authors||[])[0]].filter(Boolean).join(' · ')}}).filter(x=>x.t)}
+    return{t:[v.title,v.subtitle].filter(Boolean).join(' '),y:comic?'Manga':'Novel',c:amz(isbn)||(v.imageLinks&&(v.imageLinks.thumbnail||'').replace('http:','https:')),thumb:v.imageLinks&&(v.imageLinks.thumbnail||'').replace('http:','https:'),isbn,pages:v.pageCount||0,src:'Google Books',one:true,sub:[comic?'Manga volume':'Book',v.pageCount?v.pageCount+' pages':'',(v.authors||[])[0]].filter(Boolean).join(' · ')}}).filter(x=>x.t)}
 $('libAdd').onclick=()=>{const sh=lsheet(`<h3>Add a title<button class="x" data-close aria-label="Close">×</button></h3><input id="lq" placeholder="Search manga, books, anime, shows, movies" autocomplete="off" aria-label="Search for a title"><div id="lrs" aria-live="polite"></div><button class="textbtn" id="lman" style="margin-top:10px">Can't find it? Add it yourself</button>`,
   (e,close)=>{if(e.target.id==='lman'){close();return addPick({t:sh.el.querySelector('#lq').value.trim(),y:'Manga',src:'',manual:true})}const b=e.target.closest('.lres');if(b){close();addPick(hits[+b.dataset.i])}});
   let hits=[],tm,seq=0;const rs=sh.el.querySelector('#lrs');
