@@ -55,7 +55,7 @@ function libItems(){const out=[];st.finished.forEach((f,i)=>{const m=meta(f),k=K
     e.n++;e.ids.push(x.i);if(x.lv)e.lvs.push(x.lv);if(x.d>e.d)e.d=x.d;if(!e.c&&x.c)e.c=x.c;e.p=(e.p||0)+(x.p||0)});
   return [...g.values()].map(e=>({...e,lv:e.lvs.length?Math.round(e.lvs.reduce((a,b)=>a+b,0)/e.lvs.length):0}))}
 function drawShelf(){const items=libItems().sort((a,b)=>a.d<b.d?1:-1),by={};items.forEach(x=>(by[x.d.slice(0,4)]=by[x.d.slice(0,4)]||[]).push(x));
-  const kinds=['all',...Object.keys(KN).filter(k=>st.finished.some(f=>KIND(f[1])===k))];if(!covRun&&!$('p-library').hidden&&st.finished.some(needsCover))setTimeout(findCovers,800);
+  const kinds=['all',...Object.keys(KN).filter(k=>st.finished.some(f=>KIND(f[1])===k))];if(!covRun&&!$('p-library').hidden&&st.finished.some(needsCover))setTimeout(findCovers,800);if(!$('p-library').hidden)setTimeout(checkCovers,1500);
   $('lv-shelf').innerHTML=`<div class="lchips">${kinds.map(k=>`<button data-f="${k}" aria-pressed="${libFilt===k}">${k==='all'?'All':KN[k]}</button>`).join('')}<label><input type="checkbox" id="lgrp"${libGroup?' checked':''}>Group manga by series</label></div>`
    +`<p class="small mute lfind" id="lfindMsg">${covRun?'Finding covers…':''}</p>`
    +(Object.keys(by).sort().reverse().map(y=>`<div class="lyr"><b>${y}</b><span class="mute small">${by[y].reduce((p,x)=>p+x.n,0)} finished</span></div><div class="lgrid">${by[y].map(x=>`<button class="ltile" data-ids="${(x.ids||[x.i]).join(',')}" aria-label="${esc(x.t)}">${coverHTML(x.t,x.c,x.lv,x.n>1?`<span class="lstk">${x.n} vols</span>`:'')}<span class="lcap">${esc(x.t)}</span></button>`).join('')}</div>`).join('')||'<p class="mute small">Nothing finished yet. When you finish something it shows up here.</p>')}
@@ -88,10 +88,23 @@ const badCov=new Set();let covRun=false,covAuto=false;
 window.__lcf=src=>{if(badCov.has(src))return;badCov.add(src);clearTimeout(window.__lcfT);window.__lcfT=setTimeout(()=>findCovers(),1500)};
 const imgOK=u=>new Promise(r=>{if(!u)return r(false);const i=new Image();i.referrerPolicy='no-referrer';const t=setTimeout(()=>r(false),8000);i.onload=()=>{clearTimeout(t);r(i.naturalWidth>=10&&!(i.naturalWidth===128&&i.naturalHeight===184&&u.includes('books.google')))};i.onerror=()=>{clearTimeout(t);r(false)};i.src=u});
 const needsCover=f=>{const m=meta(f);return (!m.c&&!m.nc)||(m.c&&badCov.has(fixC(m.c)))};
+// A search hit only counts if it has the series name and, when the title has a volume number, the same number. (Before Dec 2026 the finder also took the top two hits, which gave ハピネス 8 an English self-help cover.)
+const volOf=t=>{const m=String(t).normalize('NFKC').match(/(\d+)\D*$/);return m?+m[1]:null};
+function sameBook(hitT,title,ser){const h=norm(hitT),s=norm(ser);if(!s||!h.includes(s))return false;const v=volOf(title);if(v===null||ser===title)return true;return(h.slice(h.indexOf(s)+s.length).match(/\d+/g)||[]).map(Number).includes(v)}
+// One-time check of covers saved by the old finder: look up the cover's ISBN and drop it if that book isn't this title.
+async function checkCovers(){try{if(localStorage.getItem(STORE+'-covchk2'))return;localStorage.setItem(STORE+'-covchk2','1')}catch(e){return}
+  const seen=new Map();let dropped=0;
+  for(const f of st.finished){const k=KIND(f[1]);if(k!=='manga'&&k!=='book')continue;const m=meta(f);if(!m.c)continue;const c=fixC(m.c);
+    let q=null;const a=c.match(/images\/P\/([0-9X]{10})\./i),g=c.match(/books\.google\.[a-z.]+\/books\/(?:content|publisher\/content)\?[^"]*\bid=([\w-]+)/i);
+    if(a)q='q=isbn:'+a[1];else if(g)q='id:'+g[1];else continue;
+    if(!seen.has(q)){let t=null;try{const r=await fetch(q.startsWith('id:')?'https://www.googleapis.com/books/v1/volumes/'+q.slice(3)+(GB_KEY?'?key='+GB_KEY:''):'https://www.googleapis.com/books/v1/volumes?'+q+(GB_KEY?'&key='+GB_KEY:''));if(r.ok){const j=await r.json(),v=j.volumeInfo||(j.items&&j.items[0]&&j.items[0].volumeInfo);if(v)t=[v.title,v.subtitle].filter(Boolean).join(' ')}}catch(e){}seen.set(q,t);await new Promise(r=>setTimeout(r,250))}
+    const t=seen.get(q);if(!t)continue;const title=String(f[2]),ser=k==='manga'?serOf(title,m):title;
+    if(!sameBook(t,title,ser)&&!norm(title).includes(norm(t))){delete m.c;delete m.nc;f[3]=m;dropped++}}
+  if(dropped){save();refresh();setTimeout(findCovers,500)}}
 async function coverFor(f){const k=KIND(f[1]),title=String(f[2]).replace(/[(（]\s*(\d+)\s*[)）]/g,' $1').replace(/\s+/g,' ').trim(),ser=k==='manga'?serOf(f[2],meta(f)):title,tries=[];
-  if(k==='book'||k==='manga'){try{const r=await gbSearch(title),exact=r.filter(h=>norm(h.t)===norm(title)||norm(h.t).includes(norm(title)));for(const h of [...exact,...r.slice(0,2)]){if(h.isbn)tries.push(amz(h.isbn));if(h.thumb)tries.push(h.thumb)}}catch(e){}}
+  if(k==='book'||k==='manga'){try{const r=await gbSearch(title),exact=r.filter(h=>sameBook(h.t,title,ser));for(const h of exact){if(h.isbn)tries.push(amz(h.isbn));if(h.thumb)tries.push(h.thumb)}}catch(e){}}
   for(const u of [...new Set(tries.filter(Boolean))])if(await imgOK(u))return u;
-  if(k==='manga'||k==='anime'||k==='book'){try{const r=await alSearch(ser,k==='anime'?'ANIME':'MANGA');const h=r.find(x=>norm(x.t)===norm(ser))||(k!=='book'&&r[0]);if(h&&h.c&&await imgOK(h.c))return h.c}catch(e){}await new Promise(r=>setTimeout(r,700))}
+  if(k==='manga'||k==='anime'||k==='book'){try{const r=await alSearch(ser,k==='anime'?'ANIME':'MANGA');const h=r.find(x=>norm(x.t)===norm(ser))||(k!=='book'&&r[0]&&norm(r[0].t).includes(norm(ser))&&r[0]);if(h&&h.c&&await imgOK(h.c))return h.c}catch(e){}await new Promise(r=>setTimeout(r,700))}
   if(k!=='manga'&&k!=='anime'){try{const r=await wdSearch(title);for(const h of r)if(h.c&&await imgOK(h.c))return h.c}catch(e){}}
   return null}
 async function findCovers(){if(covRun)return;const todo=st.finished.filter(needsCover);if(!todo.length)return;covRun=true;const cache=new Map();let found=0,n=0;
