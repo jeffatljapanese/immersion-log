@@ -107,7 +107,7 @@ function titleList(box,src,items,note){const have=new Set([...st.finished.map(f=
   const done=items.filter(x=>x.st==='done').sort((a,b)=>(b.d||'')<(a.d||'')?-1:1),cur=items.filter(x=>x.st==='cur'&&x.v>0),skip=items.filter(x=>x.st==='cur'&&!(x.v>0));
   if(!done.length&&!cur.length){box.innerHTML=`<p class="mute">No finished or in-progress titles found${note?'. '+note:''}.</p>`;return}
   const from=st.days.length?st.days[0][0]:'';
-  const row=(x,i)=>`<label class="chk"><input type="checkbox" data-i="${i}"${x.dup?' disabled':''}><span>${esc(x.t)} <em>${esc(x.y)}${x.st==='done'?(x.d?' · '+fmtD(x.d):' · no finish date'):' · '+x.r+' / '+x.v+' '+unit(x.y)}${x.dup?' · already in your log':''}</em></span></label>`;
+  const row=(x,i)=>`<label class="chk"><input type="checkbox" data-i="${i}"${x.dup?' disabled':''}><span>${esc(x.t)} <em>${esc(x.y)}${x.st==='done'?(x.d?' · '+fmtD(x.d):' · no finish date'):' · '+x.r+' / '+x.v+' '+unit(x)}${x.dup?' · already in your log':''}</em></span></label>`;
   const all=[...done,...cur];
   box.innerHTML=`<p class="mute small" style="margin-top:12px">Found ${done.length} finished and ${cur.length+skip.length} in progress${note?'. '+note:''}.${skip.length?` ${skip.length} in progress ${skip.length===1?"doesn't":"don't"} have a known length yet, so add ${skip.length===1?'it':'those'} by hand in 作品.`:''}</p>
     ${src==='al'?'<div class="maps"><label>Show titles in<select data-k="lang"><option value="ja">Japanese</option><option value="ro">Romaji</option><option value="en">English</option></select></label></div>':''}
@@ -120,7 +120,7 @@ function titleList(box,src,items,note){const have=new Set([...st.finished.map(f=
   const ls=box.querySelector('[data-k=lang]');if(ls){try{ls.value=localStorage.getItem(STORE+'-allang')||'ja'}catch(e){}ls.onchange=()=>{try{localStorage.setItem(STORE+'-allang',ls.value)}catch(e){}label()};label()}
   const df=box.querySelector('input[type=date]');if(df)df.onchange=check;check();
   box.querySelector('[data-k=go]').onclick=e=>{const pick=boxes.filter(c=>c.checked&&!c.disabled).map(c=>all[+c.dataset.i]);if(!pick.length){box.querySelector('[data-k=st]').textContent='Nothing checked.';return}
-    let nf_=0,nc=0;pick.forEach(x=>{if(x.st==='done'){st.finished.push([x.d||key(today()),x.y,x.t]);nf_++}else{st.bc.push({t:x.t,y:x.y,v:x.v,r:Math.min(x.r,x.v)});nc++}x.dup=true});
+    let nf_=0,nc=0;pick.forEach(x=>{if(x.st==='done'){st.finished.push([x.d||key(today()),x.y,x.t]);nf_++}else{const b={t:x.t,y:x.y,v:x.v,r:Math.min(x.r,x.v)};if(x.u&&x.u!==defU(x.y))b.u=x.u;st.bc.push(b);nc++}x.dup=true});
     st.finished.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);refresh();
     boxes.forEach(c=>{const x=all[+c.dataset.i];if(x.dup){c.checked=false;c.disabled=true}});
     box.querySelector('[data-k=st]').textContent=`Added ${nf_} finished${nc?` and ${nc} in progress`:''}.`;confetti(e.target.getBoundingClientRect(),50,1.2)}}
@@ -139,7 +139,7 @@ $('alGet').onclick=async()=>{const u=$('alUser').value.trim().replace(/^.*anilis
       const y=t==='ANIME'?'Anime':m.format==='NOVEL'?'Novel':'Manga',c=e.completedAt||{},ti=m.title||{};
       const names=[ti.native,ti.romaji,ti.english].filter(Boolean);
       items.push({names,pick:l=>(l==='en'?ti.english||ti.romaji:l==='ro'?ti.romaji:ti.native||ti.romaji)||names[0],t:ti.native||ti.romaji||names[0],y,st:s,d:c.year?ymd(c.year,c.month||1,c.day||1):null,
-        v:y==='Anime'?(m.episodes||0):y==='Manga'?(m.volumes||0):0,r:y==='Anime'?(e.progress||0):(e.progressVolumes||0)})}));
+        v:y==='Anime'?(m.episodes||0):(m.volumes||0),r:y==='Anime'?(e.progress||0):(e.progressVolumes||0),u:y==='Novel'?'vols':undefined})}));
     titleList(box,'al',items,other?`Left out ${other} that aren't Japanese, like Korean manhwa`:'')}
   catch(e){const m={nouser:"Couldn't find that AniList user. Check the spelling.",private:'That profile is private. On AniList, open Settings → Lists and make your lists public, then try again.',rate:'AniList is busy. Wait a minute and try again.',net:"Couldn't reach AniList. Check your connection."}[e.message]||'Something went wrong getting your lists. Try again in a minute.';
     box.innerHTML=`<p class="err">${m}</p>`}
@@ -154,7 +154,7 @@ $('malFile').onchange=async()=>{const fs=[...$('malFile').files],box=$('malBox')
         const ms=g('my_status').toLowerCase(),s=ms==='completed'?'done':ms==='watching'||ms==='reading'?'cur':null;if(!s)return;
         const t=g(isA?'series_title':'manga_title');if(!t)return;const fd=g('my_finish_date').match(/^(\d{4})-(\d{2})-(\d{2})/);
         const y=isA?'Anime':/novel/i.test(g('series_type')||g('manga_type'))?'Novel':'Manga';
-        items.push({names:[t],t,y,st:s,d:fd&&+fd[1]?ymd(+fd[1],+fd[2]||1,+fd[3]||1):null,v:isA?+g('series_episodes')||0:y==='Manga'?+g('manga_volumes')||0:0,r:isA?+g('my_watched_episodes')||0:+g('my_read_volumes')||0})})}
+        items.push({names:[t],t,y,st:s,d:fd&&+fd[1]?ymd(+fd[1],+fd[2]||1,+fd[3]||1):null,u:y==='Novel'?'vols':undefined,v:isA?+g('series_episodes')||0:+g('manga_volumes')||0,r:isA?+g('my_watched_episodes')||0:+g('my_read_volumes')||0})})}
     if(!any)throw new Error('bad');titleList(box,'mal',items,'')}
   catch(e){box.innerHTML=`<p class="err">${e.message==='gz'?'This browser can\'t open .gz files. Unzip it first, then choose the .xml file.':"That doesn't look like a MyAnimeList export. Use the .gz file from the export page."}</p>`}};
 
@@ -292,10 +292,11 @@ $('natGo').onclick=()=>{const r=natTimeRows();if(!r)return;const l=$('natL').che
 function natTitles(){if(!nat)return;const items=[],bySer=$('natSer').checked,ser={};
   const bookType=t=>t==='manga'?'Manga':'Novel';
   (nat.books||[]).forEach(x=>{const st_=x.Status==='finished'?'done':x.Status==='in_progress'?'cur':null;if(!st_)return;const y=bookType(x['Book Type']),title=x['Book Title'].replace(/\s+$/,'');
-    if(bySer&&y==='Manga'&&x['Series Title']){const k=x['Series Title'].trim(),g=ser[k]||(ser[k]={t:k,done:0,cur:0,d:null,names:[k],one:title});if(st_==='done'){g.done++;g.one=title;const d=nDate(x['Date Finished']);if(d&&(!g.d||d>g.d))g.d=d}else g.cur++;g.names.push(title);return}
+    if(bySer&&y==='Manga'&&x['Series Title']){const k=x['Series Title'].trim(),g=ser[k]||(ser[k]={t:k,done:0,cur:0,d:null,names:[k],one:title,ord:[]});if(st_==='done'){g.done++;g.one=title;if(+x['Series Order'])g.ord.push(+x['Series Order']);const d=nDate(x['Date Finished']);if(d&&(!g.d||d>g.d))g.d=d}else g.cur++;g.names.push(title);if(st_==='done')return}
     const pages=+x['My Total Page Count']||+x['Book Page Count']||0;
-    items.push({names:[title,x['Series Title']].filter(Boolean),t:title,y,st:st_,d:nDate(x['Date Finished']),v:st_==='cur'?(y==='Novel'?pages:1):0,r:st_==='cur'?(y==='Novel'?(+x['Current Page']||0):0):0})});
-  let open=0;Object.values(ser).forEach(g=>{if(g.cur){open++;return}if(g.done)items.push({names:g.names,t:g.done===1?g.one:g.t,y:'Manga',st:'done',d:g.d,v:0,r:0,vols:g.done})});
+    items.push({names:[title,x['Series Title']].filter(Boolean),t:title,y,st:st_,d:nDate(x['Date Finished']),v:st_==='cur'?pages:0,r:st_==='cur'?(+x['Current Page']||0):0,u:'pages'})});
+  let open=0;const range=g=>{const o=[...new Set(g.ord)].sort((a,b)=>a-b);return o.length===g.done&&o.length>1&&o[o.length-1]-o[0]===o.length-1?`${g.t} ${o[0]}–${o[o.length-1]}`:`${g.t} (${g.done} volumes)`};
+  Object.values(ser).forEach(g=>{if(g.done)items.push({names:g.cur?[g.one]:g.names,t:g.done===1?g.one:g.cur?range(g):g.t,y:'Manga',st:'done',d:g.d,v:0,r:0,vols:g.done})});
   (nat.mov||[]).forEach(x=>{if(x.Status!=='finished')return;const t=x['Movie Title'];items.push({names:[t],t,y:isAnim(x['Movie Tags (No Spoilers)'])?'Anime':'Drama',st:'done',d:nDate(x['Date Finished']),v:0,r:0})});
   (nat.tv||[]).forEach(x=>{const s_=x.Status==='finished'?'done':x.Status==='in_progress'||x.Status==='watching'?'cur':null;if(!s_)return;const t=x['TV Season Title'].replace(/\s+$/,'');
     items.push({names:[t,x['Series Title']].filter(Boolean),t,y:isAnim(x['TV Season Tags (No Spoilers)'])?'Anime':'Drama',st:s_,d:nDate(x['Date Finished']),v:+x['Number Of Episodes']||0,r:+x['Episodes Watched']||0})});

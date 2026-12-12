@@ -121,7 +121,9 @@
       <form class="addrow" id="bcf" autocomplete="off">
         <input id="bcT" class="full" placeholder="Title" aria-label="Title" maxlength="120">
         <select id="bcY" aria-label="Type"><option>Manga</option><option>Novel</option><option>Anime</option><option>Drama</option></select>
-        <input id="bcV" placeholder="Volumes" aria-label="Number of volumes" inputmode="numeric">
+        <select id="bcU" aria-label="Count by"><option value="vols">Count volumes</option><option value="pages">Count pages</option><option value="eps">Count episodes</option></select>
+        <input id="bcV" class="full" placeholder="How many volumes?" aria-label="Number of volumes" inputmode="numeric">
+        <p class="mute small full" id="bcHint" style="margin:-2px 0 0">For one manga volume you're reading, count pages. For a series, count volumes.</p>
         <button type="submit">Add</button>
       </form>
     </section>

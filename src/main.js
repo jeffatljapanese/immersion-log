@@ -150,19 +150,21 @@ function confetti(r,n=70,spread=1){if(calm)return;if(!r||!r.width)r=center();let
     g.globalAlpha=1-k*k;ps.forEach(p=>{p.vy+=.22;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()});requestAnimationFrame(step)})(t0)}
 const center=()=>({left:innerWidth/2-1,top:innerHeight*.45,width:2,height:2});
 function finished(x){st.finished.push([key(today()),x.y,x.t]);banner(`Finished ${x.t}. Moved to finished works.`);setTimeout(()=>{confetti(center(),140,1.6);pop($('list'))},30)}
-const unit=y=>y==='Anime'||y==='Drama'?'eps':y==='Novel'?'pages':'vols';
+const defU=y=>y==='Anime'||y==='Drama'?'eps':y==='Novel'?'pages':'vols',uOf=b=>b.u||defU(b.y),unit=b=>uOf(b);
+const UW={vols:'volumes',pages:'pages',eps:'episodes'};
 const UNITS={Manga:'Volumes',Novel:'Pages',Anime:'Episodes',Drama:'Episodes'};
 function bookclub(){
-  $('bc').innerHTML=st.bc.length?st.bc.map((b,i)=>`<li><span class="t">${esc(b.t)}<em>${esc(b.y)}</em></span><span class="vol">${b.y==='Novel'?`<label class="mute" style="font-size:13px" for="pg${i}">Page</label><input id="pg${i}" data-r="${i}" value="${b.r}" inputmode="numeric"> / ${b.v}`:`<button data-m="${i}" aria-label="One less">−</button><b>${b.r} / ${b.v}</b><button data-p="${i}" aria-label="One more">+</button>`} <span class="mute" style="font-size:13px">${unit(b.y)}</span></span><button class="x" data-x="${i}" aria-label="Remove ${esc(b.t)}" title="Remove">×</button><span class="trk"><i style="width:${Math.min(100,b.r/b.v*100)}%"></i></span></li>`).join(''):'<li class="empty">Nothing yet. Add your book club series or a show you\'re watching.</li>'}
+  $('bc').innerHTML=st.bc.length?st.bc.map((b,i)=>`<li><span class="t">${esc(b.t)}<em>${esc(b.y)}</em></span><span class="vol">${uOf(b)==='pages'?`<label class="mute" style="font-size:13px" for="pg${i}">Page</label><input id="pg${i}" data-r="${i}" value="${b.r}" inputmode="numeric"> / ${b.v}`:`<button data-m="${i}" aria-label="One less">−</button><b>${b.r} / ${b.v}</b><button data-p="${i}" aria-label="One more">+</button>`} <span class="mute" style="font-size:13px">${unit(b)}</span></span><button class="x" data-x="${i}" aria-label="Remove ${esc(b.t)}" title="Remove">×</button><span class="trk"><i style="width:${Math.min(100,b.r/b.v*100)}%"></i></span></li>`).join(''):'<li class="empty">Nothing yet. Add your book club series or a show you\'re watching.</li>'}
 $('bc').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.p!=null){const i=+b.dataset.p,x=st.bc[i],rc=b.getBoundingClientRect();x.r=Math.min(x.v,x.r+1);if(x.r>=x.v){st.bc.splice(i,1);finished(x)}else{floatAt(rc,'+1','#7c9cff');setTimeout(()=>{const nb=document.querySelector(`[data-p="${i}"]`);pop(nb&&nb.previousElementSibling);confetti(rc,14,.8)},0)}}
   else if(b.dataset.m!=null){const x=st.bc[+b.dataset.m];x.r=Math.max(0,x.r-1)}
   else if(b.dataset.x!=null){if(!confirm('Remove this from in progress?'))return;st.bc.splice(+b.dataset.x,1)}
   refresh()};
 $('bc').onchange=e=>{const t=e.target.closest('input[data-r]');if(!t)return;const i=+t.dataset.r,x=st.bc[i],v=parseInt(t.value,10);if(v>=0){const before=x.r,rc=t.getBoundingClientRect();x.r=Math.min(x.v,v);if(x.r>=x.v){st.bc.splice(i,1);finished(x)}else if(x.r>before)floatAt(rc,'+'+(x.r-before)+' pages','#7c9cff')}refresh()};
-$('bcY').onchange=()=>{$('bcV').placeholder=UNITS[$('bcY').value];$('bcV').setAttribute('aria-label','Number of '+UNITS[$('bcY').value].toLowerCase())};
-$('bcf').onsubmit=e=>{e.preventDefault();const t=$('bcT').value.trim(),v=parseInt($('bcV').value,10);if(!t)return;if(!(v>0)){$('bcV').classList.add('bad');$('bcV').focus();banner('Enter how many '+UNITS[$('bcY').value].toLowerCase()+' it has.',true);return}
-  $('bcV').classList.remove('bad');st.bc.push({t,y:$('bcY').value,v,r:0});$('bcT').value='';$('bcV').value='';banner('');refresh()};
+const bcUnit=()=>{const w=UW[$('bcU').value];$('bcV').placeholder='How many '+w+'?';$('bcV').setAttribute('aria-label','Number of '+w);$('bcHint').hidden=$('bcY').value!=='Manga'};
+$('bcY').onchange=()=>{$('bcU').value=defU($('bcY').value);bcUnit()};$('bcU').onchange=bcUnit;
+$('bcf').onsubmit=e=>{e.preventDefault();const t=$('bcT').value.trim(),v=parseInt($('bcV').value,10);if(!t)return;if(!(v>0)){$('bcV').classList.add('bad');$('bcV').focus();banner('Enter how many '+UW[$('bcU').value]+' it has.',true);return}
+  $('bcV').classList.remove('bad');{const y=$('bcY').value,u=$('bcU').value;st.bc.push(u===defU(y)?{t,y,v,r:0}:{t,y,v,r:0,u})};$('bcT').value='';$('bcV').value='';banner('');refresh()};
 $('wGoal').onchange=()=>{const v=parseFloat($('wGoal').value);if(v>0&&v<=100){st.wgoal=Math.round(v*4)/4;refresh()}else $('wGoal').value=st.wgoal};
 $('gMin').onchange=()=>{const v=parseInt($('gMin').value,10);if(v>0&&v<=600){st.goal=v;refresh()}else $('gMin').value=st.goal};
 $('nWords').onchange=()=>{st.words=Math.max(0,parseInt($('nWords').value.replace(/,/g,''),10)||0);st.wH=snap(st.wH,st.words);refresh()};

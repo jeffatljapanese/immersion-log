@@ -132,7 +132,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 .bc .vol{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;flex:none;white-space:nowrap}.bc .vol>*{flex:none}.bc .vol button{width:40px;min-height:40px;padding:0;font-size:18px}
 .bc .vol input{width:64px;min-height:40px;padding:0 6px;text-align:center;font-weight:700}
 .bc .trk{flex:1 1 100%;height:6px;margin-top:0}.bc .trk i{display:block;height:100%;border-radius:999px;background:var(--pur)}
-.addrow{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;margin-top:14px}.addrow .full{grid-column:1/-1}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:14px}.addrow .full{grid-column:1/-1}
 .addrow button{grid-column:1/-1;background:var(--ver);border-color:var(--ver);color:#0b1033}
 .empty{color:var(--mute);font-size:14px;padding:6px 0}
 /* charts */
@@ -320,7 +320,9 @@ input.bad{border-color:var(--red)}
       <form class="addrow" id="bcf" autocomplete="off">
         <input id="bcT" class="full" placeholder="Title" aria-label="Title" maxlength="120">
         <select id="bcY" aria-label="Type"><option>Manga</option><option>Novel</option><option>Anime</option><option>Drama</option></select>
-        <input id="bcV" placeholder="Volumes" aria-label="Number of volumes" inputmode="numeric">
+        <select id="bcU" aria-label="Count by"><option value="vols">Count volumes</option><option value="pages">Count pages</option><option value="eps">Count episodes</option></select>
+        <input id="bcV" class="full" placeholder="How many volumes?" aria-label="Number of volumes" inputmode="numeric">
+        <p class="mute small full" id="bcHint" style="margin:-2px 0 0">For one manga volume you're reading, count pages. For a series, count volumes.</p>
         <button type="submit">Add</button>
       </form>
     </section>
@@ -653,19 +655,21 @@ function confetti(r,n=70,spread=1){if(calm)return;if(!r||!r.width)r=center();let
     g.globalAlpha=1-k*k;ps.forEach(p=>{p.vy+=.22;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()});requestAnimationFrame(step)})(t0)}
 const center=()=>({left:innerWidth/2-1,top:innerHeight*.45,width:2,height:2});
 function finished(x){st.finished.push([key(today()),x.y,x.t]);banner(`Finished ${x.t}. Moved to finished works.`);setTimeout(()=>{confetti(center(),140,1.6);pop($('list'))},30)}
-const unit=y=>y==='Anime'||y==='Drama'?'eps':y==='Novel'?'pages':'vols';
+const defU=y=>y==='Anime'||y==='Drama'?'eps':y==='Novel'?'pages':'vols',uOf=b=>b.u||defU(b.y),unit=b=>uOf(b);
+const UW={vols:'volumes',pages:'pages',eps:'episodes'};
 const UNITS={Manga:'Volumes',Novel:'Pages',Anime:'Episodes',Drama:'Episodes'};
 function bookclub(){
-  $('bc').innerHTML=st.bc.length?st.bc.map((b,i)=>`<li><span class="t">${esc(b.t)}<em>${esc(b.y)}</em></span><span class="vol">${b.y==='Novel'?`<label class="mute" style="font-size:13px" for="pg${i}">Page</label><input id="pg${i}" data-r="${i}" value="${b.r}" inputmode="numeric"> / ${b.v}`:`<button data-m="${i}" aria-label="One less">−</button><b>${b.r} / ${b.v}</b><button data-p="${i}" aria-label="One more">+</button>`} <span class="mute" style="font-size:13px">${unit(b.y)}</span></span><button class="x" data-x="${i}" aria-label="Remove ${esc(b.t)}" title="Remove">×</button><span class="trk"><i style="width:${Math.min(100,b.r/b.v*100)}%"></i></span></li>`).join(''):'<li class="empty">Nothing yet. Add your book club series or a show you\'re watching.</li>'}
+  $('bc').innerHTML=st.bc.length?st.bc.map((b,i)=>`<li><span class="t">${esc(b.t)}<em>${esc(b.y)}</em></span><span class="vol">${uOf(b)==='pages'?`<label class="mute" style="font-size:13px" for="pg${i}">Page</label><input id="pg${i}" data-r="${i}" value="${b.r}" inputmode="numeric"> / ${b.v}`:`<button data-m="${i}" aria-label="One less">−</button><b>${b.r} / ${b.v}</b><button data-p="${i}" aria-label="One more">+</button>`} <span class="mute" style="font-size:13px">${unit(b)}</span></span><button class="x" data-x="${i}" aria-label="Remove ${esc(b.t)}" title="Remove">×</button><span class="trk"><i style="width:${Math.min(100,b.r/b.v*100)}%"></i></span></li>`).join(''):'<li class="empty">Nothing yet. Add your book club series or a show you\'re watching.</li>'}
 $('bc').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.p!=null){const i=+b.dataset.p,x=st.bc[i],rc=b.getBoundingClientRect();x.r=Math.min(x.v,x.r+1);if(x.r>=x.v){st.bc.splice(i,1);finished(x)}else{floatAt(rc,'+1','#7c9cff');setTimeout(()=>{const nb=document.querySelector(`[data-p="${i}"]`);pop(nb&&nb.previousElementSibling);confetti(rc,14,.8)},0)}}
   else if(b.dataset.m!=null){const x=st.bc[+b.dataset.m];x.r=Math.max(0,x.r-1)}
   else if(b.dataset.x!=null){if(!confirm('Remove this from in progress?'))return;st.bc.splice(+b.dataset.x,1)}
   refresh()};
 $('bc').onchange=e=>{const t=e.target.closest('input[data-r]');if(!t)return;const i=+t.dataset.r,x=st.bc[i],v=parseInt(t.value,10);if(v>=0){const before=x.r,rc=t.getBoundingClientRect();x.r=Math.min(x.v,v);if(x.r>=x.v){st.bc.splice(i,1);finished(x)}else if(x.r>before)floatAt(rc,'+'+(x.r-before)+' pages','#7c9cff')}refresh()};
-$('bcY').onchange=()=>{$('bcV').placeholder=UNITS[$('bcY').value];$('bcV').setAttribute('aria-label','Number of '+UNITS[$('bcY').value].toLowerCase())};
-$('bcf').onsubmit=e=>{e.preventDefault();const t=$('bcT').value.trim(),v=parseInt($('bcV').value,10);if(!t)return;if(!(v>0)){$('bcV').classList.add('bad');$('bcV').focus();banner('Enter how many '+UNITS[$('bcY').value].toLowerCase()+' it has.',true);return}
-  $('bcV').classList.remove('bad');st.bc.push({t,y:$('bcY').value,v,r:0});$('bcT').value='';$('bcV').value='';banner('');refresh()};
+const bcUnit=()=>{const w=UW[$('bcU').value];$('bcV').placeholder='How many '+w+'?';$('bcV').setAttribute('aria-label','Number of '+w);$('bcHint').hidden=$('bcY').value!=='Manga'};
+$('bcY').onchange=()=>{$('bcU').value=defU($('bcY').value);bcUnit()};$('bcU').onchange=bcUnit;
+$('bcf').onsubmit=e=>{e.preventDefault();const t=$('bcT').value.trim(),v=parseInt($('bcV').value,10);if(!t)return;if(!(v>0)){$('bcV').classList.add('bad');$('bcV').focus();banner('Enter how many '+UW[$('bcU').value]+' it has.',true);return}
+  $('bcV').classList.remove('bad');{const y=$('bcY').value,u=$('bcU').value;st.bc.push(u===defU(y)?{t,y,v,r:0}:{t,y,v,r:0,u})};$('bcT').value='';$('bcV').value='';banner('');refresh()};
 $('wGoal').onchange=()=>{const v=parseFloat($('wGoal').value);if(v>0&&v<=100){st.wgoal=Math.round(v*4)/4;refresh()}else $('wGoal').value=st.wgoal};
 $('gMin').onchange=()=>{const v=parseInt($('gMin').value,10);if(v>0&&v<=600){st.goal=v;refresh()}else $('gMin').value=st.goal};
 $('nWords').onchange=()=>{st.words=Math.max(0,parseInt($('nWords').value.replace(/,/g,''),10)||0);st.wH=snap(st.wH,st.words);refresh()};
@@ -914,7 +918,7 @@ function titleList(box,src,items,note){const have=new Set([...st.finished.map(f=
   const done=items.filter(x=>x.st==='done').sort((a,b)=>(b.d||'')<(a.d||'')?-1:1),cur=items.filter(x=>x.st==='cur'&&x.v>0),skip=items.filter(x=>x.st==='cur'&&!(x.v>0));
   if(!done.length&&!cur.length){box.innerHTML=`<p class="mute">No finished or in-progress titles found${note?'. '+note:''}.</p>`;return}
   const from=st.days.length?st.days[0][0]:'';
-  const row=(x,i)=>`<label class="chk"><input type="checkbox" data-i="${i}"${x.dup?' disabled':''}><span>${esc(x.t)} <em>${esc(x.y)}${x.st==='done'?(x.d?' · '+fmtD(x.d):' · no finish date'):' · '+x.r+' / '+x.v+' '+unit(x.y)}${x.dup?' · already in your log':''}</em></span></label>`;
+  const row=(x,i)=>`<label class="chk"><input type="checkbox" data-i="${i}"${x.dup?' disabled':''}><span>${esc(x.t)} <em>${esc(x.y)}${x.st==='done'?(x.d?' · '+fmtD(x.d):' · no finish date'):' · '+x.r+' / '+x.v+' '+unit(x)}${x.dup?' · already in your log':''}</em></span></label>`;
   const all=[...done,...cur];
   box.innerHTML=`<p class="mute small" style="margin-top:12px">Found ${done.length} finished and ${cur.length+skip.length} in progress${note?'. '+note:''}.${skip.length?` ${skip.length} in progress ${skip.length===1?"doesn't":"don't"} have a known length yet, so add ${skip.length===1?'it':'those'} by hand in 作品.`:''}</p>
     ${src==='al'?'<div class="maps"><label>Show titles in<select data-k="lang"><option value="ja">Japanese</option><option value="ro">Romaji</option><option value="en">English</option></select></label></div>':''}
@@ -927,7 +931,7 @@ function titleList(box,src,items,note){const have=new Set([...st.finished.map(f=
   const ls=box.querySelector('[data-k=lang]');if(ls){try{ls.value=localStorage.getItem(STORE+'-allang')||'ja'}catch(e){}ls.onchange=()=>{try{localStorage.setItem(STORE+'-allang',ls.value)}catch(e){}label()};label()}
   const df=box.querySelector('input[type=date]');if(df)df.onchange=check;check();
   box.querySelector('[data-k=go]').onclick=e=>{const pick=boxes.filter(c=>c.checked&&!c.disabled).map(c=>all[+c.dataset.i]);if(!pick.length){box.querySelector('[data-k=st]').textContent='Nothing checked.';return}
-    let nf_=0,nc=0;pick.forEach(x=>{if(x.st==='done'){st.finished.push([x.d||key(today()),x.y,x.t]);nf_++}else{st.bc.push({t:x.t,y:x.y,v:x.v,r:Math.min(x.r,x.v)});nc++}x.dup=true});
+    let nf_=0,nc=0;pick.forEach(x=>{if(x.st==='done'){st.finished.push([x.d||key(today()),x.y,x.t]);nf_++}else{const b={t:x.t,y:x.y,v:x.v,r:Math.min(x.r,x.v)};if(x.u&&x.u!==defU(x.y))b.u=x.u;st.bc.push(b);nc++}x.dup=true});
     st.finished.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);refresh();
     boxes.forEach(c=>{const x=all[+c.dataset.i];if(x.dup){c.checked=false;c.disabled=true}});
     box.querySelector('[data-k=st]').textContent=`Added ${nf_} finished${nc?` and ${nc} in progress`:''}.`;confetti(e.target.getBoundingClientRect(),50,1.2)}}
@@ -946,7 +950,7 @@ $('alGet').onclick=async()=>{const u=$('alUser').value.trim().replace(/^.*anilis
       const y=t==='ANIME'?'Anime':m.format==='NOVEL'?'Novel':'Manga',c=e.completedAt||{},ti=m.title||{};
       const names=[ti.native,ti.romaji,ti.english].filter(Boolean);
       items.push({names,pick:l=>(l==='en'?ti.english||ti.romaji:l==='ro'?ti.romaji:ti.native||ti.romaji)||names[0],t:ti.native||ti.romaji||names[0],y,st:s,d:c.year?ymd(c.year,c.month||1,c.day||1):null,
-        v:y==='Anime'?(m.episodes||0):y==='Manga'?(m.volumes||0):0,r:y==='Anime'?(e.progress||0):(e.progressVolumes||0)})}));
+        v:y==='Anime'?(m.episodes||0):(m.volumes||0),r:y==='Anime'?(e.progress||0):(e.progressVolumes||0),u:y==='Novel'?'vols':undefined})}));
     titleList(box,'al',items,other?`Left out ${other} that aren't Japanese, like Korean manhwa`:'')}
   catch(e){const m={nouser:"Couldn't find that AniList user. Check the spelling.",private:'That profile is private. On AniList, open Settings → Lists and make your lists public, then try again.',rate:'AniList is busy. Wait a minute and try again.',net:"Couldn't reach AniList. Check your connection."}[e.message]||'Something went wrong getting your lists. Try again in a minute.';
     box.innerHTML=`<p class="err">${m}</p>`}
@@ -961,7 +965,7 @@ $('malFile').onchange=async()=>{const fs=[...$('malFile').files],box=$('malBox')
         const ms=g('my_status').toLowerCase(),s=ms==='completed'?'done':ms==='watching'||ms==='reading'?'cur':null;if(!s)return;
         const t=g(isA?'series_title':'manga_title');if(!t)return;const fd=g('my_finish_date').match(/^(\d{4})-(\d{2})-(\d{2})/);
         const y=isA?'Anime':/novel/i.test(g('series_type')||g('manga_type'))?'Novel':'Manga';
-        items.push({names:[t],t,y,st:s,d:fd&&+fd[1]?ymd(+fd[1],+fd[2]||1,+fd[3]||1):null,v:isA?+g('series_episodes')||0:y==='Manga'?+g('manga_volumes')||0:0,r:isA?+g('my_watched_episodes')||0:+g('my_read_volumes')||0})})}
+        items.push({names:[t],t,y,st:s,d:fd&&+fd[1]?ymd(+fd[1],+fd[2]||1,+fd[3]||1):null,u:y==='Novel'?'vols':undefined,v:isA?+g('series_episodes')||0:+g('manga_volumes')||0,r:isA?+g('my_watched_episodes')||0:+g('my_read_volumes')||0})})}
     if(!any)throw new Error('bad');titleList(box,'mal',items,'')}
   catch(e){box.innerHTML=`<p class="err">${e.message==='gz'?'This browser can\'t open .gz files. Unzip it first, then choose the .xml file.':"That doesn't look like a MyAnimeList export. Use the .gz file from the export page."}</p>`}};
 
@@ -1099,10 +1103,11 @@ $('natGo').onclick=()=>{const r=natTimeRows();if(!r)return;const l=$('natL').che
 function natTitles(){if(!nat)return;const items=[],bySer=$('natSer').checked,ser={};
   const bookType=t=>t==='manga'?'Manga':'Novel';
   (nat.books||[]).forEach(x=>{const st_=x.Status==='finished'?'done':x.Status==='in_progress'?'cur':null;if(!st_)return;const y=bookType(x['Book Type']),title=x['Book Title'].replace(/\s+$/,'');
-    if(bySer&&y==='Manga'&&x['Series Title']){const k=x['Series Title'].trim(),g=ser[k]||(ser[k]={t:k,done:0,cur:0,d:null,names:[k],one:title});if(st_==='done'){g.done++;g.one=title;const d=nDate(x['Date Finished']);if(d&&(!g.d||d>g.d))g.d=d}else g.cur++;g.names.push(title);return}
+    if(bySer&&y==='Manga'&&x['Series Title']){const k=x['Series Title'].trim(),g=ser[k]||(ser[k]={t:k,done:0,cur:0,d:null,names:[k],one:title,ord:[]});if(st_==='done'){g.done++;g.one=title;if(+x['Series Order'])g.ord.push(+x['Series Order']);const d=nDate(x['Date Finished']);if(d&&(!g.d||d>g.d))g.d=d}else g.cur++;g.names.push(title);if(st_==='done')return}
     const pages=+x['My Total Page Count']||+x['Book Page Count']||0;
-    items.push({names:[title,x['Series Title']].filter(Boolean),t:title,y,st:st_,d:nDate(x['Date Finished']),v:st_==='cur'?(y==='Novel'?pages:1):0,r:st_==='cur'?(y==='Novel'?(+x['Current Page']||0):0):0})});
-  let open=0;Object.values(ser).forEach(g=>{if(g.cur){open++;return}if(g.done)items.push({names:g.names,t:g.done===1?g.one:g.t,y:'Manga',st:'done',d:g.d,v:0,r:0,vols:g.done})});
+    items.push({names:[title,x['Series Title']].filter(Boolean),t:title,y,st:st_,d:nDate(x['Date Finished']),v:st_==='cur'?pages:0,r:st_==='cur'?(+x['Current Page']||0):0,u:'pages'})});
+  let open=0;const range=g=>{const o=[...new Set(g.ord)].sort((a,b)=>a-b);return o.length===g.done&&o.length>1&&o[o.length-1]-o[0]===o.length-1?`${g.t} ${o[0]}–${o[o.length-1]}`:`${g.t} (${g.done} volumes)`};
+  Object.values(ser).forEach(g=>{if(g.done)items.push({names:g.cur?[g.one]:g.names,t:g.done===1?g.one:g.cur?range(g):g.t,y:'Manga',st:'done',d:g.d,v:0,r:0,vols:g.done})});
   (nat.mov||[]).forEach(x=>{if(x.Status!=='finished')return;const t=x['Movie Title'];items.push({names:[t],t,y:isAnim(x['Movie Tags (No Spoilers)'])?'Anime':'Drama',st:'done',d:nDate(x['Date Finished']),v:0,r:0})});
   (nat.tv||[]).forEach(x=>{const s_=x.Status==='finished'?'done':x.Status==='in_progress'||x.Status==='watching'?'cur':null;if(!s_)return;const t=x['TV Season Title'].replace(/\s+$/,'');
     items.push({names:[t,x['Series Title']].filter(Boolean),t,y:isAnim(x['TV Season Tags (No Spoilers)'])?'Anime':'Drama',st:s_,d:nDate(x['Date Finished']),v:+x['Number Of Episodes']||0,r:+x['Episodes Watched']||0})});
@@ -1192,13 +1197,13 @@ function proj(s){const days={};s.days.forEach(r=>{if(r[1]||r[2]||r[3])days[r[0]]
 const baseProj=()=>{try{const b=JSON.parse(ls.get(K.base));if(b)return b}catch(e){}return Object.assign(proj(blank()),{days:{},lib:JSON.stringify({bc:[],fin:[]})})};
 function localChanged(){const L=proj(st),B=baseProj();if(JSON.stringify(L.days)!==JSON.stringify(B.days))return true;if(L.lib!==B.lib)return true;return PROF.some(k=>L.prof[k]!==B.prof[k])}
 
-async function pull(id){const r=await api(`${SHEETS}/${id}/values:batchGet?ranges=Days!A2:D&ranges=Library!A2:E&ranges=Profile!A1:B&valueRenderOption=UNFORMATTED_VALUE`);
+async function pull(id){const r=await api(`${SHEETS}/${id}/values:batchGet?ranges=Days!A2:D&ranges=Library!A2:F&ranges=Profile!A1:B&valueRenderOption=UNFORMATTED_VALUE`);
   const [d,l,p]=r.valueRanges.map(v=>v.values||[]);
   // Dates may come back as text (2026-12-11) or, if someone edited the sheet by hand, as Sheets date numbers.
   const dk=v=>{if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);return d.toISOString().slice(0,10)}
     const t=String(v||'').trim(),m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0')}return t};
   const days={};d.forEach(x=>{const k=dk(x[0]);if(/^\d{4}-\d{2}-\d{2}$/.test(k))days[k]=[+x[1]||0,+x[2]||0,+x[3]||0]});
-  const bc=[],fin=[];l.forEach(x=>{if(!x[0])return;const t=String(x[0]),y=String(x[1]||'Manga');if(x[4])fin.push([dk(x[4]),y,t]);else bc.push({t,y,v:+x[2]||1,r:+x[3]||0})});
+  const bc=[],fin=[];l.forEach(x=>{if(!x[0])return;const t=String(x[0]),y=String(x[1]||'Manga');if(x[4])fin.push([dk(x[4]),y,t]);else{const b={t,y,v:+x[2]||1,r:+x[3]||0};const u=String(x[5]||'');if(/^(vols|pages|eps)$/.test(u))b.u=u;bc.push(b)}});
   const prof={};p.forEach(x=>{if(PROF.includes(x[0]))prof[x[0]]=String(x[1]??'null')});
   return{days,bc,fin,prof,empty:!d.length&&!l.length&&!p.length}}
 
@@ -1213,13 +1218,13 @@ function merge(R){const L=proj(st),B=baseProj();
   PROF.forEach(k=>{if(L.prof[k]===B.prof[k]&&R.prof[k]!==undefined){try{st[k]=JSON.parse(R.prof[k])}catch(e){}}})}
 
 async function push(id){const days=st.days.filter(r=>r[1]||r[2]||r[3]).map(r=>[r[0],r[1],r[2],r[3]]);
-  const lib=[...st.bc.map(b=>[b.t,b.y,b.v,b.r,'']),...st.finished.map(f=>[f[2],f[1],'','',f[0]])];
+  const lib=[...st.bc.map(b=>[b.t,b.y,b.v,b.r,'',b.u||'']),...st.finished.map(f=>[f[2],f[1],'','',f[0],''])];
   const prof=PROF.map(k=>[k,JSON.stringify(st[k]===undefined?null:st[k])]);
   await api(`${SHEETS}/${id}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'RAW',data:[
     {range:'Days!A1',values:[['Date','SRS and Grammar (min)','Listening (min)','Reading (min)'],...days]},
-    {range:'Library!A1',values:[['Title','Type','Total','Progress','Finished on'],...lib]},
+    {range:'Library!A1',values:[['Title','Type','Total','Progress','Finished on','Count by'],...lib]},
     {range:'Profile!A1',values:prof}]})});
-  await api(`${SHEETS}/${id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:[`Days!A${days.length+2}:D`,`Library!A${lib.length+2}:E`,`Profile!A${prof.length+1}:B`]})})}
+  await api(`${SHEETS}/${id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:[`Days!A${days.length+2}:D`,`Library!A${lib.length+2}:F`,`Profile!A${prof.length+1}:B`]})})}
 
 let inSync=false;
 async function sync(){if(!everSigned()){setSync('local');return}
