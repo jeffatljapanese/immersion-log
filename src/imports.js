@@ -168,6 +168,17 @@ async function wkGet(u,tok){let r;try{r=await fetch(u.startsWith('http')?u:WK+u,
   if(r.status===401)throw new Error('tok');if(r.status===429)throw new Error('rate');if(!r.ok)throw new Error('fail');return r.json()}
 async function wkAll(path,tok){const out=[];let u=path;while(u){const j=await wkGet(u,tok);out.push(...(j.data||[]));u=j.pages&&j.pages.next_url}return out}
 try{$('wkTok').value=localStorage.getItem(STORE+'-wk')||''}catch(e){}
+// After the first update, WaniKani counts refresh by themselves on open (at most every 6 hours). Only the counts the student chose are updated.
+const WKC=STORE+'-wkc',wkcGet=()=>{try{return JSON.parse(localStorage.getItem(WKC))}catch(e){return null}},wkcSet=v=>{try{v?localStorage.setItem(WKC,JSON.stringify(v)):localStorage.removeItem(WKC)}catch(e){}};
+function wkShow(){const c=wkcGet(),e=$('wkAuto');if(!c||!(c.k||c.w)){e.hidden=true;return}e.hidden=false;
+  e.innerHTML=`Your WaniKani ${[c.k&&'kanji',c.w&&'words'].filter(Boolean).join(' and ')} update by themselves when you open the app${c.at?`, last on ${new Date(c.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`:''}. <button type="button" class="textbtn" id="wkStop" style="color:var(--pur)">Stop</button>`;
+  $('wkStop').onclick=()=>{wkcSet(null);wkShow()}}
+async function wkAuto(){const c=wkcGet();let tok='';try{tok=localStorage.getItem(STORE+'-wk')||''}catch(e){}if(!c||!tok||!(c.k||c.w)||(c.at&&Date.now()-c.at<6*3600e3))return;
+  try{const q='&srs_stages=5,6,7,8,9&hidden=false',n=async t=>(await wkGet('assignments?subject_types='+t+q,tok)).total_count;
+    const kc=c.k?await n('kanji'):null,vc=c.w?await n('vocabulary,kana_vocabulary'):null;
+    const ch=(kc!=null&&kc!==st.kanji)||(vc!=null&&vc!==st.words);if(ch){setCounts(vc,kc);refresh()}c.at=Date.now();wkcSet(c);wkShow()}
+  catch(e){if(e.message==='tok'){wkcSet(null);wkShow()}}}
+wkShow();setTimeout(wkAuto,2500);addEventListener('focus',()=>wkAuto());
 $('wkGet').onclick=async()=>{const tok=$('wkTok').value.trim(),box=$('wkBox');if(!tok){$('wkTok').focus();return}box.innerHTML='<p class="mute">Getting your numbers…</p>';$('wkGet').disabled=true;
   try{const q='&srs_stages=5,6,7,8,9&hidden=false';const [u,ka,vo]=await Promise.all([wkGet('user',tok),wkAll('assignments?subject_types=kanji'+q,tok),wkAll('assignments?subject_types=vocabulary,kana_vocabulary'+q,tok)]);
     try{localStorage.setItem(STORE+'-wk',tok)}catch(e){}
@@ -177,7 +188,7 @@ $('wkGet').onclick=async()=>{const tok=$('wkTok').value.trim(),box=$('wkBox');if
       <label class="chk"><input type="checkbox" id="wkW"${vc>(st.words||0)?' checked':''}><span>Set my known words to ${nf(vc)}${st.words?` (now ${nf(st.words)}). If you also use Jiten, your Jiten count is usually the better one.`:''}</span></label>
       <div class="row"><button type="button" id="wkGo">Update my numbers</button><span id="wkSt" class="mute small"></span></div>`;
     $('wkGo').onclick=()=>{const k=$('wkK').checked,w=$('wkW').checked;if(!k&&!w){say('wkSt','Nothing checked.');return}
-      setCounts(w?vc:null,k?kc:null,w?cumHist(vo.map(day),vc):null,k?cumHist(ka.map(day),kc):null);refresh();say('wkSt','Updated.');confetti($('wkGo').getBoundingClientRect(),40,1)}}
+      setCounts(w?vc:null,k?kc:null,w?cumHist(vo.map(day),vc):null,k?cumHist(ka.map(day),kc):null);wkcSet({k,w,at:Date.now()});wkShow();refresh();say('wkSt','Updated.');confetti($('wkGo').getBoundingClientRect(),40,1)}}
   catch(e){box.innerHTML=`<p class="err">${{tok:"WaniKani didn't accept that token. Copy it again from Settings → API Tokens.",rate:'WaniKani is busy. Wait a minute and try again.',net:"Couldn't reach WaniKani. Check your connection."}[e.message]||'Something went wrong. Try again in a minute.'}</p>`}
   $('wkGet').disabled=false};
 

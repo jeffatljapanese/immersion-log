@@ -412,7 +412,7 @@ input.bad{border-color:var(--red)}
     </section>
         <section class="imp sset" id="impSec">
         <h3>Import</h3>
-        <p class="mute small" style="margin:0 0 10px">Pull in time, titles or word counts you've tracked somewhere else. Imports can go in any order. They only fill in days you haven't logged unless you check Replace.</p>
+        <p class="mute small" style="margin:0 0 10px">Bring in history you tracked somewhere else when you start using the app. After that, log here. Imports can go in any order. They only fill in days you haven't logged unless you check Replace.</p>
         <div class="srcs" role="tablist" aria-label="Import from">
           <button type="button" role="tab" data-src="jiten" aria-selected="true">Jiten</button><button type="button" role="tab" data-src="csv" aria-selected="false">Spreadsheet</button><button type="button" role="tab" data-src="anilist" aria-selected="false">AniList</button><button type="button" role="tab" data-src="mal" aria-selected="false">MyAnimeList</button><button type="button" role="tab" data-src="nat" aria-selected="false">Natively</button><button type="button" role="tab" data-src="gr" aria-selected="false">Goodreads</button><button type="button" role="tab" data-src="wk" aria-selected="false">WaniKani</button><button type="button" role="tab" data-src="jpdb" aria-selected="false">JPDB</button><button type="button" role="tab" data-src="anki" aria-selected="false">Anki</button>
         </div>
@@ -428,7 +428,7 @@ input.bad{border-color:var(--red)}
           </div>
           <p id="jxSt" class="mute small"></p>
           <h4 class="ih" style="margin-top:18px">Or import a backup file</h4>
-          <p class="mute small" style="margin:0 0 8px">Use this to bring in your past review time, or to update your counts without connecting.</p>
+          <p class="mute small" style="margin:0 0 8px">Use this once to bring in your past review time and counts. After that, update your known words and kanji on the Progress tab, or connect Jiten above so they update by themselves.</p>
         </div>
         <ol><li>On jiten.moe, go to Settings → Vocabulary.</li><li>Choose Export, then Complete Backup. When it asks whether to include word readings, say yes so your kanji can be counted.</li><li>Choose the .json file it downloads here.</li></ol>
         <input type="file" id="impFile" accept=".json,application/json" aria-label="Jiten backup file">
@@ -503,12 +503,12 @@ input.bad{border-color:var(--red)}
           <div id="grBox"></div>
         </div>
         <div class="ipan" data-src="wk" hidden>
-          <ol><li>On wanikani.com, open Settings → API Tokens and generate a new token. Leave every permission box unchecked so it can only read.</li><li>Paste it here. It's saved only on this device so you can update your numbers later.</li><li>Kanji and words count once they reach Guru, the same point WaniKani counts them as learned.</li></ol>
+          <ol><li>On wanikani.com, open Settings → API Tokens and generate a new token. Leave every permission box unchecked so it can only read.</li><li>Paste it here. It's saved only on this device. After the first update, your numbers update by themselves when you open the app.</li><li>Kanji and words count once they reach Guru, the same point WaniKani counts them as learned.</li></ol>
           <div class="row"><input id="wkTok" placeholder="WaniKani API token" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="WaniKani API token" style="flex:1;min-width:160px"><button type="button" id="wkGet">Get my numbers</button></div>
-          <div id="wkBox"></div>
+          <div id="wkBox"></div><p id="wkAuto" class="mute small" hidden></p>
         </div>
         <div class="ipan" data-src="jpdb" hidden>
-          <ol><li>On jpdb.io, open Settings and scroll to the export section near the bottom.</li><li>Export your reviews as a .json file and choose it here.</li><li>JPDB doesn't record how long reviews take, so time is estimated from the number of reviews each day. Kanji are counted from the words you know, so a kanji counts once a known word uses it.</li></ol>
+          <ol><li>On jpdb.io, open Settings and scroll to the export section near the bottom.</li><li>Export your reviews as a .json file and choose it here.</li><li>Use this once to bring in your history. After that, update your known words and kanji on the Progress tab.</li><li>JPDB doesn't record how long reviews take, so time is estimated from the number of reviews each day. Kanji are counted from the words you know, so a kanji counts once a known word uses it.</li></ol>
           <input type="file" id="jpFile" accept=".json,application/json" aria-label="JPDB review export">
           <div id="jpBox"></div>
         </div>
@@ -1202,6 +1202,17 @@ async function wkGet(u,tok){let r;try{r=await fetch(u.startsWith('http')?u:WK+u,
   if(r.status===401)throw new Error('tok');if(r.status===429)throw new Error('rate');if(!r.ok)throw new Error('fail');return r.json()}
 async function wkAll(path,tok){const out=[];let u=path;while(u){const j=await wkGet(u,tok);out.push(...(j.data||[]));u=j.pages&&j.pages.next_url}return out}
 try{$('wkTok').value=localStorage.getItem(STORE+'-wk')||''}catch(e){}
+// After the first update, WaniKani counts refresh by themselves on open (at most every 6 hours). Only the counts the student chose are updated.
+const WKC=STORE+'-wkc',wkcGet=()=>{try{return JSON.parse(localStorage.getItem(WKC))}catch(e){return null}},wkcSet=v=>{try{v?localStorage.setItem(WKC,JSON.stringify(v)):localStorage.removeItem(WKC)}catch(e){}};
+function wkShow(){const c=wkcGet(),e=$('wkAuto');if(!c||!(c.k||c.w)){e.hidden=true;return}e.hidden=false;
+  e.innerHTML=`Your WaniKani ${[c.k&&'kanji',c.w&&'words'].filter(Boolean).join(' and ')} update by themselves when you open the app${c.at?`, last on ${new Date(c.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`:''}. <button type="button" class="textbtn" id="wkStop" style="color:var(--pur)">Stop</button>`;
+  $('wkStop').onclick=()=>{wkcSet(null);wkShow()}}
+async function wkAuto(){const c=wkcGet();let tok='';try{tok=localStorage.getItem(STORE+'-wk')||''}catch(e){}if(!c||!tok||!(c.k||c.w)||(c.at&&Date.now()-c.at<6*3600e3))return;
+  try{const q='&srs_stages=5,6,7,8,9&hidden=false',n=async t=>(await wkGet('assignments?subject_types='+t+q,tok)).total_count;
+    const kc=c.k?await n('kanji'):null,vc=c.w?await n('vocabulary,kana_vocabulary'):null;
+    const ch=(kc!=null&&kc!==st.kanji)||(vc!=null&&vc!==st.words);if(ch){setCounts(vc,kc);refresh()}c.at=Date.now();wkcSet(c);wkShow()}
+  catch(e){if(e.message==='tok'){wkcSet(null);wkShow()}}}
+wkShow();setTimeout(wkAuto,2500);addEventListener('focus',()=>wkAuto());
 $('wkGet').onclick=async()=>{const tok=$('wkTok').value.trim(),box=$('wkBox');if(!tok){$('wkTok').focus();return}box.innerHTML='<p class="mute">Getting your numbers…</p>';$('wkGet').disabled=true;
   try{const q='&srs_stages=5,6,7,8,9&hidden=false';const [u,ka,vo]=await Promise.all([wkGet('user',tok),wkAll('assignments?subject_types=kanji'+q,tok),wkAll('assignments?subject_types=vocabulary,kana_vocabulary'+q,tok)]);
     try{localStorage.setItem(STORE+'-wk',tok)}catch(e){}
@@ -1211,7 +1222,7 @@ $('wkGet').onclick=async()=>{const tok=$('wkTok').value.trim(),box=$('wkBox');if
       <label class="chk"><input type="checkbox" id="wkW"${vc>(st.words||0)?' checked':''}><span>Set my known words to ${nf(vc)}${st.words?` (now ${nf(st.words)}). If you also use Jiten, your Jiten count is usually the better one.`:''}</span></label>
       <div class="row"><button type="button" id="wkGo">Update my numbers</button><span id="wkSt" class="mute small"></span></div>`;
     $('wkGo').onclick=()=>{const k=$('wkK').checked,w=$('wkW').checked;if(!k&&!w){say('wkSt','Nothing checked.');return}
-      setCounts(w?vc:null,k?kc:null,w?cumHist(vo.map(day),vc):null,k?cumHist(ka.map(day),kc):null);refresh();say('wkSt','Updated.');confetti($('wkGo').getBoundingClientRect(),40,1)}}
+      setCounts(w?vc:null,k?kc:null,w?cumHist(vo.map(day),vc):null,k?cumHist(ka.map(day),kc):null);wkcSet({k,w,at:Date.now()});wkShow();refresh();say('wkSt','Updated.');confetti($('wkGo').getBoundingClientRect(),40,1)}}
   catch(e){box.innerHTML=`<p class="err">${{tok:"WaniKani didn't accept that token. Copy it again from Settings → API Tokens.",rate:'WaniKani is busy. Wait a minute and try again.',net:"Couldn't reach WaniKani. Check your connection."}[e.message]||'Something went wrong. Try again in a minute.'}</p>`}
   $('wkGet').disabled=false};
 
