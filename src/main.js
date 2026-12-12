@@ -168,11 +168,13 @@ $('nKana').onchange=()=>{st.kana=$('nKana').checked;refresh()};
 function banner(t,bad){const b=$('banner');b.textContent=t||'';b.classList.toggle('on',!!t);b.classList.toggle('bad',!!bad)}
 /*CHARTS*/
 let imp=null,impWords=0,impHist=null;
-function impSummary(){if(!imp)return;const est=$('impEst').checked;const timed=imp.filter(x=>x.ms>0),un=imp.filter(x=>!x.ms&&x.r>0);
+try{$('impTime').checked=localStorage.getItem(STORE+'-jtime')!=='0'}catch(e){}
+function impSummary(){if(!imp)return;const useT=$('impTime').checked;$('impTimeOpts').hidden=!useT;
+  if(!useT){$('impPrev').textContent=`Found your Jiten backup. Only your known words will be updated`+(impWords?`: ${impWords.toLocaleString()}.`:'. This backup has no known words in it, so nothing would change.');return[]}const est=$('impEst').checked;const timed=imp.filter(x=>x.ms>0),un=imp.filter(x=>!x.ms&&x.r>0);
   const tr=timed.reduce((p,x)=>p+x.r,0),tms=timed.reduce((p,x)=>p+x.ms,0),spr=tr?tms/1000/tr:6;
   const rows=imp.map(x=>[x.d,x.ms>0?x.ms/60000:(est?x.r*spr/60:0)]).filter(r=>r[1]>=0.5);
   const hrs=rows.reduce((p,r)=>p+r[1],0)/60;
-  $('impPrev').textContent=`Found ${imp.length} days of reviews from ${imp[0].d} to ${imp[imp.length-1].d}. ${timed.length} days have Jiten's own timing (${(tms/3.6e6).toFixed(1)} hours, about ${spr.toFixed(1)} seconds per review).`+(un.length?` ${un.length} days have reviews but no timing${est?`, estimated at ${(un.reduce((p,x)=>p+x.r,0)*spr/3600).toFixed(1)} hours`:', and will be skipped'}.`:'')+` Total to import: ${hrs.toFixed(1)} hours over ${rows.length} days.`+(impWords?` Known words: ${impWords.toLocaleString()}.`:'');
+  $('impPrev').textContent=`Found ${imp.length} days of reviews from ${imp[0].d} to ${imp[imp.length-1].d}. ${timed.length} days have Jiten's own timing (${(tms/3.6e6).toFixed(1)} hours, about ${spr.toFixed(1)} seconds per review).`+(un.length?` ${un.length} days have reviews but no timing${est?`, estimated at ${(un.reduce((p,x)=>p+x.r,0)*spr/3600).toFixed(1)} hours`:', and will be skipped'}.`:'')+` In all, Jiten has ${hrs.toFixed(1)} hours on ${rows.length} days. `+netMsg(rows.map(([d,m])=>[d,[m,null,null]]),$('impRep').checked)+(impWords?` Known words: ${impWords.toLocaleString()}.`:'');
   return rows}
 $('impFile').onchange=async()=>{$('impPrev').classList.remove('err');const f=$('impFile').files[0];imp=null;$('impOpts').hidden=true;if(!f)return;$('impPrev').textContent='Reading file…';
   try{const j=JSON.parse(await f.text());const ra=Array.isArray(j.reviewActivity)?j.reviewActivity:null;if(!ra)throw 0;
@@ -185,10 +187,10 @@ $('impFile').onchange=async()=>{$('impPrev').classList.remove('err');const f=$('
       for(let d=new Date(dd),n=0;d<=end;d.setDate(d.getDate()+1),n++){cum+=daily[key(d)]||0;if(n%7===0)pts.push([key(d),cum])}pts.push([key(end),known.length]);impHist=pts}
     if(!imp.length)throw 0;impSummary();$('impOpts').hidden=false}
   catch(e){$('impPrev').classList.add('err');$('impPrev').textContent="That doesn't look like a Jiten Complete Backup. On Jiten, choose Export, then Complete Backup, and pick the .json it downloads."}};
-$('impEst').onchange=impSummary;
-$('impGo').onclick=()=>{const rows=impSummary();if(!rows||!rows.length)return;const rep=$('impRep').checked;let changed=0,added=0;
+$('impEst').onchange=impSummary;$('impRep').onchange=impSummary;$('impTime').onchange=()=>{try{localStorage.setItem(STORE+'-jtime',$('impTime').checked?'1':'0')}catch(e){}impSummary()};
+$('impGo').onclick=()=>{const rows=impSummary();if(!rows||(!rows.length&&!impWords))return;const rep=$('impRep').checked;let changed=0,added=0;
   rows.forEach(([d,m])=>{m=Math.round(m);if(!m)return;const r=st.days.find(x=>x[0]===d);if(r){if(rep||!r[1]){r[1]=m;changed++}}else{st.days.push([d,m,0,0,0,0]);added++}});
-  if(impWords){st.words=impWords;if(impHist)st.wH=impHist;else st.wH=snap(st.wH,impWords)}refresh();$('impStatus').textContent=`Done: ${added} new days added, ${changed} days updated${impWords?', known words updated':''}.`};
+  if(impWords){st.words=impWords;if(impHist)st.wH=impHist;else st.wH=snap(st.wH,impWords)}refresh();$('impStatus').textContent=rows.length?`Done: ${added} new days added, ${changed} days updated${impWords?', known words updated':''}.`:'Done: known words updated.'};
 /*IMPORTS*/
 function setDate(d){const t=today();if(d>t)d=t;$('date').value=key(d);fill()}
 $('prev').onclick=()=>{const d=parse($('date').value);d.setDate(d.getDate()-1);setDate(d)};

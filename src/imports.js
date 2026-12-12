@@ -10,6 +10,15 @@ function mergeDays(rows,rep){const m=new Map(st.days.map(r=>[r[0],r]));let added
     if(!r){r=[d,0,0,0,0,0];v.forEach((x,i)=>{if(x>0)r[i+1]=x});st.days.push(r);m.set(d,r);added++;return}
     let hit=false;v.forEach((x,i)=>{if(!(x>0))return;if((rep||!r[i+1])&&r[i+1]!==x){r[i+1]=x;hit=true}});if(hit)changed++});
   return{added,changed}}
+// What mergeDays would do, without changing anything, so previews show what will change
+function mergeDry(rows,rep){const m=new Map(st.days.map(r=>[r[0],r]));let days=0,mins=0,kept=0;
+  rows.forEach(([d,v])=>{v=v.map(x=>x==null?null:Math.round(x));if(!v.some(x=>x>0))return;const r=m.get(d);let hit=false,held=false;
+    v.forEach((x,i)=>{if(!(x>0))return;const old=r?r[i+1]:0;if((rep||!old)&&old!==x){mins+=x-old;hit=true}else if(old&&old!==x)held=true});if(hit)days++;else if(held)kept++});
+  return{days,mins,kept}}
+function netMsg(rows,rep){const r=mergeDry(rows,rep),h=Math.abs(r.mins)/60,dd=n=>n+(n===1?' day':' days');
+  if(!r.days)return rep?'Nothing would change.':`Nothing new to add. All of those days already have time logged${r.kept?'':' that matches'}.`;
+  if(rep)return`This will update ${dd(r.days)}, ${r.mins>=0?'adding':'removing'} ${h.toFixed(1)} hours overall.`;
+  return`This will add ${h.toFixed(1)} hours on ${dd(r.days)}.`+(r.kept?` ${dd(r.kept)} already ${r.kept===1?'has':'have'} time logged and ${r.kept===1?'stays':'stay'} as ${r.kept===1?'it is':'they are'}.`:'')}
 // cumulative weekly points from the dates each item became known, for the pace estimate
 function cumHist(dates,final){dates=dates.filter(Boolean).sort();if(!dates.length)return null;const per={};dates.forEach(d=>per[d]=(per[d]||0)+1);
   const pts=[],end=today();let cum=0;for(let d=parse(dates[0]),n=0;d<=end;d.setDate(d.getDate()+1),n++){cum+=per[key(d)]||0;if(n%7===0)pts.push([key(d),cum])}
@@ -87,8 +96,8 @@ function csvSum(){const r=csvRows();if(!r)return;const{rows,bad,badT,cols}=r;
   if(cols.every(i=>i<0)){say('csvSum','Choose at least one time column under "Change which columns are used".',true);$('csvMap').open=true;$('csvGo').disabled=true;return}
   const live=rows.filter(([,v])=>v.some(x=>x>0));if(!live.length){say('csvSum','No time found in those columns. Check the column choices and whether numbers are minutes or hours.',true);$('csvGo').disabled=true;return}
   const t=k=>rows.reduce((p,[,v])=>p+(v[k]||0),0)/60;const parts=[['SRS and Grammar',0],['Listening',1],['Reading',2]].filter(([,k])=>cols[k]>=0).map(([n,k])=>`${n} ${t(k).toFixed(1)} h`);
-  say('csvSum',`${live.length} days from ${fmtD(live[0][0])} to ${fmtD(live[live.length-1][0])}. ${parts.join(', ')}.`+(bad?` ${bad} rows had a date it couldn't read and will be skipped.`:'')+(badT?` ${badT} time cells couldn't be read and count as 0.`:''));$('csvGo').disabled=false}
-['csvD','csvS','csvL','csvR','csvU','csvO'].forEach(id=>$(id).onchange=csvSum);
+  say('csvSum',`${live.length} days from ${fmtD(live[0][0])} to ${fmtD(live[live.length-1][0])}. ${parts.join(', ')}.`+(bad?` ${bad} rows had a date it couldn't read and will be skipped.`:'')+(badT?` ${badT} time cells couldn't be read and count as 0.`:'')+' '+netMsg(rows,$('csvRep').checked));$('csvGo').disabled=false}
+['csvD','csvS','csvL','csvR','csvU','csvO','csvRep'].forEach(id=>$(id).onchange=csvSum);
 $('csvGo').onclick=()=>{const r=csvRows();if(!r)return;const res=mergeDays(r.rows,$('csvRep').checked);refresh();say('csvStatus','Done: '+doneMsg(res)+'.');confetti($('csvGo').getBoundingClientRect(),40,1)};
 
 // ----- titles from AniList / MyAnimeList -----
@@ -190,7 +199,7 @@ $('jpFile').onchange=async()=>{const f=$('jpFile').files[0],box=$('jpBox');jp=nu
       <label class="chk"><input type="checkbox" id="jpW"${jp.words>(st.words||0)?' checked':''}><span>Set my known words to ${nf(jp.words)}${st.words?` (now ${nf(st.words)})`:''}</span></label>
       <label class="chk"><input type="checkbox" id="jpK"${jp.kanji>(st.kanji||0)?' checked':''}><span>Set my kanji to ${nf(jp.kanji)}${st.kanji?` (now ${nf(st.kanji)})`:''}</span></label>
       <div class="row"><button type="button" id="jpGo">Import into my log</button><span id="jpSt" class="mute small"></span></div>`;
-    const lbl=()=>{const s=Math.min(60,Math.max(2,+$('jpSec').value||10));$('jpTl').textContent=`Add review time to SRS and Grammar: about ${(n*s/3600).toFixed(1)} hours at ${s} seconds per review. Most people take 6 to 15 seconds.`};$('jpSec').oninput=lbl;lbl();
+    const lbl=()=>{const s=Math.min(60,Math.max(2,+$('jpSec').value||10));$('jpTl').textContent=`Add review time to SRS and Grammar: about ${(n*s/3600).toFixed(1)} hours at ${s} seconds per review. Most people take 6 to 15 seconds. `+netMsg(Object.entries(jp.per).map(([d,c])=>[d,[c*s/60,null,null]]).filter(([,v])=>v[0]>=.5),$('jpRep').checked)};$('jpSec').oninput=lbl;$('jpRep').onchange=lbl;lbl();
     $('jpGo').onclick=()=>{const s=Math.min(60,Math.max(2,+$('jpSec').value||10)),t=$('jpT').checked,w=$('jpW').checked,k=$('jpK').checked;if(!t&&!w&&!k){say('jpSt','Nothing checked.');return}
       let res=null;if(t)res=mergeDays(Object.entries(jp.per).map(([d,c])=>[d,[c*s/60,null,null]]).filter(([,v])=>v[0]>=.5),$('jpRep').checked);
       setCounts(w?jp.words:null,k?jp.kanji:null,w?jp.wh:null,k?jp.kh:null);refresh();
@@ -212,8 +221,9 @@ $('akGo').onclick=async()=>{const box=$('akBox');box.innerHTML='<p class="mute">
         const days=Object.keys(ms).sort();if(!days.length){res.innerHTML='<p class="mute small">No timed reviews found in those decks.</p>';return}const tot=days.reduce((p,d)=>p+ms[d],0);
         res.innerHTML=`<p class="mute small">Found ${nf(n)} reviews on ${nf(days.length)} days, from ${fmtD(days[0])} to ${fmtD(days[days.length-1])}: ${(tot/3.6e6).toFixed(1)} hours of review time.</p>
           <label class="chk"><input type="checkbox" id="akRep"><span>Replace SRS time I already logged on those days. Leave this off if your logged time also includes grammar study.</span></label>
-          <div class="row"><button type="button" id="akImp">Import into my log</button><span id="akSt" class="mute small"></span></div>`;
-        $('akImp').onclick=()=>{const r=mergeDays(days.map(d=>[d,[ms[d]/60000,null,null]]).filter(([,v])=>v[0]>=.5),$('akRep').checked);refresh();say('akSt','Done: '+doneMsg(r)+'.');confetti($('akImp').getBoundingClientRect(),40,1)}}
+          <div class="row"><button type="button" id="akImp">Import into my log</button><span id="akSt" class="mute small"></span></div><p id="akNet" class="mute small"></p>`;
+        const akRows=()=>days.map(d=>[d,[ms[d]/60000,null,null]]).filter(([,v])=>v[0]>=.5);$('akRep').onchange=()=>say('akNet',netMsg(akRows(),$('akRep').checked));$('akRep').onchange();
+        $('akImp').onclick=()=>{const r=mergeDays(akRows(),$('akRep').checked);refresh();say('akSt','Done: '+doneMsg(r)+'.');confetti($('akImp').getBoundingClientRect(),40,1)}}
       catch(e){res.innerHTML=`<p class="err">${esc(akErr(e))}</p>`}$('akRead').disabled=false}}
   catch(e){box.innerHTML=`<p class="err">${esc(akErr(e))}</p>`}finally{$('akGo').disabled=false}};
 
@@ -239,11 +249,11 @@ async function jxPull(manual){const c=jxGet();if(!c||jxBusy)return;jxBusy=true;i
   catch(e){if(e.message==='key'){jxSet(null);jxShow(jxErr(e),true)}else if(manual)jxShow(jxErr(e),true)}
   jxBusy=false}
 $('jxGo').onclick=async()=>{const k=$('jxKey').value.trim();if(!k){$('jxKey').focus();return}$('jxGo').disabled=true;say('jxSt','Connecting…');
-  try{const me=await jx('auth/me',k);const u=me&&(me.userName||me.username);if(!u)throw new Error('fail');jxSet({k,u,s:10,time:true});$('jxKey').value='';await jxPull(true)}
+  try{const me=await jx('auth/me',k);const u=me&&(me.userName||me.username);if(!u)throw new Error('fail');let tp=true;try{tp=localStorage.getItem(STORE+'-jtime')!=='0'}catch(e){}jxSet({k,u,s:10,time:tp});$('jxKey').value='';await jxPull(true)}
   catch(e){jxShow(jxErr(e),true)}$('jxGo').disabled=false};
 $('jxNow').onclick=()=>jxPull(true);
 $('jxOut').onclick=()=>{jxSet(null);jxShow('Disconnected. To fully remove access, delete the key on jiten.moe too.')};
-$('jxTime').onchange=()=>{const c=jxGet();if(c){c.time=$('jxTime').checked;jxSet(c)}};
+$('jxTime').onchange=()=>{const c=jxGet();if(c){c.time=$('jxTime').checked;jxSet(c)}try{localStorage.setItem(STORE+'-jtime',$('jxTime').checked?'1':'0');$('impTime').checked=$('jxTime').checked}catch(e){}};
 $('jxSec').onchange=()=>{const c=jxGet(),v=Math.round(+$('jxSec').value);if(c&&v>=2&&v<=60){c.s=v;jxSet(c)}else if(c)$('jxSec').value=c.s||10};
 (async()=>{let on=!!jxGet();if(!on)try{await jx('stats/site');on=true}catch(e){on=e.message!=='net'}
   if(!on)return;$('jx').hidden=false;jxShow();
@@ -278,8 +288,9 @@ function natTime(){const r=natTimeRows();if(!r)return;const h=o=>Object.values(o
   const hasL=dn(r.L)>0,hasR=dn(r.R)>0;$('natTime').hidden=!hasL&&!hasR;
   $('natL').parentElement.hidden=!hasL;$('natR').parentElement.hidden=!hasR;$('natRates').hidden=!hasR||!r.rP;
   $('natLl').textContent=`Listening from movies and TV: ${h(r.L).toFixed(1)} hours over ${dn(r.L)} days`;
-  $('natRl').textContent=`Reading: ${h(r.R).toFixed(1)} hours over ${dn(r.R)} days`+(r.rP?`, estimated from pages for ${r.rP} of ${r.rP+r.rM} sessions since Natively has no minutes for them`:'')}
-['natMp','natBp'].forEach(id=>$(id).oninput=natTime);
+  $('natRl').textContent=`Reading: ${h(r.R).toFixed(1)} hours over ${dn(r.R)} days`+(r.rP?`, estimated from pages for ${r.rP} of ${r.rP+r.rM} sessions since Natively has no minutes for them`:'');
+  const l=$('natL').checked&&hasL,rd=$('natR').checked&&hasR;say('natNet',l||rd?netMsg(r.rows.map(([d,v])=>[d,[null,l?v[1]:null,rd?v[2]:null]]).filter(([,v])=>(v[1]||0)>=.5||(v[2]||0)>=.5),$('natRep').checked):'')}
+['natMp','natBp'].forEach(id=>$(id).oninput=natTime);['natL','natR','natRep'].forEach(id=>$(id).onchange=natTime);
 $('natGo').onclick=()=>{const r=natTimeRows();if(!r)return;const l=$('natL').checked&&!$('natL').parentElement.hidden,rd=$('natR').checked&&!$('natR').parentElement.hidden;if(!l&&!rd){say('natSt','Nothing checked.');return}
   const rows=r.rows.map(([d,v])=>[d,[null,l?v[1]:null,rd?v[2]:null]]).filter(([,v])=>(v[1]||0)>=.5||(v[2]||0)>=.5);
   const res=mergeDays(rows,$('natRep').checked);refresh();say('natSt','Done: '+doneMsg(res)+'.');confetti($('natGo').getBoundingClientRect(),40,1)};

@@ -211,8 +211,9 @@
         <input type="file" id="impFile" accept=".json,application/json" aria-label="Jiten backup file">
         <p id="impPrev" class="mute"></p>
         <div id="impOpts" hidden>
-          <label class="chk"><input type="checkbox" id="impEst" checked><span>Estimate time for days Jiten didn't time (reviews imported from JPDB or Anki), using your average seconds per review</span></label>
-          <label class="chk"><input type="checkbox" id="impRep"><span>Replace SRS time I already logged on those days. Leave this off if your logged time also includes grammar study.</span></label>
+          <label class="chk"><input type="checkbox" id="impTime" checked><span>Add my review time to SRS and Grammar. Uncheck this if you already track your SRS time somewhere else and only want your known words.</span></label>
+          <div id="impTimeOpts"><label class="chk"><input type="checkbox" id="impEst" checked><span>Estimate time for days Jiten didn't time (reviews imported from JPDB or Anki), using your average seconds per review</span></label>
+          <label class="chk"><input type="checkbox" id="impRep"><span>Replace SRS time I already logged on those days. Leave this off if your logged time also includes grammar study.</span></label></div>
           <div class="row"><button type="button" id="impGo">Import into my log</button><span id="impStatus" class="mute small"></span></div>
         </div>
         </div>
@@ -258,6 +259,7 @@
             <div class="maps" id="natRates"><label>Minutes per manga page<input id="natMp" type="number" min="0.05" max="10" step="0.05" value="0.4" inputmode="decimal"></label><label>Minutes per book page<input id="natBp" type="number" min="0.1" max="20" step="0.1" value="2" inputmode="decimal"></label></div>
             <p class="mute small" style="margin:0">Natively often dates a whole book to the day you finished it, so this works best for totals, not exact days. If you already logged this time somewhere else, leave these unchecked.</p>
             <label class="chk"><input type="checkbox" id="natRep"><span>Replace time I already logged on those days</span></label>
+            <p id="natNet" class="mute small"></p>
             <div class="row"><button type="button" id="natGo">Add this time</button><span id="natSt" class="mute small"></span></div>
           </div>
           <div id="natLib" hidden>
