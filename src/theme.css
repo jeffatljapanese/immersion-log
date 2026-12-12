@@ -77,3 +77,5 @@ html[data-theme=day] .lscrim,html[data-theme=day] .welcome{background:rgba(10,40
 /* Header: Nagai-style sky over the brand row, and a band of pool water under it for the tabs. Text sits only on the darker parts (white text 5:1 or more). */
 .top .nav{border-top:1px solid rgba(255,255,255,.35)}
 @media(max-width:759px){html[data-theme] .top{min-height:64px}}
+/* Phones: keep the art out from behind the brand name */
+@media(max-width:759px){.sky{-webkit-mask-image:linear-gradient(90deg,transparent 0,transparent 215px,#000 245px);mask-image:linear-gradient(90deg,transparent 0,transparent 215px,#000 245px)}}
