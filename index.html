@@ -183,6 +183,7 @@ body.ja .jp,body.ja .nav button span{display:none}
 .lform2 label[hidden],.nav button[hidden],#recCard[hidden],#ttlRow[hidden],#ttlP[hidden],#tchSet[hidden]{display:none!important}
 .lopt#suG,.lopt#suK{flex-direction:row;flex-wrap:wrap}.lopt#suG button,.lopt#suK button{flex:1;min-width:64px;min-height:44px;text-align:center}
 #impDet>summary{cursor:pointer;list-style:none}#impDet>summary::-webkit-details-marker{display:none}#impDet>summary::before{content:"▸ ";color:var(--pur)}#impDet[open]>summary::before{content:"▾ "}
+.undobar{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:14px;background:#262b45;border:1px solid var(--pur);border-radius:10px;padding:10px 12px 10px 16px;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.5)}.undobar[hidden]{display:none}@media(min-width:760px){.undobar{bottom:20px}}.undobar button{flex:none;font-weight:700;color:var(--pur);background:transparent;border:1px solid var(--pur);padding:6px 14px}
 .llv{position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.8);border-radius:5px;font-size:11px;font-weight:700;padding:1px 6px;color:#fff}
 .lstk{position:absolute;left:4px;bottom:4px;background:var(--ver);color:#0b1033;border-radius:5px;font-size:11px;font-weight:900;padding:0 6px}
 .lseg{display:flex;background:#0a0a0a;border:1px solid var(--line2);border-radius:12px;padding:4px;gap:4px;margin:16px 0}
@@ -767,29 +768,45 @@ function bookclub(){ttlFill();const now=st.bc.map((b,i)=>[b,i]).filter(([b])=>!b
     ${u==='none'?`<div class="lstep"><button class="ldone" data-d="${i}">Finished</button></div>`:`<div class="lstep"><button data-a="-1" data-i="${i}" aria-label="One ${W1[u]} back">−</button>${u==='pages'?`<input inputmode="numeric" value="${x.r}" data-pg="${i}" aria-label="Current page of ${esc(x.t)}">`:`<b>${x.v?`${x.r} / ${x.v}`:x.r}</b>`}<button data-a="1" data-i="${i}" aria-label="One more ${W1[u]}">+</button><button class="ldone" data-d="${i}">Finished</button></div>`}</div></div>`}).join(''):'<p class="mute small" style="margin:0">Nothing in progress. Add what you\'re reading or watching.</p>')
   +(paused.length?`<details class="lpaused"><summary class="small mute">On hold and dropped (${paused.length})</summary>${paused.map(([x,i])=>`<div class="lprow"><span>${esc(x.t)} <span class="small mute">· ${x.st==='hold'?'on hold':'dropped'}${uOf(x)==='none'?'':` at ${x.r} of ${x.v} ${W[uOf(x)]}`}</span></span><button data-res="${i}">Pick back up</button><button class="x" data-rm="${i}" aria-label="Remove ${esc(x.t)}">×</button></div>`).join('')}</details>`:'');
   libDraw()}
-function libFinish(i,d){const x=st.bc.splice(i,1)[0],m={};if(x.c)m.c=x.c;if(x.min)m.min=x.min;if(x.lv)m.lv=x.lv;if(x.s)m.s=x.s;if(uOf(x)==='pages')m.p=x.v;
-  st.finished.push([d||key(today()),x.y,x.t,...(Object.keys(m).length?[m]:[])]);st.finished.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);banner(`Finished ${x.t}. It's on your shelf.`);refresh();setTimeout(()=>confetti(center(),140,1.6),30)}
+function libFinish(i,d,pre){const snap=pre||libSnap(),x=st.bc.splice(i,1)[0],m={};if(x.c)m.c=x.c;if(x.min)m.min=x.min;if(x.lv)m.lv=x.lv;if(x.s)m.s=x.s;if(uOf(x)==='pages')m.p=x.v;
+  st.finished.push([d||key(today()),x.y,x.t,...(Object.keys(m).length?[m]:[])]);st.finished.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);refresh();undoBar(`Finished ${x.t}. It's on your shelf.`,snap);setTimeout(()=>confetti(center(),140,1.6),30)}
 $('lnow').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.a){const i=+b.dataset.i,x=st.bc[i],rc=b.getBoundingClientRect();x.r=Math.max(0,x.v?Math.min(x.v,x.r+ +b.dataset.a):x.r+ +b.dataset.a);if(x.v&&x.r>=x.v)return libFinish(i);if(+b.dataset.a>0){floatAt(rc,'+1','#7c9cff');confetti(rc,12,.8)}}
+  if(b.dataset.a){const i=+b.dataset.i,x=st.bc[i],rc=b.getBoundingClientRect(),pre=libSnap();x.r=Math.max(0,x.v?Math.min(x.v,x.r+ +b.dataset.a):x.r+ +b.dataset.a);if(x.v&&x.r>=x.v)return libFinish(i,null,pre);if(+b.dataset.a>0){floatAt(rc,'+1','#7c9cff');confetti(rc,12,.8)}}
   else if(b.dataset.d)return libFinish(+b.dataset.d);
   else if(b.dataset.m)return libMore(+b.dataset.m);
   else if(b.dataset.res){delete st.bc[+b.dataset.res].st;banner('Back in Reading now.')}
-  else if(b.dataset.rm){if(!confirm('Remove this completely?'))return;st.bc.splice(+b.dataset.rm,1)}
+  else if(b.dataset.rm){const snap=libSnap(),x=st.bc.splice(+b.dataset.rm,1)[0];refresh();return undoBar(`Removed ${x.t}.`,snap)}
   refresh()};
-$('lnow').onchange=e=>{const t=e.target.closest('[data-pg]');if(!t)return;const i=+t.dataset.pg,x=st.bc[i],v=parseInt(t.value,10);if(!(v>=0))return refresh();const before=x.r;x.r=x.v?Math.min(x.v,v):v;if(x.v&&x.r>=x.v)return libFinish(i);if(x.r>before)floatAt(t.getBoundingClientRect(),'+'+(x.r-before)+' pages','#7c9cff');refresh()};
-function libMore(i){const x=st.bc[i],u=uOf(x);
-  lsheet(`<h3>${esc(x.t)}<button class="x" data-close aria-label="Close">×</button></h3>
-   <div class="lform2"><label${u==='none'?' hidden':''}>${W[u][0].toUpperCase()+W[u].slice(1)} done<input id="er" inputmode="numeric" value="${x.r}"></label><label${u==='none'?' hidden':''}>Out of${x.y==="YouTube"||x.y==="Podcast"?" (optional)":""}<input id="ev" inputmode="numeric" value="${x.v||''}"></label>
-   <label>Track progress by<select id="eu">${UOPT.map(k=>`<option value="${k}"${k===u?' selected':''}>${ULAB(k)}</option>`).join('')}</select></label><label>Type<select id="ey">${TYPES.map(t=>`<option${t===x.y?' selected':''}>${t}</option>`).join('')}</select></label></div>
-   <button id="sv" style="width:100%;margin-top:10px">Save changes</button>
+$('lnow').onchange=e=>{const t=e.target.closest('[data-pg]');if(!t)return;const i=+t.dataset.pg,x=st.bc[i],v=parseInt(t.value,10);if(!(v>=0))return refresh();const before=x.r,pre=libSnap();x.r=x.v?Math.min(x.v,v):v;if(x.v&&x.r>=x.v)return libFinish(i,null,pre);if(x.r>before)floatAt(t.getBoundingClientRect(),'+'+(x.r-before)+' pages','#7c9cff');refresh()};
+// Undo for finishing, removing, holding or dropping: a bar at the bottom for 10 seconds that puts the library back how it was.
+function libSnap(){return JSON.stringify({bc:st.bc,fin:st.finished})}
+function undoBar(msg,snap){let el=$('undoBar');if(!el){el=document.createElement('div');el.id='undoBar';el.className='undobar';el.setAttribute('role','status');document.body.append(el)}
+  el.innerHTML=`<span></span><button type="button">Undo</button>`;el.querySelector('span').textContent=msg;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true},10000);
+  el.querySelector('button').onclick=()=>{const o=JSON.parse(snap);st.bc=o.bc;st.finished=o.fin;el.hidden=true;banner('');refresh()}}
+// Edit sheet: changes save as you make them. Switching what you track by clears the numbers, since 241 pages isn't 241 volumes.
+function libMore(i){const x=st.bc[i];
+  const sh=lsheet(`<h3>${esc(x.t)}<button class="x" data-close aria-label="Close">×</button></h3>
+   <div class="lform2"><label id="erl">done<input id="er" inputmode="numeric"></label><label id="evl">Out of<input id="ev" inputmode="numeric"></label>
+   <label>Track progress by<select id="eu">${UOPT.map(k=>`<option value="${k}">${ULAB(k)}</option>`).join('')}</select></label><label>Type<select id="ey">${TYPES.map(t=>`<option>${t}</option>`).join('')}</select></label></div>
+   <p class="mute small" id="esv" style="margin:6px 0 0;min-height:1.2em"></p>
+   <button id="sv" class="prim" style="width:100%;margin-top:6px">Done</button>
    <div class="lopt"><button data-o="cover">${x.c?'Change the cover':'Find a cover'}<small>Search, or paste a link, image address or ISBN</small></button><button data-o="done">I finished it<small>Moves it to your shelf</small></button><button data-o="hold">Put it on hold<small>Takes it out of Reading now. Pick it back up anytime.</small></button><button data-o="drop">Stop, I'm dropping it<small>Keeps a record of how far you got</small></button><button data-o="rm" class="lred">Remove it<small>Deletes it completely, like you never added it</small></button></div>`,
-  (e,close)=>{const s=e.target.closest('.lsheet');
-    if(e.target.id==='sv'){const v=parseInt(s.querySelector('#ev').value,10),r=parseInt(s.querySelector('#er').value,10),nu=s.querySelector('#eu').value,ny=s.querySelector('#ey').value;if(v>0)x.v=v;else if(!s.querySelector('#ev').value.trim())x.v=0;if(r>=0)x.r=x.v?Math.min(x.v,r):r;x.y=ny;if(nu===defU(ny))delete x.u;else x.u=nu;close();return refresh()}
+  (e,close)=>{if(e.target.id==='sv'){close();return}
     const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;close();
     if(o==='cover')return coverPick([[null,x.y,x.t,x.s?{s:x.s}:{}]],c=>{x.c=c});
-    if(o==='done')return libFinish(i);
-    if(o==='rm'){if(!confirm(`Remove ${x.t} completely?`))return;st.bc.splice(i,1);return refresh()}
-    x.st=o;banner(o==='hold'?`${x.t} is on hold. It's under "On hold and dropped."`:`Dropped ${x.t}. It's under "On hold and dropped."`);refresh()})}
+    if(o==='done')return libFinish(st.bc.indexOf(x));
+    const snap=libSnap();
+    if(o==='rm'){st.bc.splice(st.bc.indexOf(x),1);refresh();return undoBar(`Removed ${x.t}.`,snap)}
+    x.st=o;refresh();undoBar(o==='hold'?`${x.t} is on hold, under "On hold and dropped."`:`Dropped ${x.t}. It's under "On hold and dropped."`,snap)});
+  const q=id=>sh.el.querySelector(id),open=()=>x.y==='YouTube'||x.y==='Podcast';
+  const paint=()=>{const u=uOf(x),none=u==='none';q('#eu').value=u;q('#ey').value=x.y;q('#erl').hidden=q('#evl').hidden=none;
+    q('#erl').firstChild.textContent=(W[u][0].toUpperCase()+W[u].slice(1))+' done';q('#evl').firstChild.textContent='Out of'+(open()?' (optional)':'');q('#er').value=x.r;q('#ev').value=x.v||''};
+  const saved=()=>{refresh();q('#esv').textContent='Saved.'};
+  q('#eu').onchange=()=>{const nu=q('#eu').value;if(nu===uOf(x))return;if(nu===defU(x.y))delete x.u;else x.u=nu;x.r=0;x.v=0;paint();saved();if(nu!=='none')q('#ev').focus()};
+  q('#ey').onchange=()=>{const old=uOf(x);x.y=q('#ey').value;if(!x.u&&uOf(x)!==old){x.r=0;x.v=0}paint();saved()};
+  q('#ev').onchange=()=>{const t=q('#ev').value.trim(),v=parseInt(t,10);if(v>0)x.v=v;else if(!t)x.v=0;else return paint();if(x.v&&x.r>x.v)x.r=x.v;paint();saved()};
+  q('#er').onchange=()=>{const r=parseInt(q('#er').value,10);if(!(r>=0))return paint();x.r=x.v?Math.min(x.v,r):r;paint();saved()};
+  paint()}
 // ---------- shelf ----------
 function libItems(){const out=[];st.finished.forEach((f,i)=>{const m=meta(f),k=KIND(f[1]);if(libFilt!=='all'&&k!==libFilt)return;out.push({i,d:f[0],y:f[1],t:f[2],k,c:m.c,lv:m.lv,p:m.p,s:k==='manga'?serOf(f[2],m):null,n:1})});
   if(!libGroup)return out;const g=new Map();out.forEach(x=>{const key=x.s?x.d.slice(0,4)+'|'+x.s:'i'+x.i;const e=g.get(key);if(!e){g.set(key,{...x,t:x.s||x.t,ids:[x.i],lvs:x.lv?[x.lv]:[]});return}
@@ -812,7 +829,7 @@ function tileSheet(ids){const fs=ids.map(i=>st.finished[i]).filter(Boolean);if(!
   (e,close)=>{const s=e.target.closest('.lsheet');
     if(e.target.id==='tsv'){const d=s.querySelector('#td').value;if(/^\d{4}-\d{2}-\d{2}$/.test(d))f[0]=d;f[1]=s.querySelector('#ty').value;st.finished.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);close();return refresh()}
     const b=e.target.closest('[data-o]');if(!b)return;
-    if(b.dataset.o==='rm'){if(!confirm(one?`Remove ${f[2]} from your shelf?`:`Remove all ${fs.length} volumes from your shelf?`))return;close();ids.sort((a,b)=>b-a).forEach(i=>st.finished.splice(i,1));return refresh()}
+    if(b.dataset.o==='rm'){const snap=libSnap();close();ids.sort((a,b)=>b-a).forEach(i=>st.finished.splice(i,1));refresh();return undoBar(one?`Removed ${f[2]} from your shelf.`:`Removed ${fs.length} volumes from your shelf.`,snap)}
     if(b.dataset.o==='cover'){close();coverPick(fs)}})}
 async function coverPick(fs,onSet){const f=fs[0],k=KIND(f[1]),q=String(f[2]).replace(/[\s　]*[「【［\[][^」】］\]]*[」】］\]]\s*$/,'');const sh=lsheet(`<h3>Pick a cover<button class="x" data-close aria-label="Close">×</button></h3><input id="cq" value="${esc(q)}" aria-label="Search for a cover">
    <div class="lform2" style="grid-template-columns:1fr auto;margin-top:10px"><input id="cl" placeholder="Or paste an Amazon link, ISBN, or image address" aria-label="Amazon link, ISBN, or image address"><button id="clgo">Use it</button></div><p class="small" style="margin:8px 0 0"><a id="cgi" href="#" target="_blank" rel="noopener" style="color:var(--pur)">Search Google Images</a>${k==='game'?' · <a id="cbl" href="#" target="_blank" rel="noopener" style="color:var(--pur)">Search Backloggd</a>':''}</p><p id="clmsg" class="mute small" style="margin:4px 0 0">On Google Images, right-click the picture you want (or press and hold on a phone), choose Copy image address, and paste it above.</p>
