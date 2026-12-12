@@ -105,3 +105,20 @@ html[data-theme=paper] .lscrim,html[data-theme=paper] .welcome{background:rgba(4
 .medal.next i span{color:var(--ink)!important}
 .medal i{box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),0 0 0 3px var(--card),0 0 0 4px var(--mc)!important}
 .medal.next i{box-shadow:0 0 0 3px var(--card),0 0 0 4px var(--line2)!important}
+/* ---- Paper night: the same notebook in ink, warm black paper and a vermilion seal ---- */
+html[data-theme=pnight]{--bg:#161412;--card:#1e1c19;--card2:#27241f;--well:#12100e;--ink:#ece6da;--mute:#a39b8e;--line:#332e28;--line2:#6e665a;
+  --acc:#e7684f;--on:#1a0f0b;--acc2:#e7684f;--on2:#1a0f0b;--soft2:#3a2621;--acc2txt:#f08a74;--jp:#e7684f;--shadow:#0c0b0a;--track:#2c2823;--link:#f08a74;
+  --dotL:#e7684f;--dotS:#a39b8e;--s1:#e7684f;--s2:#e7684f;--s3:#e7684f;--pur:#f08a74;--ver:#e7684f;--grn:#e7684f;--red:#f87171}
+html[data-theme=pnight] body{background:var(--bg) linear-gradient(transparent 31px,rgba(236,230,218,.035) 32px) 0 0/100% 32px!important;color:var(--ink)}
+html[data-theme=pnight] .card{box-shadow:4px 4px 0 var(--shadow)}
+html[data-theme=pnight] .top{background:#100e0c!important;border-bottom:1px solid var(--line2)}
+html[data-theme=pnight] .brand h1{color:var(--ink)}
+html[data-theme=pnight] .brand small,html[data-theme=pnight] .brand .bk{color:var(--mute)!important}
+html[data-theme=pnight] .streak,html[data-theme=pnight] .sync,html[data-theme=pnight] .gear{background:transparent!important;border:1px solid var(--line2)!important;color:var(--ink)!important}
+html[data-theme=pnight] .streak small{color:var(--mute)!important}
+html[data-theme=pnight] .nav button{color:var(--mute)!important}
+html[data-theme=pnight] .nav button[aria-selected=true]{background:transparent!important;color:var(--ink)!important;box-shadow:inset 0 -3px 0 var(--acc)}
+html[data-theme=pnight] .top .nav{border-top:0}
+html[data-theme=pnight] #p-charts .fig,html[data-theme=pnight] #heat,html[data-theme=pnight] .lch{background:#0f0e0c}
+@media(max-width:759px){html[data-theme=pnight] .nav{background:#100e0c!important;border-top:1px solid var(--line2)!important}}
+html[data-theme=pnight] .lscrim,html[data-theme=pnight] .welcome{background:rgba(0,0,0,.6)!important}
