@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Tsumiage">
 <meta name="description" content="Track your Japanese listening, reading and SRS time.">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#000;--card:#161616;--card2:#1f1f1f;--ink:#f7f5f0;--mute:#a3a3a3;--line:#2a2a2a;--line2:#404040;
   --ind:#1b2149;--ind2:#2a3170;--pur:#9db2ff;--pur2:#c3cfff;--ver:#7c9cff;--grn:#4ade80;--grnx:#7c9cff;--srs:#fbbf24;--amb:#fbbf24;--red:#f87171}
@@ -246,5 +246,15 @@ input.bad{border-color:var(--red)}
 .heat{overflow-x:auto;padding-bottom:4px}.heat svg{display:block}
 .heatkey{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--mute);margin-top:8px;justify-content:flex-end}.heatkey i{width:12px;height:12px;border-radius:3px;display:inline-block}
 .recs .fig1 em{display:block;font-style:normal;font-size:12px;color:var(--mute);margin-top:2px}
+/* Look: Shippori Mincho (a book-style Japanese serif) for headings and big numbers, so the app reads like a study notebook rather than a generic dashboard. Body text stays Noto Sans JP. */
+:root{--bg:#0b0b0d;--card:#141417;--card2:#1c1c20;--line:#26262c;--serif:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif}
+.card{border-radius:10px}
+.card h2,.sset h3,.lcard h3,.wcard h2,.lsheet h3,.brand h1,.numeral,.ringtxt b,.fig1 b,.lnums b,.clock,.streak b{font-family:var(--serif);font-weight:800;letter-spacing:.01em}
+.card h2 .jp{font-family:var(--serif);font-weight:600}
+.brand h1{font-size:24px;line-height:1.1}
+.brand small{letter-spacing:.24em}
+.brand .bk{font-family:var(--serif);font-weight:600;font-size:13px;color:#c7cdf5;margin-left:8px;letter-spacing:.08em}
+.field.ttl{display:block}.field.ttl select{margin-top:8px}
+#gSub{font-family:var(--serif);font-weight:800}.clock{line-height:1.15;margin-bottom:8px}
 </style>
 </head>
