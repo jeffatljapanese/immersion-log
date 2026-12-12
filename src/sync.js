@@ -29,12 +29,14 @@ async function api(url,opt={}){if(!tokenOk())throw{auth:true};
 let freshSheet=false;
 async function ensureSheet(){let id=ls.get(K.sid);freshSheet=false;
   if(id){try{await api(`${SHEETS}/${id}?fields=spreadsheetId`);return id}catch(e){if(e.auth)throw e;id=null;ls.del(K.sid);ls.del(K.base)}}
-  const q=encodeURIComponent("name='Immersion Log' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false");
+  // Only ever look for the sheet this app created and tagged. Never match other files by name.
+  const q=encodeURIComponent("appProperties has { key='immersionLogApp' and value='1' } and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false");
   const l=await api(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=modifiedTime%20desc&fields=files(id)&pageSize=1`);
   if(l&&l.files&&l.files.length)id=l.files[0].id;
   else{const s=await api(SHEETS,{method:'POST',body:JSON.stringify({properties:{title:'Immersion Log'},sheets:[
       {properties:{title:'Days',gridProperties:{frozenRowCount:1}}},{properties:{title:'Library',gridProperties:{frozenRowCount:1}}},{properties:{title:'Profile'}}]})});
-    id=s.spreadsheetId;freshSheet=true}
+    id=s.spreadsheetId;freshSheet=true;
+    await api(`https://www.googleapis.com/drive/v3/files/${id}`,{method:'PATCH',body:JSON.stringify({appProperties:{immersionLogApp:'1'}})})}
   ls.set(K.sid,id);return id}
 
 const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH'];
