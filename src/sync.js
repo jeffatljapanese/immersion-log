@@ -1,0 +1,132 @@
+// ---------- Google sign-in and sync ----------
+const CLIENT_ID='913414363085-ae9r9j5vkg98ajqen56l8uiifr7gufe8.apps.googleusercontent.com';
+const SCOPE='https://www.googleapis.com/auth/drive.file';
+const K={tok:STORE+'-tok',sid:STORE+'-sid',acct:STORE+'-acct',base:STORE+'-base',local:STORE+'-local'};
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const SHEETS='https://sheets.googleapis.com/v4/spreadsheets';
+let tok=null,tc=null,tcWait=null,syncing=false,again=false,syncTimer=null,syncState='local',lastErr='';
+try{const x=JSON.parse(ls.get(K.tok));if(x&&x.exp>Date.now()+60e3)tok=x}catch(e){}
+const everSigned=()=>ls.get(K.acct)==='1';
+const tokenOk=()=>tok&&tok.exp>Date.now()+30e3;
+
+function loadGis(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();
+  const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>rej(new Error('gis'));document.head.append(s)})}
+function initTc(){if(tc||!(window.google&&google.accounts&&google.accounts.oauth2))return;
+  tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,
+    callback:r=>{const w=tcWait;tcWait=null;if(r&&r.access_token){tok={t:r.access_token,exp:Date.now()+((+r.expires_in||3600)-60)*1000};ls.set(K.tok,JSON.stringify(tok));ls.set(K.acct,'1');w&&w.res()}else w&&w.rej(r)},
+    error_callback:e=>{const w=tcWait;tcWait=null;w&&w.rej(e)}})}
+loadGis().then(initTc).catch(()=>{});
+// Must be called from a tap so the Google popup is allowed.
+function requestToken(first){if(!tc){initTc()}if(!tc){setSync('bad','Google sign-in did not load. Check your connection and try again.');return Promise.reject(new Error('gis'))}
+  return new Promise((res,rej)=>{tcWait={res,rej};tc.requestAccessToken({prompt:first?'select_account':''})})}
+
+async function api(url,opt={}){if(!tokenOk())throw{auth:true};
+  const r=await fetch(url,Object.assign({},opt,{headers:{Authorization:'Bearer '+tok.t,'Content-Type':'application/json'}}));
+  if(r.status===401){tok=null;ls.del(K.tok);throw{auth:true}}
+  if(!r.ok){const t=await r.text();throw new Error(r.status+' '+t.slice(0,160))}
+  return r.status===204?null:r.json()}
+
+let freshSheet=false;
+async function ensureSheet(){let id=ls.get(K.sid);freshSheet=false;
+  if(id){try{await api(`${SHEETS}/${id}?fields=spreadsheetId`);return id}catch(e){if(e.auth)throw e;id=null;ls.del(K.sid);ls.del(K.base)}}
+  const q=encodeURIComponent("name='Immersion Log' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false");
+  const l=await api(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=modifiedTime%20desc&fields=files(id)&pageSize=1`);
+  if(l&&l.files&&l.files.length)id=l.files[0].id;
+  else{const s=await api(SHEETS,{method:'POST',body:JSON.stringify({properties:{title:'Immersion Log'},sheets:[
+      {properties:{title:'Days',gridProperties:{frozenRowCount:1}}},{properties:{title:'Library',gridProperties:{frozenRowCount:1}}},{properties:{title:'Profile'}}]})});
+    id=s.spreadsheetId;freshSheet=true}
+  ls.set(K.sid,id);return id}
+
+const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH'];
+function proj(s){const days={};s.days.forEach(r=>{if(r[1]||r[2]||r[3])days[r[0]]=[+r[1]||0,+r[2]||0,+r[3]||0]});
+  const prof={};PROF.forEach(k=>prof[k]=JSON.stringify(s[k]===undefined?null:s[k]));
+  return{days,lib:JSON.stringify({bc:s.bc||[],fin:s.finished||[]}),prof}}
+const baseProj=()=>{try{const b=JSON.parse(ls.get(K.base));if(b)return b}catch(e){}return Object.assign(proj(blank()),{days:{},lib:JSON.stringify({bc:[],fin:[]})})};
+function localChanged(){const L=proj(st),B=baseProj();if(JSON.stringify(L.days)!==JSON.stringify(B.days))return true;if(L.lib!==B.lib)return true;return PROF.some(k=>L.prof[k]!==B.prof[k])}
+
+async function pull(id){const r=await api(`${SHEETS}/${id}/values:batchGet?ranges=Days!A2:D&ranges=Library!A2:E&ranges=Profile!A1:B&valueRenderOption=UNFORMATTED_VALUE`);
+  const [d,l,p]=r.valueRanges.map(v=>v.values||[]);
+  const days={};d.forEach(x=>{const k=String(x[0]||'');if(/^\d{4}-\d{2}-\d{2}$/.test(k))days[k]=[+x[1]||0,+x[2]||0,+x[3]||0]});
+  const bc=[],fin=[];l.forEach(x=>{if(!x[0])return;const t=String(x[0]),y=String(x[1]||'Manga');if(x[4])fin.push([String(x[4]),y,t]);else bc.push({t,y,v:+x[2]||1,r:+x[3]||0})});
+  const prof={};p.forEach(x=>{if(PROF.includes(x[0]))prof[x[0]]=String(x[1]??'null')});
+  return{days,bc,fin,prof,empty:!d.length&&!l.length&&!p.length}}
+
+function merge(R){const L=proj(st),B=baseProj();
+  const days=Object.assign({},R.days);
+  const ks=new Set([...Object.keys(L.days),...Object.keys(B.days)]);
+  ks.forEach(k=>{const l=L.days[k]||[0,0,0],b=B.days[k]||[0,0,0],r=R.days[k]||[0,0,0];
+    if(JSON.stringify(l)===JSON.stringify(b))return;
+    const v=[0,1,2].map(i=>l[i]!==b[i]?l[i]:r[i]);if(v[0]||v[1]||v[2])days[k]=v;else delete days[k]});
+  st.days=Object.keys(days).sort().map(k=>[k,...days[k],0,0]);
+  if(L.lib===B.lib&&!R.empty){st.bc=R.bc;st.finished=R.fin}
+  PROF.forEach(k=>{if(L.prof[k]===B.prof[k]&&R.prof[k]!==undefined){try{st[k]=JSON.parse(R.prof[k])}catch(e){}}})}
+
+async function push(id){const days=st.days.filter(r=>r[1]||r[2]||r[3]).map(r=>[r[0],r[1],r[2],r[3]]);
+  const lib=[...st.bc.map(b=>[b.t,b.y,b.v,b.r,'']),...st.finished.map(f=>[f[2],f[1],'','',f[0]])];
+  const prof=PROF.map(k=>[k,JSON.stringify(st[k]===undefined?null:st[k])]);
+  await api(`${SHEETS}/${id}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'RAW',data:[
+    {range:'Days!A1',values:[['Date','SRS and Grammar (min)','Listening (min)','Reading (min)'],...days]},
+    {range:'Library!A1',values:[['Title','Type','Total','Progress','Finished on'],...lib]},
+    {range:'Profile!A1',values:prof}]})});
+  await api(`${SHEETS}/${id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:[`Days!A${days.length+2}:D`,`Library!A${lib.length+2}:E`,`Profile!A${prof.length+1}:B`]})})}
+
+let inSync=false;
+async function sync(){if(!everSigned()){setSync('local');return}
+  if(!tokenOk()){setSync('warn','Tap to reconnect');return}
+  if(!navigator.onLine){setSync('warn','Offline');return}
+  if(syncing){again=true;return}syncing=true;setSync('busy','Saving…');
+  try{const id=await ensureSheet();const R=freshSheet?null:await pull(id);
+    if(R){inSync=true;merge(R);quiet=true;refresh();quiet=false;inSync=false}
+    const L=proj(st);
+    const same=R&&JSON.stringify(L.days)===JSON.stringify(R.days)&&L.lib===JSON.stringify({bc:R.bc,fin:R.fin})&&PROF.every(k=>R.prof[k]===L.prof[k]);
+    if(!same)await push(id);
+    ls.set(K.base,JSON.stringify(L));setSync('ok','Saved');acct()}
+  catch(e){inSync=false;if(e&&e.auth)setSync('warn','Tap to reconnect');else if(!navigator.onLine)setSync('warn','Offline');else{lastErr=String(e&&e.message||e);setSync('bad','Sync problem')}}
+  syncing=false;if(again){again=false;sync()}}
+
+function afterSave(){if(inSync||!everSigned())return;if(!localChanged())return;
+  if(!tokenOk()){setSync('warn','Tap to reconnect');return}
+  clearTimeout(syncTimer);syncTimer=setTimeout(sync,1200);setSync('busy','Saving…')}
+
+function setSync(state,txt){syncState=state;const b=$('sync');if(!b)return;
+  b.className='sync '+state;b.querySelector('span').textContent=state==='local'?'Not signed in':txt||'';
+  b.title=state==='bad'&&lastErr?lastErr:'';b.setAttribute('aria-label','Sync: '+(state==='local'?'not signed in':txt||state));acct()}
+
+async function connect(first){try{await requestToken(first);$('welcome').hidden=true;await sync()}
+  catch(e){if(e&&(e.type==='popup_closed'||e.error==='access_denied'))banner('Sign-in was canceled. Your log is still saved on this device.',true);
+    else if(e&&e.type==='popup_failed_to_open')banner('Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.',true);
+    else if(!(e&&e.message==='gis'))banner('Could not sign in. Try again in a moment.',true)}}
+$('sync').onclick=()=>{if(syncState==='local'){show('progress');$('acct').scrollIntoView({behavior:'smooth'});return}
+  if(!tokenOk())connect(false);else sync()};
+$('wSign').onclick=()=>connect(true);
+$('wLocal').onclick=()=>{ls.set(K.local,'1');$('welcome').hidden=true};
+$('aSign').onclick=()=>connect(!everSigned());
+$('aSync').onclick=()=>{if(!tokenOk())connect(false);else sync()};
+$('aOut').onclick=()=>{if(!confirm('Sign out? Your log stays in your Google Sheet. This device\'s copy will be cleared.'))return;
+  try{if(tok&&window.google)google.accounts.oauth2.revoke(tok.t,()=>{})}catch(e){}
+  Object.values(K).forEach(ls.del);ls.del(STORE);location.reload()};
+function acct(){const s=ls.get(K.sid),signed=everSigned();
+  $('aSign').hidden=signed&&tokenOk();$('aSign').textContent=signed?'Reconnect to Google':'Sign in with Google';
+  $('aOut').hidden=!signed;$('aSync').hidden=!signed;
+  $('aSheet').hidden=!s;if(s)$('aSheet').href='https://docs.google.com/spreadsheets/d/'+s+'/edit';
+  $('acctTxt').textContent=!signed?'Not signed in. Your log is saved on this device only.':syncState==='ok'?'Signed in. Your log is saved to your Google Drive and syncs across your devices.':syncState==='bad'?'Signed in, but the last sync failed. Tap Sync now to try again.':'Signed in. '+($('sync').textContent||'')}
+// ---------- install ----------
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('aInstall').hidden=false});
+$('aInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('aInstall').hidden=true};
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+$('iosTip').hidden=!(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone);
+// ---------- updates ----------
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{
+  const ask=w=>{$('toastTxt').textContent='A new version is ready.';$('toast').hidden=false;$('toastBtn').onclick=()=>{w.postMessage('skip')}};
+  if(reg.waiting&&navigator.serviceWorker.controller)ask(reg.waiting);
+  reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)ask(w)})});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{});
+  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;location.reload()})}
+// ---------- start ----------
+addEventListener('online',()=>sync());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&everSigned())sync()});
+if(!everSigned()&&ls.get(K.local)!=='1'&&!st.days.length)$('welcome').hidden=false;
+setSync(everSigned()?(tokenOk()?'busy':'warn'):'local',everSigned()?(tokenOk()?'Saving…':'Tap to reconnect'):'');
+if(everSigned())sync();
+window.__syncReady=true;

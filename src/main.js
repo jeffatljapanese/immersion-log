@@ -1,0 +1,215 @@
+{
+const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const hm=m=>{m=Math.round(m||0);return Math.floor(m/60)+':'+pad(m%60)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const STORE='immersion-log-v1';
+let st, map=new Map(), chart='hours', log={finished:[]};
+
+const STAGES=[
+ {n:'Stage 0',name:'Fundamentals',lvl:'Kana',w:0,k:0,imm:null,tip:["Learn hiragana and katakana together, by recognition", "Practice reading kana words, then drop romaji", "Set up a Japanese keyboard on your computer and phone"]},
+ {n:'Stage I',name:'Beginner',lvl:'Pre-A1 to A2 · JLPT N5-N4',w:0,k:0,imm:null,tip:["Work through Genki, one chapter at a time", "Jiten Genki deck: reviews first, then 5-10 new cards a day", "Read or listen 20-30 minutes a day outside Genki"]},
+ {n:'Stage II',name:'Intermediate',lvl:'A2-B1 · JLPT N3',w:1900,k:800,imm:.5,tip:["Quartet, plus a manga for your book club", "Easy podcasts like Shun to Nihongo", "Mine 5-10 words a day: top 10,000 words you've seen 3+ times"]},
+ {n:'Stage III',name:'Advanced',lvl:'B2 · JLPT N2',w:5000,k:1000,imm:.7,tip:["Light novels like Kuma Kuma Kuma Bear", "Slice-of-life anime with Japanese subs, like Flying Witch or Shirokuma Cafe", "Keep a journal and get corrections on LangCorrect"]},
+ {n:'Stage IV',name:'Fluent',lvl:'C1 · JLPT N1',w:10000,k:1700,imm:.9,tip:["Anime without subs, VTubers, podcasts and news radio", "Visual novels and story games", "Regular conversation and longer writing"]},
+ {n:'Stage V',name:'Native',lvl:'C2',w:20000,k:0,imm:null,tip:["Novels like Murakami, nonfiction and news", "Documentaries and variety shows", "Debates and academic writing"]},
+ {n:'Stage VI',name:'Academic',lvl:'C2+',w:25000,k:0,imm:null,tip:["Classics like Mishima and Soseki", "Academic journals, historical and legal texts", "Publish articles and give presentations in Japanese"]}];
+
+function load(){try{const s=JSON.parse(localStorage.getItem(STORE));if(s&&s.days)return Object.assign(blank(),s)}catch(e){}return blank()}
+const blank=()=>({days:[],goal:30,wgoal:2.5,words:0,kanji:0,kana:false,finished:[],bc:[],wH:[],kH:[],pace:false});
+function save(){try{localStorage.setItem(STORE,JSON.stringify(st))}catch(e){}if(window.__syncReady)afterSave()}
+function refresh(){st.days.sort((a,b)=>a[0]<b[0]?-1:1);map=new Map(st.days.map(r=>[r[0],r.slice(1)]));log.finished=st.finished;years();fill();stats();goal();stage();bookclub();badges();recap();share();save();draw();drawAll()}
+
+function toMin(s){s=String(s??'').trim().toLowerCase();if(!s)return 0;let m;
+  if(m=s.match(/^(\d+):(\d{1,2})$/))return +m[1]*60+ +m[2];
+  if(m=s.match(/^(\d+(?:\.\d+)?)\s*h(?:\s*(\d+)\s*m?)?$/))return Math.round(+m[1]*60+(m[2]?+m[2]:0));
+  if(m=s.match(/^(\d+)\s*m(in)?$/))return +m[1];
+  if(/^\d+(\.\d+)?$/.test(s))return Math.round(+s);return NaN}
+function series(){const t=today();const keys=[...map.keys()].sort();const start=keys.length?parse(keys[0]):t;const out=[];
+  for(let d=new Date(start);d<=t;d.setDate(d.getDate()+1)){const v=map.get(key(d))||[0,0,0,0,0];out.push({d:new Date(d),srs:v[0],lis:v[1],read:v[2]})}return out}
+function fill(){const v=map.get($('date').value)||[];['f0','f1','f2'].forEach((id,i)=>{$(id).value=v[i]?hm(v[i]):''});0}
+const tot=x=>x.lis+x.read+x.srs, imm=x=>x.lis+x.read;
+function stats(){const s=series();
+  const sk=streaks(s);st._streak=sk.cur;st._best=sk.best;
+  $('streak').textContent=sk.cur;$('best').textContent=sk.best?'longest: '+sk.best+(sk.best===1?' day':' days'):'';
+  const avg=n=>{const a=s.slice(-n);return a.reduce((p,x)=>p+tot(x),0)/Math.max(1,a.length)};
+  $('k-7').textContent=hm(avg(7));$('k-30').textContent=hm(avg(30));$('k-365').textContent=hm(avg(365));
+  $('k-all').textContent=Math.round(s.reduce((p,x)=>p+tot(x),0)/60);
+  $('finN').textContent=st.finished.length?st.finished.length+' total':'';
+  const items=st.finished.map((f,i)=>[f,i]).reverse().slice(0,6);
+  $('list').innerHTML=items.map(([f,i])=>`<li><span>${esc(f[2])} <em>${esc(f[1])}</em></span><em>${esc(f[0])}</em><button class="x" data-i="${i}" aria-label="Remove ${esc(f[2])}" title="Remove">×</button></li>`).join('');if(!st.finished.length)$('list').innerHTML='<li class="empty">Finish something in progress, or add it here.</li>'}
+
+const monday=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return key(x)};
+function streaks(s){let best=0,run=0;s.forEach(x=>{run=imm(x)>0?run+1:0;best=Math.max(best,run)});
+  let cur=0;for(let i=s.length-1;i>=0;i--){if(imm(s[i])>0)cur++;else if(i===s.length-1)continue;else break}return{cur,best:Math.max(best,cur)}}
+function week(){const s=series(),m0=monday(today());const wk=s.filter(x=>key(x.d)>=m0);return{list:wk,mins:wk.reduce((p,x)=>p+tot(x),0),days:wk.filter(x=>tot(x)>0).length,lis:wk.reduce((p,x)=>p+x.lis,0),read:wk.reduce((p,x)=>p+x.read,0),srs:wk.reduce((p,x)=>p+x.srs,0),start:m0}}
+// ---------- badges ----------
+const BADGES=[
+ ['h','Hours','#7c9cff',[1,5,10,25,50,100,150,200,250,300,400,500,750,1000,1500,2000,2500,3000,4000,5000],n=>n+(n===1?' hour':' hours'),n=>n>=1000?n/1000+'k':n+'h'],
+ ['d','Days logged','#4ade80',[7,14,30,60,100,150,200,250,300,365,500,730,1000],n=>n===365?'1 year of days':n===730?'2 years of days':n+' days',n=>n+'d'],
+ ['s','Streak','#fbbf24',[3,7,14,30,60,90,180,365],n=>n+'-day streak',n=>String(n)],
+ ['w','Words','#c084fc',[100,250,500,1000,1500,2000,2500,3000,4000,5000,6000,7000,8000,9000,10000,12500,15000,17500,20000,25000,30000],n=>n.toLocaleString()+' words',n=>n>=1000?n/1000+'k':String(n)],
+ ['k','Kanji','#c95a55',[50,100,250,500,750,1000,1250,1500,1750,2000,2136],n=>n===2136?'All 2,136 jōyō':n.toLocaleString()+' kanji',n=>n===2136?'全':n>=1000?n/1000+'k':String(n)],
+ ['f','Titles finished','#fde68a',[1,5,10,25,50,100],n=>n+(n===1?' title':' titles'),n=>String(n)]];
+function badgeVals(){const s=series();return{h:s.reduce((p,x)=>p+tot(x),0)/60,d:st.days.filter(r=>r[1]+r[2]+r[3]>0).length,s:st._best||0,w:st.words||0,k:st.kanji||0,f:st.finished.length}}
+let quiet=true,freshB=new Set();
+function badges(){const v=badgeVals();st.bd=st.bd||{};if(quiet)freshB=new Set();const earned=[];
+  BADGES.forEach(([c,,,lv])=>lv.forEach(n=>{if(v[c]>=n)earned.push(c+n)}));
+  const nw=earned.filter(id=>!st.bd[id]);nw.forEach(id=>st.bd[id]=quiet?'0000-00-00':key(today()));
+  if(nw.length&&!quiet){freshB=new Set(nw);const names=nw.map(id=>{const g=BADGES.find(b=>b[0]===id[0]);return g[4](+id.slice(1))});
+    banner('New badge'+(names.length>1?'s':'')+': '+names.join(', '));setTimeout(()=>{const r=$('badges').getBoundingClientRect();confetti(r.width&&r.top<innerHeight?r:center(),120,1.5)},250)}
+  $('badges').innerHTML=(BADGES.map(([c,name,col,lv,fmt,short])=>{const got=lv.filter(n=>v[c]>=n),nx=lv.find(n=>v[c]<n),shown=got.slice(-3);
+    return `<div class="bgrp" style="--mc:${col}"><h4>${name}<em>${got.length} of ${lv.length}</em></h4><div class="bgs">${shown.map(n=>`<div class="medal${freshB.has(c+n)?' new':''}"><i>${short(n)}</i><b>${fmt(n)}</b></div>`).join('')}${nx?`<div class="medal next" style="--p:${Math.min(100,v[c]/nx*100).toFixed(0)}%"><i><span>${Math.floor(Math.min(99,v[c]/nx*100))}%</span></i><b>Next: ${fmt(nx)}</b></div>`:''}</div></div>`}).join(''))+'<p class="mute small" style="margin:14px 0 0">Titles finished counts anime, dramas, movies, manga, novels and games you finish, from your Library.</p>'}
+// ---------- pace ----------
+function rateOf(h){if(!h||h.length<2)return null;h=[...h].sort((a,b)=>a[0]<b[0]?-1:1);const L=h[h.length-1],end=parse(L[0]);const from=new Date(end);from.setDate(from.getDate()-90);
+  let a=h[0];for(const p of h){if(parse(p[0])<=from)a=p}const days=(end-parse(a[0]))/864e5;if(days<14)return null;const r=(L[1]-a[1])/days;return r>0?r:null}
+function snap(arr,v){const k=key(today());arr=arr||[];const i=arr.findIndex(p=>p[0]===k);if(i>=0)arr[i][1]=v;else arr.push([k,v]);return arr}
+function pace(i){const el=$('pace');$('paceOn').checked=!!st.pace;el.hidden=!st.pace;if(!st.pace)return;const nx=STAGES[i+1];
+  if(i<1||!nx){el.textContent=i<1?'Pace shows up once you reach Stage I.':'You are at the top stage.';return}
+  const tw=i===1&&(st.words<1100||st.kanji<500)?1100:nx.w,tk=i===1&&(st.words<1100||st.kanji<500)?500:nx.k,label=tw===1100?'the Genki I milestone':nx.n;
+  const wr=rateOf(st.wH),kr=rateOf(st.kH),needW=Math.max(0,tw-st.words),needK=Math.max(0,tk-st.kanji);
+  if(!wr&&needW){el.textContent='Not enough history yet. Import from Jiten, or update your words and kanji every couple of weeks, and your pace shows up after two weeks.';return}
+  let d=needW?needW/wr:0;let note='';if(needK){if(kr)d=Math.max(d,needK/kr);else note=' Update your kanji count now and then to include kanji in this estimate.'}
+  const mo=Math.max(1,Math.round(d/30.4)),when=new Date(today().getTime()+d*864e5).toLocaleDateString('en-US',{month:'short',year:'numeric'});
+  el.textContent=(d<1?`You're there.`:`About ${mo} month${mo===1?'':'s'} to ${label} (around ${when}),`)+(d<1?'':` at your recent pace of ${Math.round(wr*30.4)} words`+(kr?` and ${Math.round(kr*30.4)} kanji`:'')+' a month.')+note}
+$('paceOn').onchange=()=>{st.pace=$('paceOn').checked;refresh()};
+// ---------- recap ----------
+function recap(){const s=series(),t=today(),mk=(y,mo)=>{const a=s.filter(x=>x.d.getFullYear()===y&&x.d.getMonth()===mo);const f=st.finished.filter(r=>{const d=parse(r[0]);return d.getFullYear()===y&&d.getMonth()===mo}).length;return{mins:a.reduce((p,x)=>p+tot(x),0),days:a.filter(x=>tot(x)>0).length,imm:a.reduce((p,x)=>p+imm(x),0),f}};
+  const p1=new Date(t.getFullYear(),t.getMonth()-1,1),p2=new Date(t.getFullYear(),t.getMonth()-2,1),A=mk(p1.getFullYear(),p1.getMonth()),B=mk(p2.getFullYear(),p2.getMonth()),C=mk(t.getFullYear(),t.getMonth());
+  const nm=d=>d.toLocaleDateString('en-US',{month:'long'});
+  if(!A.mins&&!C.mins){$('recap').innerHTML='<p class="mute">Your first recap shows up after a month of logging.</p>';return}
+  const ch=B.mins?Math.round((A.mins-B.mins)/B.mins*100):null;
+  $('recap').innerHTML=`<div class="recap"><span class="mute" style="font-size:13px">${nm(p1)}</span><span class="big">${hm(A.mins)}</span>
+   <p>${A.days} days logged · ${A.mins?Math.round(A.imm/A.mins*100):0}% immersion · ${A.f} finished</p>
+   ${ch!==null?`<p>${nm(p2)}: ${hm(B.mins)} over ${B.days} days. <span class="${ch>=0?'up':'down'}">${ch>=0?'+':''}${ch}%</span></p>`:''}
+   <p class="mute" style="margin-top:12px">${nm(t)} so far: ${hm(C.mins)} over ${C.days} days</p></div>`}
+// ---------- share ----------
+function shareText(){const w=week(),s0=parse(w.start),e0=new Date(s0);e0.setDate(e0.getDate()+6);const f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  const fin=st.finished.filter(r=>r[0]>=w.start).map(r=>r[2]+' ('+r[1]+')'),nb=Object.entries(st.bd||{}).filter(([,d])=>d>=w.start).map(([id])=>BADGES.find(b=>b[0]===id[0])[4](+id.slice(1)));
+  const i=curStage();return [`My week in Japanese (${f(s0)} to ${f(e0)})`,`⏱ ${hm(w.mins)} total · ${w.days} of 7 days`,`🎧 Listening ${hm(w.lis)} · 📖 Reading ${hm(w.read)} · 🧠 SRS and Grammar ${hm(w.srs)}`,
+    fin.length?'✅ Finished: '+fin.join(', '):'',nb.length?'🏅 New badges: '+nb.join(', '):'',
+    i>=1?`📈 ${STAGES[i].n} · ${(st.words||0).toLocaleString()} words · ${(st.kanji||0).toLocaleString()} kanji`:'',st._streak?`🔥 ${st._streak}-day streak`:''].filter(Boolean).join('\n')}
+function share(){$('sharePrev').textContent=shareText()}
+$('shareBtn').onclick=async()=>{const t=shareText();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+  if(!ok){const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
+  $('shareMsg').textContent=ok?'Copied. Paste it in Discord.':'Could not copy. Open Preview and copy it from there.';if(ok)pop($('shareBtn'))};
+// ---------- timer ----------
+let tick=null,tcat='1';const tEl=()=>st.timer||{acc:0,start:0,cat:tcat};
+const segs=[...document.querySelectorAll('.seg button')];function setCat(c){tcat=String(c);segs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===tcat))}
+function tElapsed(){const t=tEl();return t.acc+(t.start?Date.now()-t.start:0)}
+function tShow(){const ms=tElapsed(),s=Math.floor(ms/1000),h=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;$('tClock').textContent=(h?h+':'+pad(mm):mm)+':'+pad(ss);
+  const t=tEl();$('timer').classList.toggle('run',!!t.start);$('tGo').textContent=t.start?'Pause':ms?'Resume':'Start';$('tStop').disabled=!ms;setCat(t.cat);$('tHint').textContent=t.start?'Running. It keeps counting if your screen locks.':ms?'Paused.':'Start it when your episode, chapter or reviews begin.'}
+function tLoop(){clearInterval(tick);if(tEl().start)tick=setInterval(tShow,1000);tShow()}
+$('tGo').onclick=()=>{const t=tEl();if(t.start){t.acc+=Date.now()-t.start;t.start=0}else t.start=Date.now();t.cat=tcat;st.timer=t;save();tLoop()};
+segs.forEach(b=>b.onclick=()=>{setCat(b.dataset.cat);if(st.timer){st.timer.cat=tcat;save()}});
+$('tStop').onclick=()=>{const mins=Math.round(tElapsed()/60000),cat=+tEl().cat;st.timer=null;tLoop();
+  if(mins<1){save();$('status').textContent='Less than a minute, so nothing was added.';return}
+  setDate(today());const id=['f0','f1','f2'][cat],cur=toMin($(id).value);$(id).value=hm((isNaN(cur)?0:cur)+mins);$('form').requestSubmit?$('form').requestSubmit():$('form').dispatchEvent(new Event('submit',{cancelable:true}))};
+function goal(){const g=st.goal||30,s=series(),last=s[s.length-1]||{lis:0,read:0,srs:0},mn=tot(last);
+  $('gMin').value=g;$('gNow').textContent=hm(mn);$('gOf').textContent='of '+hm(g)+' today';
+  $('ring').style.strokeDashoffset=(477.5*(1-Math.min(1,mn/g))).toFixed(1);
+  const wk=s.slice(-7),met=wk.filter(x=>tot(x)>=g).length;
+  $('gSub').textContent=mn>=g?'Daily goal met':mn?`${hm(g-mn)} to go today`:'Nothing logged yet today';
+  const W=week(),wg=(st.wgoal||2.5)*60;$('wGoal').value=st.wgoal||2.5;
+  $('wkBar').innerHTML=`<div class="lab"><span>This week · ${W.days} of 7 days</span><span>${hm(W.mins)} of ${hm(wg)}</span></div><div class="trk"><div class="fill" data-w="${Math.min(100,W.mins/wg*100)}" style="background:#4ade80"></div></div>`;
+  $('week').innerHTML=wk.map((x,i)=>`<span class="${tot(x)>=g?'on':''}${i===wk.length-1?' today':''}" title="${x.d.toLocaleDateString()}">${'SMTWTFS'[x.d.getDay()]}</span>`).join('')}
+function curStage(){if(!st.kana)return 0;let i=1;for(let j=2;j<STAGES.length;j++){const s=STAGES[j];if(st.words>=s.w&&st.kanji>=s.k)i=j;else break}return i}
+function stage(){const i=curStage(),s=STAGES[i],nx=STAGES[i+1];
+  $('stNum').textContent=s.n.replace('Stage ','');$('stName').textContent=s.name;$('stLvl').textContent=s.lvl;
+  $('ladder').innerHTML=STAGES.map((_,j)=>`<span class="${j<i?'on':j===i?'cur':''}"></span>`).join('');
+  const bar=(l,n,g)=>`<div class="bar"><div class="lab"><span>${l}</span><span>${n.toLocaleString()} of ${g.toLocaleString()}</span></div><div class="trk"><div class="fill" data-w="${Math.min(100,n/g*100)}"></div></div></div>`;
+  let b='';
+  if(i===0)b='<p class="next">Next: Stage I, once you can read kana.</p>';
+  else if(i===1){const g1=st.words<1100||st.kanji<500;b=`<p class="next">Next: ${g1?'Genki I milestone (about 10 months)':'Stage II, after Genki II (about 19 months)'}</p>`+bar('Words',st.words,g1?1100:1900)+bar('Kanji',st.kanji,g1?500:800)}
+  else if(nx){b=`<p class="next">Next: ${nx.n} · ${nx.name}</p>`+bar('Words',st.words,nx.w)+(nx.k?bar('Kanji',st.kanji,nx.k):'')}
+  else b='<p class="next">Top stage.</p>';
+  $('stBars').innerHTML=b;$('stTip').innerHTML=s.tip.map(t=>`<li>${esc(t)}</li>`).join('');
+  const a=series().slice(-30),T=a.reduce((p,x)=>p+tot(x),0),I=a.reduce((p,x)=>p+imm(x),0),pct=T?Math.round(I/T*100):0;
+  const tg=s.imm||(i<2?null:STAGES[Math.min(4,i)].imm);
+  $('share').innerHTML=`<div class="lab"><span>Immersion share, last 30 days</span><span>${pct}%</span></div><div class="trk"><div class="fill" data-w="${pct}" style="background:#7c9cff"></div>${tg?`<div class="tgt" style="left:${tg*100}%" title="Target"></div>`:''}</div>`+
+    `<p class="mute">${tg?`${s.n} target: about ${tg*100}% of study time on reading and listening. ${pct>=tg*100?'You\'re there.':`You're ${tg*100-pct} points under.`}`:i<2?'Share of your time spent reading and listening. Stage II aims for about half.':'Share of your time spent reading and listening.'}</p>`;
+  pace(i);
+  $('nWords').value=st.words||'';$('nKanji').value=st.kanji||'';$('nKana').checked=!!st.kana;
+  requestAnimationFrame(()=>document.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%'))}
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function pop(el,cls='pop'){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),800)}
+function floatAt(r,text,color){const f=document.createElement('div');f.className='floater';f.textContent=text;if(color)f.style.color=color;
+  f.style.left=(r.left+r.width/2)+'px';f.style.top=(r.top-8)+'px';document.body.append(f);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!calm)f.style.transform='translate(-50%,-48px)';f.style.opacity='0'}));setTimeout(()=>f.remove(),1100)}
+function confetti(r,n=70,spread=1){if(calm)return;if(!r||!r.width)r=center();let c=document.getElementById('fx');if(!c){c=document.createElement('canvas');c.id='fx';document.body.append(c)}
+  const dpr=devicePixelRatio||1;c.width=innerWidth*dpr;c.height=innerHeight*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);
+  const cols=['#7c9cff','#7c9cff','#fbbf24','#fde68a','#fb923c','#f472b6'],x0=r.left+r.width/2,y0=r.top+r.height/2;
+  const ps=Array.from({length:n},()=>{const a=-Math.PI/2+(Math.random()-.5)*Math.PI*spread,v=4+Math.random()*7;return{x:x0,y:y0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:4+Math.random()*5,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.random()*cols.length|0]}});
+  const t0=performance.now();(function step(t){const k=(t-t0)/1400;g.clearRect(0,0,innerWidth,innerHeight);if(k>=1){c.remove();return}
+    g.globalAlpha=1-k*k;ps.forEach(p=>{p.vy+=.22;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()});requestAnimationFrame(step)})(t0)}
+const center=()=>({left:innerWidth/2-1,top:innerHeight*.45,width:2,height:2});
+function finished(x){st.finished.push([key(today()),x.y,x.t]);banner(`Finished ${x.t}. Moved to finished works.`);setTimeout(()=>{confetti(center(),140,1.6);pop($('list'))},30)}
+const unit=y=>y==='Anime'||y==='Drama'?'eps':y==='Novel'?'pages':'vols';
+const UNITS={Manga:'Volumes',Novel:'Pages',Anime:'Episodes',Drama:'Episodes'};
+function bookclub(){
+  $('bc').innerHTML=st.bc.length?st.bc.map((b,i)=>`<li><span class="t">${esc(b.t)}<em>${esc(b.y)}</em></span><span class="vol">${b.y==='Novel'?`<label class="mute" style="font-size:13px" for="pg${i}">Page</label><input id="pg${i}" data-r="${i}" value="${b.r}" inputmode="numeric"> / ${b.v}`:`<button data-m="${i}" aria-label="One less">−</button><b>${b.r} / ${b.v}</b><button data-p="${i}" aria-label="One more">+</button>`} <span class="mute" style="font-size:13px">${unit(b.y)}</span></span><button class="x" data-x="${i}" aria-label="Remove ${esc(b.t)}" title="Remove">×</button><span class="trk"><i style="width:${Math.min(100,b.r/b.v*100)}%"></i></span></li>`).join(''):'<li class="empty">Nothing yet. Add your book club series or a show you\'re watching.</li>'}
+$('bc').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.p!=null){const i=+b.dataset.p,x=st.bc[i],rc=b.getBoundingClientRect();x.r=Math.min(x.v,x.r+1);if(x.r>=x.v){st.bc.splice(i,1);finished(x)}else{floatAt(rc,'+1','#7c9cff');setTimeout(()=>{const nb=document.querySelector(`[data-p="${i}"]`);pop(nb&&nb.previousElementSibling);confetti(rc,14,.8)},0)}}
+  else if(b.dataset.m!=null){const x=st.bc[+b.dataset.m];x.r=Math.max(0,x.r-1)}
+  else if(b.dataset.x!=null){if(!confirm('Remove this from in progress?'))return;st.bc.splice(+b.dataset.x,1)}
+  refresh()};
+$('bc').onchange=e=>{const t=e.target.closest('input[data-r]');if(!t)return;const i=+t.dataset.r,x=st.bc[i],v=parseInt(t.value,10);if(v>=0){const before=x.r,rc=t.getBoundingClientRect();x.r=Math.min(x.v,v);if(x.r>=x.v){st.bc.splice(i,1);finished(x)}else if(x.r>before)floatAt(rc,'+'+(x.r-before)+' pages','#7c9cff')}refresh()};
+$('bcY').onchange=()=>{$('bcV').placeholder=UNITS[$('bcY').value];$('bcV').setAttribute('aria-label','Number of '+UNITS[$('bcY').value].toLowerCase())};
+$('bcf').onsubmit=e=>{e.preventDefault();const t=$('bcT').value.trim(),v=parseInt($('bcV').value,10);if(!t)return;if(!(v>0)){$('bcV').classList.add('bad');$('bcV').focus();banner('Enter how many '+UNITS[$('bcY').value].toLowerCase()+' it has.',true);return}
+  $('bcV').classList.remove('bad');st.bc.push({t,y:$('bcY').value,v,r:0});$('bcT').value='';$('bcV').value='';banner('');refresh()};
+$('wGoal').onchange=()=>{const v=parseFloat($('wGoal').value);if(v>0&&v<=100){st.wgoal=Math.round(v*4)/4;refresh()}else $('wGoal').value=st.wgoal};
+$('gMin').onchange=()=>{const v=parseInt($('gMin').value,10);if(v>0&&v<=600){st.goal=v;refresh()}else $('gMin').value=st.goal};
+$('nWords').onchange=()=>{st.words=Math.max(0,parseInt($('nWords').value.replace(/,/g,''),10)||0);st.wH=snap(st.wH,st.words);refresh()};
+$('nKanji').onchange=()=>{st.kanji=Math.max(0,parseInt($('nKanji').value.replace(/,/g,''),10)||0);st.kH=snap(st.kH,st.kanji);refresh()};
+$('nKana').onchange=()=>{st.kana=$('nKana').checked;refresh()};
+function banner(t,bad){const b=$('banner');b.textContent=t||'';b.classList.toggle('on',!!t);b.classList.toggle('bad',!!bad)}
+/*CHARTS*/
+let imp=null,impWords=0,impHist=null;
+function impSummary(){if(!imp)return;const est=$('impEst').checked;const timed=imp.filter(x=>x.ms>0),un=imp.filter(x=>!x.ms&&x.r>0);
+  const tr=timed.reduce((p,x)=>p+x.r,0),tms=timed.reduce((p,x)=>p+x.ms,0),spr=tr?tms/1000/tr:6;
+  const rows=imp.map(x=>[x.d,x.ms>0?x.ms/60000:(est?x.r*spr/60:0)]).filter(r=>r[1]>=0.5);
+  const hrs=rows.reduce((p,r)=>p+r[1],0)/60;
+  $('impPrev').textContent=`Found ${imp.length} days of reviews from ${imp[0].d} to ${imp[imp.length-1].d}. ${timed.length} days have Jiten's own timing (${(tms/3.6e6).toFixed(1)} hours, about ${spr.toFixed(1)} seconds per review).`+(un.length?` ${un.length} days have reviews but no timing${est?`, estimated at ${(un.reduce((p,x)=>p+x.r,0)*spr/3600).toFixed(1)} hours`:', and will be skipped'}.`:'')+` Total to import: ${hrs.toFixed(1)} hours over ${rows.length} days.`+(impWords?` Known words: ${impWords.toLocaleString()}.`:'');
+  return rows}
+$('impFile').onchange=async()=>{$('impPrev').classList.remove('err');const f=$('impFile').files[0];imp=null;$('impOpts').hidden=true;if(!f)return;$('impPrev').textContent='Reading file…';
+  try{const j=JSON.parse(await f.text());const ra=Array.isArray(j.reviewActivity)?j.reviewActivity:null;if(!ra)throw 0;
+    imp=ra.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.d)).map(x=>({d:x.d,r:+x.r||0,ms:+x.ms||0})).filter(x=>x.r>0||x.ms>0).sort((a,b)=>a.d<b.d?-1:1);
+    const known=Array.isArray(j.cards)?j.cards.filter(c=>c&&(+c.s===2||+c.s===5)):[];impWords=known.length;impHist=null;
+    if(known.length){const per={};known.forEach(c=>{let l=c.l;if(typeof l==='string'){try{l=JSON.parse(l)}catch(e){l=[]}}const t=(Array.isArray(l)&&l.length&&l[0].dt)||+c.ca||0;if(!t)return;const k=key(new Date(t*1000));per[k]=(per[k]||0)+1});
+      const big=new Set(Object.keys(per).filter(k=>per[k]>300));// a mass import day counts as words already known
+      const ks=Object.keys(per).sort();let base=0;big.forEach(k=>base+=per[k]);const start=ks.filter(k=>!big.has(k))[0]||ks[0];
+      const pts=[];let cum=base;const dd=new Date(parse(start));const end=today();const daily={};ks.forEach(k=>{if(!big.has(k))daily[k]=per[k]});
+      for(let d=new Date(dd),n=0;d<=end;d.setDate(d.getDate()+1),n++){cum+=daily[key(d)]||0;if(n%7===0)pts.push([key(d),cum])}pts.push([key(end),known.length]);impHist=pts}
+    if(!imp.length)throw 0;impSummary();$('impOpts').hidden=false}
+  catch(e){$('impPrev').classList.add('err');$('impPrev').textContent="That doesn't look like a Jiten Complete Backup. On Jiten, choose Export, then Complete Backup, and pick the .json it downloads."}};
+$('impEst').onchange=impSummary;
+$('impGo').onclick=()=>{const rows=impSummary();if(!rows||!rows.length)return;const rep=$('impRep').checked;let changed=0,added=0;
+  rows.forEach(([d,m])=>{m=Math.round(m);if(!m)return;const r=st.days.find(x=>x[0]===d);if(r){if(rep||!r[1]){r[1]=m;changed++}}else{st.days.push([d,m,0,0,0,0]);added++}});
+  if(impWords){st.words=impWords;if(impHist)st.wH=impHist;else st.wH=snap(st.wH,impWords)}refresh();$('impStatus').textContent=`Done: ${added} new days added, ${changed} days updated${impWords?', known words updated':''}.`};
+function setDate(d){const t=today();if(d>t)d=t;$('date').value=key(d);fill()}
+$('prev').onclick=()=>{const d=parse($('date').value);d.setDate(d.getDate()-1);setDate(d)};
+$('next').onclick=()=>{const d=parse($('date').value);d.setDate(d.getDate()+1);setDate(d)};
+$('date').onchange=()=>{if($('date').value)setDate(parse($('date').value))};
+document.querySelectorAll('.chips').forEach(c=>{const inp=$(c.dataset.for);
+  [15,30,60].forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent='+'+(n<60?n+'m':'1h');b.onclick=()=>{const v=toMin(inp.value);inp.value=hm((isNaN(v)?0:v)+n)};c.append(b)});
+  const x=document.createElement('button');x.type='button';x.textContent='Clear';x.onclick=()=>{inp.value=''};c.append(x)});
+$('form').onsubmit=e=>{e.preventDefault();const s=$('status'),v=[];s.classList.remove('err');['f0','f1','f2'].forEach(i=>$(i).classList.remove('bad'));
+  for(const id of ['f0','f1','f2']){const m=toMin($(id).value);if(isNaN(m)){s.textContent='Could not read "'+$(id).value+'". Try 45, 1:30 or 1.5h.';s.classList.add('err');$(id).classList.add('bad');$(id).focus();return}v.push(m)}
+  v.push(0,0);
+  const d=$('date').value,r=st.days.find(x=>x[0]===d),sum=a=>a?a[1]+a[2]+a[3]:0,was=sum(r),g=st.goal||30;if(r)r.splice(1,5,...v);else st.days.push([d,...v]);const now=v[0]+v[1]+v[2];
+  refresh();s.textContent='Saved '+parse(d).toLocaleDateString('en-US',{month:'short',day:'numeric'})+' ✓';
+  const gb=$('go');pop(gb,'flash');if(now>was)floatAt(gb.getBoundingClientRect(),'+'+hm(now-was));pop($('streak').parentNode);
+  if(d===key(today())){pop($('ring').closest('.ringwrap'));if(was<g&&now>=g){const rr=$('ring').getBoundingClientRect();setTimeout(()=>confetti(rr,90,1.4),150);banner('Daily goal met. 🎉')}else if(now>was)confetti(gb.getBoundingClientRect(),18,.7)}};
+$('addf').onsubmit=e=>{e.preventDefault();const t=$('a-title').value.trim();if(!t)return;const rc=$('a-go').getBoundingClientRect();st.finished.push([key(today()),$('a-type').value,t]);$('a-title').value='';refresh();confetti(rc,60,1.2);pop($('finN'))};
+$('list').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;if(!confirm('Remove this from Finished?'))return;st.finished.splice(+b.dataset.i,1);refresh()};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{chart=b.dataset.c;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('yr').hidden=chart!=='year';draw()});
+$('yr').onchange=()=>draw();
+const tabs=[...document.querySelectorAll('.nav button')];function show(t){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{draw();drawAll()});scrollTo(0,0)}
+tabs.forEach(b=>b.onclick=()=>show(b.dataset.tab));
+st=load();setDate(today());try{const t=localStorage.getItem(STORE+'-tab');if(t)show(t)}catch(e){}
+new ResizeObserver(draw).observe($('svg'));new ResizeObserver(drawAll).observe($('svg2'));
+quiet=true;refresh();quiet=false;tLoop();
+/*SYNC*/
+}

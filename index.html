@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b2149">
+<link rel="icon" href="icons/icon-192.png">
+<title>Immersion Log</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Immersion Log">
+<meta name="description" content="Track your Japanese listening, reading and SRS time.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--card:#161616;--card2:#1f1f1f;--ink:#f7f5f0;--mute:#a3a3a3;--line:#2a2a2a;--line2:#404040;
+  --ind:#1b2149;--ind2:#2a3170;--pur:#9db2ff;--pur2:#c3cfff;--ver:#7c9cff;--grn:#4ade80;--grnx:#7c9cff;--srs:#fbbf24;--amb:#fbbf24;--red:#f87171}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic UI",Meiryo,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+@media(min-width:760px){body{padding-bottom:0}}
+h1,h2,h3{margin:0;line-height:1.15}
+h2{font-size:17px;font-weight:700;margin-bottom:14px;display:flex;align-items:baseline;gap:10px}
+h2 .jp{font-size:13px;font-weight:500;color:var(--pur)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:8px;border:1px solid var(--line2);background:transparent;min-height:44px;padding:0 16px;font-weight:500}
+button:active{transform:translateY(1px)}
+input,select{font-size:16px;min-height:44px;border:1px solid var(--line2);border-radius:8px;background:#0a0a0a;padding:0 12px;width:100%}
+input:focus{border-color:var(--pur)}
+:focus-visible{outline:2px solid var(--pur);outline-offset:2px}
+.mute{color:var(--mute)}.small{font-size:13px}
+/* header */
+.top{background:var(--ind);position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top)}
+.topin{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:12px max(4vw,16px)}
+.brand small{display:block;font-size:11px;font-weight:700;letter-spacing:.18em;color:#c7cdf5;line-height:1.2}.top h1{font-size:20px;font-weight:900;letter-spacing:.01em}
+.streak{margin-left:auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:999px;padding:5px 14px 5px 10px;white-space:nowrap}
+.streak b{font-size:19px;font-variant-numeric:tabular-nums}.streak span{font-size:13px;color:#f5f5f5;line-height:1.15}
+.streak small{display:block;font-size:11px;color:#c7cdf5}
+/* nav: bottom on phones, inside header on desktop */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);background:#0b0c16;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav button{border:0;border-radius:0;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#b8b8b8;padding:6px 0}
+.nav button b{font-size:16px;font-weight:700;line-height:1.25}.nav button span{font-size:13px;font-weight:500}
+.nav button[aria-selected=true]{color:#fff}.nav button[aria-selected=true] b{color:var(--pur)}
+@media(min-width:760px){.nav{position:static;max-width:1080px;margin:0 auto;display:flex;gap:4px;background:none;border:0;padding:0 max(4vw,16px)}
+  .nav button{min-height:46px;flex-direction:row;gap:8px;padding:0 16px;border-radius:10px 10px 0 0;color:#c7cdf5}
+  .nav button b{font-size:15px}.nav button span{font-size:14px}
+  .nav button[aria-selected=true]{background:var(--bg)}}
+.wrap{max-width:1080px;margin:0 auto;padding:20px max(4vw,16px) 40px}
+.panel[hidden]{display:none}
+@media(min-width:900px){.todayg{grid-template-areas:"hero hero" "timer man" "share man";align-items:start}.a-hero{grid-area:hero}.a-timer{grid-area:timer}.a-man{grid-area:man}.a-share{grid-area:share}}
+.cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols .wide{grid-column:1/-1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.6vw,24px)}
+.stack>*+*{margin-top:16px}
+.banner{display:none;margin-bottom:16px;padding:12px 16px;border-radius:10px;border:1px solid var(--grn);background:#0f2418;color:#dcfce7}.banner.on{display:block}
+/* today hero */
+.hero{display:grid;gap:20px;align-items:center;grid-template-columns:minmax(0,1fr);background:linear-gradient(180deg,#151a3a 0%,var(--card) 70%);border-color:#2d3570}
+@media(min-width:620px){.hero{grid-template-columns:auto minmax(0,1fr)}}
+.ringwrap{position:relative;width:176px;height:176px;margin:0 auto}
+.ringwrap svg{width:100%;height:100%}
+.ringtxt{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ringtxt b{font-size:38px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.ringtxt span{font-size:13px;color:var(--mute);margin-top:4px}
+.hero h3{font-size:19px;font-weight:700}
+.week{display:flex;gap:6px;margin:12px 0 4px}
+.week span{flex:1;max-width:40px;aspect-ratio:1;border-radius:8px;background:var(--card2);font-size:12px;display:grid;place-items:center;color:var(--mute)}
+.week span.on{background:var(--grn);color:#0c2a17;font-weight:700}.week span.today{outline:2px solid var(--pur);outline-offset:1px}
+.bar{margin:12px 0}.bar .lab{display:flex;justify-content:space-between;gap:12px;font-size:14px;font-weight:500}
+.trk{position:relative;height:10px;border-radius:999px;background:var(--card2);margin-top:6px}
+.trk .fill{height:100%;background:var(--pur);border-radius:999px;width:0;transition:width .6s}
+.trk .tgt{position:absolute;top:-4px;width:2px;height:18px;background:#fff;border-radius:1px}
+.goals{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.goals label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.goals input{width:72px;min-height:38px;text-align:right;font-weight:700;color:var(--ink)}
+/* timer */
+.seg{display:grid;grid-template-columns:1fr 1fr 1.35fr;background:#0a0a0a;border:1px solid var(--line2);border-radius:10px;padding:4px;gap:4px}
+.seg button{border:0;min-height:40px;border-radius:7px;font-size:14px;white-space:nowrap;color:var(--mute);padding:0 6px}
+.seg button[aria-pressed=true]{background:var(--card2);color:#fff;box-shadow:inset 0 -2px 0 var(--c,var(--pur))}
+.clock{font-size:clamp(52px,12vw,72px);font-weight:900;font-variant-numeric:tabular-nums;text-align:center;letter-spacing:-.02em;margin:14px 0 4px;line-height:1}
+.timer.run .clock{color:var(--grn)}
+.tbtns{display:flex;gap:10px}.tbtns button{flex:1;min-height:52px;font-size:17px}
+#tGo{background:var(--grn);border-color:var(--grn);color:#0c2a17}.timer.run #tGo{background:transparent;color:var(--ink);border-color:var(--line2)}
+#tStop{background:#b94047;border-color:#b94047;color:#fff}#tStop:disabled{background:transparent;border-color:var(--line2);color:var(--mute);cursor:default}
+/* manual log */
+.datebar{display:flex;gap:8px;margin-bottom:6px}.datebar button{flex:none;width:44px;padding:0;font-size:20px}.datebar input{text-align:center;font-weight:700}
+.field{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.field label{font-weight:500;display:flex;gap:10px;align-items:flex-start}.field label i{width:10px;height:10px;border-radius:50%;flex:none;margin-top:7px}
+.field small{display:block;color:var(--mute);font-size:13px;font-weight:400}.field input{text-align:right;font-weight:700}
+.chips{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:40px;padding:0 14px;font-size:14px;border-radius:999px;border-color:#2e3a75;color:#dde3ff}
+.save{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.go{background:var(--grn);color:#0c2a17;border-color:var(--grn);font-size:17px;min-height:50px;flex:1 1 200px}#status{font-size:14px}
+.share2{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.share2 button{background:transparent;border-color:var(--pur);color:var(--pur)}
+pre#sharePrev{white-space:pre-wrap;font:13px/1.6 inherit;background:#0a0a0a;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0 0}
+details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
+/* progress */
+.stagehead{display:flex;gap:18px;align-items:center}
+.numeral{font-size:72px;font-weight:900;line-height:.9;color:transparent;-webkit-text-stroke:2px var(--pur);font-family:Georgia,"Times New Roman",serif;min-width:84px;text-align:center}
+.stagehead h3{font-size:22px;font-weight:700}.stagehead .lvl{color:#9db2ff;font-size:14px;margin-top:2px}
+.ladder{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:16px 0 4px}.ladder span{height:8px;border-radius:999px;background:var(--card2)}.ladder span.on{background:#4d5fb3}.ladder span.cur{background:var(--pur)}
+.ladlab{display:grid;grid-template-columns:repeat(7,1fr);font-size:11px;color:var(--mute);text-align:center}
+.next{font-size:14px;margin:14px 0 4px;color:var(--mute)}
+.focus{background:var(--card2);border-radius:10px;padding:12px 14px;margin:14px 0;font-size:14px}.focus ul{margin:6px 0 0;padding-left:18px}.focus li+li{margin-top:2px}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.nums label{font-size:13px;color:var(--mute)}.nums input{text-align:right;font-weight:700}
+.chkrow{display:flex;gap:10px;align-items:center;font-size:14px;margin-top:12px}.chkrow input{width:20px;min-height:20px;flex:none;accent-color:var(--pur)}
+.pace{font-size:14px;background:#161616;border:1px solid #2a2a2a;border-radius:10px;padding:10px 14px;margin:10px 0 0}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:620px){.figs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.fig1{background:var(--card2);border-radius:10px;padding:12px 14px}.fig1 b{display:block;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}.fig1 span{font-size:13px;color:var(--mute)}
+/* badges */
+.bgrp+.bgrp{margin-top:16px}.bgrp h4{margin:0 0 8px;font-size:14px;font-weight:500;display:flex;gap:8px;align-items:baseline}.bgrp h4 em{font-style:normal;color:var(--mute);font-size:12px;font-weight:400}
+.bgs{display:flex;gap:8px;flex-wrap:wrap}
+.medal{display:flex;flex-direction:column;align-items:center;width:72px;text-align:center;font-size:11px;color:var(--mute);gap:4px}
+.medal i{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:15px;color:#1a1a1a;background:var(--mc);box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),0 0 0 3px #000,0 0 0 4px var(--mc)}
+.medal b{color:var(--ink);font-weight:500;font-size:12px;line-height:1.2}
+.medal.next i{background:var(--card2);color:var(--mute);box-shadow:0 0 0 3px #000,0 0 0 4px var(--line2);position:relative;overflow:hidden}
+.medal.next i::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--p);background:color-mix(in srgb,var(--mc) 35%,transparent)}
+.medal.next i span{position:relative;z-index:1;font-size:12px;font-weight:700;color:#ddd}
+.medal.new i{animation:glow 1.2s ease-out 2}
+@keyframes glow{50%{box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),0 0 0 3px #000,0 0 0 4px var(--mc),0 0 22px 6px var(--mc)}}
+.recap .big{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums;display:block;line-height:1.1}.recap p{margin:6px 0;font-size:14px}.up{color:var(--grn)}.down{color:var(--red)}
+.imp ol{margin:0 0 12px;padding-left:20px;font-size:14px;color:var(--mute)}.imp label.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:10px 0}.imp label.chk input{width:20px;min-height:20px;margin-top:2px;flex:none;accent-color:var(--pur)}
+.imp .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.imp .row button{background:var(--ver);border-color:var(--ver);color:#0b1033}
+#impPrev{font-size:14px;margin:10px 0 0}
+/* library */
+.list{list-style:none;padding:0;margin:0;font-size:14px}.list li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.list li:first-child{border-top:0}.list li>span:first-child{flex:1}.list li em{font-style:normal;color:var(--mute);font-size:12px}
+.list .x{min-height:40px;width:40px;padding:0;border:0;color:var(--mute);font-size:18px;border-radius:50%}.list .x:hover,.list .x:focus-visible{color:var(--red);background:rgba(248,113,113,.12)}
+.bc li{flex-wrap:wrap;row-gap:8px}.bc .t{flex:1 1 calc(100% - 50px);font-size:15px;font-weight:500}.bc .t em{display:block}.bc .vol{order:3;flex:1 1 100%}.bc .x{order:2}.bc .trk{order:4}
+.bc .vol{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;flex:none;white-space:nowrap}.bc .vol>*{flex:none}.bc .vol button{width:40px;min-height:40px;padding:0;font-size:18px}
+.bc .vol input{width:64px;min-height:40px;padding:0 6px;text-align:center;font-weight:700}
+.bc .trk{flex:1 1 100%;height:6px;margin-top:0}.bc .trk i{display:block;height:100%;border-radius:999px;background:var(--pur)}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;margin-top:14px}.addrow .full{grid-column:1/-1}
+.addrow button{grid-column:1/-1;background:var(--ver);border-color:var(--ver);color:#0b1033}
+.empty{color:var(--mute);font-size:14px;padding:6px 0}
+/* charts */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}.tabs button{white-space:nowrap}
+.tabs button{border-radius:999px;min-height:38px;font-size:14px}.tabs button[aria-pressed=true]{background:var(--ver);color:#0b1033;border-color:var(--ver)}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin-top:10px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.demo{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;margin-top:24px;padding:12px 16px;border-radius:10px;border:1px dashed #2e3a75;font-size:14px;color:var(--mute)}
+.demo .sp{flex:1}.demo button{min-height:36px;font-size:14px}
+/* feedback */
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.15)}100%{transform:scale(1)}}.pop{animation:pop .45s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 0 rgba(74,222,128,.7)}100%{box-shadow:0 0 0 14px rgba(74,222,128,0)}}.flash{animation:flash .7s ease-out}
+.floater{position:fixed;z-index:50;pointer-events:none;font-weight:900;font-size:20px;color:var(--grn);text-shadow:0 1px 6px #000;transform:translate(-50%,0);transition:transform 1s ease-out,opacity 1s ease-in}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.pop,.flash,.medal.new i{animation:none}}
+.bc li .vol{flex:1 1 100%;order:3}
+.err{color:var(--red)!important}
+input.bad{border-color:var(--red)}
+.banner.bad{border-color:var(--red);background:#2a1212;color:#fee2e2}
+.sync{display:flex;align-items:center;gap:6px;margin-left:auto;background:rgba(255,255,255,.08);border:0;border-radius:999px;min-height:34px;padding:0 12px;font-size:12px;color:#c7cdf5;white-space:nowrap}
+.sync i{width:8px;height:8px;border-radius:50%;background:#a3a3a3}.sync.ok i{background:var(--grn)}.sync.busy i{background:var(--srs)}.sync.warn i{background:#fbbf24}.sync.bad i{background:var(--red)}
+.sync+.streak{margin-left:0}
+@media(max-width:420px){.sync span{display:none}.sync{padding:0 10px}}
+.acctbtns{display:flex;gap:10px;flex-wrap:wrap}.acctbtns button,.btnlink{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:8px;border:1px solid var(--line2);color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
+#aSign,#aInstall{background:var(--ver);border-color:var(--ver);color:#0b1033}
+.welcome{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.86);display:grid;place-items:center;padding:20px}
+.welcome[hidden]{display:none}
+.wcard{max-width:420px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 24px}
+.wcard small{font-size:11px;font-weight:700;letter-spacing:.18em;color:var(--pur)}.wcard h2{font-size:28px;font-weight:900;margin:4px 0 12px;display:block}
+.wcard p{margin:0 0 12px}.wcard .go{width:100%;margin-top:8px}.wcard .plain{width:100%;margin-top:10px;background:transparent}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:55;display:flex;gap:12px;align-items:center;background:#1f1f1f;border:1px solid var(--line2);border-radius:12px;padding:10px 10px 10px 16px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.toast[hidden]{display:none}.toast button{min-height:38px;background:var(--ver);border-color:var(--ver);color:#0b1033}
+@media(min-width:760px){.toast{bottom:24px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="topin">
+    <div class="brand"><small>ATLJAPANESE</small><h1>Immersion Log</h1></div>
+    <button class="sync" id="sync" type="button" aria-live="polite"><i></i><span>Not signed in</span></button>
+    <div class="streak" aria-label="Current streak"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-9z" fill="#fb923c"/><path d="M12 13c1.2 1.4 2 2.3 2 3.6a2 2 0 0 1-4 0c0-1.2.8-2.2 2-3.6z" fill="#fde68a"/></svg><b id="streak">0</b><span>day streak<small id="best"></small></span></div>
+  </div>
+  <nav class="nav" role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="today" aria-selected="true"><b>今日</b><span>Today</span></button>
+    <button role="tab" data-tab="progress" aria-selected="false"><b>成長</b><span>Progress</span></button>
+    <button role="tab" data-tab="library" aria-selected="false"><b>作品</b><span>Library</span></button>
+    <button role="tab" data-tab="charts" aria-selected="false"><b>グラフ</b><span>Charts</span></button>
+  </nav>
+</header>
+<main class="wrap">
+<div class="banner" id="banner" role="status"></div>
+
+<section class="panel" id="p-today">
+  <div class="cols todayg">
+    <section class="card hero a-hero">
+      <div class="ringwrap">
+        <svg viewBox="0 0 176 176" aria-hidden="true"><circle cx="88" cy="88" r="76" fill="none" stroke="#262626" stroke-width="14"/><circle id="ring" cx="88" cy="88" r="76" fill="none" stroke="#4ade80" stroke-width="14" stroke-linecap="round" stroke-dasharray="477.5" stroke-dashoffset="477.5" transform="rotate(-90 88 88)" style="transition:stroke-dashoffset .7s"/></svg>
+        <div class="ringtxt"><b id="gNow">0:00</b><span id="gOf">of 0:30 today</span></div>
+      </div>
+      <div>
+        <h3 id="gSub">Daily goal</h3>
+        <div class="week" id="week" aria-label="Daily goal met, last 7 days"></div>
+        <div class="bar" id="wkBar"></div>
+        <div class="goals"><label>Daily goal <input id="gMin" inputmode="numeric"> min</label><label>Weekly goal <input id="wGoal" inputmode="decimal"> hours</label></div>
+      </div>
+    </section>
+
+    <section class="card timer a-timer" id="timer">
+      <h2>Timer <span class="jp">タイマー</span></h2>
+      <div class="seg" role="group" aria-label="What are you timing?">
+        <button type="button" data-cat="1" style="--c:var(--pur)">Listening</button>
+        <button type="button" data-cat="2" style="--c:var(--pur)">Reading</button>
+        <button type="button" data-cat="0" style="--c:var(--srs)">SRS &amp; Grammar</button>
+      </div>
+      <div class="clock" id="tClock" aria-live="off">0:00</div>
+      <p class="mute small" id="tHint" style="text-align:center;margin:0 0 14px">Start it when your episode, chapter or reviews begin.</p>
+      <div class="tbtns"><button type="button" id="tGo">Start</button><button type="button" id="tStop" disabled>Stop and save</button></div>
+    </section>
+
+
+    <section class="card a-man">
+      <h2>Add time by hand <span class="jp">記録</span></h2>
+      <div class="datebar"><button id="prev" aria-label="Previous day">‹</button><input type="date" id="date" aria-label="Date"><button id="next" aria-label="Next day">›</button></div>
+      <form id="form" autocomplete="off">
+        <div class="field"><label for="f1"><i style="background:var(--pur)"></i><span>Listening<small>Anime, dramas, movies, podcasts, YouTube</small></span></label><input id="f1" placeholder="0:00"><div class="chips" data-for="f1"></div></div>
+        <div class="field"><label for="f2"><i style="background:var(--pur)"></i><span>Reading<small>Graded readers, manga, novels, games</small></span></label><input id="f2" placeholder="0:00"><div class="chips" data-for="f2"></div></div>
+        <div class="field"><label for="f0"><i style="background:var(--srs)"></i><span>SRS and Grammar<small>Jiten reviews, Genki or Quartet study</small></span></label><input id="f0" placeholder="0:00"><div class="chips" data-for="f0"></div></div>
+        <div class="save"><button class="go" id="go" type="submit">Save day</button><span id="status" class="mute">Type 45, 1:30 or 1.5h</span></div>
+      </form>
+    </section>
+    <section class="card a-share">
+      <h2>Share your week <span class="jp">共有</span></h2>
+      <p class="mute small" style="margin:-6px 0 12px">Copies a short summary you can paste in Discord.</p>
+      <div class="share2"><button type="button" id="shareBtn">Copy my week</button><span id="shareMsg" class="mute small"></span></div>
+      <details><summary>Preview</summary><pre id="sharePrev"></pre></details>
+    </section>
+
+
+  </div>
+</section>
+
+<section class="panel" id="p-progress" hidden>
+  <div class="cols">
+    <section class="card wide">
+      <h2>Averages <span class="jp">平均</span></h2>
+      <div class="figs">
+        <div class="fig1"><b id="k-7">0:00</b><span>7-day average</span></div>
+        <div class="fig1"><b id="k-30">0:00</b><span>30-day average</span></div>
+        <div class="fig1"><b id="k-365">0:00</b><span>Past year average</span></div>
+        <div class="fig1"><b id="k-all">0</b><span>All-time hours</span></div>
+      </div>
+      <p class="mute small" style="margin:10px 0 0">Averages count every day, including days off. Your streak counts days in a row with any listening or reading.</p>
+    </section>
+    <section class="card">
+      <h2>Stage <span class="jp">段階</span></h2>
+      <div class="stagehead"><div class="numeral" id="stNum">II</div><div><h3 id="stName">Intermediate</h3><div class="lvl" id="stLvl"></div></div></div>
+      <div class="ladder" id="ladder"></div><div class="ladlab"><span>0</span><span>I</span><span>II</span><span>III</span><span>IV</span><span>V</span><span>VI</span></div>
+      <div id="stBars"></div>
+      <div class="focus"><b>Focus at this stage</b><ul id="stTip"></ul></div>
+      <div class="bar" id="share"></div>
+      <div class="nums">
+        <div><label for="nWords">Known words</label><input id="nWords" inputmode="numeric"></div>
+        <div><label for="nKanji">Known kanji</label><input id="nKanji" inputmode="numeric"></div>
+      </div>
+      <label class="chkrow"><input type="checkbox" id="nKana"><span>I can read hiragana and katakana</span></label>
+      <label class="chkrow"><input type="checkbox" id="paceOn"><span>Show my pace to the next stage</span></label>
+      <p id="pace" class="pace" hidden></p>
+      <p class="mute small" style="margin:12px 0 0">Known words fill in from your Jiten import. For kanji, open Tools → Kanji Grid on Jiten. A kanji counts as known once you know at least one word that uses it.</p>
+    </section>
+    <div class="stack">
+      <section class="card">
+        <h2>Monthly recap <span class="jp">先月</span></h2>
+        <div id="recap"></div>
+      </section>
+      <section class="card">
+      <h2>Badges <span class="jp">バッジ</span></h2>
+      <div id="badges"></div>
+    </section>
+    </div>
+
+    <section class="card imp wide">
+        <h2>Import from Jiten <span class="jp">インポート</span></h2>
+        <ol><li>On jiten.moe, go to Settings → Vocabulary.</li><li>Choose Export, then Complete Backup. It asks whether to include word readings. Either answer works.</li><li>Choose the .json file it downloads here. Your review time goes into SRS and Grammar, and your known words go into Stage.</li></ol>
+        <input type="file" id="impFile" accept=".json,application/json" aria-label="Jiten backup file">
+        <p id="impPrev" class="mute"></p>
+        <div id="impOpts" hidden>
+          <label class="chk"><input type="checkbox" id="impEst" checked><span>Estimate time for days Jiten didn't time (reviews imported from JPDB or Anki), using your average seconds per review</span></label>
+          <label class="chk"><input type="checkbox" id="impRep"><span>Replace SRS time I already logged on those days. Leave this off if your logged time also includes grammar study.</span></label>
+          <div class="row"><button type="button" id="impGo">Import into my log</button><span id="impStatus" class="mute small"></span></div>
+        </div>
+      </section>
+    <section class="card wide" id="acct">
+      <h2>Account and app <span class="jp">設定</span></h2>
+      <p id="acctTxt" class="small" style="margin:0 0 12px"></p>
+      <div class="acctbtns">
+        <button type="button" id="aSign">Sign in with Google</button>
+        <a id="aSheet" class="btnlink" target="_blank" rel="noopener" hidden>Open my sheet</a>
+        <button type="button" id="aSync" hidden>Sync now</button>
+        <button type="button" id="aInstall" hidden>Install app</button>
+        <button type="button" id="aOut" hidden>Sign out</button>
+      </div>
+      <p id="iosTip" class="mute small" hidden style="margin:12px 0 0">To install on iPhone or iPad: tap the Share button in Safari, then Add to Home Screen.</p>
+      <p class="mute small" style="margin:12px 0 0">Your log is saved to a Google Sheet called Immersion Log in your own Google Drive. The app can only see files it created. <a href="privacy.html" style="color:var(--pur)">Privacy</a></p>
+    </section>
+  </div>
+</section>
+
+<section class="panel" id="p-library" hidden>
+  <div class="cols">
+    <section class="card">
+      <h2>In progress <span class="jp">途中</span></h2>
+      <p class="mute small" style="margin:-6px 0 6px">Your book club series and anything else you're partway through.</p>
+      <ul class="list bc" id="bc"></ul>
+      <form class="addrow" id="bcf" autocomplete="off">
+        <input id="bcT" class="full" placeholder="Title" aria-label="Title" maxlength="120">
+        <select id="bcY" aria-label="Type"><option>Manga</option><option>Novel</option><option>Anime</option><option>Drama</option></select>
+        <input id="bcV" placeholder="Volumes" aria-label="Number of volumes" inputmode="numeric">
+        <button type="submit">Add</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Finished <span class="jp">完了</span> <span class="mute small" id="finN" style="font-weight:400"></span></h2>
+      <ul class="list" id="list"></ul>
+      <form class="addrow" id="addf" autocomplete="off">
+        <input id="a-title" class="full" placeholder="Title you finished" aria-label="Title" maxlength="200">
+        <select id="a-type" aria-label="Type" class="full"><option>Anime</option><option>Drama</option><option>Movie</option><option>Manga</option><option>Novel</option><option>Game</option></select>
+        <button type="submit" id="a-go">Add finished work</button>
+      </form>
+    </section>
+  </div>
+</section>
+
+<section class="panel" id="p-charts" hidden>
+  <div class="stack">
+    <section class="card">
+      <div class="tabs"><button data-c="hours" aria-pressed="true">By month</button><button data-c="recent" aria-pressed="false">Last 90 days</button><button data-c="year" aria-pressed="false">By year</button><select id="yr" aria-label="Year" hidden style="width:auto;margin-left:auto"></select></div>
+      <div class="fig"><svg id="svg" role="img" aria-label="Chart"></svg></div>
+      <div class="key" id="key"></div>
+      <p class="mute small" id="cap" style="margin:8px 0 0"></p>
+    </section>
+    <section class="card">
+      <h2>All time <span class="jp">全部</span></h2>
+      <div class="fig"><svg id="svg2" role="img" aria-label="All-time hours chart"></svg></div>
+      <div class="key"><span><i style="background:#fff"></i>Total hours</span><span><i style="background:#7c9cff"></i>Immersion</span><span><i style="background:#fbbf24"></i>SRS and Grammar</span></div>
+      <p class="mute small" id="cap2" style="margin:8px 0 0"></p>
+    </section>
+  </div>
+</section>
+
+
+</main>
+<div class="welcome" id="welcome" hidden>
+  <div class="wcard">
+    <small>ATLJAPANESE</small>
+    <h2>Immersion Log</h2>
+    <p>Track your listening, reading and SRS time, your stage, and what you're watching and reading.</p>
+    <p class="mute small">Sign in with Google to save your log to a sheet in your own Google Drive. It syncs across your phone and laptop.</p>
+    <button type="button" id="wSign" class="go">Sign in with Google</button>
+    <button type="button" id="wLocal" class="plain">Use without signing in</button>
+    <p class="mute small" style="margin:10px 0 0">Without signing in, your log stays on this device only. You can sign in later.</p>
+  </div>
+</div>
+<div class="toast" id="toast" hidden><span id="toastTxt"></span><button type="button" id="toastBtn">Refresh</button></div>
+
+<script>
+{
+const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const hm=m=>{m=Math.round(m||0);return Math.floor(m/60)+':'+pad(m%60)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const STORE='immersion-log-v1';
+let st, map=new Map(), chart='hours', log={finished:[]};
+
+const STAGES=[
+ {n:'Stage 0',name:'Fundamentals',lvl:'Kana',w:0,k:0,imm:null,tip:["Learn hiragana and katakana together, by recognition", "Practice reading kana words, then drop romaji", "Set up a Japanese keyboard on your computer and phone"]},
+ {n:'Stage I',name:'Beginner',lvl:'Pre-A1 to A2 · JLPT N5-N4',w:0,k:0,imm:null,tip:["Work through Genki, one chapter at a time", "Jiten Genki deck: reviews first, then 5-10 new cards a day", "Read or listen 20-30 minutes a day outside Genki"]},
+ {n:'Stage II',name:'Intermediate',lvl:'A2-B1 · JLPT N3',w:1900,k:800,imm:.5,tip:["Quartet, plus a manga for your book club", "Easy podcasts like Shun to Nihongo", "Mine 5-10 words a day: top 10,000 words you've seen 3+ times"]},
+ {n:'Stage III',name:'Advanced',lvl:'B2 · JLPT N2',w:5000,k:1000,imm:.7,tip:["Light novels like Kuma Kuma Kuma Bear", "Slice-of-life anime with Japanese subs, like Flying Witch or Shirokuma Cafe", "Keep a journal and get corrections on LangCorrect"]},
+ {n:'Stage IV',name:'Fluent',lvl:'C1 · JLPT N1',w:10000,k:1700,imm:.9,tip:["Anime without subs, VTubers, podcasts and news radio", "Visual novels and story games", "Regular conversation and longer writing"]},
+ {n:'Stage V',name:'Native',lvl:'C2',w:20000,k:0,imm:null,tip:["Novels like Murakami, nonfiction and news", "Documentaries and variety shows", "Debates and academic writing"]},
+ {n:'Stage VI',name:'Academic',lvl:'C2+',w:25000,k:0,imm:null,tip:["Classics like Mishima and Soseki", "Academic journals, historical and legal texts", "Publish articles and give presentations in Japanese"]}];
+
+function load(){try{const s=JSON.parse(localStorage.getItem(STORE));if(s&&s.days)return Object.assign(blank(),s)}catch(e){}return blank()}
+const blank=()=>({days:[],goal:30,wgoal:2.5,words:0,kanji:0,kana:false,finished:[],bc:[],wH:[],kH:[],pace:false});
+function save(){try{localStorage.setItem(STORE,JSON.stringify(st))}catch(e){}if(window.__syncReady)afterSave()}
+function refresh(){st.days.sort((a,b)=>a[0]<b[0]?-1:1);map=new Map(st.days.map(r=>[r[0],r.slice(1)]));log.finished=st.finished;years();fill();stats();goal();stage();bookclub();badges();recap();share();save();draw();drawAll()}
+
+function toMin(s){s=String(s??'').trim().toLowerCase();if(!s)return 0;let m;
+  if(m=s.match(/^(\d+):(\d{1,2})$/))return +m[1]*60+ +m[2];
+  if(m=s.match(/^(\d+(?:\.\d+)?)\s*h(?:\s*(\d+)\s*m?)?$/))return Math.round(+m[1]*60+(m[2]?+m[2]:0));
+  if(m=s.match(/^(\d+)\s*m(in)?$/))return +m[1];
+  if(/^\d+(\.\d+)?$/.test(s))return Math.round(+s);return NaN}
+function series(){const t=today();const keys=[...map.keys()].sort();const start=keys.length?parse(keys[0]):t;const out=[];
+  for(let d=new Date(start);d<=t;d.setDate(d.getDate()+1)){const v=map.get(key(d))||[0,0,0,0,0];out.push({d:new Date(d),srs:v[0],lis:v[1],read:v[2]})}return out}
+function fill(){const v=map.get($('date').value)||[];['f0','f1','f2'].forEach((id,i)=>{$(id).value=v[i]?hm(v[i]):''});0}
+const tot=x=>x.lis+x.read+x.srs, imm=x=>x.lis+x.read;
+function stats(){const s=series();
+  const sk=streaks(s);st._streak=sk.cur;st._best=sk.best;
+  $('streak').textContent=sk.cur;$('best').textContent=sk.best?'longest: '+sk.best+(sk.best===1?' day':' days'):'';
+  const avg=n=>{const a=s.slice(-n);return a.reduce((p,x)=>p+tot(x),0)/Math.max(1,a.length)};
+  $('k-7').textContent=hm(avg(7));$('k-30').textContent=hm(avg(30));$('k-365').textContent=hm(avg(365));
+  $('k-all').textContent=Math.round(s.reduce((p,x)=>p+tot(x),0)/60);
+  $('finN').textContent=st.finished.length?st.finished.length+' total':'';
+  const items=st.finished.map((f,i)=>[f,i]).reverse().slice(0,6);
+  $('list').innerHTML=items.map(([f,i])=>`<li><span>${esc(f[2])} <em>${esc(f[1])}</em></span><em>${esc(f[0])}</em><button class="x" data-i="${i}" aria-label="Remove ${esc(f[2])}" title="Remove">×</button></li>`).join('');if(!st.finished.length)$('list').innerHTML='<li class="empty">Finish something in progress, or add it here.</li>'}
+
+const monday=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return key(x)};
+function streaks(s){let best=0,run=0;s.forEach(x=>{run=imm(x)>0?run+1:0;best=Math.max(best,run)});
+  let cur=0;for(let i=s.length-1;i>=0;i--){if(imm(s[i])>0)cur++;else if(i===s.length-1)continue;else break}return{cur,best:Math.max(best,cur)}}
+function week(){const s=series(),m0=monday(today());const wk=s.filter(x=>key(x.d)>=m0);return{list:wk,mins:wk.reduce((p,x)=>p+tot(x),0),days:wk.filter(x=>tot(x)>0).length,lis:wk.reduce((p,x)=>p+x.lis,0),read:wk.reduce((p,x)=>p+x.read,0),srs:wk.reduce((p,x)=>p+x.srs,0),start:m0}}
+// ---------- badges ----------
+const BADGES=[
+ ['h','Hours','#7c9cff',[1,5,10,25,50,100,150,200,250,300,400,500,750,1000,1500,2000,2500,3000,4000,5000],n=>n+(n===1?' hour':' hours'),n=>n>=1000?n/1000+'k':n+'h'],
+ ['d','Days logged','#4ade80',[7,14,30,60,100,150,200,250,300,365,500,730,1000],n=>n===365?'1 year of days':n===730?'2 years of days':n+' days',n=>n+'d'],
+ ['s','Streak','#fbbf24',[3,7,14,30,60,90,180,365],n=>n+'-day streak',n=>String(n)],
+ ['w','Words','#c084fc',[100,250,500,1000,1500,2000,2500,3000,4000,5000,6000,7000,8000,9000,10000,12500,15000,17500,20000,25000,30000],n=>n.toLocaleString()+' words',n=>n>=1000?n/1000+'k':String(n)],
+ ['k','Kanji','#c95a55',[50,100,250,500,750,1000,1250,1500,1750,2000,2136],n=>n===2136?'All 2,136 jōyō':n.toLocaleString()+' kanji',n=>n===2136?'全':n>=1000?n/1000+'k':String(n)],
+ ['f','Titles finished','#fde68a',[1,5,10,25,50,100],n=>n+(n===1?' title':' titles'),n=>String(n)]];
+function badgeVals(){const s=series();return{h:s.reduce((p,x)=>p+tot(x),0)/60,d:st.days.filter(r=>r[1]+r[2]+r[3]>0).length,s:st._best||0,w:st.words||0,k:st.kanji||0,f:st.finished.length}}
+let quiet=true,freshB=new Set();
+function badges(){const v=badgeVals();st.bd=st.bd||{};if(quiet)freshB=new Set();const earned=[];
+  BADGES.forEach(([c,,,lv])=>lv.forEach(n=>{if(v[c]>=n)earned.push(c+n)}));
+  const nw=earned.filter(id=>!st.bd[id]);nw.forEach(id=>st.bd[id]=quiet?'0000-00-00':key(today()));
+  if(nw.length&&!quiet){freshB=new Set(nw);const names=nw.map(id=>{const g=BADGES.find(b=>b[0]===id[0]);return g[4](+id.slice(1))});
+    banner('New badge'+(names.length>1?'s':'')+': '+names.join(', '));setTimeout(()=>{const r=$('badges').getBoundingClientRect();confetti(r.width&&r.top<innerHeight?r:center(),120,1.5)},250)}
+  $('badges').innerHTML=(BADGES.map(([c,name,col,lv,fmt,short])=>{const got=lv.filter(n=>v[c]>=n),nx=lv.find(n=>v[c]<n),shown=got.slice(-3);
+    return `<div class="bgrp" style="--mc:${col}"><h4>${name}<em>${got.length} of ${lv.length}</em></h4><div class="bgs">${shown.map(n=>`<div class="medal${freshB.has(c+n)?' new':''}"><i>${short(n)}</i><b>${fmt(n)}</b></div>`).join('')}${nx?`<div class="medal next" style="--p:${Math.min(100,v[c]/nx*100).toFixed(0)}%"><i><span>${Math.floor(Math.min(99,v[c]/nx*100))}%</span></i><b>Next: ${fmt(nx)}</b></div>`:''}</div></div>`}).join(''))+'<p class="mute small" style="margin:14px 0 0">Titles finished counts anime, dramas, movies, manga, novels and games you finish, from your Library.</p>'}
+// ---------- pace ----------
+function rateOf(h){if(!h||h.length<2)return null;h=[...h].sort((a,b)=>a[0]<b[0]?-1:1);const L=h[h.length-1],end=parse(L[0]);const from=new Date(end);from.setDate(from.getDate()-90);
+  let a=h[0];for(const p of h){if(parse(p[0])<=from)a=p}const days=(end-parse(a[0]))/864e5;if(days<14)return null;const r=(L[1]-a[1])/days;return r>0?r:null}
+function snap(arr,v){const k=key(today());arr=arr||[];const i=arr.findIndex(p=>p[0]===k);if(i>=0)arr[i][1]=v;else arr.push([k,v]);return arr}
+function pace(i){const el=$('pace');$('paceOn').checked=!!st.pace;el.hidden=!st.pace;if(!st.pace)return;const nx=STAGES[i+1];
+  if(i<1||!nx){el.textContent=i<1?'Pace shows up once you reach Stage I.':'You are at the top stage.';return}
+  const tw=i===1&&(st.words<1100||st.kanji<500)?1100:nx.w,tk=i===1&&(st.words<1100||st.kanji<500)?500:nx.k,label=tw===1100?'the Genki I milestone':nx.n;
+  const wr=rateOf(st.wH),kr=rateOf(st.kH),needW=Math.max(0,tw-st.words),needK=Math.max(0,tk-st.kanji);
+  if(!wr&&needW){el.textContent='Not enough history yet. Import from Jiten, or update your words and kanji every couple of weeks, and your pace shows up after two weeks.';return}
+  let d=needW?needW/wr:0;let note='';if(needK){if(kr)d=Math.max(d,needK/kr);else note=' Update your kanji count now and then to include kanji in this estimate.'}
+  const mo=Math.max(1,Math.round(d/30.4)),when=new Date(today().getTime()+d*864e5).toLocaleDateString('en-US',{month:'short',year:'numeric'});
+  el.textContent=(d<1?`You're there.`:`About ${mo} month${mo===1?'':'s'} to ${label} (around ${when}),`)+(d<1?'':` at your recent pace of ${Math.round(wr*30.4)} words`+(kr?` and ${Math.round(kr*30.4)} kanji`:'')+' a month.')+note}
+$('paceOn').onchange=()=>{st.pace=$('paceOn').checked;refresh()};
+// ---------- recap ----------
+function recap(){const s=series(),t=today(),mk=(y,mo)=>{const a=s.filter(x=>x.d.getFullYear()===y&&x.d.getMonth()===mo);const f=st.finished.filter(r=>{const d=parse(r[0]);return d.getFullYear()===y&&d.getMonth()===mo}).length;return{mins:a.reduce((p,x)=>p+tot(x),0),days:a.filter(x=>tot(x)>0).length,imm:a.reduce((p,x)=>p+imm(x),0),f}};
+  const p1=new Date(t.getFullYear(),t.getMonth()-1,1),p2=new Date(t.getFullYear(),t.getMonth()-2,1),A=mk(p1.getFullYear(),p1.getMonth()),B=mk(p2.getFullYear(),p2.getMonth()),C=mk(t.getFullYear(),t.getMonth());
+  const nm=d=>d.toLocaleDateString('en-US',{month:'long'});
+  if(!A.mins&&!C.mins){$('recap').innerHTML='<p class="mute">Your first recap shows up after a month of logging.</p>';return}
+  const ch=B.mins?Math.round((A.mins-B.mins)/B.mins*100):null;
+  $('recap').innerHTML=`<div class="recap"><span class="mute" style="font-size:13px">${nm(p1)}</span><span class="big">${hm(A.mins)}</span>
+   <p>${A.days} days logged · ${A.mins?Math.round(A.imm/A.mins*100):0}% immersion · ${A.f} finished</p>
+   ${ch!==null?`<p>${nm(p2)}: ${hm(B.mins)} over ${B.days} days. <span class="${ch>=0?'up':'down'}">${ch>=0?'+':''}${ch}%</span></p>`:''}
+   <p class="mute" style="margin-top:12px">${nm(t)} so far: ${hm(C.mins)} over ${C.days} days</p></div>`}
+// ---------- share ----------
+function shareText(){const w=week(),s0=parse(w.start),e0=new Date(s0);e0.setDate(e0.getDate()+6);const f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  const fin=st.finished.filter(r=>r[0]>=w.start).map(r=>r[2]+' ('+r[1]+')'),nb=Object.entries(st.bd||{}).filter(([,d])=>d>=w.start).map(([id])=>BADGES.find(b=>b[0]===id[0])[4](+id.slice(1)));
+  const i=curStage();return [`My week in Japanese (${f(s0)} to ${f(e0)})`,`⏱ ${hm(w.mins)} total · ${w.days} of 7 days`,`🎧 Listening ${hm(w.lis)} · 📖 Reading ${hm(w.read)} · 🧠 SRS and Grammar ${hm(w.srs)}`,
+    fin.length?'✅ Finished: '+fin.join(', '):'',nb.length?'🏅 New badges: '+nb.join(', '):'',
+    i>=1?`📈 ${STAGES[i].n} · ${(st.words||0).toLocaleString()} words · ${(st.kanji||0).toLocaleString()} kanji`:'',st._streak?`🔥 ${st._streak}-day streak`:''].filter(Boolean).join('\n')}
+function share(){$('sharePrev').textContent=shareText()}
+$('shareBtn').onclick=async()=>{const t=shareText();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+  if(!ok){const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
+  $('shareMsg').textContent=ok?'Copied. Paste it in Discord.':'Could not copy. Open Preview and copy it from there.';if(ok)pop($('shareBtn'))};
+// ---------- timer ----------
+let tick=null,tcat='1';const tEl=()=>st.timer||{acc:0,start:0,cat:tcat};
+const segs=[...document.querySelectorAll('.seg button')];function setCat(c){tcat=String(c);segs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===tcat))}
+function tElapsed(){const t=tEl();return t.acc+(t.start?Date.now()-t.start:0)}
+function tShow(){const ms=tElapsed(),s=Math.floor(ms/1000),h=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;$('tClock').textContent=(h?h+':'+pad(mm):mm)+':'+pad(ss);
+  const t=tEl();$('timer').classList.toggle('run',!!t.start);$('tGo').textContent=t.start?'Pause':ms?'Resume':'Start';$('tStop').disabled=!ms;setCat(t.cat);$('tHint').textContent=t.start?'Running. It keeps counting if your screen locks.':ms?'Paused.':'Start it when your episode, chapter or reviews begin.'}
+function tLoop(){clearInterval(tick);if(tEl().start)tick=setInterval(tShow,1000);tShow()}
+$('tGo').onclick=()=>{const t=tEl();if(t.start){t.acc+=Date.now()-t.start;t.start=0}else t.start=Date.now();t.cat=tcat;st.timer=t;save();tLoop()};
+segs.forEach(b=>b.onclick=()=>{setCat(b.dataset.cat);if(st.timer){st.timer.cat=tcat;save()}});
+$('tStop').onclick=()=>{const mins=Math.round(tElapsed()/60000),cat=+tEl().cat;st.timer=null;tLoop();
+  if(mins<1){save();$('status').textContent='Less than a minute, so nothing was added.';return}
+  setDate(today());const id=['f0','f1','f2'][cat],cur=toMin($(id).value);$(id).value=hm((isNaN(cur)?0:cur)+mins);$('form').requestSubmit?$('form').requestSubmit():$('form').dispatchEvent(new Event('submit',{cancelable:true}))};
+function goal(){const g=st.goal||30,s=series(),last=s[s.length-1]||{lis:0,read:0,srs:0},mn=tot(last);
+  $('gMin').value=g;$('gNow').textContent=hm(mn);$('gOf').textContent='of '+hm(g)+' today';
+  $('ring').style.strokeDashoffset=(477.5*(1-Math.min(1,mn/g))).toFixed(1);
+  const wk=s.slice(-7),met=wk.filter(x=>tot(x)>=g).length;
+  $('gSub').textContent=mn>=g?'Daily goal met':mn?`${hm(g-mn)} to go today`:'Nothing logged yet today';
+  const W=week(),wg=(st.wgoal||2.5)*60;$('wGoal').value=st.wgoal||2.5;
+  $('wkBar').innerHTML=`<div class="lab"><span>This week · ${W.days} of 7 days</span><span>${hm(W.mins)} of ${hm(wg)}</span></div><div class="trk"><div class="fill" data-w="${Math.min(100,W.mins/wg*100)}" style="background:#4ade80"></div></div>`;
+  $('week').innerHTML=wk.map((x,i)=>`<span class="${tot(x)>=g?'on':''}${i===wk.length-1?' today':''}" title="${x.d.toLocaleDateString()}">${'SMTWTFS'[x.d.getDay()]}</span>`).join('')}
+function curStage(){if(!st.kana)return 0;let i=1;for(let j=2;j<STAGES.length;j++){const s=STAGES[j];if(st.words>=s.w&&st.kanji>=s.k)i=j;else break}return i}
+function stage(){const i=curStage(),s=STAGES[i],nx=STAGES[i+1];
+  $('stNum').textContent=s.n.replace('Stage ','');$('stName').textContent=s.name;$('stLvl').textContent=s.lvl;
+  $('ladder').innerHTML=STAGES.map((_,j)=>`<span class="${j<i?'on':j===i?'cur':''}"></span>`).join('');
+  const bar=(l,n,g)=>`<div class="bar"><div class="lab"><span>${l}</span><span>${n.toLocaleString()} of ${g.toLocaleString()}</span></div><div class="trk"><div class="fill" data-w="${Math.min(100,n/g*100)}"></div></div></div>`;
+  let b='';
+  if(i===0)b='<p class="next">Next: Stage I, once you can read kana.</p>';
+  else if(i===1){const g1=st.words<1100||st.kanji<500;b=`<p class="next">Next: ${g1?'Genki I milestone (about 10 months)':'Stage II, after Genki II (about 19 months)'}</p>`+bar('Words',st.words,g1?1100:1900)+bar('Kanji',st.kanji,g1?500:800)}
+  else if(nx){b=`<p class="next">Next: ${nx.n} · ${nx.name}</p>`+bar('Words',st.words,nx.w)+(nx.k?bar('Kanji',st.kanji,nx.k):'')}
+  else b='<p class="next">Top stage.</p>';
+  $('stBars').innerHTML=b;$('stTip').innerHTML=s.tip.map(t=>`<li>${esc(t)}</li>`).join('');
+  const a=series().slice(-30),T=a.reduce((p,x)=>p+tot(x),0),I=a.reduce((p,x)=>p+imm(x),0),pct=T?Math.round(I/T*100):0;
+  const tg=s.imm||(i<2?null:STAGES[Math.min(4,i)].imm);
+  $('share').innerHTML=`<div class="lab"><span>Immersion share, last 30 days</span><span>${pct}%</span></div><div class="trk"><div class="fill" data-w="${pct}" style="background:#7c9cff"></div>${tg?`<div class="tgt" style="left:${tg*100}%" title="Target"></div>`:''}</div>`+
+    `<p class="mute">${tg?`${s.n} target: about ${tg*100}% of study time on reading and listening. ${pct>=tg*100?'You\'re there.':`You're ${tg*100-pct} points under.`}`:i<2?'Share of your time spent reading and listening. Stage II aims for about half.':'Share of your time spent reading and listening.'}</p>`;
+  pace(i);
+  $('nWords').value=st.words||'';$('nKanji').value=st.kanji||'';$('nKana').checked=!!st.kana;
+  requestAnimationFrame(()=>document.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%'))}
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function pop(el,cls='pop'){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),800)}
+function floatAt(r,text,color){const f=document.createElement('div');f.className='floater';f.textContent=text;if(color)f.style.color=color;
+  f.style.left=(r.left+r.width/2)+'px';f.style.top=(r.top-8)+'px';document.body.append(f);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!calm)f.style.transform='translate(-50%,-48px)';f.style.opacity='0'}));setTimeout(()=>f.remove(),1100)}
+function confetti(r,n=70,spread=1){if(calm)return;if(!r||!r.width)r=center();let c=document.getElementById('fx');if(!c){c=document.createElement('canvas');c.id='fx';document.body.append(c)}
+  const dpr=devicePixelRatio||1;c.width=innerWidth*dpr;c.height=innerHeight*dpr;const g=c.getContext('2d');g.scale(dpr,dpr);
+  const cols=['#7c9cff','#7c9cff','#fbbf24','#fde68a','#fb923c','#f472b6'],x0=r.left+r.width/2,y0=r.top+r.height/2;
+  const ps=Array.from({length:n},()=>{const a=-Math.PI/2+(Math.random()-.5)*Math.PI*spread,v=4+Math.random()*7;return{x:x0,y:y0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:4+Math.random()*5,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[Math.random()*cols.length|0]}});
+  const t0=performance.now();(function step(t){const k=(t-t0)/1400;g.clearRect(0,0,innerWidth,innerHeight);if(k>=1){c.remove();return}
+    g.globalAlpha=1-k*k;ps.forEach(p=>{p.vy+=.22;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()});requestAnimationFrame(step)})(t0)}
+const center=()=>({left:innerWidth/2-1,top:innerHeight*.45,width:2,height:2});
+function finished(x){st.finished.push([key(today()),x.y,x.t]);banner(`Finished ${x.t}. Moved to finished works.`);setTimeout(()=>{confetti(center(),140,1.6);pop($('list'))},30)}
+const unit=y=>y==='Anime'||y==='Drama'?'eps':y==='Novel'?'pages':'vols';
+const UNITS={Manga:'Volumes',Novel:'Pages',Anime:'Episodes',Drama:'Episodes'};
+function bookclub(){
+  $('bc').innerHTML=st.bc.length?st.bc.map((b,i)=>`<li><span class="t">${esc(b.t)}<em>${esc(b.y)}</em></span><span class="vol">${b.y==='Novel'?`<label class="mute" style="font-size:13px" for="pg${i}">Page</label><input id="pg${i}" data-r="${i}" value="${b.r}" inputmode="numeric"> / ${b.v}`:`<button data-m="${i}" aria-label="One less">−</button><b>${b.r} / ${b.v}</b><button data-p="${i}" aria-label="One more">+</button>`} <span class="mute" style="font-size:13px">${unit(b.y)}</span></span><button class="x" data-x="${i}" aria-label="Remove ${esc(b.t)}" title="Remove">×</button><span class="trk"><i style="width:${Math.min(100,b.r/b.v*100)}%"></i></span></li>`).join(''):'<li class="empty">Nothing yet. Add your book club series or a show you\'re watching.</li>'}
+$('bc').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.p!=null){const i=+b.dataset.p,x=st.bc[i],rc=b.getBoundingClientRect();x.r=Math.min(x.v,x.r+1);if(x.r>=x.v){st.bc.splice(i,1);finished(x)}else{floatAt(rc,'+1','#7c9cff');setTimeout(()=>{const nb=document.querySelector(`[data-p="${i}"]`);pop(nb&&nb.previousElementSibling);confetti(rc,14,.8)},0)}}
+  else if(b.dataset.m!=null){const x=st.bc[+b.dataset.m];x.r=Math.max(0,x.r-1)}
+  else if(b.dataset.x!=null){if(!confirm('Remove this from in progress?'))return;st.bc.splice(+b.dataset.x,1)}
+  refresh()};
+$('bc').onchange=e=>{const t=e.target.closest('input[data-r]');if(!t)return;const i=+t.dataset.r,x=st.bc[i],v=parseInt(t.value,10);if(v>=0){const before=x.r,rc=t.getBoundingClientRect();x.r=Math.min(x.v,v);if(x.r>=x.v){st.bc.splice(i,1);finished(x)}else if(x.r>before)floatAt(rc,'+'+(x.r-before)+' pages','#7c9cff')}refresh()};
+$('bcY').onchange=()=>{$('bcV').placeholder=UNITS[$('bcY').value];$('bcV').setAttribute('aria-label','Number of '+UNITS[$('bcY').value].toLowerCase())};
+$('bcf').onsubmit=e=>{e.preventDefault();const t=$('bcT').value.trim(),v=parseInt($('bcV').value,10);if(!t)return;if(!(v>0)){$('bcV').classList.add('bad');$('bcV').focus();banner('Enter how many '+UNITS[$('bcY').value].toLowerCase()+' it has.',true);return}
+  $('bcV').classList.remove('bad');st.bc.push({t,y:$('bcY').value,v,r:0});$('bcT').value='';$('bcV').value='';banner('');refresh()};
+$('wGoal').onchange=()=>{const v=parseFloat($('wGoal').value);if(v>0&&v<=100){st.wgoal=Math.round(v*4)/4;refresh()}else $('wGoal').value=st.wgoal};
+$('gMin').onchange=()=>{const v=parseInt($('gMin').value,10);if(v>0&&v<=600){st.goal=v;refresh()}else $('gMin').value=st.goal};
+$('nWords').onchange=()=>{st.words=Math.max(0,parseInt($('nWords').value.replace(/,/g,''),10)||0);st.wH=snap(st.wH,st.words);refresh()};
+$('nKanji').onchange=()=>{st.kanji=Math.max(0,parseInt($('nKanji').value.replace(/,/g,''),10)||0);st.kH=snap(st.kH,st.kanji);refresh()};
+$('nKana').onchange=()=>{st.kana=$('nKana').checked;refresh()};
+function banner(t,bad){const b=$('banner');b.textContent=t||'';b.classList.toggle('on',!!t);b.classList.toggle('bad',!!bad)}
+function months(){const s=series(),out=[];const by=new Map();
+  s.forEach(x=>{const k=x.d.getFullYear()+'-'+x.d.getMonth();if(!by.has(k))by.set(k,{d:new Date(x.d.getFullYear(),x.d.getMonth(),1),imm:0,srs:0,days:0});const m=by.get(k);m.imm+=(x.lis+x.read)/60;m.srs+=x.srs/60;if(x.lis+x.read>0)m.days++});
+  by.forEach(m=>out.push(m));return out}
+function niceStep(max){const r=max/4,p=Math.pow(10,Math.floor(Math.log10(r)));const n=r/p;return (n<1.5?1:n<3.5?2:n<7.5?5:10)*p}
+function draw(){const sv=$('svg'),W=sv.clientWidth,H=sv.clientHeight;if(!W)return;const narrow=W<520,L=narrow?30:40,R=8,T=10,B=26,iw=W-L-R,ih=H-T-B;let g='',k=[],cap='';
+  const axis=(max,fmt)=>{let o='';const st=niceStep(max);for(let v=0;v<=max+1e-9;v+=st){const y=T+ih-v/max*ih;o+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#404040"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#a3a3a3">${fmt(v)}</text>`}return o};
+  const lab=(x,t)=>`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="11" fill="#a3a3a3">${t}</text>`;
+  if(chart==='year'){const all=series(),s0=all[0].d,y=+$('yr').value||1;const ys=new Date(s0.getFullYear()+y-1,s0.getMonth(),s0.getDate()),ye=new Date(s0.getFullYear()+y,s0.getMonth(),s0.getDate()-1);
+    const idx=all.map((x,i)=>i).filter(i=>all[i].d>=ys&&all[i].d<=ye);const total=Math.round((ye-ys)/864e5)+1;
+    const roll=(n,f)=>idx.map(i=>{const a=all.slice(Math.max(0,i-n+1),i+1);return a.reduce((p,z)=>p+f(z),0)/a.length/60});
+    const a7=roll(7,z=>z.lis+z.read),a30=roll(30,z=>z.lis+z.read+z.srs),s30=roll(30,z=>z.srs);const max=Math.max(.5,...a7,...a30)*1.1;
+    g+=axis(max,v=>v<1?Math.round(v*60)+'m':v.toFixed(1)+'h');
+    const line=(arr,col,wd)=>arr.length?`<polyline fill="none" stroke="${col}" stroke-width="${wd}" points="${arr.map((v,i)=>(L+i/Math.max(1,total-1)*iw).toFixed(1)+','+(T+ih-v/max*ih).toFixed(1)).join(' ')}"/>`:'';
+    g+=line(a7,'#7c9cff',1.5)+line(a30,'#fff',2.5)+line(s30,'#fbbf24',2);
+    for(let m=0;m<12;m+=narrow?3:2){const d=new Date(ys.getFullYear(),ys.getMonth()+m,1);const x=L+Math.max(0,(d-ys)/864e5)/Math.max(1,total-1)*iw;g+=lab(x,d.toLocaleDateString('en-US',{month:'short'}))}
+    k=[['#7c9cff','Immersion, 7-day average'],['#fff','Daily total, 30-day average'],['#fbbf24','SRS and Grammar, 30-day average']];
+    cap=`Year ${y}: ${ys.toLocaleDateString()} to ${ye.toLocaleDateString()}. A new year starts on the anniversary of your first logged day.`}
+  else if(chart==='recent'){const s=series().slice(-90),n=s.length,bw=iw/Math.max(n,1);const tot=s.map(x=>(x.lis+x.read+x.srs)/60);
+    const a7=tot.map((v,i)=>{const a=tot.slice(Math.max(0,i-6),i+1);return a.reduce((p,q)=>p+q,0)/a.length});
+    const max=Math.max(.5,...tot)*1.1;g+=axis(max,v=>v<1?Math.round(v*60)+'m':v.toFixed(1)+'h');
+    s.forEach((x,i)=>{const h=tot[i]/max*ih;g+=`<rect x="${L+i*bw+bw*.15}" y="${T+ih-h}" width="${Math.max(1,bw*.7)}" height="${h}" fill="#fbbf24" opacity=".55"/><rect x="${L+i*bw+bw*.15}" y="${T+ih-(x.lis+x.read)/60/max*ih}" width="${Math.max(1,bw*.7)}" height="${(x.lis+x.read)/60/max*ih}" fill="#7c9cff" opacity=".7"/>`;
+      if(x.d.getDate()===1||i===0)g+=lab(L+i*bw+bw/2,x.d.toLocaleDateString('en-US',{month:'short',day:'numeric'}))});
+    g+=`<polyline fill="none" stroke="#fff" stroke-width="2.5" points="${a7.map((v,i)=>(L+i*bw+bw/2).toFixed(1)+','+(T+ih-v/max*ih).toFixed(1)).join(' ')}"/>`;
+    k=[['#7c9cff','Immersion'],['#fbbf24','SRS and Grammar'],['#fff','7-day average, total']];cap=n<90?`Showing ${n} day${n===1?'':'s'} since you started.`:''}
+  else{const ms=months(),n=ms.length,bw=iw/n;const max=chart==='hours'?Math.max(1,...ms.map(m=>m.imm+m.srs))*1.08:31;
+    g+=axis(max,v=>chart==='hours'?Math.round(v)+'h':Math.round(v));const every=Math.ceil(n/(narrow?6:12));
+    ms.forEach((m,i)=>{const x=L+i*bw+bw*.15,w=Math.max(1,Math.min(60,bw*.7));const nm=m.d.toLocaleDateString('en-US',{month:'short'})+(m.d.getMonth()===0||i===0?" '"+String(m.d.getFullYear()).slice(2):'');
+      if(chart==='hours'){const h1=m.imm/max*ih,h2=m.srs/max*ih;g+=`<rect x="${x}" y="${T+ih-h1}" width="${w}" height="${h1}" fill="#7c9cff"/><rect x="${x}" y="${T+ih-h1-h2}" width="${w}" height="${h2}" fill="#fbbf24"/>`}
+      else{const h=m.days/max*ih;g+=`<rect x="${x}" y="${T+ih-h}" width="${w}" height="${h}" rx="2" fill="#7c9cff"/>`}
+      if(i%every===0)g+=lab(x+w/2,nm)});
+    const last=ms[n-1];
+    if(chart==='hours'){k=[['#7c9cff','Immersion (listening + reading)'],['#fbbf24','SRS and Grammar']];cap=`This month so far: ${last.imm.toFixed(1)}h immersion, ${last.srs.toFixed(1)}h SRS and Grammar.`}
+    else{k=[['#7c9cff','Days with any listening or reading']];cap=`This month so far: ${last.days} days.`}}
+  sv.innerHTML=g;$('key').innerHTML=k.map(x=>`<span><i style="background:${x[0]}"></i>${x[1]}</span>`).join('');$('cap').textContent=cap}
+function drawAll(){const sv=$('svg2'),W=sv.clientWidth,H=sv.clientHeight;if(!W)return;const keys=[...map.keys()].sort(),lastK=keys[keys.length-1];const s=lastK?series().filter(x=>key(x.d)<=lastK):series().slice(-1),n=s.length;const narrow=W<520,L=narrow?34:44,R=8,T=10,B=26,iw=W-L-R,ih=H-T-B;
+  let ci=0,cs=0;const I=[],S=[],A=[];s.forEach(x=>{ci+=(x.lis+x.read)/60;cs+=x.srs/60;I.push(ci);S.push(cs);A.push(ci+cs)});
+  const max=Math.max(1,A[n-1]||0)*1.08,st=niceStep(max);let g='';
+  for(let v=0;v<=max+1e-9;v+=st){const y=T+ih-v/max*ih;g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#404040"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#a3a3a3">${Math.round(v)}h</text>`}
+  const X=i=>L+(n<2?iw/2:i/(n-1)*iw);const pts=a=>a.map((v,i)=>X(i).toFixed(1)+','+(T+ih-v/max*ih).toFixed(1)).join(' ');
+  g+=`<polygon points="${X(0)},${T+ih} ${pts(A)} ${X(n-1)},${T+ih}" fill="#7c9cff" opacity=".12"/>`;
+  g+=`<polyline fill="none" stroke="#fbbf24" stroke-width="2" points="${pts(S)}"/><polyline fill="none" stroke="#7c9cff" stroke-width="2" points="${pts(I)}"/><polyline fill="none" stroke="#fff" stroke-width="2.5" points="${pts(A)}"/>`;
+  const step=Math.max(1,Math.ceil(n/(narrow?4:8)));for(let i=0;i<n;i+=step)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#a3a3a3">${s[i].d.toLocaleDateString('en-US',{month:'short',year:'2-digit'})}</text>`;
+  sv.innerHTML=g;$('cap2').textContent=!lastK?'Your all-time graph starts once you log a day.':n?`${(A[n-1]||0).toFixed(1)} hours from ${s[0].d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})} to ${s[n-1].d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}: ${(I[n-1]||0).toFixed(1)}h immersion and ${(S[n-1]||0).toFixed(1)}h SRS and Grammar.`:''}
+function years(){const s=series(),t=today(),sel=$('yr'),keep=sel.value;const s0=s[0].d;let n=1;while(new Date(s0.getFullYear()+n,s0.getMonth(),s0.getDate())<=t)n++;
+  sel.textContent='';for(let y=1;y<=n;y++){const o=document.createElement('option');o.value=y;o.textContent='Year '+y;sel.append(o)}sel.value=keep&&+keep<=n?keep:String(n)}
+
+let imp=null,impWords=0,impHist=null;
+function impSummary(){if(!imp)return;const est=$('impEst').checked;const timed=imp.filter(x=>x.ms>0),un=imp.filter(x=>!x.ms&&x.r>0);
+  const tr=timed.reduce((p,x)=>p+x.r,0),tms=timed.reduce((p,x)=>p+x.ms,0),spr=tr?tms/1000/tr:6;
+  const rows=imp.map(x=>[x.d,x.ms>0?x.ms/60000:(est?x.r*spr/60:0)]).filter(r=>r[1]>=0.5);
+  const hrs=rows.reduce((p,r)=>p+r[1],0)/60;
+  $('impPrev').textContent=`Found ${imp.length} days of reviews from ${imp[0].d} to ${imp[imp.length-1].d}. ${timed.length} days have Jiten's own timing (${(tms/3.6e6).toFixed(1)} hours, about ${spr.toFixed(1)} seconds per review).`+(un.length?` ${un.length} days have reviews but no timing${est?`, estimated at ${(un.reduce((p,x)=>p+x.r,0)*spr/3600).toFixed(1)} hours`:', and will be skipped'}.`:'')+` Total to import: ${hrs.toFixed(1)} hours over ${rows.length} days.`+(impWords?` Known words: ${impWords.toLocaleString()}.`:'');
+  return rows}
+$('impFile').onchange=async()=>{$('impPrev').classList.remove('err');const f=$('impFile').files[0];imp=null;$('impOpts').hidden=true;if(!f)return;$('impPrev').textContent='Reading file…';
+  try{const j=JSON.parse(await f.text());const ra=Array.isArray(j.reviewActivity)?j.reviewActivity:null;if(!ra)throw 0;
+    imp=ra.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.d)).map(x=>({d:x.d,r:+x.r||0,ms:+x.ms||0})).filter(x=>x.r>0||x.ms>0).sort((a,b)=>a.d<b.d?-1:1);
+    const known=Array.isArray(j.cards)?j.cards.filter(c=>c&&(+c.s===2||+c.s===5)):[];impWords=known.length;impHist=null;
+    if(known.length){const per={};known.forEach(c=>{let l=c.l;if(typeof l==='string'){try{l=JSON.parse(l)}catch(e){l=[]}}const t=(Array.isArray(l)&&l.length&&l[0].dt)||+c.ca||0;if(!t)return;const k=key(new Date(t*1000));per[k]=(per[k]||0)+1});
+      const big=new Set(Object.keys(per).filter(k=>per[k]>300));// a mass import day counts as words already known
+      const ks=Object.keys(per).sort();let base=0;big.forEach(k=>base+=per[k]);const start=ks.filter(k=>!big.has(k))[0]||ks[0];
+      const pts=[];let cum=base;const dd=new Date(parse(start));const end=today();const daily={};ks.forEach(k=>{if(!big.has(k))daily[k]=per[k]});
+      for(let d=new Date(dd),n=0;d<=end;d.setDate(d.getDate()+1),n++){cum+=daily[key(d)]||0;if(n%7===0)pts.push([key(d),cum])}pts.push([key(end),known.length]);impHist=pts}
+    if(!imp.length)throw 0;impSummary();$('impOpts').hidden=false}
+  catch(e){$('impPrev').classList.add('err');$('impPrev').textContent="That doesn't look like a Jiten Complete Backup. On Jiten, choose Export, then Complete Backup, and pick the .json it downloads."}};
+$('impEst').onchange=impSummary;
+$('impGo').onclick=()=>{const rows=impSummary();if(!rows||!rows.length)return;const rep=$('impRep').checked;let changed=0,added=0;
+  rows.forEach(([d,m])=>{m=Math.round(m);if(!m)return;const r=st.days.find(x=>x[0]===d);if(r){if(rep||!r[1]){r[1]=m;changed++}}else{st.days.push([d,m,0,0,0,0]);added++}});
+  if(impWords){st.words=impWords;if(impHist)st.wH=impHist;else st.wH=snap(st.wH,impWords)}refresh();$('impStatus').textContent=`Done: ${added} new days added, ${changed} days updated${impWords?', known words updated':''}.`};
+function setDate(d){const t=today();if(d>t)d=t;$('date').value=key(d);fill()}
+$('prev').onclick=()=>{const d=parse($('date').value);d.setDate(d.getDate()-1);setDate(d)};
+$('next').onclick=()=>{const d=parse($('date').value);d.setDate(d.getDate()+1);setDate(d)};
+$('date').onchange=()=>{if($('date').value)setDate(parse($('date').value))};
+document.querySelectorAll('.chips').forEach(c=>{const inp=$(c.dataset.for);
+  [15,30,60].forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent='+'+(n<60?n+'m':'1h');b.onclick=()=>{const v=toMin(inp.value);inp.value=hm((isNaN(v)?0:v)+n)};c.append(b)});
+  const x=document.createElement('button');x.type='button';x.textContent='Clear';x.onclick=()=>{inp.value=''};c.append(x)});
+$('form').onsubmit=e=>{e.preventDefault();const s=$('status'),v=[];s.classList.remove('err');['f0','f1','f2'].forEach(i=>$(i).classList.remove('bad'));
+  for(const id of ['f0','f1','f2']){const m=toMin($(id).value);if(isNaN(m)){s.textContent='Could not read "'+$(id).value+'". Try 45, 1:30 or 1.5h.';s.classList.add('err');$(id).classList.add('bad');$(id).focus();return}v.push(m)}
+  v.push(0,0);
+  const d=$('date').value,r=st.days.find(x=>x[0]===d),sum=a=>a?a[1]+a[2]+a[3]:0,was=sum(r),g=st.goal||30;if(r)r.splice(1,5,...v);else st.days.push([d,...v]);const now=v[0]+v[1]+v[2];
+  refresh();s.textContent='Saved '+parse(d).toLocaleDateString('en-US',{month:'short',day:'numeric'})+' ✓';
+  const gb=$('go');pop(gb,'flash');if(now>was)floatAt(gb.getBoundingClientRect(),'+'+hm(now-was));pop($('streak').parentNode);
+  if(d===key(today())){pop($('ring').closest('.ringwrap'));if(was<g&&now>=g){const rr=$('ring').getBoundingClientRect();setTimeout(()=>confetti(rr,90,1.4),150);banner('Daily goal met. 🎉')}else if(now>was)confetti(gb.getBoundingClientRect(),18,.7)}};
+$('addf').onsubmit=e=>{e.preventDefault();const t=$('a-title').value.trim();if(!t)return;const rc=$('a-go').getBoundingClientRect();st.finished.push([key(today()),$('a-type').value,t]);$('a-title').value='';refresh();confetti(rc,60,1.2);pop($('finN'))};
+$('list').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;if(!confirm('Remove this from Finished?'))return;st.finished.splice(+b.dataset.i,1);refresh()};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{chart=b.dataset.c;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('yr').hidden=chart!=='year';draw()});
+$('yr').onchange=()=>draw();
+const tabs=[...document.querySelectorAll('.nav button')];function show(t){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{draw();drawAll()});scrollTo(0,0)}
+tabs.forEach(b=>b.onclick=()=>show(b.dataset.tab));
+st=load();setDate(today());try{const t=localStorage.getItem(STORE+'-tab');if(t)show(t)}catch(e){}
+new ResizeObserver(draw).observe($('svg'));new ResizeObserver(drawAll).observe($('svg2'));
+quiet=true;refresh();quiet=false;tLoop();
+// ---------- Google sign-in and sync ----------
+const CLIENT_ID='913414363085-ae9r9j5vkg98ajqen56l8uiifr7gufe8.apps.googleusercontent.com';
+const SCOPE='https://www.googleapis.com/auth/drive.file';
+const K={tok:STORE+'-tok',sid:STORE+'-sid',acct:STORE+'-acct',base:STORE+'-base',local:STORE+'-local'};
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const SHEETS='https://sheets.googleapis.com/v4/spreadsheets';
+let tok=null,tc=null,tcWait=null,syncing=false,again=false,syncTimer=null,syncState='local',lastErr='';
+try{const x=JSON.parse(ls.get(K.tok));if(x&&x.exp>Date.now()+60e3)tok=x}catch(e){}
+const everSigned=()=>ls.get(K.acct)==='1';
+const tokenOk=()=>tok&&tok.exp>Date.now()+30e3;
+
+function loadGis(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();
+  const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>rej(new Error('gis'));document.head.append(s)})}
+function initTc(){if(tc||!(window.google&&google.accounts&&google.accounts.oauth2))return;
+  tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,
+    callback:r=>{const w=tcWait;tcWait=null;if(r&&r.access_token){tok={t:r.access_token,exp:Date.now()+((+r.expires_in||3600)-60)*1000};ls.set(K.tok,JSON.stringify(tok));ls.set(K.acct,'1');w&&w.res()}else w&&w.rej(r)},
+    error_callback:e=>{const w=tcWait;tcWait=null;w&&w.rej(e)}})}
+loadGis().then(initTc).catch(()=>{});
+// Must be called from a tap so the Google popup is allowed.
+function requestToken(first){if(!tc){initTc()}if(!tc){setSync('bad','Google sign-in did not load. Check your connection and try again.');return Promise.reject(new Error('gis'))}
+  return new Promise((res,rej)=>{tcWait={res,rej};tc.requestAccessToken({prompt:first?'select_account':''})})}
+
+async function api(url,opt={}){if(!tokenOk())throw{auth:true};
+  const r=await fetch(url,Object.assign({},opt,{headers:{Authorization:'Bearer '+tok.t,'Content-Type':'application/json'}}));
+  if(r.status===401){tok=null;ls.del(K.tok);throw{auth:true}}
+  if(!r.ok){const t=await r.text();throw new Error(r.status+' '+t.slice(0,160))}
+  return r.status===204?null:r.json()}
+
+let freshSheet=false;
+async function ensureSheet(){let id=ls.get(K.sid);freshSheet=false;
+  if(id){try{await api(`${SHEETS}/${id}?fields=spreadsheetId`);return id}catch(e){if(e.auth)throw e;id=null;ls.del(K.sid);ls.del(K.base)}}
+  const q=encodeURIComponent("name='Immersion Log' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false");
+  const l=await api(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=modifiedTime%20desc&fields=files(id)&pageSize=1`);
+  if(l&&l.files&&l.files.length)id=l.files[0].id;
+  else{const s=await api(SHEETS,{method:'POST',body:JSON.stringify({properties:{title:'Immersion Log'},sheets:[
+      {properties:{title:'Days',gridProperties:{frozenRowCount:1}}},{properties:{title:'Library',gridProperties:{frozenRowCount:1}}},{properties:{title:'Profile'}}]})});
+    id=s.spreadsheetId;freshSheet=true}
+  ls.set(K.sid,id);return id}
+
+const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH'];
+function proj(s){const days={};s.days.forEach(r=>{if(r[1]||r[2]||r[3])days[r[0]]=[+r[1]||0,+r[2]||0,+r[3]||0]});
+  const prof={};PROF.forEach(k=>prof[k]=JSON.stringify(s[k]===undefined?null:s[k]));
+  return{days,lib:JSON.stringify({bc:s.bc||[],fin:s.finished||[]}),prof}}
+const baseProj=()=>{try{const b=JSON.parse(ls.get(K.base));if(b)return b}catch(e){}return Object.assign(proj(blank()),{days:{},lib:JSON.stringify({bc:[],fin:[]})})};
+function localChanged(){const L=proj(st),B=baseProj();if(JSON.stringify(L.days)!==JSON.stringify(B.days))return true;if(L.lib!==B.lib)return true;return PROF.some(k=>L.prof[k]!==B.prof[k])}
+
+async function pull(id){const r=await api(`${SHEETS}/${id}/values:batchGet?ranges=Days!A2:D&ranges=Library!A2:E&ranges=Profile!A1:B&valueRenderOption=UNFORMATTED_VALUE`);
+  const [d,l,p]=r.valueRanges.map(v=>v.values||[]);
+  const days={};d.forEach(x=>{const k=String(x[0]||'');if(/^\d{4}-\d{2}-\d{2}$/.test(k))days[k]=[+x[1]||0,+x[2]||0,+x[3]||0]});
+  const bc=[],fin=[];l.forEach(x=>{if(!x[0])return;const t=String(x[0]),y=String(x[1]||'Manga');if(x[4])fin.push([String(x[4]),y,t]);else bc.push({t,y,v:+x[2]||1,r:+x[3]||0})});
+  const prof={};p.forEach(x=>{if(PROF.includes(x[0]))prof[x[0]]=String(x[1]??'null')});
+  return{days,bc,fin,prof,empty:!d.length&&!l.length&&!p.length}}
+
+function merge(R){const L=proj(st),B=baseProj();
+  const days=Object.assign({},R.days);
+  const ks=new Set([...Object.keys(L.days),...Object.keys(B.days)]);
+  ks.forEach(k=>{const l=L.days[k]||[0,0,0],b=B.days[k]||[0,0,0],r=R.days[k]||[0,0,0];
+    if(JSON.stringify(l)===JSON.stringify(b))return;
+    const v=[0,1,2].map(i=>l[i]!==b[i]?l[i]:r[i]);if(v[0]||v[1]||v[2])days[k]=v;else delete days[k]});
+  st.days=Object.keys(days).sort().map(k=>[k,...days[k],0,0]);
+  if(L.lib===B.lib&&!R.empty){st.bc=R.bc;st.finished=R.fin}
+  PROF.forEach(k=>{if(L.prof[k]===B.prof[k]&&R.prof[k]!==undefined){try{st[k]=JSON.parse(R.prof[k])}catch(e){}}})}
+
+async function push(id){const days=st.days.filter(r=>r[1]||r[2]||r[3]).map(r=>[r[0],r[1],r[2],r[3]]);
+  const lib=[...st.bc.map(b=>[b.t,b.y,b.v,b.r,'']),...st.finished.map(f=>[f[2],f[1],'','',f[0]])];
+  const prof=PROF.map(k=>[k,JSON.stringify(st[k]===undefined?null:st[k])]);
+  await api(`${SHEETS}/${id}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'RAW',data:[
+    {range:'Days!A1',values:[['Date','SRS and Grammar (min)','Listening (min)','Reading (min)'],...days]},
+    {range:'Library!A1',values:[['Title','Type','Total','Progress','Finished on'],...lib]},
+    {range:'Profile!A1',values:prof}]})});
+  await api(`${SHEETS}/${id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:[`Days!A${days.length+2}:D`,`Library!A${lib.length+2}:E`,`Profile!A${prof.length+1}:B`]})})}
+
+let inSync=false;
+async function sync(){if(!everSigned()){setSync('local');return}
+  if(!tokenOk()){setSync('warn','Tap to reconnect');return}
+  if(!navigator.onLine){setSync('warn','Offline');return}
+  if(syncing){again=true;return}syncing=true;setSync('busy','Saving…');
+  try{const id=await ensureSheet();const R=freshSheet?null:await pull(id);
+    if(R){inSync=true;merge(R);quiet=true;refresh();quiet=false;inSync=false}
+    const L=proj(st);
+    const same=R&&JSON.stringify(L.days)===JSON.stringify(R.days)&&L.lib===JSON.stringify({bc:R.bc,fin:R.fin})&&PROF.every(k=>R.prof[k]===L.prof[k]);
+    if(!same)await push(id);
+    ls.set(K.base,JSON.stringify(L));setSync('ok','Saved');acct()}
+  catch(e){inSync=false;if(e&&e.auth)setSync('warn','Tap to reconnect');else if(!navigator.onLine)setSync('warn','Offline');else{lastErr=String(e&&e.message||e);setSync('bad','Sync problem')}}
+  syncing=false;if(again){again=false;sync()}}
+
+function afterSave(){if(inSync||!everSigned())return;if(!localChanged())return;
+  if(!tokenOk()){setSync('warn','Tap to reconnect');return}
+  clearTimeout(syncTimer);syncTimer=setTimeout(sync,1200);setSync('busy','Saving…')}
+
+function setSync(state,txt){syncState=state;const b=$('sync');if(!b)return;
+  b.className='sync '+state;b.querySelector('span').textContent=state==='local'?'Not signed in':txt||'';
+  b.title=state==='bad'&&lastErr?lastErr:'';b.setAttribute('aria-label','Sync: '+(state==='local'?'not signed in':txt||state));acct()}
+
+async function connect(first){try{await requestToken(first);$('welcome').hidden=true;await sync()}
+  catch(e){if(e&&(e.type==='popup_closed'||e.error==='access_denied'))banner('Sign-in was canceled. Your log is still saved on this device.',true);
+    else if(e&&e.type==='popup_failed_to_open')banner('Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.',true);
+    else if(!(e&&e.message==='gis'))banner('Could not sign in. Try again in a moment.',true)}}
+$('sync').onclick=()=>{if(syncState==='local'){show('progress');$('acct').scrollIntoView({behavior:'smooth'});return}
+  if(!tokenOk())connect(false);else sync()};
+$('wSign').onclick=()=>connect(true);
+$('wLocal').onclick=()=>{ls.set(K.local,'1');$('welcome').hidden=true};
+$('aSign').onclick=()=>connect(!everSigned());
+$('aSync').onclick=()=>{if(!tokenOk())connect(false);else sync()};
+$('aOut').onclick=()=>{if(!confirm('Sign out? Your log stays in your Google Sheet. This device\'s copy will be cleared.'))return;
+  try{if(tok&&window.google)google.accounts.oauth2.revoke(tok.t,()=>{})}catch(e){}
+  Object.values(K).forEach(ls.del);ls.del(STORE);location.reload()};
+function acct(){const s=ls.get(K.sid),signed=everSigned();
+  $('aSign').hidden=signed&&tokenOk();$('aSign').textContent=signed?'Reconnect to Google':'Sign in with Google';
+  $('aOut').hidden=!signed;$('aSync').hidden=!signed;
+  $('aSheet').hidden=!s;if(s)$('aSheet').href='https://docs.google.com/spreadsheets/d/'+s+'/edit';
+  $('acctTxt').textContent=!signed?'Not signed in. Your log is saved on this device only.':syncState==='ok'?'Signed in. Your log is saved to your Google Drive and syncs across your devices.':syncState==='bad'?'Signed in, but the last sync failed. Tap Sync now to try again.':'Signed in. '+($('sync').textContent||'')}
+// ---------- install ----------
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('aInstall').hidden=false});
+$('aInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('aInstall').hidden=true};
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+$('iosTip').hidden=!(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone);
+// ---------- updates ----------
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{
+  const ask=w=>{$('toastTxt').textContent='A new version is ready.';$('toast').hidden=false;$('toastBtn').onclick=()=>{w.postMessage('skip')}};
+  if(reg.waiting&&navigator.serviceWorker.controller)ask(reg.waiting);
+  reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)ask(w)})});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{});
+  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;location.reload()})}
+// ---------- start ----------
+addEventListener('online',()=>sync());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&everSigned())sync()});
+if(!everSigned()&&ls.get(K.local)!=='1'&&!st.days.length)$('welcome').hidden=false;
+setSync(everSigned()?(tokenOk()?'busy':'warn'):'local',everSigned()?(tokenOk()?'Saving…':'Tap to reconnect'):'');
+if(everSigned())sync();
+window.__syncReady=true;
+
+}
+</script>
+</body>
+</html>

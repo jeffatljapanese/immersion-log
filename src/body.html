@@ -1,0 +1,189 @@
+<body>
+<header class="top">
+  <div class="topin">
+    <div class="brand"><small>ATLJAPANESE</small><h1>Immersion Log</h1></div>
+    <button class="sync" id="sync" type="button" aria-live="polite"><i></i><span>Not signed in</span></button>
+    <div class="streak" aria-label="Current streak"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-9z" fill="#fb923c"/><path d="M12 13c1.2 1.4 2 2.3 2 3.6a2 2 0 0 1-4 0c0-1.2.8-2.2 2-3.6z" fill="#fde68a"/></svg><b id="streak">0</b><span>day streak<small id="best"></small></span></div>
+  </div>
+  <nav class="nav" role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="today" aria-selected="true"><b>今日</b><span>Today</span></button>
+    <button role="tab" data-tab="progress" aria-selected="false"><b>成長</b><span>Progress</span></button>
+    <button role="tab" data-tab="library" aria-selected="false"><b>作品</b><span>Library</span></button>
+    <button role="tab" data-tab="charts" aria-selected="false"><b>グラフ</b><span>Charts</span></button>
+  </nav>
+</header>
+<main class="wrap">
+<div class="banner" id="banner" role="status"></div>
+
+<section class="panel" id="p-today">
+  <div class="cols todayg">
+    <section class="card hero a-hero">
+      <div class="ringwrap">
+        <svg viewBox="0 0 176 176" aria-hidden="true"><circle cx="88" cy="88" r="76" fill="none" stroke="#262626" stroke-width="14"/><circle id="ring" cx="88" cy="88" r="76" fill="none" stroke="#4ade80" stroke-width="14" stroke-linecap="round" stroke-dasharray="477.5" stroke-dashoffset="477.5" transform="rotate(-90 88 88)" style="transition:stroke-dashoffset .7s"/></svg>
+        <div class="ringtxt"><b id="gNow">0:00</b><span id="gOf">of 0:30 today</span></div>
+      </div>
+      <div>
+        <h3 id="gSub">Daily goal</h3>
+        <div class="week" id="week" aria-label="Daily goal met, last 7 days"></div>
+        <div class="bar" id="wkBar"></div>
+        <div class="goals"><label>Daily goal <input id="gMin" inputmode="numeric"> min</label><label>Weekly goal <input id="wGoal" inputmode="decimal"> hours</label></div>
+      </div>
+    </section>
+
+    <section class="card timer a-timer" id="timer">
+      <h2>Timer <span class="jp">タイマー</span></h2>
+      <div class="seg" role="group" aria-label="What are you timing?">
+        <button type="button" data-cat="1" style="--c:var(--pur)">Listening</button>
+        <button type="button" data-cat="2" style="--c:var(--pur)">Reading</button>
+        <button type="button" data-cat="0" style="--c:var(--srs)">SRS &amp; Grammar</button>
+      </div>
+      <div class="clock" id="tClock" aria-live="off">0:00</div>
+      <p class="mute small" id="tHint" style="text-align:center;margin:0 0 14px">Start it when your episode, chapter or reviews begin.</p>
+      <div class="tbtns"><button type="button" id="tGo">Start</button><button type="button" id="tStop" disabled>Stop and save</button></div>
+    </section>
+
+
+    <section class="card a-man">
+      <h2>Add time by hand <span class="jp">記録</span></h2>
+      <div class="datebar"><button id="prev" aria-label="Previous day">‹</button><input type="date" id="date" aria-label="Date"><button id="next" aria-label="Next day">›</button></div>
+      <form id="form" autocomplete="off">
+        <div class="field"><label for="f1"><i style="background:var(--pur)"></i><span>Listening<small>Anime, dramas, movies, podcasts, YouTube</small></span></label><input id="f1" placeholder="0:00"><div class="chips" data-for="f1"></div></div>
+        <div class="field"><label for="f2"><i style="background:var(--pur)"></i><span>Reading<small>Graded readers, manga, novels, games</small></span></label><input id="f2" placeholder="0:00"><div class="chips" data-for="f2"></div></div>
+        <div class="field"><label for="f0"><i style="background:var(--srs)"></i><span>SRS and Grammar<small>Jiten reviews, Genki or Quartet study</small></span></label><input id="f0" placeholder="0:00"><div class="chips" data-for="f0"></div></div>
+        <div class="save"><button class="go" id="go" type="submit">Save day</button><span id="status" class="mute">Type 45, 1:30 or 1.5h</span></div>
+      </form>
+    </section>
+    <section class="card a-share">
+      <h2>Share your week <span class="jp">共有</span></h2>
+      <p class="mute small" style="margin:-6px 0 12px">Copies a short summary you can paste in Discord.</p>
+      <div class="share2"><button type="button" id="shareBtn">Copy my week</button><span id="shareMsg" class="mute small"></span></div>
+      <details><summary>Preview</summary><pre id="sharePrev"></pre></details>
+    </section>
+
+
+  </div>
+</section>
+
+<section class="panel" id="p-progress" hidden>
+  <div class="cols">
+    <section class="card wide">
+      <h2>Averages <span class="jp">平均</span></h2>
+      <div class="figs">
+        <div class="fig1"><b id="k-7">0:00</b><span>7-day average</span></div>
+        <div class="fig1"><b id="k-30">0:00</b><span>30-day average</span></div>
+        <div class="fig1"><b id="k-365">0:00</b><span>Past year average</span></div>
+        <div class="fig1"><b id="k-all">0</b><span>All-time hours</span></div>
+      </div>
+      <p class="mute small" style="margin:10px 0 0">Averages count every day, including days off. Your streak counts days in a row with any listening or reading.</p>
+    </section>
+    <section class="card">
+      <h2>Stage <span class="jp">段階</span></h2>
+      <div class="stagehead"><div class="numeral" id="stNum">II</div><div><h3 id="stName">Intermediate</h3><div class="lvl" id="stLvl"></div></div></div>
+      <div class="ladder" id="ladder"></div><div class="ladlab"><span>0</span><span>I</span><span>II</span><span>III</span><span>IV</span><span>V</span><span>VI</span></div>
+      <div id="stBars"></div>
+      <div class="focus"><b>Focus at this stage</b><ul id="stTip"></ul></div>
+      <div class="bar" id="share"></div>
+      <div class="nums">
+        <div><label for="nWords">Known words</label><input id="nWords" inputmode="numeric"></div>
+        <div><label for="nKanji">Known kanji</label><input id="nKanji" inputmode="numeric"></div>
+      </div>
+      <label class="chkrow"><input type="checkbox" id="nKana"><span>I can read hiragana and katakana</span></label>
+      <label class="chkrow"><input type="checkbox" id="paceOn"><span>Show my pace to the next stage</span></label>
+      <p id="pace" class="pace" hidden></p>
+      <p class="mute small" style="margin:12px 0 0">Known words fill in from your Jiten import. For kanji, open Tools → Kanji Grid on Jiten. A kanji counts as known once you know at least one word that uses it.</p>
+    </section>
+    <div class="stack">
+      <section class="card">
+        <h2>Monthly recap <span class="jp">先月</span></h2>
+        <div id="recap"></div>
+      </section>
+      <section class="card">
+      <h2>Badges <span class="jp">バッジ</span></h2>
+      <div id="badges"></div>
+    </section>
+    </div>
+
+    <section class="card imp wide">
+        <h2>Import from Jiten <span class="jp">インポート</span></h2>
+        <ol><li>On jiten.moe, go to Settings → Vocabulary.</li><li>Choose Export, then Complete Backup. It asks whether to include word readings. Either answer works.</li><li>Choose the .json file it downloads here. Your review time goes into SRS and Grammar, and your known words go into Stage.</li></ol>
+        <input type="file" id="impFile" accept=".json,application/json" aria-label="Jiten backup file">
+        <p id="impPrev" class="mute"></p>
+        <div id="impOpts" hidden>
+          <label class="chk"><input type="checkbox" id="impEst" checked><span>Estimate time for days Jiten didn't time (reviews imported from JPDB or Anki), using your average seconds per review</span></label>
+          <label class="chk"><input type="checkbox" id="impRep"><span>Replace SRS time I already logged on those days. Leave this off if your logged time also includes grammar study.</span></label>
+          <div class="row"><button type="button" id="impGo">Import into my log</button><span id="impStatus" class="mute small"></span></div>
+        </div>
+      </section>
+    <section class="card wide" id="acct">
+      <h2>Account and app <span class="jp">設定</span></h2>
+      <p id="acctTxt" class="small" style="margin:0 0 12px"></p>
+      <div class="acctbtns">
+        <button type="button" id="aSign">Sign in with Google</button>
+        <a id="aSheet" class="btnlink" target="_blank" rel="noopener" hidden>Open my sheet</a>
+        <button type="button" id="aSync" hidden>Sync now</button>
+        <button type="button" id="aInstall" hidden>Install app</button>
+        <button type="button" id="aOut" hidden>Sign out</button>
+      </div>
+      <p id="iosTip" class="mute small" hidden style="margin:12px 0 0">To install on iPhone or iPad: tap the Share button in Safari, then Add to Home Screen.</p>
+      <p class="mute small" style="margin:12px 0 0">Your log is saved to a Google Sheet called Immersion Log in your own Google Drive. The app can only see files it created. <a href="privacy.html" style="color:var(--pur)">Privacy</a></p>
+    </section>
+  </div>
+</section>
+
+<section class="panel" id="p-library" hidden>
+  <div class="cols">
+    <section class="card">
+      <h2>In progress <span class="jp">途中</span></h2>
+      <p class="mute small" style="margin:-6px 0 6px">Your book club series and anything else you're partway through.</p>
+      <ul class="list bc" id="bc"></ul>
+      <form class="addrow" id="bcf" autocomplete="off">
+        <input id="bcT" class="full" placeholder="Title" aria-label="Title" maxlength="120">
+        <select id="bcY" aria-label="Type"><option>Manga</option><option>Novel</option><option>Anime</option><option>Drama</option></select>
+        <input id="bcV" placeholder="Volumes" aria-label="Number of volumes" inputmode="numeric">
+        <button type="submit">Add</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Finished <span class="jp">完了</span> <span class="mute small" id="finN" style="font-weight:400"></span></h2>
+      <ul class="list" id="list"></ul>
+      <form class="addrow" id="addf" autocomplete="off">
+        <input id="a-title" class="full" placeholder="Title you finished" aria-label="Title" maxlength="200">
+        <select id="a-type" aria-label="Type" class="full"><option>Anime</option><option>Drama</option><option>Movie</option><option>Manga</option><option>Novel</option><option>Game</option></select>
+        <button type="submit" id="a-go">Add finished work</button>
+      </form>
+    </section>
+  </div>
+</section>
+
+<section class="panel" id="p-charts" hidden>
+  <div class="stack">
+    <section class="card">
+      <div class="tabs"><button data-c="hours" aria-pressed="true">By month</button><button data-c="recent" aria-pressed="false">Last 90 days</button><button data-c="year" aria-pressed="false">By year</button><select id="yr" aria-label="Year" hidden style="width:auto;margin-left:auto"></select></div>
+      <div class="fig"><svg id="svg" role="img" aria-label="Chart"></svg></div>
+      <div class="key" id="key"></div>
+      <p class="mute small" id="cap" style="margin:8px 0 0"></p>
+    </section>
+    <section class="card">
+      <h2>All time <span class="jp">全部</span></h2>
+      <div class="fig"><svg id="svg2" role="img" aria-label="All-time hours chart"></svg></div>
+      <div class="key"><span><i style="background:#fff"></i>Total hours</span><span><i style="background:#7c9cff"></i>Immersion</span><span><i style="background:#fbbf24"></i>SRS and Grammar</span></div>
+      <p class="mute small" id="cap2" style="margin:8px 0 0"></p>
+    </section>
+  </div>
+</section>
+
+
+</main>
+<div class="welcome" id="welcome" hidden>
+  <div class="wcard">
+    <small>ATLJAPANESE</small>
+    <h2>Immersion Log</h2>
+    <p>Track your listening, reading and SRS time, your stage, and what you're watching and reading.</p>
+    <p class="mute small">Sign in with Google to save your log to a sheet in your own Google Drive. It syncs across your phone and laptop.</p>
+    <button type="button" id="wSign" class="go">Sign in with Google</button>
+    <button type="button" id="wLocal" class="plain">Use without signing in</button>
+    <p class="mute small" style="margin:10px 0 0">Without signing in, your log stays on this device only. You can sign in later.</p>
+  </div>
+</div>
+<div class="toast" id="toast" hidden><span id="toastTxt"></span><button type="button" id="toastBtn">Refresh</button></div>
+
