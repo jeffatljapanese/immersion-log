@@ -194,27 +194,22 @@
         <div class="ipan" data-src="jiten">
         <div id="jx" hidden>
           <h4 class="ih">Connect your Jiten account</h4>
-          <p class="mute small" style="margin:0 0 8px">Your known words and kanji update by themselves, and review time fills in for past days.</p>
+          <p class="mute small" style="margin:0 0 8px">Your known words and kanji update by themselves whenever you open the app.</p>
           <div id="jxOff"><ol><li>On jiten.moe, open Settings → API Key and create a key.</li><li>Paste it here. It's saved only on this device and sent only to Jiten. Anyone with the key can use your Jiten account, so don't share it.</li></ol>
             <div class="row"><input id="jxKey" placeholder="Jiten API key" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Jiten API key" style="flex:1;min-width:160px"><button type="button" id="jxGo">Connect</button></div></div>
           <div id="jxOn" hidden>
             <p id="jxTxt" class="small" style="margin:0 0 8px"></p>
-            <label class="chk"><input type="checkbox" id="jxTime"><span>Fill in SRS and Grammar time from my Jiten reviews on days I haven't logged it. Jiten shares review counts, not time, so it's estimated.</span></label>
-            <div class="maps"><label>Seconds per review<input id="jxSec" type="number" min="2" max="60" step="1" inputmode="numeric"></label></div>
             <div class="row"><button type="button" id="jxNow">Update now</button><button type="button" id="jxOut" class="textbtn">Disconnect</button></div>
           </div>
           <p id="jxSt" class="mute small"></p>
           <h4 class="ih" style="margin-top:18px">Or import a backup file</h4>
-          <p class="mute small" style="margin:0 0 8px">Use this once to bring in your full history. Connecting only goes back a year.</p>
+          <p class="mute small" style="margin:0 0 8px">This updates your known words once. Choose a new backup whenever you want to update them again.</p>
         </div>
-        <ol><li>On jiten.moe, go to Settings → Vocabulary.</li><li>Choose Export, then Complete Backup. It asks whether to include word readings. Either answer works.</li><li>Choose the .json file it downloads here. Your review time goes into SRS and Grammar, and your known words go into Stage.</li></ol>
+        <ol><li>On jiten.moe, go to Settings → Vocabulary.</li><li>Choose Export, then Complete Backup. It asks whether to include word readings. Either answer works.</li><li>Choose the .json file it downloads here. It updates your known word count. For kanji, open Tools → Kanji Grid on Jiten and type the number in 成長.</li></ol>
         <input type="file" id="impFile" accept=".json,application/json" aria-label="Jiten backup file">
         <p id="impPrev" class="mute"></p>
         <div id="impOpts" hidden>
-          <label class="chk"><input type="checkbox" id="impTime" checked><span>Add my review time to SRS and Grammar. Uncheck this if you already track your SRS time somewhere else and only want your known words.</span></label>
-          <div id="impTimeOpts"><label class="chk"><input type="checkbox" id="impEst" checked><span>Estimate time for days Jiten didn't time (reviews imported from JPDB or Anki), using your average seconds per review</span></label>
-          <label class="chk"><input type="checkbox" id="impRep"><span>Replace SRS time I already logged on those days. Leave this off if your logged time also includes grammar study.</span></label></div>
-          <div class="row"><button type="button" id="impGo">Import into my log</button><span id="impStatus" class="mute small"></span></div>
+          <div class="row"><button type="button" id="impGo">Update my known words</button><span id="impStatus" class="mute small"></span></div>
         </div>
         </div>
         <div class="ipan" data-src="csv" hidden>

@@ -235,26 +235,21 @@ async function jx(path,k){let r;try{r=await fetch(JX+path,{headers:k?{'X-Api-Key
   if(r.status===401||r.status===403)throw new Error('key');if(r.status===429)throw new Error('rate');if(!r.ok)throw new Error('fail');return r.status===204?null:r.json().catch(()=>null)}
 const jxErr=e=>({key:"Jiten didn't accept that key. Create a new one in Settings → API Key and paste it again.",rate:'Jiten is busy. Try again in a minute.',net:"Couldn't reach Jiten. Check your connection."}[e.message]||'Something went wrong talking to Jiten. Try again later.');
 function jxShow(msg,bad){const c=jxGet();$('jxOff').hidden=!!c;$('jxOn').hidden=!c;
-  if(c){$('jxTxt').textContent=`Connected as ${c.u}.`+(c.at?` Last updated ${new Date(c.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`:'');$('jxTime').checked=c.time!==false;$('jxSec').value=c.s||10}
+  if(c){$('jxTxt').textContent=`Connected as ${c.u}.`+(c.at?` Last updated ${new Date(c.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`:'')}
   say('jxSt',msg||'',bad)}
 let jxBusy=false;
 async function jxPull(manual){const c=jxGet();if(!c||jxBusy)return;jxBusy=true;if(manual)say('jxSt','Updating…');
   try{const u=encodeURIComponent(c.u),ov=await jx(`user/profile/${u}/overview`,c.k),sn=(ov&&ov.snapshot)||{};let ch=false,parts=[];
     if(sn.wordsKnown!=null&&sn.wordsKnown!==st.words){st.words=sn.wordsKnown;st.wH=snap(st.wH,st.words);ch=true;parts.push('known words')}
     if(sn.kanjiKnown!=null&&sn.kanjiKnown!==st.kanji){st.kanji=sn.kanjiKnown;st.kH=snap(st.kH,st.kanji);ch=true;parts.push('kanji')}
-    let res=null;if(c.time!==false){const h=await jx(`user/profile/${u}/study-heatmap?rolling=true`,c.k),t0=key(today()),s=c.s||10;
-      res=mergeDays(((h&&h.days)||[]).map(d=>[String(d.date||'').slice(0,10),+d.reviewCount||0]).filter(([d,n])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<t0&&n>0).map(([d,n])=>[d,[n*s/60,null,null]]).filter(([,v])=>v[0]>=.5),false);
-      if(res.added||res.changed){ch=true;parts.push(`review time for ${res.added+res.changed} ${res.added+res.changed===1?'day':'days'}`)}}
     c.at=Date.now();jxSet(c);if(ch)refresh();jxShow(manual?(parts.length?'Updated '+parts.join(', ')+'.':'Already up to date.'):'')}
   catch(e){if(e.message==='key'){jxSet(null);jxShow(jxErr(e),true)}else if(manual)jxShow(jxErr(e),true)}
   jxBusy=false}
 $('jxGo').onclick=async()=>{const k=$('jxKey').value.trim();if(!k){$('jxKey').focus();return}$('jxGo').disabled=true;say('jxSt','Connecting…');
-  try{const me=await jx('auth/me',k);const u=me&&(me.userName||me.username);if(!u)throw new Error('fail');let tp=true;try{tp=localStorage.getItem(STORE+'-jtime')!=='0'}catch(e){}jxSet({k,u,s:10,time:tp});$('jxKey').value='';await jxPull(true)}
+  try{const me=await jx('auth/me',k);const u=me&&(me.userName||me.username);if(!u)throw new Error('fail');jxSet({k,u});$('jxKey').value='';await jxPull(true)}
   catch(e){jxShow(jxErr(e),true)}$('jxGo').disabled=false};
 $('jxNow').onclick=()=>jxPull(true);
 $('jxOut').onclick=()=>{jxSet(null);jxShow('Disconnected. To fully remove access, delete the key on jiten.moe too.')};
-$('jxTime').onchange=()=>{const c=jxGet();if(c){c.time=$('jxTime').checked;jxSet(c)}try{localStorage.setItem(STORE+'-jtime',$('jxTime').checked?'1':'0');$('impTime').checked=$('jxTime').checked}catch(e){}};
-$('jxSec').onchange=()=>{const c=jxGet(),v=Math.round(+$('jxSec').value);if(c&&v>=2&&v<=60){c.s=v;jxSet(c)}else if(c)$('jxSec').value=c.s||10};
 (async()=>{let on=!!jxGet();if(!on)try{await jx('stats/site');on=true}catch(e){on=e.message!=='net'}
   if(!on)return;$('jx').hidden=false;jxShow();
   const due=()=>{const c=jxGet();return c&&(!c.at||Date.now()-c.at>6*3600e3)};if(due())jxPull(false);

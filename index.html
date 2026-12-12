@@ -393,27 +393,22 @@ input.bad{border-color:var(--red)}
         <div class="ipan" data-src="jiten">
         <div id="jx" hidden>
           <h4 class="ih">Connect your Jiten account</h4>
-          <p class="mute small" style="margin:0 0 8px">Your known words and kanji update by themselves, and review time fills in for past days.</p>
+          <p class="mute small" style="margin:0 0 8px">Your known words and kanji update by themselves whenever you open the app.</p>
           <div id="jxOff"><ol><li>On jiten.moe, open Settings → API Key and create a key.</li><li>Paste it here. It's saved only on this device and sent only to Jiten. Anyone with the key can use your Jiten account, so don't share it.</li></ol>
             <div class="row"><input id="jxKey" placeholder="Jiten API key" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Jiten API key" style="flex:1;min-width:160px"><button type="button" id="jxGo">Connect</button></div></div>
           <div id="jxOn" hidden>
             <p id="jxTxt" class="small" style="margin:0 0 8px"></p>
-            <label class="chk"><input type="checkbox" id="jxTime"><span>Fill in SRS and Grammar time from my Jiten reviews on days I haven't logged it. Jiten shares review counts, not time, so it's estimated.</span></label>
-            <div class="maps"><label>Seconds per review<input id="jxSec" type="number" min="2" max="60" step="1" inputmode="numeric"></label></div>
             <div class="row"><button type="button" id="jxNow">Update now</button><button type="button" id="jxOut" class="textbtn">Disconnect</button></div>
           </div>
           <p id="jxSt" class="mute small"></p>
           <h4 class="ih" style="margin-top:18px">Or import a backup file</h4>
-          <p class="mute small" style="margin:0 0 8px">Use this once to bring in your full history. Connecting only goes back a year.</p>
+          <p class="mute small" style="margin:0 0 8px">This updates your known words once. Choose a new backup whenever you want to update them again.</p>
         </div>
-        <ol><li>On jiten.moe, go to Settings → Vocabulary.</li><li>Choose Export, then Complete Backup. It asks whether to include word readings. Either answer works.</li><li>Choose the .json file it downloads here. Your review time goes into SRS and Grammar, and your known words go into Stage.</li></ol>
+        <ol><li>On jiten.moe, go to Settings → Vocabulary.</li><li>Choose Export, then Complete Backup. It asks whether to include word readings. Either answer works.</li><li>Choose the .json file it downloads here. It updates your known word count. For kanji, open Tools → Kanji Grid on Jiten and type the number in 成長.</li></ol>
         <input type="file" id="impFile" accept=".json,application/json" aria-label="Jiten backup file">
         <p id="impPrev" class="mute"></p>
         <div id="impOpts" hidden>
-          <label class="chk"><input type="checkbox" id="impTime" checked><span>Add my review time to SRS and Grammar. Uncheck this if you already track your SRS time somewhere else and only want your known words.</span></label>
-          <div id="impTimeOpts"><label class="chk"><input type="checkbox" id="impEst" checked><span>Estimate time for days Jiten didn't time (reviews imported from JPDB or Anki), using your average seconds per review</span></label>
-          <label class="chk"><input type="checkbox" id="impRep"><span>Replace SRS time I already logged on those days. Leave this off if your logged time also includes grammar study.</span></label></div>
-          <div class="row"><button type="button" id="impGo">Import into my log</button><span id="impStatus" class="mute small"></span></div>
+          <div class="row"><button type="button" id="impGo">Update my known words</button><span id="impStatus" class="mute small"></span></div>
         </div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -763,30 +758,19 @@ function records(){const s=series();if(!s.length||!st.days.length){$('recs').inn
   const items=[['Best day',hm(tot(bd)),f(bd.d)],['Best week',hm(bw[1]),'Week of '+f(parse(bw[0]))],['Best month',Math.round(bm.v/60)+'h',bm.d.toLocaleDateString('en-US',{month:'long',year:'numeric'})],['Longest streak',best+(best===1?' day':' days'),bs?f(bs)+' to '+f(bEnd):'']];
   $('recs').innerHTML=items.map(([a,b,c])=>`<div class="fig1"><b>${b}</b><span>${a}</span><em>${esc(c)}</em></div>`).join('')}
 
-let imp=null,impWords=0,impHist=null;
-try{$('impTime').checked=localStorage.getItem(STORE+'-jtime')!=='0'}catch(e){}
-function impSummary(){if(!imp)return;const useT=$('impTime').checked;$('impTimeOpts').hidden=!useT;
-  if(!useT){$('impPrev').textContent=`Found your Jiten backup. Only your known words will be updated`+(impWords?`: ${impWords.toLocaleString()}.`:'. This backup has no known words in it, so nothing would change.');return[]}const est=$('impEst').checked;const timed=imp.filter(x=>x.ms>0),un=imp.filter(x=>!x.ms&&x.r>0);
-  const tr=timed.reduce((p,x)=>p+x.r,0),tms=timed.reduce((p,x)=>p+x.ms,0),spr=tr?tms/1000/tr:6;
-  const rows=imp.map(x=>[x.d,x.ms>0?x.ms/60000:(est?x.r*spr/60:0)]).filter(r=>r[1]>=0.5);
-  const hrs=rows.reduce((p,r)=>p+r[1],0)/60;
-  $('impPrev').textContent=`Found ${imp.length} days of reviews from ${imp[0].d} to ${imp[imp.length-1].d}. ${timed.length} days have Jiten's own timing (${(tms/3.6e6).toFixed(1)} hours, about ${spr.toFixed(1)} seconds per review).`+(un.length?` ${un.length} days have reviews but no timing${est?`, estimated at ${(un.reduce((p,x)=>p+x.r,0)*spr/3600).toFixed(1)} hours`:', and will be skipped'}.`:'')+` In all, Jiten has ${hrs.toFixed(1)} hours on ${rows.length} days. `+netMsg(rows.map(([d,m])=>[d,[m,null,null]]),$('impRep').checked)+(impWords?` Known words: ${impWords.toLocaleString()}.`:'');
-  return rows}
-$('impFile').onchange=async()=>{$('impPrev').classList.remove('err');const f=$('impFile').files[0];imp=null;$('impOpts').hidden=true;if(!f)return;$('impPrev').textContent='Reading file…';
-  try{const j=JSON.parse(await f.text());const ra=Array.isArray(j.reviewActivity)?j.reviewActivity:null;if(!ra)throw 0;
-    imp=ra.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.d)).map(x=>({d:x.d,r:+x.r||0,ms:+x.ms||0})).filter(x=>x.r>0||x.ms>0).sort((a,b)=>a.d<b.d?-1:1);
-    const known=Array.isArray(j.cards)?j.cards.filter(c=>c&&(+c.s===2||+c.s===5)):[];impWords=known.length;impHist=null;
+let impWords=0,impHist=null;
+// Jiten gives known words only. Study time always comes from the timer or what students enter, the same for every category.
+$('impFile').onchange=async()=>{$('impPrev').classList.remove('err');const f=$('impFile').files[0];impWords=0;$('impOpts').hidden=true;$('impStatus').textContent='';if(!f)return;$('impPrev').textContent='Reading file…';
+  try{const j=JSON.parse(await f.text());if(!Array.isArray(j.cards))throw 0;
+    const known=j.cards.filter(c=>c&&(+c.s===2||+c.s===5));impWords=known.length;impHist=null;
     if(known.length){const per={};known.forEach(c=>{let l=c.l;if(typeof l==='string'){try{l=JSON.parse(l)}catch(e){l=[]}}const t=(Array.isArray(l)&&l.length&&l[0].dt)||+c.ca||0;if(!t)return;const k=key(new Date(t*1000));per[k]=(per[k]||0)+1});
       const big=new Set(Object.keys(per).filter(k=>per[k]>300));// a mass import day counts as words already known
       const ks=Object.keys(per).sort();let base=0;big.forEach(k=>base+=per[k]);const start=ks.filter(k=>!big.has(k))[0]||ks[0];
-      const pts=[];let cum=base;const dd=new Date(parse(start));const end=today();const daily={};ks.forEach(k=>{if(!big.has(k))daily[k]=per[k]});
-      for(let d=new Date(dd),n=0;d<=end;d.setDate(d.getDate()+1),n++){cum+=daily[key(d)]||0;if(n%7===0)pts.push([key(d),cum])}pts.push([key(end),known.length]);impHist=pts}
-    if(!imp.length)throw 0;impSummary();$('impOpts').hidden=false}
+      const daily={};ks.forEach(k=>{if(!big.has(k))daily[k]=per[k]});
+      if(start){const pts=[];let cum=base;const end=today();for(let d=new Date(parse(start)),n=0;d<=end;d.setDate(d.getDate()+1),n++){cum+=daily[key(d)]||0;if(n%7===0)pts.push([key(d),cum])}pts.push([key(end),known.length]);impHist=pts}}
+    $('impPrev').textContent=impWords?`Known words: ${impWords.toLocaleString()}`+(st.words?` (now ${st.words.toLocaleString()}).`:'.'):'This backup has no known words in it yet.';$('impOpts').hidden=!impWords}
   catch(e){$('impPrev').classList.add('err');$('impPrev').textContent="That doesn't look like a Jiten Complete Backup. On Jiten, choose Export, then Complete Backup, and pick the .json it downloads."}};
-$('impEst').onchange=impSummary;$('impRep').onchange=impSummary;$('impTime').onchange=()=>{try{localStorage.setItem(STORE+'-jtime',$('impTime').checked?'1':'0')}catch(e){}impSummary()};
-$('impGo').onclick=()=>{const rows=impSummary();if(!rows||(!rows.length&&!impWords))return;const rep=$('impRep').checked;let changed=0,added=0;
-  rows.forEach(([d,m])=>{m=Math.round(m);if(!m)return;const r=st.days.find(x=>x[0]===d);if(r){if(rep||!r[1]){r[1]=m;changed++}}else{st.days.push([d,m,0,0,0,0]);added++}});
-  if(impWords){st.words=impWords;if(impHist)st.wH=impHist;else st.wH=snap(st.wH,impWords)}refresh();$('impStatus').textContent=rows.length?`Done: ${added} new days added, ${changed} days updated${impWords?', known words updated':''}.`:'Done: known words updated.'};
+$('impGo').onclick=()=>{if(!impWords)return;st.words=impWords;st.wH=impHist||snap(st.wH,impWords);refresh();$('impStatus').textContent='Done: known words updated.';confetti($('impGo').getBoundingClientRect(),40,1)};
 // ---------- more imports: spreadsheet, AniList, MyAnimeList, WaniKani, JPDB, Anki ----------
 document.querySelectorAll('.srcs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.srcs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.ipan').forEach(p=>p.hidden=p.dataset.src!==b.dataset.src)});
 const ymd=(y,m,d)=>{if(!(m>=1&&m<=12&&d>=1&&d<=31&&y>=1980&&y<=2100))return null;const x=new Date(y,m-1,d);return x.getMonth()===m-1?key(x):null};
@@ -1024,26 +1008,21 @@ async function jx(path,k){let r;try{r=await fetch(JX+path,{headers:k?{'X-Api-Key
   if(r.status===401||r.status===403)throw new Error('key');if(r.status===429)throw new Error('rate');if(!r.ok)throw new Error('fail');return r.status===204?null:r.json().catch(()=>null)}
 const jxErr=e=>({key:"Jiten didn't accept that key. Create a new one in Settings → API Key and paste it again.",rate:'Jiten is busy. Try again in a minute.',net:"Couldn't reach Jiten. Check your connection."}[e.message]||'Something went wrong talking to Jiten. Try again later.');
 function jxShow(msg,bad){const c=jxGet();$('jxOff').hidden=!!c;$('jxOn').hidden=!c;
-  if(c){$('jxTxt').textContent=`Connected as ${c.u}.`+(c.at?` Last updated ${new Date(c.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`:'');$('jxTime').checked=c.time!==false;$('jxSec').value=c.s||10}
+  if(c){$('jxTxt').textContent=`Connected as ${c.u}.`+(c.at?` Last updated ${new Date(c.at).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}.`:'')}
   say('jxSt',msg||'',bad)}
 let jxBusy=false;
 async function jxPull(manual){const c=jxGet();if(!c||jxBusy)return;jxBusy=true;if(manual)say('jxSt','Updating…');
   try{const u=encodeURIComponent(c.u),ov=await jx(`user/profile/${u}/overview`,c.k),sn=(ov&&ov.snapshot)||{};let ch=false,parts=[];
     if(sn.wordsKnown!=null&&sn.wordsKnown!==st.words){st.words=sn.wordsKnown;st.wH=snap(st.wH,st.words);ch=true;parts.push('known words')}
     if(sn.kanjiKnown!=null&&sn.kanjiKnown!==st.kanji){st.kanji=sn.kanjiKnown;st.kH=snap(st.kH,st.kanji);ch=true;parts.push('kanji')}
-    let res=null;if(c.time!==false){const h=await jx(`user/profile/${u}/study-heatmap?rolling=true`,c.k),t0=key(today()),s=c.s||10;
-      res=mergeDays(((h&&h.days)||[]).map(d=>[String(d.date||'').slice(0,10),+d.reviewCount||0]).filter(([d,n])=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<t0&&n>0).map(([d,n])=>[d,[n*s/60,null,null]]).filter(([,v])=>v[0]>=.5),false);
-      if(res.added||res.changed){ch=true;parts.push(`review time for ${res.added+res.changed} ${res.added+res.changed===1?'day':'days'}`)}}
     c.at=Date.now();jxSet(c);if(ch)refresh();jxShow(manual?(parts.length?'Updated '+parts.join(', ')+'.':'Already up to date.'):'')}
   catch(e){if(e.message==='key'){jxSet(null);jxShow(jxErr(e),true)}else if(manual)jxShow(jxErr(e),true)}
   jxBusy=false}
 $('jxGo').onclick=async()=>{const k=$('jxKey').value.trim();if(!k){$('jxKey').focus();return}$('jxGo').disabled=true;say('jxSt','Connecting…');
-  try{const me=await jx('auth/me',k);const u=me&&(me.userName||me.username);if(!u)throw new Error('fail');let tp=true;try{tp=localStorage.getItem(STORE+'-jtime')!=='0'}catch(e){}jxSet({k,u,s:10,time:tp});$('jxKey').value='';await jxPull(true)}
+  try{const me=await jx('auth/me',k);const u=me&&(me.userName||me.username);if(!u)throw new Error('fail');jxSet({k,u});$('jxKey').value='';await jxPull(true)}
   catch(e){jxShow(jxErr(e),true)}$('jxGo').disabled=false};
 $('jxNow').onclick=()=>jxPull(true);
 $('jxOut').onclick=()=>{jxSet(null);jxShow('Disconnected. To fully remove access, delete the key on jiten.moe too.')};
-$('jxTime').onchange=()=>{const c=jxGet();if(c){c.time=$('jxTime').checked;jxSet(c)}try{localStorage.setItem(STORE+'-jtime',$('jxTime').checked?'1':'0');$('impTime').checked=$('jxTime').checked}catch(e){}};
-$('jxSec').onchange=()=>{const c=jxGet(),v=Math.round(+$('jxSec').value);if(c&&v>=2&&v<=60){c.s=v;jxSet(c)}else if(c)$('jxSec').value=c.s||10};
 (async()=>{let on=!!jxGet();if(!on)try{await jx('stats/site');on=true}catch(e){on=e.message!=='net'}
   if(!on)return;$('jx').hidden=false;jxShow();
   const due=()=>{const c=jxGet();return c&&(!c.at||Date.now()-c.at>6*3600e3)};if(due())jxPull(false);

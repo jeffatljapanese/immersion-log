@@ -167,30 +167,19 @@ $('nKanji').onchange=()=>{st.kanji=Math.max(0,parseInt($('nKanji').value.replace
 $('nKana').onchange=()=>{st.kana=$('nKana').checked;refresh()};
 function banner(t,bad){const b=$('banner');b.textContent=t||'';b.classList.toggle('on',!!t);b.classList.toggle('bad',!!bad)}
 /*CHARTS*/
-let imp=null,impWords=0,impHist=null;
-try{$('impTime').checked=localStorage.getItem(STORE+'-jtime')!=='0'}catch(e){}
-function impSummary(){if(!imp)return;const useT=$('impTime').checked;$('impTimeOpts').hidden=!useT;
-  if(!useT){$('impPrev').textContent=`Found your Jiten backup. Only your known words will be updated`+(impWords?`: ${impWords.toLocaleString()}.`:'. This backup has no known words in it, so nothing would change.');return[]}const est=$('impEst').checked;const timed=imp.filter(x=>x.ms>0),un=imp.filter(x=>!x.ms&&x.r>0);
-  const tr=timed.reduce((p,x)=>p+x.r,0),tms=timed.reduce((p,x)=>p+x.ms,0),spr=tr?tms/1000/tr:6;
-  const rows=imp.map(x=>[x.d,x.ms>0?x.ms/60000:(est?x.r*spr/60:0)]).filter(r=>r[1]>=0.5);
-  const hrs=rows.reduce((p,r)=>p+r[1],0)/60;
-  $('impPrev').textContent=`Found ${imp.length} days of reviews from ${imp[0].d} to ${imp[imp.length-1].d}. ${timed.length} days have Jiten's own timing (${(tms/3.6e6).toFixed(1)} hours, about ${spr.toFixed(1)} seconds per review).`+(un.length?` ${un.length} days have reviews but no timing${est?`, estimated at ${(un.reduce((p,x)=>p+x.r,0)*spr/3600).toFixed(1)} hours`:', and will be skipped'}.`:'')+` In all, Jiten has ${hrs.toFixed(1)} hours on ${rows.length} days. `+netMsg(rows.map(([d,m])=>[d,[m,null,null]]),$('impRep').checked)+(impWords?` Known words: ${impWords.toLocaleString()}.`:'');
-  return rows}
-$('impFile').onchange=async()=>{$('impPrev').classList.remove('err');const f=$('impFile').files[0];imp=null;$('impOpts').hidden=true;if(!f)return;$('impPrev').textContent='Reading file…';
-  try{const j=JSON.parse(await f.text());const ra=Array.isArray(j.reviewActivity)?j.reviewActivity:null;if(!ra)throw 0;
-    imp=ra.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.d)).map(x=>({d:x.d,r:+x.r||0,ms:+x.ms||0})).filter(x=>x.r>0||x.ms>0).sort((a,b)=>a.d<b.d?-1:1);
-    const known=Array.isArray(j.cards)?j.cards.filter(c=>c&&(+c.s===2||+c.s===5)):[];impWords=known.length;impHist=null;
+let impWords=0,impHist=null;
+// Jiten gives known words only. Study time always comes from the timer or what students enter, the same for every category.
+$('impFile').onchange=async()=>{$('impPrev').classList.remove('err');const f=$('impFile').files[0];impWords=0;$('impOpts').hidden=true;$('impStatus').textContent='';if(!f)return;$('impPrev').textContent='Reading file…';
+  try{const j=JSON.parse(await f.text());if(!Array.isArray(j.cards))throw 0;
+    const known=j.cards.filter(c=>c&&(+c.s===2||+c.s===5));impWords=known.length;impHist=null;
     if(known.length){const per={};known.forEach(c=>{let l=c.l;if(typeof l==='string'){try{l=JSON.parse(l)}catch(e){l=[]}}const t=(Array.isArray(l)&&l.length&&l[0].dt)||+c.ca||0;if(!t)return;const k=key(new Date(t*1000));per[k]=(per[k]||0)+1});
       const big=new Set(Object.keys(per).filter(k=>per[k]>300));// a mass import day counts as words already known
       const ks=Object.keys(per).sort();let base=0;big.forEach(k=>base+=per[k]);const start=ks.filter(k=>!big.has(k))[0]||ks[0];
-      const pts=[];let cum=base;const dd=new Date(parse(start));const end=today();const daily={};ks.forEach(k=>{if(!big.has(k))daily[k]=per[k]});
-      for(let d=new Date(dd),n=0;d<=end;d.setDate(d.getDate()+1),n++){cum+=daily[key(d)]||0;if(n%7===0)pts.push([key(d),cum])}pts.push([key(end),known.length]);impHist=pts}
-    if(!imp.length)throw 0;impSummary();$('impOpts').hidden=false}
+      const daily={};ks.forEach(k=>{if(!big.has(k))daily[k]=per[k]});
+      if(start){const pts=[];let cum=base;const end=today();for(let d=new Date(parse(start)),n=0;d<=end;d.setDate(d.getDate()+1),n++){cum+=daily[key(d)]||0;if(n%7===0)pts.push([key(d),cum])}pts.push([key(end),known.length]);impHist=pts}}
+    $('impPrev').textContent=impWords?`Known words: ${impWords.toLocaleString()}`+(st.words?` (now ${st.words.toLocaleString()}).`:'.'):'This backup has no known words in it yet.';$('impOpts').hidden=!impWords}
   catch(e){$('impPrev').classList.add('err');$('impPrev').textContent="That doesn't look like a Jiten Complete Backup. On Jiten, choose Export, then Complete Backup, and pick the .json it downloads."}};
-$('impEst').onchange=impSummary;$('impRep').onchange=impSummary;$('impTime').onchange=()=>{try{localStorage.setItem(STORE+'-jtime',$('impTime').checked?'1':'0')}catch(e){}impSummary()};
-$('impGo').onclick=()=>{const rows=impSummary();if(!rows||(!rows.length&&!impWords))return;const rep=$('impRep').checked;let changed=0,added=0;
-  rows.forEach(([d,m])=>{m=Math.round(m);if(!m)return;const r=st.days.find(x=>x[0]===d);if(r){if(rep||!r[1]){r[1]=m;changed++}}else{st.days.push([d,m,0,0,0,0]);added++}});
-  if(impWords){st.words=impWords;if(impHist)st.wH=impHist;else st.wH=snap(st.wH,impWords)}refresh();$('impStatus').textContent=rows.length?`Done: ${added} new days added, ${changed} days updated${impWords?', known words updated':''}.`:'Done: known words updated.'};
+$('impGo').onclick=()=>{if(!impWords)return;st.words=impWords;st.wH=impHist||snap(st.wH,impWords);refresh();$('impStatus').textContent='Done: known words updated.';confetti($('impGo').getBoundingClientRect(),40,1)};
 /*IMPORTS*/
 function setDate(d){const t=today();if(d>t)d=t;$('date').value=key(d);fill()}
 $('prev').onclick=()=>{const d=parse($('date').value);d.setDate(d.getDate()-1);setDate(d)};
