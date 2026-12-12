@@ -1,0 +1,167 @@
+// ---------- Library: reading now, shelf, stats, year in review, search-and-add ----------
+// st.bc: [{t,y,v,r,u?,st?('hold'|'drop'),c?,lv?,s?}]  st.finished: [date,type,title,meta?{c,lv,p,s}]
+const KIND=y=>y==='Manga'?'manga':y==='Anime'?'anime':y==='Drama'||y==='Movie'?'live':y==='Game'?'game':'book';
+const KC={manga:'#7c9cff',book:'#fbbf24',anime:'#4ade80',live:'#fb923c',game:'#c084fc'},KN={manga:'Manga',book:'Books',anime:'Anime',live:'Live action',game:'Games'};
+const TYPES=['Manga','Novel','Anime','Drama','Movie','Game'];
+const W={pages:'pages',eps:'episodes',vols:'volumes'},W1={pages:'page',eps:'episode',vols:'volume'};
+const GB_KEY='';// Google Books key, once the Books API is turned on for the project
+const meta=f=>f[3]||{};
+const serOf=(t,m)=>(m&&m.s)||String(t).replace(/[\s　]*[(（]?\s*\d+\s*[)）]?\s*(巻|<完>|＜完＞)?\s*$/,'').trim()||t;
+let libView='shelf',libFilt='all',libGroup=true,libYear=String(today().getFullYear());
+try{const o=JSON.parse(localStorage.getItem(STORE+'-lib')||'{}');if(o.v)libView=o.v;if(o.g===false)libGroup=false}catch(e){}
+const libSave=()=>{try{localStorage.setItem(STORE+'-lib',JSON.stringify({v:libView,g:libGroup}))}catch(e){}};
+function hue(s){let h=0;for(const c of String(s))h=(h*31+c.codePointAt(0))%360;return h}
+function coverHTML(t,c,lv,extra){return `<div class="lcv"><div class="lgen" style="background:hsl(${hue(t)} 36% 30%)"><span>${esc(t)}</span></div>${c?`<img src="${esc(c)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}${lv?`<span class="llv">Lv ${lv}</span>`:''}${extra||''}</div>`}
+function lsheet(html,onclick){const s=document.createElement('div');s.className='lscrim';s.innerHTML=`<div class="lsheet" role="dialog" aria-modal="true">${html}</div>`;
+  const close=()=>{s.remove();document.removeEventListener('keydown',esck)},esck=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esck);
+  s.onclick=e=>{if(e.target===s||e.target.closest('[data-close]'))return close();onclick&&onclick(e,close)};document.body.append(s);const f=s.querySelector('input,button.prim');if(f&&f.tagName==='INPUT')setTimeout(()=>f.focus(),30);return{el:s,close}}
+const lt=m=>{banner(m)};
+// ---------- now ----------
+function bookclub(){const now=st.bc.map((b,i)=>[b,i]).filter(([b])=>!b.st),paused=st.bc.map((b,i)=>[b,i]).filter(([b])=>b.st);
+  $('lnow').innerHTML=(now.length?now.map(([x,i])=>{const u=uOf(x);return `<div class="lni">${coverHTML(x.t,x.c,x.lv)}<div class="lnb"><div class="lnh"><b>${esc(x.t)}</b><button class="x" data-m="${i}" aria-label="More options for ${esc(x.t)}">⋯</button></div>
+    <div class="mute small">${esc(x.y)} · ${x.r} of ${x.v} ${W[u]}</div><div class="lbar"><i style="width:${Math.min(100,x.r/x.v*100)}%"></i></div>
+    <div class="lstep"><button data-a="-1" data-i="${i}" aria-label="One ${W1[u]} back">−</button>${u==='pages'?`<input inputmode="numeric" value="${x.r}" data-pg="${i}" aria-label="Current page of ${esc(x.t)}">`:`<b>${x.r} / ${x.v}</b>`}<button data-a="1" data-i="${i}" aria-label="One more ${W1[u]}">+</button><button class="ldone" data-d="${i}">Finished</button></div></div></div>`}).join(''):'<p class="mute small" style="margin:0">Nothing in progress. Add what you\'re reading or watching.</p>')
+  +(paused.length?`<details class="lpaused"><summary class="small mute">On hold and dropped (${paused.length})</summary>${paused.map(([x,i])=>`<div class="lprow"><span>${esc(x.t)} <span class="small mute">· ${x.st==='hold'?'on hold':'dropped'} at ${x.r} of ${x.v} ${W[uOf(x)]}</span></span><button data-res="${i}">Pick back up</button><button class="x" data-rm="${i}" aria-label="Remove ${esc(x.t)}">×</button></div>`).join('')}</details>`:'');
+  libDraw()}
+function libFinish(i,d){const x=st.bc.splice(i,1)[0],m={};if(x.c)m.c=x.c;if(x.lv)m.lv=x.lv;if(x.s)m.s=x.s;if(uOf(x)==='pages')m.p=x.v;
+  st.finished.push([d||key(today()),x.y,x.t,...(Object.keys(m).length?[m]:[])]);st.finished.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);banner(`Finished ${x.t}. It's on your shelf.`);refresh();setTimeout(()=>confetti(center(),140,1.6),30)}
+$('lnow').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.a){const i=+b.dataset.i,x=st.bc[i],rc=b.getBoundingClientRect();x.r=Math.max(0,Math.min(x.v,x.r+ +b.dataset.a));if(x.r>=x.v)return libFinish(i);if(+b.dataset.a>0){floatAt(rc,'+1','#7c9cff');confetti(rc,12,.8)}}
+  else if(b.dataset.d)return libFinish(+b.dataset.d);
+  else if(b.dataset.m)return libMore(+b.dataset.m);
+  else if(b.dataset.res){delete st.bc[+b.dataset.res].st;banner('Back in Reading now.')}
+  else if(b.dataset.rm){if(!confirm('Remove this completely?'))return;st.bc.splice(+b.dataset.rm,1)}
+  refresh()};
+$('lnow').onchange=e=>{const t=e.target.closest('[data-pg]');if(!t)return;const i=+t.dataset.pg,x=st.bc[i],v=parseInt(t.value,10);if(!(v>=0))return refresh();const before=x.r;x.r=Math.min(x.v,v);if(x.r>=x.v)return libFinish(i);if(x.r>before)floatAt(t.getBoundingClientRect(),'+'+(x.r-before)+' pages','#7c9cff');refresh()};
+function libMore(i){const x=st.bc[i],u=uOf(x);
+  lsheet(`<h3>${esc(x.t)}<button class="x" data-close aria-label="Close">×</button></h3>
+   <div class="lform2"><label>${W[u][0].toUpperCase()+W[u].slice(1)} done<input id="er" inputmode="numeric" value="${x.r}"></label><label>Out of<input id="ev" inputmode="numeric" value="${x.v}"></label>
+   <label>Count<select id="eu">${['vols','pages','eps'].map(k=>`<option value="${k}"${k===u?' selected':''}>${W[k]}</option>`).join('')}</select></label><label>Type<select id="ey">${TYPES.map(t=>`<option${t===x.y?' selected':''}>${t}</option>`).join('')}</select></label></div>
+   <button id="sv" style="width:100%;margin-top:10px">Save changes</button>
+   <div class="lopt"><button data-o="done">I finished it<small>Moves it to your shelf</small></button><button data-o="hold">Put it on hold<small>Takes it out of Reading now. Pick it back up anytime.</small></button><button data-o="drop">Stop, I'm dropping it<small>Keeps a record of how far you got</small></button><button data-o="rm" class="lred">Remove it<small>Deletes it completely, like you never added it</small></button></div>`,
+  (e,close)=>{const s=e.target.closest('.lsheet');
+    if(e.target.id==='sv'){const v=parseInt(s.querySelector('#ev').value,10),r=parseInt(s.querySelector('#er').value,10),nu=s.querySelector('#eu').value,ny=s.querySelector('#ey').value;if(v>0)x.v=v;if(r>=0)x.r=Math.min(x.v,r);x.y=ny;if(nu===defU(ny))delete x.u;else x.u=nu;close();return refresh()}
+    const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;close();
+    if(o==='done')return libFinish(i);
+    if(o==='rm'){if(!confirm(`Remove ${x.t} completely?`))return;st.bc.splice(i,1);return refresh()}
+    x.st=o;banner(o==='hold'?`${x.t} is on hold. It's under "On hold and dropped."`:`Dropped ${x.t}. It's under "On hold and dropped."`);refresh()})}
+// ---------- shelf ----------
+function libItems(){const out=[];st.finished.forEach((f,i)=>{const m=meta(f),k=KIND(f[1]);if(libFilt!=='all'&&k!==libFilt)return;out.push({i,d:f[0],y:f[1],t:f[2],k,c:m.c,lv:m.lv,p:m.p,s:k==='manga'?serOf(f[2],m):null,n:1})});
+  if(!libGroup)return out;const g=new Map();out.forEach(x=>{const key=x.s?x.d.slice(0,4)+'|'+x.s:'i'+x.i;const e=g.get(key);if(!e){g.set(key,{...x,t:x.s||x.t,ids:[x.i],lvs:x.lv?[x.lv]:[]});return}
+    e.n++;e.ids.push(x.i);if(x.lv)e.lvs.push(x.lv);if(x.d>e.d)e.d=x.d;if(!e.c&&x.c)e.c=x.c;e.p=(e.p||0)+(x.p||0)});
+  return [...g.values()].map(e=>({...e,lv:e.lvs.length?Math.round(e.lvs.reduce((a,b)=>a+b,0)/e.lvs.length):0}))}
+function drawShelf(){const items=libItems().sort((a,b)=>a.d<b.d?1:-1),by={};items.forEach(x=>(by[x.d.slice(0,4)]=by[x.d.slice(0,4)]||[]).push(x));
+  const kinds=['all',...Object.keys(KN).filter(k=>st.finished.some(f=>KIND(f[1])===k))],miss=st.finished.filter(f=>!meta(f).c&&!meta(f).nc).length;
+  $('lv-shelf').innerHTML=`<div class="lchips">${kinds.map(k=>`<button data-f="${k}" aria-pressed="${libFilt===k}">${k==='all'?'All':KN[k]}</button>`).join('')}<label><input type="checkbox" id="lgrp"${libGroup?' checked':''}>Group manga by series</label></div>`
+   +(miss?`<p class="small mute lfind"><button class="textbtn" id="lfind">Find covers</button> for ${miss} ${miss===1?'title':'titles'} without one</p>`:'')
+   +(Object.keys(by).sort().reverse().map(y=>`<div class="lyr"><b>${y}</b><span class="mute small">${by[y].reduce((p,x)=>p+x.n,0)} finished</span></div><div class="lgrid">${by[y].map(x=>`<button class="ltile" data-ids="${(x.ids||[x.i]).join(',')}" aria-label="${esc(x.t)}">${coverHTML(x.t,x.c,x.lv,x.n>1?`<span class="lstk">${x.n} vols</span>`:'')}<span class="lcap">${esc(x.t)}</span></button>`).join('')}</div>`).join('')||'<p class="mute small">Nothing finished yet. When you finish something it shows up here.</p>')}
+$('lv-shelf').onclick=e=>{const f=e.target.closest('[data-f]');if(f){libFilt=f.dataset.f;return drawShelf()}
+  if(e.target.id==='lfind')return findCovers(e.target);
+  const t=e.target.closest('.ltile');if(t)tileSheet(t.dataset.ids.split(',').map(Number))};
+$('lv-shelf').onchange=e=>{if(e.target.id==='lgrp'){libGroup=e.target.checked;libSave();drawShelf()}};
+function tileSheet(ids){const fs=ids.map(i=>st.finished[i]).filter(Boolean);if(!fs.length)return;const one=fs.length===1,f=fs[0],m=meta(f);
+  lsheet(`<h3>${esc(one?f[2]:serOf(f[2],m))}<button class="x" data-close aria-label="Close">×</button></h3>
+   <div class="lhead">${coverHTML(f[2],m.c,m.lv)}<div class="small mute">${esc(f[1])}${m.lv?` · level ${m.lv}`:''}${m.p?` · ${m.p} pages`:''}<br>${one?'Finished '+esc(f[0]):fs.length+' volumes'}</div></div>
+   ${one?`<div class="lform2"><label>Finished on<input type="date" id="td" value="${esc(f[0])}"></label><label>Type<select id="ty">${TYPES.map(t=>`<option${t===f[1]?' selected':''}>${t}</option>`).join('')}</select></label></div><button id="tsv" style="width:100%;margin-top:10px">Save changes</button>`
+     :`<ul class="lvols">${fs.map(x=>`<li>${esc(x[2])}<span class="mute small">${esc(x[0])}</span></li>`).join('')}</ul>`}
+   <div class="lopt"><button data-o="cover">${m.c?'Change the cover':'Find a cover'}<small>Search AniList and Wikipedia</small></button><button data-o="rm" class="lred">Remove from my shelf<small>${one?'Deletes this finished title':'Deletes all '+fs.length+' volumes'}</small></button></div>`,
+  (e,close)=>{const s=e.target.closest('.lsheet');
+    if(e.target.id==='tsv'){const d=s.querySelector('#td').value;if(/^\d{4}-\d{2}-\d{2}$/.test(d))f[0]=d;f[1]=s.querySelector('#ty').value;st.finished.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);close();return refresh()}
+    const b=e.target.closest('[data-o]');if(!b)return;
+    if(b.dataset.o==='rm'){if(!confirm(one?`Remove ${f[2]} from your shelf?`:`Remove all ${fs.length} volumes from your shelf?`))return;close();ids.sort((a,b)=>b-a).forEach(i=>st.finished.splice(i,1));return refresh()}
+    if(b.dataset.o==='cover'){close();coverPick(fs)}})}
+async function coverPick(fs){const f=fs[0],q=KIND(f[1])==='manga'?serOf(f[2],meta(f)):f[2];const sh=lsheet(`<h3>Pick a cover<button class="x" data-close aria-label="Close">×</button></h3><input id="cq" value="${esc(q)}" aria-label="Search for a cover"><div id="cr" class="lcovs"><p class="mute small">Searching…</p></div>`,
+  (e,close)=>{const b=e.target.closest('[data-c]');if(!b)return;fs.forEach(x=>{const m=meta(x);m.c=b.dataset.c;delete m.nc;x[3]=m});close();refresh()});
+  const run=async()=>{const v=sh.el.querySelector('#cq').value.trim();const r=sh.el.querySelector('#cr');r.innerHTML='<p class="mute small">Searching…</p>';const hits=(await Promise.all([alSearch(v).catch(()=>[]),wdSearch(v).catch(()=>[])])).flat().filter(h=>h.c);
+    r.innerHTML=hits.length?hits.map(h=>`<button data-c="${esc(h.c)}" aria-label="${esc(h.t)}">${coverHTML(h.t,h.c)}<span class="lcap">${esc(h.t)}<br><span class="mute">${esc(h.sub||'')}</span></span></button>`).join(''):'<p class="mute small">No covers found. Try another spelling.</p>'};
+  let tm;sh.el.querySelector('#cq').oninput=()=>{clearTimeout(tm);tm=setTimeout(run,450)};run()}
+async function findCovers(btn){const todo=st.finished.map((f,i)=>[f,i]).filter(([f])=>!meta(f).c&&!meta(f).nc);if(!todo.length)return;btn.disabled=true;const cache=new Map();let found=0,n=0;
+  for(const [f] of todo){n++;btn.textContent=`Finding covers… ${n} of ${todo.length}`;const k=KIND(f[1]),q=k==='manga'?serOf(f[2],meta(f)):f[2],ck=k+'|'+q;
+    if(!cache.has(ck)){let hit=null;try{if(k==='manga'||k==='anime'||k==='book'){const r=await alSearch(q,k==='anime'?'ANIME':'MANGA');hit=r.find(h=>norm(h.t)===norm(q))||r[0]}
+        if(!hit&&k!=='anime'&&k!=='manga'){const r=await wdSearch(q);hit=r[0]}}catch(e){}cache.set(ck,hit&&hit.c?hit.c:null);await new Promise(r=>setTimeout(r,700))}
+    const c=cache.get(ck),m=meta(f);if(c){m.c=c;found++}else m.nc=1;f[3]=m}
+  banner(`Found covers for ${found} of ${todo.length}. Tap any title to change its cover.`);refresh()}
+// ---------- stats and year ----------
+const libYears=()=>[...new Set(st.finished.map(f=>f[0].slice(0,4)))].sort();
+function yearChips(){const ys=libYears();if(!ys.includes(libYear))libYear=ys[ys.length-1]||libYear;return `<div class="lchips">${ys.map(y=>`<button data-y="${y}" aria-pressed="${y===libYear}">${y}</button>`).join('')}</div>`}
+function lbars(series,keys,colors,h=170){const Wd=640,P=8,bw=(Wd-P)/12,max=Math.max(1,...series.map(s=>keys.reduce((p,k)=>p+(s[k]||0),0)));const mo='JFMAMJJASOND';let g='';
+  series.forEach((s,i)=>{let y=h-20;keys.forEach(k=>{const v=s[k]||0;if(!v)return;const bh=v/max*(h-42);y-=bh;g+=`<rect x="${P+i*bw+4}" y="${y}" width="${bw-8}" height="${bh}" rx="3" fill="${colors[k]}"/>`});
+    const t=keys.reduce((p,k)=>p+(s[k]||0),0);if(t)g+=`<text x="${P+i*bw+bw/2}" y="${y-5}" fill="#ccc" font-size="11" text-anchor="middle">${t.toLocaleString()}</text>`;g+=`<text x="${P+i*bw+bw/2}" y="${h-4}" fill="#888" font-size="11" text-anchor="middle">${mo[i]}</text>`});
+  return `<svg class="lch" viewBox="0 0 ${Wd} ${h}" role="img" aria-label="Bar chart by month">${g}</svg>`}
+const legend=ks=>`<div class="legend">${ks.map(k=>`<span><i style="background:${KC[k]}"></i>${KN[k]}</span>`).join('')}</div>`;
+function drawLStats(){const ys=libYears();if(!ys.length){$('lv-stats').innerHTML='<p class="mute small">Finish a few titles and your stats show up here.</p>';return}
+  const f=st.finished.filter(x=>x[0].startsWith(libYear)),per=Array.from({length:12},()=>({})),pg=Array.from({length:12},()=>({p:0}));
+  f.forEach(x=>{const mo=+x[0].slice(5,7)-1,k=KIND(x[1]);per[mo][k]=(per[mo][k]||0)+1;pg[mo].p+=meta(x).p||0});const pages=pg.reduce((p,x)=>p+x.p,0);
+  const lvAll=st.finished.filter(x=>meta(x).lv).sort((a,b)=>a[0]<b[0]?-1:1),fy=f.filter(x=>meta(x).lv),avg=fy.length?fy.reduce((p,x)=>p+meta(x).lv,0)/fy.length:0;
+  let diff='<p class="mute small">Levels come in with Natively imports, and from Jiten once it connects. Finished titles with a level show up here.</p>';
+  if(lvAll.length>1){const Wd=640,H=230,P=34,t0=parse(lvAll[0][0]).getTime(),t1=today().getTime()+1,ls=lvAll.map(x=>meta(x).lv),lo=Math.min(...ls)-3,hi=Math.max(...ls)+3,X=d=>P+(parse(d).getTime()-t0)/(t1-t0)*(Wd-P-8),Y=l=>H-24-(l-lo)/(hi-lo)*(H-40);let sc='';
+    for(let l=Math.ceil(lo/5)*5;l<=hi;l+=5)sc+=`<line x1="${P}" x2="${Wd}" y1="${Y(l)}" y2="${Y(l)}" stroke="#2a2a2a"/><text x="${P-6}" y="${Y(l)+4}" fill="#888" font-size="11" text-anchor="end">${l}</text>`;
+    libYears().forEach(y=>{const x=X(y+'-01-01');if(x>P+20)sc+=`<line x1="${x}" x2="${x}" y1="10" y2="${H-24}" stroke="#333" stroke-dasharray="3 4"/><text x="${x+4}" y="${H-8}" fill="#888" font-size="11">${y}</text>`});
+    lvAll.forEach(x=>sc+=`<circle cx="${X(x[0])}" cy="${Y(meta(x).lv)}" r="4.5" fill="${KC[KIND(x[1])]}" opacity=".85"><title>${esc(x[2])}: level ${meta(x).lv}</title></circle>`);
+    const tr=lvAll.map((x,i)=>{const w=lvAll.slice(Math.max(0,i-9),i+1).map(z=>meta(z).lv).sort((a,b)=>a-b);return X(x[0])+','+Y(w[w.length>>1])});sc+=`<polyline points="${tr.join(' ')}" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>`;
+    diff=`<svg class="lch" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Difficulty level of each finished title over time">${sc}</svg>${legend([...new Set(lvAll.map(x=>KIND(x[1])))])}<p class="mute small" style="margin:8px 0 0">Each dot is a finished title. The white line is your typical level over your last 10 titles. Higher is harder. Levels are Natively's for now.</p>`}
+  const kinds=[...new Set(f.map(x=>KIND(x[1])))];
+  $('lv-stats').innerHTML=yearChips()+`<div class="lnums"><div><b>${f.length}</b><span>titles finished in ${libYear}</span></div><div><b>${pages?pages.toLocaleString():'–'}</b><span>pages in finished books</span></div><div><b>${avg?avg.toFixed(1):'–'}</b><span>average level</span></div></div>
+   <div class="card lcard"><h3>Titles finished by month</h3>${lbars(per,Object.keys(KC),KC)}${legend(kinds)}</div>
+   ${pages?`<div class="card lcard"><h3>Pages finished by month</h3>${lbars(pg,['p'],{p:'#fbbf24'})}<p class="mute small" style="margin:6px 0 0">Pages of the books and manga volumes you finished each month.</p></div>`:''}
+   <div class="card lcard"><h3>Difficulty over time</h3>${diff}</div>`}
+function drawLYear(){const f=st.finished.filter(x=>x[0].startsWith(libYear));if(!libYears().length){$('lv-year').innerHTML='<p class="mute small">Your year in review shows up once you finish something.</p>';return}
+  const prev=st.finished.filter(x=>x[0].startsWith(String(+libYear-1))),av=a=>{const b=a.filter(x=>meta(x).lv);return b.length?b.reduce((p,x)=>p+meta(x).lv,0)/b.length:0};
+  if(!f.length){$('lv-year').innerHTML=yearChips()+'<p class="mute small">Nothing finished this year yet.</p>';return}
+  const pages=f.reduce((p,x)=>p+(meta(x).p||0),0),withLv=f.filter(x=>meta(x).lv),hard=withLv.sort((a,b)=>meta(b).lv-meta(a).lv)[0],ser={};f.filter(x=>KIND(x[1])==='manga').forEach(x=>{const s=serOf(x[2],meta(x));ser[s]=(ser[s]||[]).concat([x])});
+  const top=Object.entries(ser).sort((a,b)=>b[1].length-a[1].length)[0],mon={};f.forEach(x=>mon[x[0].slice(5,7)]=(mon[x[0].slice(5,7)]||0)+1);const bm=Object.entries(mon).sort((a,b)=>b[1]-a[1])[0];
+  const kinds={};f.forEach(x=>{const k=KIND(x[1]);kinds[k]=(kinds[k]||0)+1});const ktxt=Object.entries(kinds).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${n} ${k==='book'?(n===1?'book':'books'):k==='live'?'live action':k==='game'?(n===1?'game':'games'):k}`).join(', ');
+  const a=av(f),b=av(prev),mname=new Date(2026,+bm[0]-1,1).toLocaleDateString('en-US',{month:'long'});
+  const txt=[`My ${libYear} in Japanese`,`📚 ${f.length} titles finished (${ktxt})`+(pages?` · ${pages.toLocaleString()} pages`:''),a?`Average level ${a.toFixed(1)}`+(b?` (${a>=b?'up':'down'} from ${b.toFixed(1)} in ${+libYear-1})`:''):'',hard?`Hardest: ${hard[2]} (level ${meta(hard).lv})`:'',top&&top[1].length>1?`Most read: ${top[0]}, ${top[1].length} volumes`:''].filter(Boolean).join('\n');
+  $('lv-year').innerHTML=yearChips()+`<div class="card lcard"><div class="lnums"><div><b>${f.length}</b><span>titles finished</span></div><div><b>${pages?pages.toLocaleString():'–'}</b><span>pages in finished books</span></div><div><b>${a?a.toFixed(1):'–'}</b><span>average level${a&&b?`, ${a>=b?'up':'down'} from ${b.toFixed(1)}`:''}</span></div></div>
+   <p>${ktxt}. Busiest month: ${mname}, with ${bm[1]} finished.</p>
+   ${hard?`<div class="lhl">${coverHTML(hard[2],meta(hard).c,meta(hard).lv)}<div><div class="small mute">Hardest title</div><b>${esc(hard[2])}</b><div class="small mute">Level ${meta(hard).lv}</div></div></div>`:''}
+   ${top&&top[1].length>1?`<div class="lhl">${coverHTML(top[0],(top[1].find(x=>meta(x).c)||[])[3]&&meta(top[1].find(x=>meta(x).c)).c)}<div><div class="small mute">Most read series</div><b>${esc(top[0])}</b><div class="small mute">${top[1].length} volumes</div></div></div>`:''}
+   <button class="prim" id="lyshare" style="margin-top:8px">Copy for Discord</button><pre class="small mute" style="white-space:pre-wrap;margin:12px 0 0;font-family:inherit">${esc(txt)}</pre></div>`;
+  $('lyshare').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>banner('Copied. Paste it in Discord.'),()=>banner('Copy the text below the button.',true))}}
+function libDraw(){['shelf','stats','year'].forEach(v=>{$('lv-'+v).hidden=v!==libView});document.querySelectorAll('#lseg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===libView));({shelf:drawShelf,stats:drawLStats,year:drawLYear})[libView]()}
+document.querySelectorAll('#lseg button').forEach(b=>b.onclick=()=>{libView=b.dataset.v;libSave();libDraw()});
+['lv-stats','lv-year'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){libYear=b.dataset.y;libDraw()}}));
+// ---------- search ----------
+async function alSearch(q,type){const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({query:'query($q:String,$t:MediaType){Page(perPage:8){media(search:$q,type:$t,sort:SEARCH_MATCH){type format episodes volumes countryOfOrigin title{native romaji} coverImage{large}}}}',variables:{q,t:type||null}})});
+  const j=await r.json();return((j.data&&j.data.Page&&j.data.Page.media)||[]).filter(m=>!m.countryOfOrigin||m.countryOfOrigin==='JP').map(m=>{const y=m.type==='ANIME'?(m.format==='MOVIE'?'Movie':'Anime'):m.format==='NOVEL'?'Novel':'Manga';
+    return{t:m.title.native||m.title.romaji,y,c:m.coverImage&&m.coverImage.large,src:'AniList',series:m.type==='MANGA'&&m.format!=='ONE_SHOT',eps:m.episodes,vols:m.volumes,sub:[y==='Movie'?'Anime film':y,m.episodes?m.episodes+' episodes':m.volumes?m.volumes+' volumes':''].filter(Boolean).join(' · ')}})}
+async function wdSearch(q){const s=await(await fetch('https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&origin=*&language=ja&uselang=ja&type=item&limit=7&search='+encodeURIComponent(q))).json();const ids=(s.search||[]).map(x=>x.id);if(!ids.length)return[];
+  const e=await(await fetch('https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=sitelinks|descriptions|labels&sitefilter=enwiki&languages=en|ja&ids='+ids.join('|'))).json();
+  const out=[];for(const id of ids){const it=e.entities[id]||{},d=((it.descriptions||{}).en||{}).value||'',lab=((it.labels||{}).ja||{}).value||'';if(!lab)continue;
+    const y=/television|tv series|drama/i.test(d)?'Drama':/film|movie/i.test(d)?(/anime/i.test(d)?'Movie':'Movie'):/novel|book/i.test(d)?'Novel':null;if(!y)continue;
+    out.push({id,t:lab,y,sub:d,en:((it.sitelinks||{}).enwiki||{}).title,src:'Wikipedia'})}
+  await Promise.all(out.map(async o=>{if(!o.en)return;try{const p=await(await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(o.en))).json();o.c=p.thumbnail&&p.thumbnail.source}catch(e){}}));return out}
+async function gbSearch(q){const r=await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=8&printType=books&q='+encodeURIComponent(q)+(GB_KEY?'&key='+GB_KEY:''));if(!r.ok)return[];const j=await r.json();
+  return(j.items||[]).map(it=>{const v=it.volumeInfo||{},ids=v.industryIdentifiers||[],isbn=(ids.find(i=>i.type==='ISBN_13')||ids[0]||{}).identifier,comic=(v.categories||[]).some(c=>/comic|graphic|manga/i.test(c));
+    return{t:[v.title,v.subtitle].filter(Boolean).join(' '),y:comic?'Manga':'Novel',c:v.imageLinks&&(v.imageLinks.thumbnail||'').replace('http:','https:'),pages:v.pageCount||0,src:'Google Books',one:true,sub:[comic?'Manga volume':'Book',v.pageCount?v.pageCount+' pages':'',(v.authors||[])[0]].filter(Boolean).join(' · ')}}).filter(x=>x.t)}
+$('libAdd').onclick=()=>{const sh=lsheet(`<h3>Add a title<button class="x" data-close aria-label="Close">×</button></h3><input id="lq" placeholder="Search manga, books, anime, shows, movies" autocomplete="off" aria-label="Search for a title"><div id="lrs" aria-live="polite"></div><button class="textbtn" id="lman" style="margin-top:10px">Can't find it? Add it yourself</button>`,
+  (e,close)=>{if(e.target.id==='lman'){close();return addPick({t:sh.el.querySelector('#lq').value.trim(),y:'Manga',src:'',manual:true})}const b=e.target.closest('.lres');if(b){close();addPick(hits[+b.dataset.i])}});
+  let hits=[],tm,seq=0;const rs=sh.el.querySelector('#lrs');
+  const run=async()=>{const q=sh.el.querySelector('#lq').value.trim(),my=++seq;if(q.length<2){rs.innerHTML='';hits=[];return}rs.innerHTML='<p class="mute small">Searching…</p>';
+    const parts=await Promise.all([alSearch(q).catch(()=>[]),gbSearch(q).catch(()=>[]),wdSearch(q).catch(()=>[])]);if(my!==seq)return;hits=parts.flat();
+    rs.innerHTML=hits.length?hits.map((h,i)=>`<button class="lres" data-i="${i}">${coverHTML(h.t,h.c)}<span><b>${esc(h.t)}</b><span class="lsrc">${h.src}</span><br><span class="mute small">${esc(h.sub||h.y)}</span></span></button>`).join(''):'<p class="mute small">Nothing found. Try the Japanese title, or add it yourself.</p>'};
+  sh.el.querySelector('#lq').oninput=()=>{clearTimeout(tm);tm=setTimeout(run,450)}};
+function addPick(h){let stt='now',scope=h.one?'one':'series';const isSeriesManga=h.y==='Manga'&&!h.one&&!h.manual;
+  const sh=lsheet(`<h3>${h.manual?'Add it yourself':esc(h.t)}<button class="x" data-close aria-label="Close">×</button></h3>
+   ${h.manual?`<input id="at" placeholder="Title" value="${esc(h.t||'')}" aria-label="Title" style="margin-bottom:10px">`:`<div class="lhead">${coverHTML(h.t,h.c)}<div class="small mute">${esc(h.sub||h.y)}<br>From ${esc(h.src)}</div></div>`}
+   <div class="lform2"><label>Type<select id="ay">${TYPES.map(t=>`<option${t===h.y?' selected':''}>${t}</option>`).join('')}</select></label></div>
+   <div class="lopt" id="ao1"><button data-s="now" aria-pressed="true">Reading or watching it now</button><button data-s="done" aria-pressed="false">I finished it</button></div>
+   <div class="lopt" id="ao2"${isSeriesManga?'':' hidden'}><button data-c="series" aria-pressed="true">The whole series<small>Count volumes${h.vols?', '+h.vols+' in all':''}</small></button><button data-c="one" aria-pressed="false">One volume<small>Count pages in that volume</small></button></div>
+   <div class="lform2" id="aw"></div>
+   <button class="prim" id="ago" style="width:100%;margin-top:14px">Add</button>`,
+  (e,close)=>{const s=sh.el;const b=e.target.closest('[data-s],[data-c]');if(b){if(b.dataset.s)stt=b.dataset.s;if(b.dataset.c)scope=b.dataset.c;return upd()}
+    if(e.target.id!=='ago')return;const t=h.manual?s.querySelector('#at').value.trim():h.t,y=s.querySelector('#ay').value;if(!t){s.querySelector('#at').focus();return}
+    const vol=s.querySelector('#avn'),title=scope==='one'&&isSeriesManga?`${t} ${parseInt(vol&&vol.value,10)||1}`:t;
+    if(stt==='done'){const d=s.querySelector('#ad').value||key(today()),m={};if(h.c)m.c=h.c;const p=parseInt((s.querySelector('#ap')||{}).value,10);if(p>0)m.p=p;if(isSeriesManga&&scope==='series')m.s=t;
+      st.finished.push([/^\d{4}-\d{2}-\d{2}$/.test(d)?d:key(today()),y,title,...(Object.keys(m).length?[m]:[])]);st.finished.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);close();banner(`Added ${title} to your shelf.`);refresh();return confetti(center(),60,1.2)}
+    const u=s.querySelector('#au').value,v=parseInt(s.querySelector('#av').value,10);if(!(v>0)){s.querySelector('#av').classList.add('bad');s.querySelector('#av').focus();return}
+    const it={t:title,y,v,r:0};if(u!==defU(y))it.u=u;if(h.c)it.c=h.c;if(h.lv)it.lv=h.lv;if(isSeriesManga&&scope==='one')it.s=t;st.bc.unshift(it);close();banner(`Added ${title} to Reading now.`);refresh()});
+  const upd=()=>{const s=sh.el,y=s.querySelector('#ay').value;s.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===stt));s.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===scope));
+    s.querySelector('#ao2').hidden=!(isSeriesManga&&y==='Manga');const one=scope==='one'&&isSeriesManga;
+    const u=one||h.one&&(h.pages||y==='Manga'||y==='Novel')?'pages':y==='Manga'?'vols':defU(y),len=one?'':u==='pages'?(h.pages||''):u==='eps'?(h.eps||''):(h.vols||'');
+    s.querySelector('#aw').innerHTML=(one?`<label>Which volume?<input id="avn" inputmode="numeric" value="1"></label>`:'')+(stt==='done'?`<label>Finished on<input type="date" id="ad" value="${key(today())}"></label>${u==='pages'?`<label>Pages (optional)<input id="ap" inputmode="numeric" value="${len}"></label>`:''}`
+      :`<label>Count<select id="au">${['vols','pages','eps'].map(k=>`<option value="${k}"${k===u?' selected':''}>${W[k]}</option>`).join('')}</select></label><label>How many ${W[u]}?<input id="av" inputmode="numeric" value="${len}"></label>`);
+    const au=s.querySelector('#au');if(au)au.onchange=()=>{s.querySelector('#av').previousSibling.textContent='How many '+W[au.value]+'?'};
+    s.querySelector('#ago').textContent=stt==='done'?'Add to my shelf':'Add to Reading now'};
+  sh.el.querySelector('#ay').onchange=upd;upd()}

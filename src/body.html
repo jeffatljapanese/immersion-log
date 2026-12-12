@@ -113,32 +113,11 @@
 </section>
 
 <section class="panel" id="p-library" hidden>
-  <div class="cols">
-    <section class="card">
-      <h2>In progress <span class="jp">途中</span></h2>
-      <p class="mute small" style="margin:-6px 0 6px">Your book club series and anything else you're partway through.</p>
-      <ul class="list bc" id="bc"></ul>
-      <form class="addrow" id="bcf" autocomplete="off">
-        <input id="bcT" class="full" placeholder="Title" aria-label="Title" maxlength="120">
-        <select id="bcY" aria-label="Type"><option>Manga</option><option>Novel</option><option>Anime</option><option>Drama</option></select>
-        <select id="bcU" aria-label="Count by"><option value="vols">Count volumes</option><option value="pages">Count pages</option><option value="eps">Count episodes</option></select>
-        <input id="bcV" class="full" placeholder="How many volumes?" aria-label="Number of volumes" inputmode="numeric">
-        <p class="mute small full" id="bcHint" style="margin:-2px 0 0">For one manga volume you're reading, count pages. For a series, count volumes.</p>
-        <button type="submit">Add</button>
-      </form>
-    </section>
-    <section class="card">
-      <h2>Finished <span class="jp">完了</span> <span class="mute small" id="finN" style="font-weight:400"></span></h2>
-      <ul class="list" id="list"></ul>
-      <form class="addrow" id="addf" autocomplete="off">
-        <input id="a-title" class="full" placeholder="Title you finished" aria-label="Title" maxlength="200">
-        <select id="a-type" aria-label="Type" class="full"><option>Anime</option><option>Drama</option><option>Movie</option><option>Manga</option><option>Novel</option><option>Game</option></select>
-        <button type="submit" id="a-go">Add finished work</button>
-      </form>
-    </section>
-  </div>
+  <div class="ltop"><h2>Library <span class="jp">作品</span></h2><button type="button" class="prim" id="libAdd">+ Add a title</button></div>
+  <section class="card"><h2>Reading and watching now <span class="jp">途中</span></h2><div id="lnow" class="lnow"></div></section>
+  <div class="lseg" id="lseg" role="tablist" aria-label="Library view"><button type="button" role="tab" data-v="shelf" aria-selected="true">Shelf</button><button type="button" role="tab" data-v="stats" aria-selected="false">Stats</button><button type="button" role="tab" data-v="year" aria-selected="false">Year</button></div>
+  <section id="lv-shelf"></section><section id="lv-stats" hidden></section><section id="lv-year" hidden></section>
 </section>
-
 <section class="panel" id="p-charts" hidden>
   <div class="stack">
     <section class="card">
