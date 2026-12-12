@@ -774,8 +774,8 @@ async function coverPick(fs,onSet){const f=fs[0],k=KIND(f[1]),q=String(f[2]).rep
   // Volume covers from Google Books (shown through Amazon by ISBN), then the series cover from AniList, then Wikipedia. A result whose picture doesn't load is dropped.
   let seq=0;const run=async()=>{const v=sh.el.querySelector('#cq').value.trim(),my=++seq;const r=sh.el.querySelector('#cr');if(!v){r.innerHTML='';return}r.innerHTML='<p class="mute small">Searching…</p>';
     const ser=serOf(v),at=k==='anime'?'ANIME':k==='manga'||k==='book'?'MANGA':null,books=k==='manga'||k==='book';
-    const [gb,al,wd]=await Promise.all([books?gbSearch(v).catch(()=>[]):[],alSearch(edBase(ser),at).catch(()=>[]),k==='manga'||k==='anime'?[]:wdSearch(v).catch(()=>[])]);if(my!==seq)return;
-    const seen=new Set(),hits=[...gb.map(h=>({...h,sub:[h.sub,'Google Books'].filter(Boolean).join(' · ')})),...al.map(h=>({...h,sub:[h.sub,'AniList'].filter(Boolean).join(' · ')})),...wd].filter(h=>h.c&&!seen.has(h.c)&&seen.add(h.c));
+    const vid=k==='live'||k==='anime';const [gb,al,wd,itm,itv]=await Promise.all([books?gbSearch(v).catch(()=>[]):[],k==='live'?[]:alSearch(edBase(ser),at).catch(()=>[]),k==='manga'||k==='anime'?[]:wdSearch(v).catch(()=>[]),vid?itSearch(v,'movie').catch(()=>[]):[],vid?itSearch(v,'tvSeason').catch(()=>[]):[]]);if(my!==seq)return;
+    const seen=new Set(),hits=[...gb.map(h=>({...h,sub:[h.sub,'Google Books'].filter(Boolean).join(' · ')})),...al.map(h=>({...h,sub:[h.sub,'AniList'].filter(Boolean).join(' · ')})),...(f[1]==='Drama'?[...itv,...itm]:[...itm,...itv]).map(h=>({...h,sub:h.sub+' · Apple TV'})),...wd].filter(h=>h.c&&!seen.has(h.c)&&seen.add(h.c));
     r.innerHTML=hits.length?hits.map(h=>`<button data-c="${esc(h.c)}" aria-label="${esc(h.t)}"><div class="lcv"><img src="${esc(h.c)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('button').remove()" onload="if(this.naturalWidth<10||(this.naturalWidth===128&amp;&amp;this.naturalHeight===184&amp;&amp;this.src.includes('books.google')))this.closest('button').remove()"></div><span class="lcap">${esc(h.t)}<br><span class="mute">${esc(h.sub||'')}</span></span></button>`).join(''):'<p class="mute small">No covers found. Try the Japanese title, or paste an Amazon link.</p>'};
   let tm;sh.el.querySelector('#cq').oninput=()=>{clearTimeout(tm);tm=setTimeout(run,450)};run()}
 const badCov=new Set();let covRun=false,covAuto=false;
@@ -802,6 +802,7 @@ async function coverFor(f){const k=KIND(f[1]),title=String(f[2]).replace(/[\s　
   if(k==='book'||k==='manga'){try{const r=await gbSearch(title),exact=r.filter(h=>sameBook(h.t,title,ser));for(const h of exact){if(h.isbn)tries.push(amz(h.isbn));if(h.thumb)tries.push(h.thumb)}}catch(e){err=true}}
   for(const u of [...new Set(tries.filter(Boolean))])if(await imgOK(u))return u;
   if(k==='manga'||k==='anime'||k==='book'){try{const q=k==='manga'?edBase(ser):ser,r=await alOnce(q,k==='anime'?'ANIME':'MANGA'),nq=norm(q),same=x=>(x.names||[x.t]).some(n=>norm(n)===nq);const h=r.find(same)||(k!=='book'&&r[0]&&(x=>(x.names||[x.t]).some(n=>norm(n).includes(nq)))(r[0])&&r[0]);if(h&&h.c&&await imgOK(h.c))return h.c}catch(e){err=true}}
+  if(k==='live'){try{const r=await itSearch(title,f[1]==='Drama'?'tvSeason':'movie'),h=r.find(x=>norm(x.t)===norm(title))||r.find(x=>norm(x.t).includes(norm(title)));if(h&&await imgOK(h.c))return h.c}catch(e){err=true}}
   if(k!=='manga'&&k!=='anime'){try{const r=await wdSearch(title);for(const h of r)if(h.c&&await imgOK(h.c))return h.c}catch(e){err=true}}
   return err?undefined:null}
 async function findCovers(){if(covRun)return;const todo=st.finished.filter(needsCover);if(!todo.length)return;covRun=true;const cache=new Map();let found=0,n=0,fails=0;
@@ -861,6 +862,9 @@ async function wdSearch(q){const s=await(await fetch('https://www.wikidata.org/w
     const y=/television|tv series|drama/i.test(d)?'Drama':/film|movie/i.test(d)?(/anime/i.test(d)?'Movie':'Movie'):/novel|book/i.test(d)?'Novel':null;if(!y)continue;
     out.push({id,t:lab,y,sub:d,en:((it.sitelinks||{}).enwiki||{}).title,src:'Wikipedia'})}
   await Promise.all(out.map(async o=>{if(!o.en)return;try{const p=await(await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(o.en))).json();o.c=p.thumbnail&&p.thumbnail.source}catch(e){}}));return out}
+// Movie and TV posters from the Apple TV / iTunes store in Japan (no key needed). Wikipedia's API leaves out most posters, since they aren't free images.
+async function itSearch(q,ent){const j=await(await fetch('https://itunes.apple.com/search?media='+(ent==='tvSeason'?'tvShow':'movie')+'&entity='+ent+'&limit=8&country=jp&lang=ja_jp&term='+encodeURIComponent(q))).json();
+  return(j.results||[]).map(x=>({t:ent==='tvSeason'?x.collectionName:x.trackName,y:ent==='tvSeason'?'Drama':'Movie',c:(x.artworkUrl100||'').replace(/\/\d+x\d+bb\./,'/600x600bb.'),src:'Apple TV',sub:[ent==='tvSeason'?'TV':'Movie',(x.releaseDate||'').slice(0,4)].filter(Boolean).join(' · ')})).filter(x=>x.t&&x.c)}
 async function podSearch(q){const j=await(await fetch('https://itunes.apple.com/search?media=podcast&entity=podcast&limit=5&country=jp&term='+encodeURIComponent(q))).json();
   return(j.results||[]).map(x=>({t:x.collectionName,y:'Podcast',c:x.artworkUrl600||x.artworkUrl100,eps:x.trackCount||0,src:'Apple Podcasts',sub:['Podcast',x.trackCount?x.trackCount+' episodes':'',x.artistName].filter(Boolean).join(' · ')}))}
 async function ytLookup(u){const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(u));if(!r.ok)return[];const j=await r.json();
