@@ -731,10 +731,11 @@ function libMore(i){const x=st.bc[i],u=uOf(x);
    <div class="lform2"><label>${W[u][0].toUpperCase()+W[u].slice(1)} done<input id="er" inputmode="numeric" value="${x.r}"></label><label>Out of${x.y==="YouTube"||x.y==="Podcast"?" (optional)":""}<input id="ev" inputmode="numeric" value="${x.v||''}"></label>
    <label>Count<select id="eu">${['vols','pages','eps','vids'].map(k=>`<option value="${k}"${k===u?' selected':''}>${W[k]}</option>`).join('')}</select></label><label>Type<select id="ey">${TYPES.map(t=>`<option${t===x.y?' selected':''}>${t}</option>`).join('')}</select></label></div>
    <button id="sv" style="width:100%;margin-top:10px">Save changes</button>
-   <div class="lopt"><button data-o="done">I finished it<small>Moves it to your shelf</small></button><button data-o="hold">Put it on hold<small>Takes it out of Reading now. Pick it back up anytime.</small></button><button data-o="drop">Stop, I'm dropping it<small>Keeps a record of how far you got</small></button><button data-o="rm" class="lred">Remove it<small>Deletes it completely, like you never added it</small></button></div>`,
+   <div class="lopt"><button data-o="cover">${x.c?'Change the cover':'Find a cover'}<small>Search, or paste an Amazon link or ISBN</small></button><button data-o="done">I finished it<small>Moves it to your shelf</small></button><button data-o="hold">Put it on hold<small>Takes it out of Reading now. Pick it back up anytime.</small></button><button data-o="drop">Stop, I'm dropping it<small>Keeps a record of how far you got</small></button><button data-o="rm" class="lred">Remove it<small>Deletes it completely, like you never added it</small></button></div>`,
   (e,close)=>{const s=e.target.closest('.lsheet');
     if(e.target.id==='sv'){const v=parseInt(s.querySelector('#ev').value,10),r=parseInt(s.querySelector('#er').value,10),nu=s.querySelector('#eu').value,ny=s.querySelector('#ey').value;if(v>0)x.v=v;else if(!s.querySelector('#ev').value.trim())x.v=0;if(r>=0)x.r=x.v?Math.min(x.v,r):r;x.y=ny;if(nu===defU(ny))delete x.u;else x.u=nu;close();return refresh()}
     const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;close();
+    if(o==='cover')return coverPick([[null,x.y,x.t,x.s?{s:x.s}:{}]],c=>{x.c=c});
     if(o==='done')return libFinish(i);
     if(o==='rm'){if(!confirm(`Remove ${x.t} completely?`))return;st.bc.splice(i,1);return refresh()}
     x.st=o;banner(o==='hold'?`${x.t} is on hold. It's under "On hold and dropped."`:`Dropped ${x.t}. It's under "On hold and dropped."`);refresh()})}
@@ -756,16 +757,16 @@ function tileSheet(ids){const fs=ids.map(i=>st.finished[i]).filter(Boolean);if(!
    <div class="lhead">${coverHTML(f[2],m.c,m.lv)}<div class="small mute">${esc(f[1])}${LV&&m.lv?` · level ${m.lv}`:''}${m.p?` · ${m.p} pages`:''}<br>${one?'Finished '+esc(f[0]):fs.length+' volumes'}</div></div>
    ${one?`<div class="lform2"><label>Finished on<input type="date" id="td" value="${esc(f[0])}"></label><label>Type<select id="ty">${TYPES.map(t=>`<option${t===f[1]?' selected':''}>${t}</option>`).join('')}</select></label></div><button id="tsv" style="width:100%;margin-top:10px">Save changes</button>`
      :`<ul class="lvols">${fs.map(x=>`<li>${esc(x[2])}<span class="mute small">${esc(x[0])}</span></li>`).join('')}</ul>`}
-   <div class="lopt"><button data-o="cover">${m.c?'Change the cover':'Find a cover'}<small>Search AniList and Wikipedia</small></button><button data-o="rm" class="lred">Remove from my shelf<small>${one?'Deletes this finished title':'Deletes all '+fs.length+' volumes'}</small></button></div>`,
+   <div class="lopt"><button data-o="cover">${m.c?'Change the cover':'Find a cover'}<small>Search, or paste an Amazon link or ISBN</small></button><button data-o="rm" class="lred">Remove from my shelf<small>${one?'Deletes this finished title':'Deletes all '+fs.length+' volumes'}</small></button></div>`,
   (e,close)=>{const s=e.target.closest('.lsheet');
     if(e.target.id==='tsv'){const d=s.querySelector('#td').value;if(/^\d{4}-\d{2}-\d{2}$/.test(d))f[0]=d;f[1]=s.querySelector('#ty').value;st.finished.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);close();return refresh()}
     const b=e.target.closest('[data-o]');if(!b)return;
     if(b.dataset.o==='rm'){if(!confirm(one?`Remove ${f[2]} from your shelf?`:`Remove all ${fs.length} volumes from your shelf?`))return;close();ids.sort((a,b)=>b-a).forEach(i=>st.finished.splice(i,1));return refresh()}
     if(b.dataset.o==='cover'){close();coverPick(fs)}})}
-async function coverPick(fs){const f=fs[0],q=KIND(f[1])==='manga'?serOf(f[2],meta(f)):f[2];const sh=lsheet(`<h3>Pick a cover<button class="x" data-close aria-label="Close">×</button></h3><input id="cq" value="${esc(q)}" aria-label="Search for a cover">
+async function coverPick(fs,onSet){const f=fs[0],q=KIND(f[1])==='manga'?serOf(f[2],meta(f)):f[2];const sh=lsheet(`<h3>Pick a cover<button class="x" data-close aria-label="Close">×</button></h3><input id="cq" value="${esc(q)}" aria-label="Search for a cover">
    <div class="lform2" style="grid-template-columns:1fr auto;margin-top:10px"><input id="cl" placeholder="Or paste an Amazon link or ISBN" aria-label="Amazon link or ISBN"><button id="clgo">Use it</button></div><p id="clmsg" class="mute small" style="margin:4px 0 0"></p>
    <div id="cr" class="lcovs"><p class="mute small">Searching…</p></div>`,
-  (e,close)=>{const set=c=>{fs.forEach(x=>{const m=meta(x);m.c=c;delete m.nc;x[3]=m});close();refresh()};
+  (e,close)=>{const set=c=>{if(onSet)onSet(c);else fs.forEach(x=>{const m=meta(x);m.c=c;delete m.nc;x[3]=m});close();refresh()};
     if(e.target.id==='clgo'){const v=sh.el.querySelector('#cl').value.trim(),m=v.match(/\/(?:dp|gp\/product|ASIN)\/([0-9A-Z]{10})/i)||v.replace(/[-\s]/g,'').match(/^([0-9X]{10}|97[89][0-9]{10}|B0[0-9A-Z]{8})$/i),c=m&&(/^B0/i.test(m[1])?`https://m.media-amazon.com/images/P/${m[1].toUpperCase()}.09._SCLZZZZZZZ_.jpg`:amz(m[1]));
       if(!c){sh.el.querySelector('#clmsg').textContent='Paste a book link from Amazon, or a 10 or 13 digit ISBN.';return}
       const im=new Image();im.referrerPolicy='no-referrer';im.onload=()=>{if(im.naturalWidth<10)sh.el.querySelector('#clmsg').textContent="Amazon doesn't have a cover for that one.";else set(c)};im.onerror=()=>{sh.el.querySelector('#clmsg').textContent="Couldn't load that cover."};im.src=c;sh.el.querySelector('#clmsg').textContent='Checking…';return}
