@@ -37,7 +37,7 @@ const lt=m=>{banner(m)};
 const TTL=STORE+'-ttl';
 function ttlFill(){const sel=$('fT');if(!sel)return;const now=st.bc.map((b,i)=>[b,i]).filter(([b])=>!b.st);$('ttlRow').hidden=!now.length;
   let want=sel.value?((st.bc[+sel.value]||{}).t):null;if(want==null)try{want=localStorage.getItem(TTL)}catch(e){}
-  sel.innerHTML='<option value="">Nothing in particular</option>'+now.map(([x,i])=>`<option value="${i}">${esc(x.t)}</option>`).join('');
+  sel.innerHTML='<option value="">No, just the time</option>'+now.map(([x,i])=>`<option value="${i}">${esc(x.t)}</option>`).join('');
   const hit=now.find(([x])=>x.t===want);sel.value=hit?String(hit[1]):'';ttlShow()}
 function ttlShow(){const sel=$('fT'),x=sel.value?st.bc[+sel.value]:null;const u=x&&uOf(x);$('ttlP').hidden=!x||u==='none';if(!x||u==='none')return;$('fTr').placeholder=String(x.r);$('fTu').textContent=x.v?`of ${x.v} ${W[u]}`:W[u]}
 function ttlApply(delta){const sel=$('fT');if(!sel||!sel.value)return null;const x=st.bc[+sel.value];if(!x)return null;

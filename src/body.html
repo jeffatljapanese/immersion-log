@@ -49,13 +49,14 @@
 
     <section class="card a-man">
       <h2>Add time by hand <span class="jp">記録</span></h2>
+      <p class="mute small" style="margin:-6px 0 12px">Type minutes or hours: 45, 1:30 or 1.5h.</p>
       <div class="datebar"><button id="prev" aria-label="Previous day">‹</button><input type="date" id="date" aria-label="Date"><button id="next" aria-label="Next day">›</button></div>
       <form id="form" autocomplete="off">
         <div class="field"><label for="f1"><i style="background:var(--pur)"></i><span>Listening<small>Anime, dramas, movies, podcasts, YouTube</small></span></label><input id="f1" placeholder="0:00"><div class="chips" data-for="f1"></div></div>
         <div class="field"><label for="f2"><i style="background:var(--pur)"></i><span>Reading<small>Graded readers, manga, novels, games</small></span></label><input id="f2" placeholder="0:00"><div class="chips" data-for="f2"></div></div>
         <div class="field"><label for="f0"><i style="background:var(--srs)"></i><span>SRS and Grammar<small>Jiten reviews, Genki or Quartet study</small></span></label><input id="f0" placeholder="0:00"><div class="chips" data-for="f0"></div></div>
-        <div class="field ttl" id="ttlRow" hidden><label for="fT"><i style="background:transparent"></i><span>What was it?<small>Optional. The time counts toward that title.</small></span></label><select id="fT" aria-label="Title this time was for"></select><div class="ttlp" id="ttlP" hidden><label for="fTr">Now at</label><input id="fTr" inputmode="numeric"><span id="fTu" class="mute small"></span></div></div>
-        <div class="save"><button class="go" id="go" type="submit">Save day</button><span id="status" class="mute">Type 45, 1:30 or 1.5h</span></div>
+        <div class="field ttl" id="ttlRow" hidden><label for="fT"><i style="background:transparent"></i><span>Add this time to a title?<small>If it was all one book or show, pick it. The new time goes on its total.</small></span></label><select id="fT" aria-label="Title this time was for"></select><div class="ttlp" id="ttlP" hidden><label for="fTr">Now at</label><input id="fTr" inputmode="numeric"><span id="fTu" class="mute small"></span></div></div>
+        <div class="save"><button class="go" id="go" type="submit">Save day</button><span id="status" class="mute"></span></div>
       </form>
     </section>
     <section class="card a-share">

@@ -85,7 +85,7 @@ html[data-theme=paper] .top .nav{border-top:0}
 html[data-theme=paper]{color-scheme:light;--bg:#f4efe4;--card:#fbf8f1;--card2:#efe8da;--well:#fffdf8;--ink:#1d1b18;--mute:#5f584d;--line:#ddd3c1;--line2:#8a7f6b;
   --acc:#b5382a;--on:#ffffff;--acc2:#b5382a;--on2:#ffffff;--soft2:#f1dcd4;--acc2txt:#9c2f22;--jp:#b5382a;--shadow:#e4dac6;--track:#e6dcc8;--link:#9c2f22;
   --dotL:#b5382a;--dotS:#5f584d;--s1:#b5382a;--s2:#b5382a;--s3:#b5382a;--pur:#9c2f22;--ver:#b5382a;--grn:#b5382a;--red:#b3261e}
-html[data-theme=paper] body{background:var(--bg) linear-gradient(transparent 31px,rgba(150,120,80,.08) 32px) 0 0/100% 32px!important;color:var(--ink)}
+html[data-theme=paper] body{background:var(--bg) radial-gradient(circle at 1px 31px,rgba(120,95,60,.22) 1px,transparent 1.4px) 0 0/8px 32px!important;color:var(--ink)}
 html[data-theme=paper] .card{box-shadow:4px 4px 0 var(--shadow)}
 html[data-theme=paper] .top{background:var(--bg)!important;border-bottom:2px solid var(--ink)}
 html[data-theme=paper] .brand h1{color:var(--ink)}
@@ -109,7 +109,7 @@ html[data-theme=paper] .lscrim,html[data-theme=paper] .welcome{background:rgba(4
 html[data-theme=pnight]{--bg:#161412;--card:#1e1c19;--card2:#27241f;--well:#12100e;--ink:#ece6da;--mute:#a39b8e;--line:#332e28;--line2:#6e665a;
   --acc:#e7684f;--on:#1a0f0b;--acc2:#e7684f;--on2:#1a0f0b;--soft2:#3a2621;--acc2txt:#f08a74;--jp:#e7684f;--shadow:#0c0b0a;--track:#2c2823;--link:#f08a74;
   --dotL:#e7684f;--dotS:#a39b8e;--s1:#e7684f;--s2:#e7684f;--s3:#e7684f;--pur:#f08a74;--ver:#e7684f;--grn:#e7684f;--red:#f87171}
-html[data-theme=pnight] body{background:var(--bg) linear-gradient(transparent 31px,rgba(236,230,218,.035) 32px) 0 0/100% 32px!important;color:var(--ink)}
+html[data-theme=pnight] body{background:var(--bg) radial-gradient(circle at 1px 31px,rgba(236,230,218,.09) 1px,transparent 1.4px) 0 0/8px 32px!important;color:var(--ink)}
 html[data-theme=pnight] .card{box-shadow:4px 4px 0 var(--shadow)}
 html[data-theme=pnight] .top{background:#100e0c!important;border-bottom:1px solid var(--line2)}
 html[data-theme=pnight] .brand h1{color:var(--ink)}
