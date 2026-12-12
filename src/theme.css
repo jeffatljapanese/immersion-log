@@ -97,3 +97,11 @@ html[data-theme=paper] .nav button{color:var(--mute)!important}
 html[data-theme=paper] .nav button[aria-selected=true]{background:transparent!important;color:var(--ink)!important;box-shadow:inset 0 -3px 0 var(--acc)}
 @media(max-width:759px){html[data-theme=paper] .nav{background:var(--card)!important;border-top:2px solid var(--ink)!important}}
 html[data-theme=paper] .lscrim,html[data-theme=paper] .welcome{background:rgba(40,30,20,.45)!important}
+/* Update notice: same colors as the undo bar */
+.toast{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--acc)!important;box-shadow:5px 5px 0 var(--shadow)!important}
+.toast button{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--on)!important}
+/* Leftovers from the original dark look */
+.stagehead .lvl{color:var(--acc2txt)!important}
+.medal.next i span{color:var(--ink)!important}
+.medal i{box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),0 0 0 3px var(--card),0 0 0 4px var(--mc)!important}
+.medal.next i{box-shadow:0 0 0 3px var(--card),0 0 0 4px var(--line2)!important}
