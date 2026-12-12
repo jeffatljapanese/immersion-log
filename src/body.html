@@ -192,6 +192,21 @@
           <button type="button" role="tab" data-src="jiten" aria-selected="true">Jiten</button><button type="button" role="tab" data-src="csv" aria-selected="false">Spreadsheet</button><button type="button" role="tab" data-src="anilist" aria-selected="false">AniList</button><button type="button" role="tab" data-src="mal" aria-selected="false">MyAnimeList</button><button type="button" role="tab" data-src="wk" aria-selected="false">WaniKani</button><button type="button" role="tab" data-src="jpdb" aria-selected="false">JPDB</button><button type="button" role="tab" data-src="anki" aria-selected="false">Anki</button>
         </div>
         <div class="ipan" data-src="jiten">
+        <div id="jx" hidden>
+          <h4 class="ih">Connect your Jiten account</h4>
+          <p class="mute small" style="margin:0 0 8px">Your known words and kanji update by themselves, and review time fills in for past days.</p>
+          <div id="jxOff"><ol><li>On jiten.moe, open Settings → API Key and create a key.</li><li>Paste it here. It's saved only on this device and sent only to Jiten. Anyone with the key can use your Jiten account, so don't share it.</li></ol>
+            <div class="row"><input id="jxKey" placeholder="Jiten API key" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Jiten API key" style="flex:1;min-width:160px"><button type="button" id="jxGo">Connect</button></div></div>
+          <div id="jxOn" hidden>
+            <p id="jxTxt" class="small" style="margin:0 0 8px"></p>
+            <label class="chk"><input type="checkbox" id="jxTime"><span>Fill in SRS and Grammar time from my Jiten reviews on days I haven't logged it. Jiten shares review counts, not time, so it's estimated.</span></label>
+            <div class="maps"><label>Seconds per review<input id="jxSec" type="number" min="2" max="60" step="1" inputmode="numeric"></label></div>
+            <div class="row"><button type="button" id="jxNow">Update now</button><button type="button" id="jxOut" class="textbtn">Disconnect</button></div>
+          </div>
+          <p id="jxSt" class="mute small"></p>
+          <h4 class="ih" style="margin-top:18px">Or import a backup file</h4>
+          <p class="mute small" style="margin:0 0 8px">Use this once to bring in your full history. Connecting only goes back a year.</p>
+        </div>
         <ol><li>On jiten.moe, go to Settings → Vocabulary.</li><li>Choose Export, then Complete Backup. It asks whether to include word readings. Either answer works.</li><li>Choose the .json file it downloads here. Your review time goes into SRS and Grammar, and your known words go into Stage.</li></ol>
         <input type="file" id="impFile" accept=".json,application/json" aria-label="Jiten backup file">
         <p id="impPrev" class="mute"></p>
