@@ -1,6 +1,6 @@
 /* ---------- City pop themes. Colors only, flat shapes, hard shadows. Day = poolside, Night = city lights. html[data-theme] is set before the page draws. ---------- */
 .top{position:sticky;overflow:hidden}
-.sky{position:absolute;inset:0;pointer-events:none;z-index:0}
+.sky{position:absolute;left:0;right:0;top:0;height:64px;pointer-events:none;z-index:0}
 .sky-art{position:absolute;left:0;bottom:0;width:100%;height:100%;display:none}
 .topin,.top .nav{position:relative;z-index:1}
 html[data-theme=day] .sky-day,html[data-theme=night] .sky-night{display:block}
@@ -43,7 +43,7 @@ html[data-theme=day]{color-scheme:light;--bg:#eef5f6;--card:#ffffff;--card2:#f1f
   --acc:#b83a63;--on:#ffffff;--acc2:#127684;--on2:#ffffff;--soft2:#d9eef1;--acc2txt:#0d5f6b;--jp:#b83a63;--shadow:#d6e7eb;--track:#dbe9ec;--link:#0d6c79;
   --dotL:#127684;--dotS:#b8740f;--s1:#b83a63;--s2:#127684;--s3:#b8740f;--pur:#0d6c79;--ver:#b83a63;--grn:#127684;--red:#b3261e}
 html[data-theme=day] body{background:var(--bg)!important;color:var(--ink)}
-html[data-theme=day] .top{background:linear-gradient(180deg,#245f91 0%,#2f6fa0 60%,#3a7aa8 100%)!important;box-shadow:0 3px 0 #e8a3b6,0 6px 0 #7fbecb}
+html[data-theme=day] .top{background:linear-gradient(180deg,#0b46a0 0,#1a5fbb 30px,#2b74c8 50px,#7db8e6 58px,#b9def3 64px,#0f5f86 64px,#0f5f86 100%)!important;box-shadow:0 3px 0 #e8a3b6}
 html[data-theme=day] .brand small,html[data-theme=day] .brand .bk{color:#e6f6ff!important}
 html[data-theme=day] .brand h1{color:#fff}
 html[data-theme=day] .streak,html[data-theme=day] .sync,html[data-theme=day] .gear{background:rgba(255,255,255,.9)!important;color:#10304a!important;border:0!important}
@@ -58,7 +58,7 @@ html[data-theme=night]{--bg:#141b3f;--card:#1a2350;--card2:#212b5c;--well:#0f163
   --acc:#efcd6e;--on:#1b1640;--acc2:#e3a0b8;--on2:#2a1020;--soft2:#2a2c5c;--acc2txt:#e3a0b8;--jp:#e3a0b8;--shadow:#0b1030;--track:#232d5e;--link:#efcd6e;
   --dotL:#7cc6da;--dotS:#e3a0b8;--s1:#efcd6e;--s2:#efcd6e;--s3:#e3a0b8;--pur:#efcd6e;--ver:#efcd6e;--grn:#efcd6e}
 html[data-theme=night] body{background:var(--bg)!important;color:var(--ink)}
-html[data-theme=night] .top{background:linear-gradient(180deg,#241f5c 0%,#3c2f7a 55%,#5e4590 100%)!important;box-shadow:0 3px 0 #c98aa6}
+html[data-theme=night] .top{background:linear-gradient(180deg,#0e1276 0,#2422a6 30px,#4b37bd 48px,#8c68cf 58px,#b88ad8 64px,#18279b 64px,#18279b 100%)!important;box-shadow:0 3px 0 #c98aa6}
 html[data-theme=night] .brand small,html[data-theme=night] .brand .bk{color:#f1dcff!important}
 html[data-theme=night] .streak,html[data-theme=night] .sync,html[data-theme=night] .gear{background:rgba(11,20,66,.55)!important;border:1px solid rgba(255,255,255,.25)!important}
 html[data-theme=night] .streak small{color:#f1dcff!important}
@@ -74,3 +74,6 @@ html[data-theme=day] .lscrim,html[data-theme=day] .welcome{background:rgba(10,40
 /* Accessibility: text meets WCAG AA (4.5:1) and controls 3:1 in both themes; strong color is kept to small accents. Motion is cut for people who ask for less. */
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 :focus-visible{outline:2px solid var(--acc2)!important;outline-offset:2px}
+/* Header: Nagai-style sky over the brand row, and a band of pool water under it for the tabs. Text sits only on the darker parts (white text 5:1 or more). */
+.top .nav{border-top:1px solid rgba(255,255,255,.35)}
+@media(max-width:759px){html[data-theme] .top{min-height:64px}}
