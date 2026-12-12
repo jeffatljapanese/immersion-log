@@ -163,6 +163,7 @@ $('gMin').onchange=()=>{const v=parseInt($('gMin').value,10);if(v>0&&v<=600){st.
 $('nWords').onchange=()=>{st.words=Math.max(0,parseInt($('nWords').value.replace(/,/g,''),10)||0);st.wH=snap(st.wH,st.words);refresh()};
 $('nKanji').onchange=()=>{st.kanji=Math.max(0,parseInt($('nKanji').value.replace(/,/g,''),10)||0);st.kH=snap(st.kH,st.kanji);refresh()};
 $('nKana').onchange=()=>{st.kana=$('nKana').checked;refresh()};
+document.querySelectorAll('#thSet [data-th]').forEach(b=>{const cur=()=>{let c='auto';try{c=localStorage.getItem(STORE+'-theme')||'auto'}catch(e){}document.querySelectorAll('#thSet [data-th]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.th===c))};cur();b.onclick=()=>{try{localStorage.setItem(STORE+'-theme',b.dataset.th)}catch(e){}window.__theme&&window.__theme();cur();typeof draw==='function'&&draw()}});
 $('pathSet').onchange=()=>{st.noPath=!$('pathSet').checked;refresh()};
 function banner(t,bad){const b=$('banner');b.textContent=t||'';b.classList.toggle('on',!!t);b.classList.toggle('bad',!!bad)}
 /*CHARTS*/

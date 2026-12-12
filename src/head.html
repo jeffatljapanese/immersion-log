@@ -14,6 +14,10 @@
 <meta name="apple-mobile-web-app-title" content="Tsumiage">
 <meta name="description" content="Track your Japanese listening, reading and SRS time.">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet">
+<script>
+// Theme: saved choice (day, night) or automatic from the device's light/dark setting. Set before the page draws so it doesn't flash.
+(function(){var k='tsumiage-v1-theme',m=matchMedia('(prefers-color-scheme: light)');function ap(){var c='auto';try{c=localStorage.getItem(k)||'auto'}catch(e){}document.documentElement.dataset.theme=c==='auto'?(m.matches?'day':'night'):c;var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=document.documentElement.dataset.theme==='day'?'#0a5fa8':'#1d145e'}ap();m.addEventListener&&m.addEventListener('change',ap);window.__theme=ap})();
+</script>
 <style>
 :root{color-scheme:dark;--bg:#000;--card:#161616;--card2:#1f1f1f;--ink:#f7f5f0;--mute:#a3a3a3;--line:#2a2a2a;--line2:#404040;
   --ind:#1b2149;--ind2:#2a3170;--pur:#9db2ff;--pur2:#c3cfff;--ver:#7c9cff;--grn:#4ade80;--grnx:#7c9cff;--srs:#fbbf24;--amb:#fbbf24;--red:#f87171}
@@ -256,5 +260,6 @@ input.bad{border-color:var(--red)}
 .brand .bk{font-family:var(--serif);font-weight:600;font-size:13px;color:#c7cdf5;margin-left:8px;letter-spacing:.08em}
 .field.ttl{display:block}.field.ttl select{margin-top:8px}
 #gSub{font-family:var(--serif);font-weight:800}.clock{line-height:1.15;margin-bottom:8px}
+/*THEME*/
 </style>
 </head>

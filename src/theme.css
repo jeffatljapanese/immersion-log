@@ -1,0 +1,74 @@
+/* ---------- City pop themes. Colors only, flat shapes, hard shadows. Day = poolside, Night = city lights. html[data-theme] is set before the page draws. ---------- */
+.top{position:sticky;overflow:hidden}
+.sky{position:absolute;inset:0;pointer-events:none;z-index:0}
+.sky-art{position:absolute;left:0;bottom:0;width:100%;height:100%;display:none}
+.topin,.top .nav{position:relative;z-index:1}
+html[data-theme=day] .sky-day,html[data-theme=night] .sky-night{display:block}
+.streak svg{display:none}
+.streak::before{content:"";width:14px;height:17px;flex:none;background:linear-gradient(var(--s1) 0 4px,transparent 4px 6.5px,var(--s2) 6.5px 10.5px,transparent 10.5px 13px,var(--s3) 13px 17px)}
+button,input,select,.fig1,.week span,.seg,.seg button,.chips button,.card,.lseg,.lchips button,.streak,.sync,.gear,pre#sharePrev,.pace,.undobar,.toast,.banner{border-radius:3px!important}
+.gear{border-radius:3px!important}
+.trk,.trk .fill{border-radius:0!important}
+.card{box-shadow:6px 6px 0 var(--shadow);border-color:var(--line)!important}
+.hero{background:var(--card)!important;border-color:var(--line)!important}
+#ring{stroke:var(--acc)!important}
+.ringwrap svg circle:first-child{stroke:var(--track)!important}
+.week span{background:var(--card2)!important;color:var(--mute)}
+.week span.on{background:var(--acc2)!important;color:var(--on2)!important}
+.week span.some{background:var(--soft2)!important;color:var(--acc2txt)!important}
+.week span.today{outline-color:var(--ink)!important}
+.trk{background:var(--card2)!important}.trk .fill{background:var(--acc2)!important}
+#tGo,.go,.prim{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--on)!important}
+.timer.run .clock{color:var(--acc)!important}
+.card h2 .jp,.jp{color:var(--jp)!important}
+.seg,.lseg{background:var(--well)!important;border-color:var(--line2)!important}
+.seg button{color:var(--mute)!important}.seg button[aria-pressed=true]{background:var(--card)!important;color:var(--ink)!important;box-shadow:inset 0 -3px 0 var(--acc)!important}
+input,select{background:var(--well)!important;border-color:var(--line2)!important;color:var(--ink)!important}
+.chips button{border-color:var(--line2)!important;color:var(--ink)!important}
+.lchips button[aria-pressed=true]{background:var(--acc2)!important;border-color:var(--acc2)!important;color:var(--on2)!important}
+.fig1{background:var(--card2)!important}
+pre#sharePrev,.pace{background:var(--well)!important;border-color:var(--line)!important}
+.lbar{background:var(--card2)!important}.lbar i{background:var(--acc2)!important}
+.ladder span.on{background:var(--acc2)!important}.ladder span.cur{background:var(--acc)!important}
+.nav button[aria-selected=true] b{color:var(--acc)!important}
+.banner{background:var(--card)!important;color:var(--ink)!important;border-color:var(--acc2)!important;box-shadow:4px 4px 0 var(--shadow)}
+.undobar{background:var(--card)!important;color:var(--ink)!important;border-color:var(--acc)!important;box-shadow:5px 5px 0 var(--shadow)!important}
+.undobar button{color:var(--acc)!important;border-color:var(--acc)!important}
+.field label i[style*="--pur"]{background:var(--dotL)!important}.field label i[style*="--srs"]{background:var(--dotS)!important}
+a{color:var(--link)}
+/* Charts keep their own dark panel in both themes, like a little screen. */
+#p-charts .fig,#heat,.lch{background:#0c1546;border-radius:3px;padding:8px}
+/* ---- Day: poolside ---- */
+html[data-theme=day]{color-scheme:light;--bg:#dff4f7;--card:#ffffff;--card2:#eaf6f9;--well:#f4fbfc;--ink:#10304a;--mute:#4f6f82;--line:#bfe1ea;--line2:#9fd0dc;
+  --acc:#f0507f;--on:#ffffff;--acc2:#17aec4;--on2:#ffffff;--soft2:#c9eef3;--acc2txt:#0c7b8c;--jp:#f0507f;--shadow:#a9dde6;--track:#d6eef3;--link:#0c7b8c;
+  --dotL:#17aec4;--dotS:#ffb23e;--s1:#f0507f;--s2:#17aec4;--s3:#ffb23e;--pur:#0c7b8c;--ver:#f0507f;--grn:#17aec4;--red:#d93a3a}
+html[data-theme=day] body{background:var(--bg) linear-gradient(90deg,rgba(255,255,255,.55) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(rgba(255,255,255,.55) 1px,transparent 1px) 0 0/28px 28px!important;color:var(--ink)}
+html[data-theme=day] .top{background:linear-gradient(180deg,#0a5fa8 0%,#1d8fd1 55%,#7fd0f0 100%)!important;box-shadow:0 4px 0 #ff9db4,0 8px 0 #3ec1d3}
+html[data-theme=day] .brand small,html[data-theme=day] .brand .bk{color:#e6f6ff!important}
+html[data-theme=day] .brand h1{color:#fff;text-shadow:2px 2px 0 rgba(10,60,110,.35)}
+html[data-theme=day] .streak,html[data-theme=day] .sync,html[data-theme=day] .gear{background:rgba(255,255,255,.9)!important;color:#10304a!important;border:0!important}
+html[data-theme=day] .streak span{color:#10304a!important}html[data-theme=day] .streak small{color:#4f6f82!important}
+html[data-theme=day] .gear svg{color:#10304a}
+html[data-theme=day] .nav button{color:#e6f6ff!important}
+html[data-theme=day] .nav button[aria-selected=true]{background:var(--bg)!important;color:var(--ink)!important}
+html[data-theme=day] main.wrap{padding-top:18px}
+@media(max-width:759px){html[data-theme=day] .nav{background:#ffffff!important;border-top:3px solid #3ec1d3!important}html[data-theme=day] .nav button{color:var(--mute)!important}html[data-theme=day] .nav button[aria-selected=true]{background:transparent!important;color:var(--ink)!important}}
+/* ---- Night: city lights ---- */
+html[data-theme=night]{--bg:#0b1442;--card:#111d56;--card2:#18276a;--well:#09113a;--ink:#f2f0ff;--mute:#a3abdc;--line:#22337a;--line2:#2f4294;
+  --acc:#ffd84a;--on:#1b1446;--acc2:#ff8fb1;--on2:#2a0b1a;--soft2:rgba(255,143,177,.22);--acc2txt:#ff8fb1;--jp:#ff8fb1;--shadow:#060c2c;--track:#1a2864;--link:#ffd84a;
+  --dotL:#6fd3e8;--dotS:#ff8fb1;--s1:#ffd84a;--s2:#ffd84a;--s3:#ff8fb1;--pur:#ffd84a;--ver:#ffd84a;--grn:#ffd84a}
+html[data-theme=night] body{background:var(--bg)!important;color:var(--ink)}
+html[data-theme=night] .top{background:linear-gradient(180deg,#1d145e 0%,#4a2b9e 50%,#b66bc0 100%)!important;box-shadow:0 4px 0 #ff8fb1}
+html[data-theme=night] .brand small,html[data-theme=night] .brand .bk{color:#f1dcff!important}
+html[data-theme=night] .brand h1{text-shadow:0 0 12px rgba(255,216,74,.35)}
+html[data-theme=night] .streak,html[data-theme=night] .sync,html[data-theme=night] .gear{background:rgba(11,20,66,.55)!important;border:1px solid rgba(255,255,255,.25)!important}
+html[data-theme=night] .streak small{color:#f1dcff!important}
+html[data-theme=night] .nav button{color:#f1dcff!important}
+html[data-theme=night] .nav button[aria-selected=true]{background:var(--bg)!important;color:var(--ink)!important}
+@media(max-width:759px){html[data-theme=night] .nav{background:#0b1442!important;border-top:3px solid #ff8fb1!important}html[data-theme=night] .nav button{color:var(--mute)!important}html[data-theme=night] .nav button[aria-selected=true]{background:transparent!important;color:var(--ink)!important}}
+.lopt button[aria-pressed=true]{background:var(--soft2)!important;border-color:var(--acc2)!important;color:var(--ink)!important}
+html[data-theme=day] .lscrim,html[data-theme=day] .welcome{background:rgba(10,40,70,.45)!important}
+.lcap{color:var(--ink)!important}
+.lsheet{border-radius:3px!important;box-shadow:8px 8px 0 var(--shadow)}
+.lni{border-radius:3px!important}
+.lseg button[aria-selected=true],.tabs button[aria-pressed=true]{background:var(--acc2)!important;border-color:var(--acc2)!important;color:var(--on2)!important}
