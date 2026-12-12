@@ -132,14 +132,14 @@ async function findCovers(){if(covRun)return;const todo=st.finished.filter(needs
   covRun=false;say(fails?`Couldn't reach the cover search for ${fails} ${fails===1?'title':'titles'}. They'll be tried again next time you open the app.`:'');save();refresh()}
 // ---------- stats and year ----------
 const libYears=()=>[...new Set(st.finished.map(f=>f[0].slice(0,4)))].sort();
-function yearChips(){const ys=libYears();if(!ys.includes(libYear))libYear=ys[ys.length-1]||libYear;return `<div class="lchips">${ys.map(y=>`<button data-y="${y}" aria-pressed="${y===libYear}">${y}</button>`).join('')}</div>`}
+function yearChips(ys){ys=ys||libYears();if(!ys.includes(libYear))libYear=ys[ys.length-1]||libYear;return `<div class="lchips">${ys.map(y=>`<button data-y="${y}" aria-pressed="${y===libYear}">${y}</button>`).join('')}</div>`}
 function lbars(series,keys,colors,h=170){const Wd=640,P=8,bw=(Wd-P)/12,max=Math.max(1,...series.map(s=>keys.reduce((p,k)=>p+(s[k]||0),0)));const mo='JFMAMJJASOND';let g='';
   series.forEach((s,i)=>{let y=h-20;keys.forEach(k=>{const v=s[k]||0;if(!v)return;const bh=v/max*(h-42);y-=bh;g+=`<rect x="${P+i*bw+4}" y="${y}" width="${bw-8}" height="${bh}" rx="3" fill="${colors[k]}"/>`});
     const t=keys.reduce((p,k)=>p+(s[k]||0),0);if(t)g+=`<text x="${P+i*bw+bw/2}" y="${y-5}" fill="#ccc" font-size="11" text-anchor="middle">${t.toLocaleString()}</text>`;g+=`<text x="${P+i*bw+bw/2}" y="${h-4}" fill="#888" font-size="11" text-anchor="middle">${mo[i]}</text>`});
   return `<svg class="lch" viewBox="0 0 ${Wd} ${h}" role="img" aria-label="Bar chart by month">${g}</svg>`}
 const legend=ks=>`<div class="legend">${ks.map(k=>`<span><i style="background:${KC[k]}"></i>${KN[k]}</span>`).join('')}</div>`;
-function drawLStats(){const ys=libYears();if(!ys.length){$('lv-stats').innerHTML='<p class="mute small">Finish a few titles and your stats show up here.</p>';return}
-  const f=st.finished.filter(x=>x[0].startsWith(libYear)),per=Array.from({length:12},()=>({})),pg=Array.from({length:12},()=>({p:0}));
+function drawLStats(){const ys=libYears();if(!ys.length){$('lv-stats').innerHTML='<p class="mute small">Finish a few titles and your stats show up here.</p>';return}if(!ys.includes(libYear))libYear=ys[ys.length-1];
+  const f=st.finished.filter(x=>x[0].startsWith(libYear)&&KIND(x[1])!=='web'),per=Array.from({length:12},()=>({})),pg=Array.from({length:12},()=>({p:0}));
   f.forEach(x=>{const mo=+x[0].slice(5,7)-1,k=KIND(x[1]);per[mo][k]=(per[mo][k]||0)+1;pg[mo].p+=meta(x).p||0});const pages=pg.reduce((p,x)=>p+x.p,0);
   const lvAll=st.finished.filter(x=>meta(x).lv).sort((a,b)=>a[0]<b[0]?-1:1),fy=f.filter(x=>meta(x).lv),avg=fy.length?fy.reduce((p,x)=>p+meta(x).lv,0)/fy.length:0;
   let diff='<p class="mute small">Levels come in with Natively imports, and from Jiten once it connects. Finished titles with a level show up here.</p>';
@@ -154,20 +154,28 @@ function drawLStats(){const ys=libYears();if(!ys.length){$('lv-stats').innerHTML
    <div class="card lcard"><h3>Titles finished by month</h3>${lbars(per,Object.keys(KC),KC)}${legend(kinds)}</div>
    ${pages?`<div class="card lcard"><h3>Pages finished by month</h3>${lbars(pg,['p'],{p:'#fbbf24'})}<p class="mute small" style="margin:6px 0 0">Pages of the books and manga volumes you finished each month.</p></div>`:''}
    ${LV?`<div class="card lcard"><h3>Difficulty over time</h3>${diff}</div>`:''}`}
-function drawLYear(){const f=st.finished.filter(x=>x[0].startsWith(libYear));if(!libYears().length){$('lv-year').innerHTML='<p class="mute small">Your year in review shows up once you finish something.</p>';return}
-  const prev=st.finished.filter(x=>x[0].startsWith(String(+libYear-1))),av=a=>{const b=a.filter(x=>meta(x).lv);return b.length?b.reduce((p,x)=>p+meta(x).lv,0)/b.length:0};
-  if(!f.length){$('lv-year').innerHTML=yearChips()+'<p class="mute small">Nothing finished this year yet.</p>';return}
-  const pages=f.reduce((p,x)=>p+(meta(x).p||0),0),withLv=f.filter(x=>meta(x).lv),hard=LV&&withLv.sort((a,b)=>meta(b).lv-meta(a).lv)[0],ser={};f.filter(x=>KIND(x[1])==='manga').forEach(x=>{const s=serOf(x[2],meta(x));ser[s]=(ser[s]||[]).concat([x])});
-  const top=Object.entries(ser).sort((a,b)=>b[1].length-a[1].length)[0],mon={};f.forEach(x=>mon[x[0].slice(5,7)]=(mon[x[0].slice(5,7)]||0)+1);const bm=Object.entries(mon).sort((a,b)=>b[1]-a[1])[0];
-  const kinds={};f.forEach(x=>{const k=KIND(x[1]);kinds[k]=(kinds[k]||0)+1});const ktxt=Object.entries(kinds).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${n} ${k==='book'?(n===1?'book':'books'):k==='live'?'live action':k==='game'?(n===1?'game':'games'):k==='web'?(n===1?'YouTube channel or podcast':'YouTube channels and podcasts'):k}`).join(', ');
-  const a=av(f),b=av(prev),mname=new Date(2026,+bm[0]-1,1).toLocaleDateString('en-US',{month:'long'});
-  const txt=[`My ${libYear} in Japanese`,`📚 ${f.length} titles finished (${ktxt})`+(pages?` · ${pages.toLocaleString()} pages`:''),LV&&a?`Average level ${a.toFixed(1)}`+(b?` (${a>=b?'up':'down'} from ${b.toFixed(1)} in ${+libYear-1})`:''):'',hard?`Hardest: ${hard[2]} (level ${meta(hard).lv})`:'',top&&top[1].length>1?`Most read: ${top[0]}, ${top[1].length} volumes`:''].filter(Boolean).join('\n');
-  $('lv-year').innerHTML=yearChips()+`<div class="card lcard"><div class="lnums"><div><b>${f.length}</b><span>titles finished</span></div><div><b>${pages?pages.toLocaleString():'–'}</b><span>pages in finished books</span></div>${LV?`<div><b>${a?a.toFixed(1):'–'}</b><span>average level${a&&b?`, ${a>=b?'up':'down'} from ${b.toFixed(1)}`:''}</span></div>`:''}</div>
+// Year in review: time first (from the daily log), then titles. Progress already has averages, records and charts, so this is a one-year summary to read and share, not more charts.
+const anyYears=()=>[...new Set([...libYears(),...st.days.filter(r=>r[1]||r[2]||r[3]).map(r=>r[0].slice(0,4))])].sort();
+function drawLYear(){const ys=anyYears();if(!ys.length){$('lv-year').innerHTML='<p class="mute small">Your year in review shows up once you log some time.</p>';return}
+  const chips=yearChips(ys),f=st.finished.filter(x=>x[0].startsWith(libYear)&&KIND(x[1])!=='web'),all=series(),yr=all.filter(x=>key(x.d).startsWith(libYear)),py=all.filter(x=>key(x.d).startsWith(String(+libYear-1)));
+  const sum=(a,g)=>a.reduce((p,x)=>p+g(x),0),H=m=>Math.round(m/60),T=sum(yr,tot),pT=sum(py,tot),L=sum(yr,x=>x.lis),R=sum(yr,x=>x.read),S=sum(yr,x=>x.srs),dn=yr.filter(x=>tot(x)>0).length,sk=streaks(yr).best,big=yr.reduce((m,x)=>tot(x)>(m?tot(m):0)?x:m,null);
+  const thisYear=libYear===String(today().getFullYear()),stg=STAGES[curStage()],share=T?Math.round((L+R)/T*100):0,tgt=thisYear&&stg.imm!=null?Math.round(stg.imm*100):null;
+  const vs=pT>=600?` (${T>=pT?'up':'down'} from ${H(pT)} in ${+libYear-1})`:'';
+  const fd=d=>d.toLocaleDateString('en-US',{month:'long',day:'numeric'});
+  const timeCard=T?`<div class="card lcard"><h3>Time</h3><div class="lnums"><div><b>${H(T).toLocaleString()}</b><span>hours${vs}</span></div><div><b>${dn}</b><span>${dn===1?'day':'days'} with study</span></div><div><b>${sk}</b><span>${sk===1?'day':'days'} longest streak</span></div></div>
+   <p>Listening ${H(L)} h · Reading ${H(R)} h · SRS and grammar ${H(S)} h.<br>${share}% immersion${tgt!=null?` (your stage aims for ${tgt}%)`:''}.${big?` Biggest day: ${fd(big.d)}, ${hm(tot(big))}.`:''}</p></div>`:'';
+  let titles='',top=null,ktxt='';
+  if(f.length){const pages=f.reduce((p,x)=>p+(meta(x).p||0),0),ser={};f.filter(x=>KIND(x[1])==='manga').forEach(x=>{const s_=serOf(x[2],meta(x));ser[s_]=(ser[s_]||[]).concat([x])});
+    top=Object.entries(ser).sort((a,b)=>b[1].length-a[1].length)[0];const mon={};f.forEach(x=>mon[x[0].slice(5,7)]=(mon[x[0].slice(5,7)]||0)+1);const bm=Object.entries(mon).sort((a,b)=>b[1]-a[1])[0];
+    const kinds={};f.forEach(x=>{const k=KIND(x[1]);kinds[k]=(kinds[k]||0)+1});ktxt=Object.entries(kinds).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${n} ${k==='book'?(n===1?'book':'books'):k==='live'?'live action':k==='game'?(n===1?'game':'games'):k}`).join(', ');
+    const mname=new Date(2026,+bm[0]-1,1).toLocaleDateString('en-US',{month:'long'});
+    titles=`<div class="card lcard"><h3>Titles</h3><div class="lnums"><div><b>${f.length}</b><span>titles finished</span></div><div><b>${pages?pages.toLocaleString():'–'}</b><span>pages in finished books</span></div></div>
    <p>${ktxt}. Busiest month: ${mname}, with ${bm[1]} finished.</p>
-   ${hard?`<div class="lhl">${coverHTML(hard[2],meta(hard).c,meta(hard).lv)}<div><div class="small mute">Hardest title</div><b>${esc(hard[2])}</b><div class="small mute">Level ${meta(hard).lv}</div></div></div>`:''}
-   ${top&&top[1].length>1?`<div class="lhl">${coverHTML(top[0],(top[1].find(x=>meta(x).c)||[])[3]&&meta(top[1].find(x=>meta(x).c)).c)}<div><div class="small mute">Most read series</div><b>${esc(top[0])}</b><div class="small mute">${top[1].length} volumes</div></div></div>`:''}
-   <button class="prim" id="lyshare" style="margin-top:8px">Copy for Discord</button><pre class="small mute" style="white-space:pre-wrap;margin:12px 0 0;font-family:inherit">${esc(txt)}</pre></div>`;
-  $('lyshare').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>banner('Copied. Paste it in Discord.'),()=>banner('Copy the text below the button.',true))}}
+   ${top&&top[1].length>1?`<div class="lhl">${coverHTML(top[0],(top[1].find(x=>meta(x).c)||[])[3]&&meta(top[1].find(x=>meta(x).c)).c)}<div><div class="small mute">Most read series</div><b>${esc(top[0])}</b><div class="small mute">${top[1].length} volumes</div></div></div>`:''}</div>`;
+  }
+  const txt=[`My ${libYear} in Japanese`,T?`⏱️ ${H(T).toLocaleString()} hours${vs}: listening ${H(L)}, reading ${H(R)}, SRS and grammar ${H(S)}`:'',T?`📅 ${dn} ${dn===1?'day':'days'} with study, longest streak ${sk} ${sk===1?'day':'days'}`:'',f.length?`📚 ${f.length} titles finished (${ktxt})`:'',top&&top[1].length>1?`Most read: ${top[0]}, ${top[1].length} volumes`:''].filter(Boolean).join('\n');
+  $('lv-year').innerHTML=chips+(T||f.length?timeCard+titles+`<button class="prim" id="lyshare" style="margin-top:8px">Copy for Discord</button><pre class="small mute" style="white-space:pre-wrap;margin:12px 0 0;font-family:inherit">${esc(txt)}</pre>`:'<p class="mute small">Nothing logged this year yet.</p>');
+  const sb=$('lyshare');if(sb)sb.onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>banner('Copied. Paste it in Discord.'),()=>banner('Copy the text below the button.',true))}}
 function libDraw(){['shelf','stats','year'].forEach(v=>{$('lv-'+v).hidden=v!==libView});document.querySelectorAll('#lseg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===libView));({shelf:drawShelf,stats:drawLStats,year:drawLYear})[libView]()}
 document.querySelectorAll('#lseg button').forEach(b=>b.onclick=()=>{libView=b.dataset.v;libSave();libDraw()});
 ['lv-stats','lv-year'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){libYear=b.dataset.y;libDraw()}}));
