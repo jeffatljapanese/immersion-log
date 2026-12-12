@@ -763,7 +763,7 @@ function tileSheet(ids){const fs=ids.map(i=>st.finished[i]).filter(Boolean);if(!
     const b=e.target.closest('[data-o]');if(!b)return;
     if(b.dataset.o==='rm'){if(!confirm(one?`Remove ${f[2]} from your shelf?`:`Remove all ${fs.length} volumes from your shelf?`))return;close();ids.sort((a,b)=>b-a).forEach(i=>st.finished.splice(i,1));return refresh()}
     if(b.dataset.o==='cover'){close();coverPick(fs)}})}
-async function coverPick(fs,onSet){const f=fs[0],q=KIND(f[1])==='manga'?serOf(f[2],meta(f)):f[2];const sh=lsheet(`<h3>Pick a cover<button class="x" data-close aria-label="Close">×</button></h3><input id="cq" value="${esc(q)}" aria-label="Search for a cover">
+async function coverPick(fs,onSet){const f=fs[0],k=KIND(f[1]),q=String(f[2]).replace(/[\s　]*[「【［\[][^」】］\]]*[」】］\]]\s*$/,'');const sh=lsheet(`<h3>Pick a cover<button class="x" data-close aria-label="Close">×</button></h3><input id="cq" value="${esc(q)}" aria-label="Search for a cover">
    <div class="lform2" style="grid-template-columns:1fr auto;margin-top:10px"><input id="cl" placeholder="Or paste an Amazon link or ISBN" aria-label="Amazon link or ISBN"><button id="clgo">Use it</button></div><p id="clmsg" class="mute small" style="margin:4px 0 0"></p>
    <div id="cr" class="lcovs"><p class="mute small">Searching…</p></div>`,
   (e,close)=>{const set=c=>{if(onSet)onSet(c);else fs.forEach(x=>{const m=meta(x);m.c=c;delete m.nc;x[3]=m});close();refresh()};
@@ -771,8 +771,12 @@ async function coverPick(fs,onSet){const f=fs[0],q=KIND(f[1])==='manga'?serOf(f[
       if(!c){sh.el.querySelector('#clmsg').textContent='Paste a book link from Amazon, or a 10 or 13 digit ISBN.';return}
       const im=new Image();im.referrerPolicy='no-referrer';im.onload=()=>{if(im.naturalWidth<10)sh.el.querySelector('#clmsg').textContent="Amazon doesn't have a cover for that one.";else set(c)};im.onerror=()=>{sh.el.querySelector('#clmsg').textContent="Couldn't load that cover."};im.src=c;sh.el.querySelector('#clmsg').textContent='Checking…';return}
     const b=e.target.closest('[data-c]');if(!b)return;set(b.dataset.c)});
-  const run=async()=>{const v=sh.el.querySelector('#cq').value.trim();const r=sh.el.querySelector('#cr');r.innerHTML='<p class="mute small">Searching…</p>';const hits=(await Promise.all([alSearch(v).catch(()=>[]),wdSearch(v).catch(()=>[])])).flat().filter(h=>h.c);
-    r.innerHTML=hits.length?hits.map(h=>`<button data-c="${esc(h.c)}" aria-label="${esc(h.t)}">${coverHTML(h.t,h.c)}<span class="lcap">${esc(h.t)}<br><span class="mute">${esc(h.sub||'')}</span></span></button>`).join(''):'<p class="mute small">No covers found. Try another spelling.</p>'};
+  // Volume covers from Google Books (shown through Amazon by ISBN), then the series cover from AniList, then Wikipedia. A result whose picture doesn't load is dropped.
+  let seq=0;const run=async()=>{const v=sh.el.querySelector('#cq').value.trim(),my=++seq;const r=sh.el.querySelector('#cr');if(!v){r.innerHTML='';return}r.innerHTML='<p class="mute small">Searching…</p>';
+    const ser=serOf(v),at=k==='anime'?'ANIME':k==='manga'||k==='book'?'MANGA':null,books=k==='manga'||k==='book';
+    const [gb,al,wd]=await Promise.all([books?gbSearch(v).catch(()=>[]):[],alSearch(edBase(ser),at).catch(()=>[]),k==='manga'||k==='anime'?[]:wdSearch(v).catch(()=>[])]);if(my!==seq)return;
+    const seen=new Set(),hits=[...gb.map(h=>({...h,sub:[h.sub,'Google Books'].filter(Boolean).join(' · ')})),...al.map(h=>({...h,sub:[h.sub,'AniList'].filter(Boolean).join(' · ')})),...wd].filter(h=>h.c&&!seen.has(h.c)&&seen.add(h.c));
+    r.innerHTML=hits.length?hits.map(h=>`<button data-c="${esc(h.c)}" aria-label="${esc(h.t)}"><div class="lcv"><img src="${esc(h.c)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('button').remove()" onload="if(this.naturalWidth<10||(this.naturalWidth===128&amp;&amp;this.naturalHeight===184&amp;&amp;this.src.includes('books.google')))this.closest('button').remove()"></div><span class="lcap">${esc(h.t)}<br><span class="mute">${esc(h.sub||'')}</span></span></button>`).join(''):'<p class="mute small">No covers found. Try the Japanese title, or paste an Amazon link.</p>'};
   let tm;sh.el.querySelector('#cq').oninput=()=>{clearTimeout(tm);tm=setTimeout(run,450)};run()}
 const badCov=new Set();let covRun=false,covAuto=false;
 window.__lcf=src=>{if(badCov.has(src))return;badCov.add(src);clearTimeout(window.__lcfT);window.__lcfT=setTimeout(()=>findCovers(),1500)};
