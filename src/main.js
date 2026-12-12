@@ -167,19 +167,41 @@ $('nKanji').onchange=()=>{st.kanji=Math.max(0,parseInt($('nKanji').value.replace
 $('nKana').onchange=()=>{st.kana=$('nKana').checked;refresh()};
 function banner(t,bad){const b=$('banner');b.textContent=t||'';b.classList.toggle('on',!!t);b.classList.toggle('bad',!!bad)}
 /*CHARTS*/
-let impWords=0,impHist=null;
-// Jiten gives known words only. Study time always comes from the timer or what students enter, the same for every category.
-$('impFile').onchange=async()=>{$('impPrev').classList.remove('err');const f=$('impFile').files[0];impWords=0;$('impOpts').hidden=true;$('impStatus').textContent='';if(!f)return;$('impPrev').textContent='Reading file…';
+let imp=null,impWords=0,impHist=null,impKanji=0,impKHist=null;
+// Jiten backup: known words, kanji counted from known words' written forms, and optionally past review time for history.
+// The direct Jiten connection never adds time; time going forward comes from the timer or what students enter.
+const KJ=/[㐀-䶿一-鿿豈-﫿]/g;
+function weekly(per,base,final){const ks=Object.keys(per).sort();if(!ks.length)return null;const pts=[];let cum=base;const end=today();
+  for(let d=parse(ks[0]),n=0;d<=end;d.setDate(d.getDate()+1),n++){cum+=per[key(d)]||0;if(n%7===0)pts.push([key(d),cum])}if(pts.length&&pts[pts.length-1][0]===key(end))pts.pop();pts.push([key(end),final]);return pts}
+function impTimeRows(){if(!imp||!imp.length)return[];const est=$('impEst').checked;const timed=imp.filter(x=>x.ms>0),tr=timed.reduce((p,x)=>p+x.r,0),tms=timed.reduce((p,x)=>p+x.ms,0),spr=tr?tms/1000/tr:6;
+  return imp.map(x=>[x.d,x.ms>0?x.ms/60000:(est?x.r*spr/60:0)]).filter(r=>r[1]>=0.5)}
+function impSummary(){const useT=$('impTime').checked;$('impTimeOpts').hidden=!useT;if(!useT||!imp||!imp.length){$('impTimeTxt').textContent='';return}
+  const timed=imp.filter(x=>x.ms>0),un=imp.filter(x=>!x.ms&&x.r>0),tr=timed.reduce((p,x)=>p+x.r,0),tms=timed.reduce((p,x)=>p+x.ms,0),spr=tr?tms/1000/tr:6;
+  $('impEstTxt').textContent=`Estimate time for days Jiten didn't time (${un.length} ${un.length===1?"day":"days"}, often reviews imported from JPDB or Anki), at your average of ${spr.toFixed(1)} seconds per review`;
+  const rows=impTimeRows(),hrs=rows.reduce((p,r)=>p+r[1],0)/60;
+  $('impTimeTxt').textContent=`Jiten has ${hrs.toFixed(1)} hours of reviews from ${fmtD(imp[0].d)} to ${fmtD(imp[imp.length-1].d)}. `+netMsg(rows.map(([d,m])=>[d,[m,null,null]]),$('impRep').checked)}
+$('impFile').onchange=async()=>{$('impPrev').classList.remove('err');const f=$('impFile').files[0];imp=null;impWords=impKanji=0;$('impOpts').hidden=true;$('impStatus').textContent='';if(!f)return;$('impPrev').textContent='Reading file…';
   try{const j=JSON.parse(await f.text());if(!Array.isArray(j.cards))throw 0;
-    const known=j.cards.filter(c=>c&&(+c.s===2||+c.s===5));impWords=known.length;impHist=null;
-    if(known.length){const per={};known.forEach(c=>{let l=c.l;if(typeof l==='string'){try{l=JSON.parse(l)}catch(e){l=[]}}const t=(Array.isArray(l)&&l.length&&l[0].dt)||+c.ca||0;if(!t)return;const k=key(new Date(t*1000));per[k]=(per[k]||0)+1});
-      const big=new Set(Object.keys(per).filter(k=>per[k]>300));// a mass import day counts as words already known
-      const ks=Object.keys(per).sort();let base=0;big.forEach(k=>base+=per[k]);const start=ks.filter(k=>!big.has(k))[0]||ks[0];
-      const daily={};ks.forEach(k=>{if(!big.has(k))daily[k]=per[k]});
-      if(start){const pts=[];let cum=base;const end=today();for(let d=new Date(parse(start)),n=0;d<=end;d.setDate(d.getDate()+1),n++){cum+=daily[key(d)]||0;if(n%7===0)pts.push([key(d),cum])}pts.push([key(end),known.length]);impHist=pts}}
-    $('impPrev').textContent=impWords?`Known words: ${impWords.toLocaleString()}`+(st.words?` (now ${st.words.toLocaleString()}).`:'.'):'This backup has no known words in it yet.';$('impOpts').hidden=!impWords}
+    const ra=Array.isArray(j.reviewActivity)?j.reviewActivity:[];
+    imp=ra.filter(x=>x&&/^\d{4}-\d{2}-\d{2}$/.test(x.d)).map(x=>({d:x.d,r:+x.r||0,ms:+x.ms||0})).filter(x=>x.r>0||x.ms>0).sort((a,b)=>a.d<b.d?-1:1);
+    const known=j.cards.filter(c=>c&&(+c.s===2||+c.s===5));impWords=known.length;
+    const when=c=>{let l=c.l;if(typeof l==='string'){try{l=JSON.parse(l)}catch(e){l=[]}}const t=(Array.isArray(l)&&l.length&&l[0].dt)||+c.ca||0;return t?key(new Date(t*1000)):null};
+    // words: a day with a mass import (300+) counts as words already known before tracking
+    const per={};known.forEach(c=>{const k=when(c);if(k)per[k]=(per[k]||0)+1});const big=Object.keys(per).filter(k=>per[k]>300);let base=0;big.forEach(k=>{base+=per[k];delete per[k]});
+    impHist=impWords?weekly(per,base,impWords):null;
+    const hasText=known.some(c=>typeof c.t==='string'&&c.t);const kf=new Map();
+    if(hasText)known.forEach(c=>{const d=when(c)||'';(String(c.t||'').match(KJ)||[]).forEach(ch=>{if(!kf.has(ch)||(d&&d<kf.get(ch)))kf.set(ch,d)})});
+    impKanji=kf.size;const kper={};let kbase=0;kf.forEach(d=>{if(!d||big.includes(d))kbase++;else kper[d]=(kper[d]||0)+1});impKHist=impKanji?weekly(kper,kbase,impKanji):null;
+    $('impWtxt').textContent=`Update my known words to ${impWords.toLocaleString()}`+(st.words?` (now ${st.words.toLocaleString()})`:'');$('impW').parentElement.hidden=!impWords;$('impW').checked=!!impWords;
+    $('impKtxt').textContent=`Update my kanji to ${impKanji.toLocaleString()}`+(st.kanji?` (now ${st.kanji.toLocaleString()})`:'')+'. A kanji counts once a known word uses it.';$('impK').parentElement.hidden=!impKanji;$('impK').checked=!!impKanji;
+    $('impNoK').hidden=hasText||!impWords;$('impTime').parentElement.hidden=!imp.length;
+    $('impPrev').textContent=impWords||imp.length?'':'This backup has no known words or reviews in it yet.';$('impOpts').hidden=!impWords&&!imp.length;impSummary()}
   catch(e){$('impPrev').classList.add('err');$('impPrev').textContent="That doesn't look like a Jiten Complete Backup. On Jiten, choose Export, then Complete Backup, and pick the .json it downloads."}};
-$('impGo').onclick=()=>{if(!impWords)return;st.words=impWords;st.wH=impHist||snap(st.wH,impWords);refresh();$('impStatus').textContent='Done: known words updated.';confetti($('impGo').getBoundingClientRect(),40,1)};
+['impEst','impRep','impTime'].forEach(id=>$(id).onchange=impSummary);
+$('impGo').onclick=()=>{const w=$('impW').checked&&impWords,k=$('impK').checked&&impKanji,t=$('impTime').checked&&imp&&imp.length;if(!w&&!k&&!t){$('impStatus').textContent='Nothing checked.';return}
+  const res=t?mergeDays(impTimeRows().map(([d,m])=>[d,[m,null,null]]),$('impRep').checked):null;
+  if(w){st.words=impWords;st.wH=impHist||snap(st.wH,impWords)}if(k){st.kanji=impKanji;st.kH=impKHist||snap(st.kH,impKanji)}refresh();
+  $('impStatus').textContent='Done: '+[w&&'known words updated',k&&'kanji updated',res&&doneMsg(res)].filter(Boolean).join(', ')+'.';confetti($('impGo').getBoundingClientRect(),40,1);impSummary()};
 /*IMPORTS*/
 function setDate(d){const t=today();if(d>t)d=t;$('date').value=key(d);fill()}
 $('prev').onclick=()=>{const d=parse($('date').value);d.setDate(d.getDate()-1);setDate(d)};

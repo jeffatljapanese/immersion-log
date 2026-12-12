@@ -96,7 +96,7 @@
       <label class="chkrow"><input type="checkbox" id="nKana"><span>I can read hiragana and katakana</span></label>
       <label class="chkrow"><input type="checkbox" id="paceOn"><span>Show my pace to the next stage</span></label>
       <p id="pace" class="pace" hidden></p>
-      <p class="mute small" style="margin:12px 0 0">Known words fill in from your Jiten import. For kanji, open Tools → Kanji Grid on Jiten. A kanji counts as known once you know at least one word that uses it.</p>
+      <p class="mute small" style="margin:12px 0 0">Known words and kanji fill in when you import your Jiten backup in Settings, or you can type them here. A kanji counts as known once you know at least one word that uses it.</p>
     </section>
     <div class="stack">
       <section class="card">
@@ -203,13 +203,22 @@
           </div>
           <p id="jxSt" class="mute small"></p>
           <h4 class="ih" style="margin-top:18px">Or import a backup file</h4>
-          <p class="mute small" style="margin:0 0 8px">This updates your known words once. Choose a new backup whenever you want to update them again.</p>
+          <p class="mute small" style="margin:0 0 8px">Use this to bring in your past review time, or to update your counts without connecting.</p>
         </div>
-        <ol><li>On jiten.moe, go to Settings → Vocabulary.</li><li>Choose Export, then Complete Backup. It asks whether to include word readings. Either answer works.</li><li>Choose the .json file it downloads here. It updates your known word count. For kanji, open Tools → Kanji Grid on Jiten and type the number in 成長.</li></ol>
+        <ol><li>On jiten.moe, go to Settings → Vocabulary.</li><li>Choose Export, then Complete Backup. When it asks whether to include word readings, say yes so your kanji can be counted.</li><li>Choose the .json file it downloads here.</li></ol>
         <input type="file" id="impFile" accept=".json,application/json" aria-label="Jiten backup file">
         <p id="impPrev" class="mute"></p>
         <div id="impOpts" hidden>
-          <div class="row"><button type="button" id="impGo">Update my known words</button><span id="impStatus" class="mute small"></span></div>
+          <label class="chk"><input type="checkbox" id="impW" checked><span id="impWtxt"></span></label>
+          <label class="chk"><input type="checkbox" id="impK" checked><span id="impKtxt"></span></label>
+          <p id="impNoK" class="mute small" hidden>To count your kanji too, export again and say yes when Jiten asks whether to include word readings.</p>
+          <label class="chk"><input type="checkbox" id="impTime"><span>Add my past review time to SRS and Grammar, to fill in my history from before I used this app. This only happens when you import a file, never automatically.</span></label>
+          <div id="impTimeOpts" hidden>
+            <label class="chk"><input type="checkbox" id="impEst" checked><span id="impEstTxt"></span></label>
+            <label class="chk"><input type="checkbox" id="impRep"><span>Replace SRS time I already logged on those days. Leave this off if your logged time also includes grammar study.</span></label>
+            <p id="impTimeTxt" class="mute small"></p>
+          </div>
+          <div class="row"><button type="button" id="impGo">Import</button><span id="impStatus" class="mute small"></span></div>
         </div>
         </div>
         <div class="ipan" data-src="csv" hidden>
