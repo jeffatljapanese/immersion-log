@@ -157,8 +157,15 @@ input.bad{border-color:var(--red)}
 .sync i{width:8px;height:8px;border-radius:50%;background:#a3a3a3}.sync.ok i{background:var(--grn)}.sync.busy i{background:var(--srs)}.sync.warn i{background:#fbbf24}.sync.bad i{background:var(--red)}
 .sync+.streak{margin-left:0}
 @media(max-width:420px){.sync span{display:none}.sync{padding:0 10px}}
+.gear{display:grid;place-items:center;width:38px;height:38px;min-height:38px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#c7cdf5;flex:none}
+.scard{max-width:560px;max-height:min(88vh,860px);overflow:auto;padding:22px}
+.shead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.shead h2{margin:0;font-size:22px}
+.shead .x{border:0;font-size:26px;width:44px;color:var(--mute)}
+.sset{border-top:1px solid var(--line);padding:16px 0}.sset:first-of-type{border-top:0}
+.sset h3{font-size:15px;font-weight:700;margin:0 0 10px}
+.textbtn{border:0;padding:0;min-height:40px;margin-top:10px;color:var(--red);background:none;font-weight:500}
+.prim{background:var(--ver)!important;border-color:var(--ver)!important;color:#0b1033!important}
 .acctbtns{display:flex;gap:10px;flex-wrap:wrap}.acctbtns button,.btnlink{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:8px;border:1px solid var(--line2);color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
-#aSign,#aInstall{background:var(--ver);border-color:var(--ver);color:#0b1033}
 .welcome{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.86);display:grid;place-items:center;padding:20px}
 .welcome[hidden]{display:none}
 .wcard{max-width:420px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 24px}
@@ -167,6 +174,8 @@ input.bad{border-color:var(--red)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:55;display:flex;gap:12px;align-items:center;background:#1f1f1f;border:1px solid var(--line2);border-radius:12px;padding:10px 10px 10px 16px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .toast[hidden]{display:none}.toast button{min-height:38px;background:var(--ver);border-color:var(--ver);color:#0b1033}
 @media(min-width:760px){.toast{bottom:24px}}
+[hidden]{display:none!important}
+@media(max-width:480px){.streak span{display:none}.streak{padding:5px 10px}.top h1{font-size:18px}.topin{gap:8px}}
 </style>
 </head>
 <body>
@@ -174,6 +183,7 @@ input.bad{border-color:var(--red)}
   <div class="topin">
     <div class="brand"><small>ATLJAPANESE</small><h1>Immersion Log</h1></div>
     <button class="sync" id="sync" type="button" aria-live="polite" title="Sync now"><i></i><span>Not signed in</span><svg class="rf" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="gear" id="gear" type="button" aria-label="Settings" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
     <div class="streak" aria-label="Current streak"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-9z" fill="#fb923c"/><path d="M12 13c1.2 1.4 2 2.3 2 3.6a2 2 0 0 1-4 0c0-1.2.8-2.2 2-3.6z" fill="#fde68a"/></svg><b id="streak">0</b><span>day streak<small id="best"></small></span></div>
   </div>
   <nav class="nav" role="tablist" aria-label="Sections">
@@ -274,30 +284,6 @@ input.bad{border-color:var(--red)}
     </section>
     </div>
 
-    <section class="card imp wide">
-        <h2>Import from Jiten <span class="jp">インポート</span></h2>
-        <ol><li>On jiten.moe, go to Settings → Vocabulary.</li><li>Choose Export, then Complete Backup. It asks whether to include word readings. Either answer works.</li><li>Choose the .json file it downloads here. Your review time goes into SRS and Grammar, and your known words go into Stage.</li></ol>
-        <input type="file" id="impFile" accept=".json,application/json" aria-label="Jiten backup file">
-        <p id="impPrev" class="mute"></p>
-        <div id="impOpts" hidden>
-          <label class="chk"><input type="checkbox" id="impEst" checked><span>Estimate time for days Jiten didn't time (reviews imported from JPDB or Anki), using your average seconds per review</span></label>
-          <label class="chk"><input type="checkbox" id="impRep"><span>Replace SRS time I already logged on those days. Leave this off if your logged time also includes grammar study.</span></label>
-          <div class="row"><button type="button" id="impGo">Import into my log</button><span id="impStatus" class="mute small"></span></div>
-        </div>
-      </section>
-    <section class="card wide" id="acct">
-      <h2>Account and app <span class="jp">設定</span></h2>
-      <p id="acctTxt" class="small" style="margin:0 0 12px"></p>
-      <div class="acctbtns">
-        <button type="button" id="aSign">Sign in with Google</button>
-        <a id="aSheet" class="btnlink" target="_blank" rel="noopener" hidden>Open my sheet</a>
-        <button type="button" id="aSync" hidden>Sync now</button>
-        <button type="button" id="aInstall" hidden>Install app</button>
-        <button type="button" id="aOut" hidden>Sign out</button>
-      </div>
-      <p id="iosTip" class="mute small" hidden style="margin:12px 0 0">To install on iPhone or iPad: tap the Share button in Safari, then Add to Home Screen.</p>
-      <p class="mute small" style="margin:12px 0 0">Your log is saved to a Google Sheet called Immersion Log in your own Google Drive. The app can only see files it created. <a href="privacy.html" style="color:var(--pur)">Privacy</a></p>
-    </section>
   </div>
 </section>
 
@@ -354,6 +340,40 @@ input.bad{border-color:var(--red)}
     <button type="button" id="wSign" class="go">Sign in with Google</button>
     <button type="button" id="wLocal" class="plain">Use without signing in</button>
     <p class="mute small" style="margin:10px 0 0">Without signing in, your log stays on this device only. You can sign in later.</p>
+  </div>
+</div>
+<div class="welcome" id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="wcard scard">
+    <div class="shead"><h2 id="setTitle">Settings <span class="jp">設定</span></h2><button type="button" class="x" id="setClose" aria-label="Close settings">×</button></div>
+    <section class="sset">
+      <h3>Sync</h3>
+      <p id="acctTxt" class="small" style="margin:0 0 12px"></p>
+      <div class="acctbtns">
+        <button type="button" id="aSign" class="prim">Sign in with Google</button>
+        <button type="button" id="aSync" hidden>Sync now</button>
+        <a id="aSheet" class="btnlink" target="_blank" rel="noopener" hidden>Open my sheet</a>
+      </div>
+    </section>
+        <section class="imp sset">
+        <h3>Import from Jiten</h3>
+        <ol><li>On jiten.moe, go to Settings → Vocabulary.</li><li>Choose Export, then Complete Backup. It asks whether to include word readings. Either answer works.</li><li>Choose the .json file it downloads here. Your review time goes into SRS and Grammar, and your known words go into Stage.</li></ol>
+        <input type="file" id="impFile" accept=".json,application/json" aria-label="Jiten backup file">
+        <p id="impPrev" class="mute"></p>
+        <div id="impOpts" hidden>
+          <label class="chk"><input type="checkbox" id="impEst" checked><span>Estimate time for days Jiten didn't time (reviews imported from JPDB or Anki), using your average seconds per review</span></label>
+          <label class="chk"><input type="checkbox" id="impRep"><span>Replace SRS time I already logged on those days. Leave this off if your logged time also includes grammar study.</span></label>
+          <div class="row"><button type="button" id="impGo">Import into my log</button><span id="impStatus" class="mute small"></span></div>
+        </div>
+      </section>
+    <section class="sset" id="instSet" hidden>
+      <h3>Install</h3>
+      <button type="button" id="aInstall" hidden class="prim">Install app</button>
+      <p id="iosTip" class="mute small" hidden style="margin:0">On iPhone or iPad: tap the Share button in Safari, then Add to Home Screen.</p>
+    </section>
+    <section class="sset">
+      <p class="mute small" style="margin:0">Your log is saved to a Google Sheet called Immersion Log in your own Google Drive. The app can only see files it created. <a href="privacy.html" style="color:var(--pur)">Privacy</a></p>
+      <button type="button" id="aOut" class="textbtn" hidden>Sign out</button>
+    </section>
   </div>
 </div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button type="button" id="toastBtn">Refresh</button></div>
@@ -621,7 +641,7 @@ quiet=true;refresh();quiet=false;tLoop();
 // ---------- Google sign-in and sync ----------
 const CLIENT_ID='913414363085-ae9r9j5vkg98ajqen56l8uiifr7gufe8.apps.googleusercontent.com';
 const SCOPE='https://www.googleapis.com/auth/drive.file';
-const K={tok:STORE+'-tok',sid:STORE+'-sid',acct:STORE+'-acct',base:STORE+'-base',local:STORE+'-local'};
+const K={tok:STORE+'-tok',sid:STORE+'-sid',acct:STORE+'-acct',base:STORE+'-base',local:STORE+'-local',last:STORE+'-last'};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const SHEETS='https://sheets.googleapis.com/v4/spreadsheets';
 let tok=null,tc=null,tcWait=null,syncing=false,again=false,syncTimer=null,syncState='local',lastErr='';
@@ -708,7 +728,7 @@ async function sync(){if(!everSigned()){setSync('local');return}
     const L=proj(st);
     const same=R&&JSON.stringify(L.days)===JSON.stringify(R.days)&&L.lib===JSON.stringify({bc:R.bc,fin:R.fin})&&PROF.every(k=>R.prof[k]===L.prof[k]);
     if(!same)await push(id);
-    ls.set(K.base,JSON.stringify(L));setSync('ok','Saved');acct()}
+    ls.set(K.base,JSON.stringify(L));ls.set(K.last,String(Date.now()));setSync('ok','Saved');acct()}
   catch(e){inSync=false;if(e&&e.auth)setSync('warn','Tap to reconnect');else if(!navigator.onLine)setSync('warn','Offline');else{lastErr=String(e&&e.message||e);setSync('bad','Sync problem')}}
   syncing=false;if(again){again=false;sync()}}
 
@@ -724,8 +744,12 @@ async function connect(first){try{await requestToken(first);$('welcome').hidden=
   catch(e){if(e&&(e.type==='popup_closed'||e.error==='access_denied'))banner('Sign-in was canceled. Your log is still saved on this device.',true);
     else if(e&&e.type==='popup_failed_to_open')banner('Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.',true);
     else if(!(e&&e.message==='gis'))banner('Could not sign in. Try again in a moment.',true)}}
-$('sync').onclick=()=>{if(syncState==='local'){show('progress');$('acct').scrollIntoView({behavior:'smooth'});return}
-  if(!tokenOk())connect(false);else sync()};
+function openSettings(){acct();$('settings').hidden=false;$('setClose').focus()}
+function closeSettings(){$('settings').hidden=true}
+$('sync').onclick=()=>{if(everSigned()&&!tokenOk())connect(false);else openSettings()};
+$('gear').onclick=openSettings;$('setClose').onclick=closeSettings;
+$('settings').onclick=e=>{if(e.target===$('settings'))closeSettings()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('settings').hidden)closeSettings()});
 $('wSign').onclick=()=>connect(true);
 $('wLocal').onclick=()=>{ls.set(K.local,'1');$('welcome').hidden=true};
 $('aSign').onclick=()=>connect(!everSigned());
@@ -733,17 +757,23 @@ $('aSync').onclick=()=>{if(!tokenOk())connect(false);else sync()};
 $('aOut').onclick=()=>{if(!confirm('Sign out? Your log stays in your Google Sheet. This device\'s copy will be cleared.'))return;
   try{if(tok&&window.google)google.accounts.oauth2.revoke(tok.t,()=>{})}catch(e){}
   Object.values(K).forEach(ls.del);ls.del(STORE);location.reload()};
-function acct(){const s=ls.get(K.sid),signed=everSigned();
-  $('aSign').hidden=signed&&tokenOk();$('aSign').textContent=signed?'Reconnect to Google':'Sign in with Google';
-  $('aOut').hidden=!signed;$('aSync').hidden=!signed;
-  $('aSheet').hidden=!s;if(s)$('aSheet').href='https://docs.google.com/spreadsheets/d/'+s+'/edit';
-  $('acctTxt').textContent=!signed?'Not signed in. Your log is saved on this device only.':syncState==='ok'?'Signed in. Your log is saved to your Google Drive and syncs across your devices.':syncState==='bad'?'Signed in, but the last sync failed. Tap Sync now to try again.':'Signed in. '+($('sync').textContent||'')}
+function ago(t){const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+(m===1?' minute ago':' minutes ago'):Math.round(m/60)<24?Math.round(m/60)+' hours ago':new Date(t).toLocaleDateString()}
+function acct(){const s=ls.get(K.sid),signed=everSigned(),fresh=tokenOk(),last=+ls.get(K.last)||0;
+  $('aSign').hidden=signed&&fresh;$('aSign').textContent=signed?'Reconnect to Google':'Sign in with Google';
+  $('aSync').hidden=!(signed&&fresh&&(syncState==='bad'||syncState==='warn'));
+  $('aOut').hidden=!signed;$('aSheet').hidden=!s;if(s)$('aSheet').href='https://docs.google.com/spreadsheets/d/'+s+'/edit';
+  $('acctTxt').textContent=!signed?'Not signed in. Your log is saved on this device only. Sign in to save it to your Google Drive and use it on other devices.'
+    :!fresh?'Your Google sign-in expired. Reconnect to keep syncing. Nothing is lost, and anything you log now will sync after you reconnect.'
+    :syncState==='bad'?'The last sync failed. Tap Sync now to try again.'
+    :syncState==='warn'?'You\'re offline. Anything you log will sync when you\'re back online.'
+    :syncState==='busy'?'Saving to your Google Drive…'
+    :'Saved to your Google Drive'+(last?', '+ago(last):'')+'. Syncs across your devices.'}
 // ---------- install ----------
 let deferred=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('aInstall').hidden=false});
-$('aInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('aInstall').hidden=true};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('aInstall').hidden=false;$('instSet').hidden=false});
+$('aInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('aInstall').hidden=true;$('instSet').hidden=$('iosTip').hidden};
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-$('iosTip').hidden=!(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone);
+$('iosTip').hidden=!(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone);if(!$('iosTip').hidden)$('instSet').hidden=false;
 // ---------- updates ----------
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{
   const ask=w=>{$('toastTxt').textContent='A new version is ready.';$('toast').hidden=false;$('toastBtn').onclick=()=>{w.postMessage('skip')}};

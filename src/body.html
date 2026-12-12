@@ -3,6 +3,7 @@
   <div class="topin">
     <div class="brand"><small>ATLJAPANESE</small><h1>Immersion Log</h1></div>
     <button class="sync" id="sync" type="button" aria-live="polite" title="Sync now"><i></i><span>Not signed in</span><svg class="rf" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="gear" id="gear" type="button" aria-label="Settings" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
     <div class="streak" aria-label="Current streak"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-9z" fill="#fb923c"/><path d="M12 13c1.2 1.4 2 2.3 2 3.6a2 2 0 0 1-4 0c0-1.2.8-2.2 2-3.6z" fill="#fde68a"/></svg><b id="streak">0</b><span>day streak<small id="best"></small></span></div>
   </div>
   <nav class="nav" role="tablist" aria-label="Sections">
@@ -103,30 +104,6 @@
     </section>
     </div>
 
-    <section class="card imp wide">
-        <h2>Import from Jiten <span class="jp">インポート</span></h2>
-        <ol><li>On jiten.moe, go to Settings → Vocabulary.</li><li>Choose Export, then Complete Backup. It asks whether to include word readings. Either answer works.</li><li>Choose the .json file it downloads here. Your review time goes into SRS and Grammar, and your known words go into Stage.</li></ol>
-        <input type="file" id="impFile" accept=".json,application/json" aria-label="Jiten backup file">
-        <p id="impPrev" class="mute"></p>
-        <div id="impOpts" hidden>
-          <label class="chk"><input type="checkbox" id="impEst" checked><span>Estimate time for days Jiten didn't time (reviews imported from JPDB or Anki), using your average seconds per review</span></label>
-          <label class="chk"><input type="checkbox" id="impRep"><span>Replace SRS time I already logged on those days. Leave this off if your logged time also includes grammar study.</span></label>
-          <div class="row"><button type="button" id="impGo">Import into my log</button><span id="impStatus" class="mute small"></span></div>
-        </div>
-      </section>
-    <section class="card wide" id="acct">
-      <h2>Account and app <span class="jp">設定</span></h2>
-      <p id="acctTxt" class="small" style="margin:0 0 12px"></p>
-      <div class="acctbtns">
-        <button type="button" id="aSign">Sign in with Google</button>
-        <a id="aSheet" class="btnlink" target="_blank" rel="noopener" hidden>Open my sheet</a>
-        <button type="button" id="aSync" hidden>Sync now</button>
-        <button type="button" id="aInstall" hidden>Install app</button>
-        <button type="button" id="aOut" hidden>Sign out</button>
-      </div>
-      <p id="iosTip" class="mute small" hidden style="margin:12px 0 0">To install on iPhone or iPad: tap the Share button in Safari, then Add to Home Screen.</p>
-      <p class="mute small" style="margin:12px 0 0">Your log is saved to a Google Sheet called Immersion Log in your own Google Drive. The app can only see files it created. <a href="privacy.html" style="color:var(--pur)">Privacy</a></p>
-    </section>
   </div>
 </section>
 
@@ -183,6 +160,40 @@
     <button type="button" id="wSign" class="go">Sign in with Google</button>
     <button type="button" id="wLocal" class="plain">Use without signing in</button>
     <p class="mute small" style="margin:10px 0 0">Without signing in, your log stays on this device only. You can sign in later.</p>
+  </div>
+</div>
+<div class="welcome" id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="wcard scard">
+    <div class="shead"><h2 id="setTitle">Settings <span class="jp">設定</span></h2><button type="button" class="x" id="setClose" aria-label="Close settings">×</button></div>
+    <section class="sset">
+      <h3>Sync</h3>
+      <p id="acctTxt" class="small" style="margin:0 0 12px"></p>
+      <div class="acctbtns">
+        <button type="button" id="aSign" class="prim">Sign in with Google</button>
+        <button type="button" id="aSync" hidden>Sync now</button>
+        <a id="aSheet" class="btnlink" target="_blank" rel="noopener" hidden>Open my sheet</a>
+      </div>
+    </section>
+        <section class="imp sset">
+        <h3>Import from Jiten</h3>
+        <ol><li>On jiten.moe, go to Settings → Vocabulary.</li><li>Choose Export, then Complete Backup. It asks whether to include word readings. Either answer works.</li><li>Choose the .json file it downloads here. Your review time goes into SRS and Grammar, and your known words go into Stage.</li></ol>
+        <input type="file" id="impFile" accept=".json,application/json" aria-label="Jiten backup file">
+        <p id="impPrev" class="mute"></p>
+        <div id="impOpts" hidden>
+          <label class="chk"><input type="checkbox" id="impEst" checked><span>Estimate time for days Jiten didn't time (reviews imported from JPDB or Anki), using your average seconds per review</span></label>
+          <label class="chk"><input type="checkbox" id="impRep"><span>Replace SRS time I already logged on those days. Leave this off if your logged time also includes grammar study.</span></label>
+          <div class="row"><button type="button" id="impGo">Import into my log</button><span id="impStatus" class="mute small"></span></div>
+        </div>
+      </section>
+    <section class="sset" id="instSet" hidden>
+      <h3>Install</h3>
+      <button type="button" id="aInstall" hidden class="prim">Install app</button>
+      <p id="iosTip" class="mute small" hidden style="margin:0">On iPhone or iPad: tap the Share button in Safari, then Add to Home Screen.</p>
+    </section>
+    <section class="sset">
+      <p class="mute small" style="margin:0">Your log is saved to a Google Sheet called Immersion Log in your own Google Drive. The app can only see files it created. <a href="privacy.html" style="color:var(--pur)">Privacy</a></p>
+      <button type="button" id="aOut" class="textbtn" hidden>Sign out</button>
+    </section>
   </div>
 </div>
 <div class="toast" id="toast" hidden><span id="toastTxt"></span><button type="button" id="toastBtn">Refresh</button></div>

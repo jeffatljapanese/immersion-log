@@ -1,7 +1,7 @@
 // ---------- Google sign-in and sync ----------
 const CLIENT_ID='913414363085-ae9r9j5vkg98ajqen56l8uiifr7gufe8.apps.googleusercontent.com';
 const SCOPE='https://www.googleapis.com/auth/drive.file';
-const K={tok:STORE+'-tok',sid:STORE+'-sid',acct:STORE+'-acct',base:STORE+'-base',local:STORE+'-local'};
+const K={tok:STORE+'-tok',sid:STORE+'-sid',acct:STORE+'-acct',base:STORE+'-base',local:STORE+'-local',last:STORE+'-last'};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const SHEETS='https://sheets.googleapis.com/v4/spreadsheets';
 let tok=null,tc=null,tcWait=null,syncing=false,again=false,syncTimer=null,syncState='local',lastErr='';
@@ -88,7 +88,7 @@ async function sync(){if(!everSigned()){setSync('local');return}
     const L=proj(st);
     const same=R&&JSON.stringify(L.days)===JSON.stringify(R.days)&&L.lib===JSON.stringify({bc:R.bc,fin:R.fin})&&PROF.every(k=>R.prof[k]===L.prof[k]);
     if(!same)await push(id);
-    ls.set(K.base,JSON.stringify(L));setSync('ok','Saved');acct()}
+    ls.set(K.base,JSON.stringify(L));ls.set(K.last,String(Date.now()));setSync('ok','Saved');acct()}
   catch(e){inSync=false;if(e&&e.auth)setSync('warn','Tap to reconnect');else if(!navigator.onLine)setSync('warn','Offline');else{lastErr=String(e&&e.message||e);setSync('bad','Sync problem')}}
   syncing=false;if(again){again=false;sync()}}
 
@@ -104,8 +104,12 @@ async function connect(first){try{await requestToken(first);$('welcome').hidden=
   catch(e){if(e&&(e.type==='popup_closed'||e.error==='access_denied'))banner('Sign-in was canceled. Your log is still saved on this device.',true);
     else if(e&&e.type==='popup_failed_to_open')banner('Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.',true);
     else if(!(e&&e.message==='gis'))banner('Could not sign in. Try again in a moment.',true)}}
-$('sync').onclick=()=>{if(syncState==='local'){show('progress');$('acct').scrollIntoView({behavior:'smooth'});return}
-  if(!tokenOk())connect(false);else sync()};
+function openSettings(){acct();$('settings').hidden=false;$('setClose').focus()}
+function closeSettings(){$('settings').hidden=true}
+$('sync').onclick=()=>{if(everSigned()&&!tokenOk())connect(false);else openSettings()};
+$('gear').onclick=openSettings;$('setClose').onclick=closeSettings;
+$('settings').onclick=e=>{if(e.target===$('settings'))closeSettings()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('settings').hidden)closeSettings()});
 $('wSign').onclick=()=>connect(true);
 $('wLocal').onclick=()=>{ls.set(K.local,'1');$('welcome').hidden=true};
 $('aSign').onclick=()=>connect(!everSigned());
@@ -113,17 +117,23 @@ $('aSync').onclick=()=>{if(!tokenOk())connect(false);else sync()};
 $('aOut').onclick=()=>{if(!confirm('Sign out? Your log stays in your Google Sheet. This device\'s copy will be cleared.'))return;
   try{if(tok&&window.google)google.accounts.oauth2.revoke(tok.t,()=>{})}catch(e){}
   Object.values(K).forEach(ls.del);ls.del(STORE);location.reload()};
-function acct(){const s=ls.get(K.sid),signed=everSigned();
-  $('aSign').hidden=signed&&tokenOk();$('aSign').textContent=signed?'Reconnect to Google':'Sign in with Google';
-  $('aOut').hidden=!signed;$('aSync').hidden=!signed;
-  $('aSheet').hidden=!s;if(s)$('aSheet').href='https://docs.google.com/spreadsheets/d/'+s+'/edit';
-  $('acctTxt').textContent=!signed?'Not signed in. Your log is saved on this device only.':syncState==='ok'?'Signed in. Your log is saved to your Google Drive and syncs across your devices.':syncState==='bad'?'Signed in, but the last sync failed. Tap Sync now to try again.':'Signed in. '+($('sync').textContent||'')}
+function ago(t){const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+(m===1?' minute ago':' minutes ago'):Math.round(m/60)<24?Math.round(m/60)+' hours ago':new Date(t).toLocaleDateString()}
+function acct(){const s=ls.get(K.sid),signed=everSigned(),fresh=tokenOk(),last=+ls.get(K.last)||0;
+  $('aSign').hidden=signed&&fresh;$('aSign').textContent=signed?'Reconnect to Google':'Sign in with Google';
+  $('aSync').hidden=!(signed&&fresh&&(syncState==='bad'||syncState==='warn'));
+  $('aOut').hidden=!signed;$('aSheet').hidden=!s;if(s)$('aSheet').href='https://docs.google.com/spreadsheets/d/'+s+'/edit';
+  $('acctTxt').textContent=!signed?'Not signed in. Your log is saved on this device only. Sign in to save it to your Google Drive and use it on other devices.'
+    :!fresh?'Your Google sign-in expired. Reconnect to keep syncing. Nothing is lost, and anything you log now will sync after you reconnect.'
+    :syncState==='bad'?'The last sync failed. Tap Sync now to try again.'
+    :syncState==='warn'?'You\'re offline. Anything you log will sync when you\'re back online.'
+    :syncState==='busy'?'Saving to your Google Drive…'
+    :'Saved to your Google Drive'+(last?', '+ago(last):'')+'. Syncs across your devices.'}
 // ---------- install ----------
 let deferred=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('aInstall').hidden=false});
-$('aInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('aInstall').hidden=true};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('aInstall').hidden=false;$('instSet').hidden=false});
+$('aInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('aInstall').hidden=true;$('instSet').hidden=$('iosTip').hidden};
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-$('iosTip').hidden=!(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone);
+$('iosTip').hidden=!(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone);if(!$('iosTip').hidden)$('instSet').hidden=false;
 // ---------- updates ----------
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{
   const ask=w=>{$('toastTxt').textContent='A new version is ready.';$('toast').hidden=false;$('toastBtn').onclick=()=>{w.postMessage('skip')}};

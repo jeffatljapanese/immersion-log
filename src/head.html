@@ -157,8 +157,15 @@ input.bad{border-color:var(--red)}
 .sync i{width:8px;height:8px;border-radius:50%;background:#a3a3a3}.sync.ok i{background:var(--grn)}.sync.busy i{background:var(--srs)}.sync.warn i{background:#fbbf24}.sync.bad i{background:var(--red)}
 .sync+.streak{margin-left:0}
 @media(max-width:420px){.sync span{display:none}.sync{padding:0 10px}}
+.gear{display:grid;place-items:center;width:38px;height:38px;min-height:38px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#c7cdf5;flex:none}
+.scard{max-width:560px;max-height:min(88vh,860px);overflow:auto;padding:22px}
+.shead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.shead h2{margin:0;font-size:22px}
+.shead .x{border:0;font-size:26px;width:44px;color:var(--mute)}
+.sset{border-top:1px solid var(--line);padding:16px 0}.sset:first-of-type{border-top:0}
+.sset h3{font-size:15px;font-weight:700;margin:0 0 10px}
+.textbtn{border:0;padding:0;min-height:40px;margin-top:10px;color:var(--red);background:none;font-weight:500}
+.prim{background:var(--ver)!important;border-color:var(--ver)!important;color:#0b1033!important}
 .acctbtns{display:flex;gap:10px;flex-wrap:wrap}.acctbtns button,.btnlink{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:8px;border:1px solid var(--line2);color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
-#aSign,#aInstall{background:var(--ver);border-color:var(--ver);color:#0b1033}
 .welcome{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.86);display:grid;place-items:center;padding:20px}
 .welcome[hidden]{display:none}
 .wcard{max-width:420px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 24px}
@@ -167,5 +174,7 @@ input.bad{border-color:var(--red)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:55;display:flex;gap:12px;align-items:center;background:#1f1f1f;border:1px solid var(--line2);border-radius:12px;padding:10px 10px 10px 16px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .toast[hidden]{display:none}.toast button{min-height:38px;background:var(--ver);border-color:var(--ver);color:#0b1033}
 @media(min-width:760px){.toast{bottom:24px}}
+[hidden]{display:none!important}
+@media(max-width:480px){.streak span{display:none}.streak{padding:5px 10px}.top h1{font-size:18px}.topin{gap:8px}}
 </style>
 </head>
