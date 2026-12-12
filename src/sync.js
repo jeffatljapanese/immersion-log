@@ -54,8 +54,11 @@ function localChanged(){const L=proj(st),B=baseProj();if(JSON.stringify(L.days)!
 
 async function pull(id){const r=await api(`${SHEETS}/${id}/values:batchGet?ranges=Days!A2:D&ranges=Library!A2:E&ranges=Profile!A1:B&valueRenderOption=UNFORMATTED_VALUE`);
   const [d,l,p]=r.valueRanges.map(v=>v.values||[]);
-  const days={};d.forEach(x=>{const k=String(x[0]||'');if(/^\d{4}-\d{2}-\d{2}$/.test(k))days[k]=[+x[1]||0,+x[2]||0,+x[3]||0]});
-  const bc=[],fin=[];l.forEach(x=>{if(!x[0])return;const t=String(x[0]),y=String(x[1]||'Manga');if(x[4])fin.push([String(x[4]),y,t]);else bc.push({t,y,v:+x[2]||1,r:+x[3]||0})});
+  // Dates may come back as text (2026-12-11) or, if someone edited the sheet by hand, as Sheets date numbers.
+  const dk=v=>{if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);return d.toISOString().slice(0,10)}
+    const t=String(v||'').trim(),m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0')}return t};
+  const days={};d.forEach(x=>{const k=dk(x[0]);if(/^\d{4}-\d{2}-\d{2}$/.test(k))days[k]=[+x[1]||0,+x[2]||0,+x[3]||0]});
+  const bc=[],fin=[];l.forEach(x=>{if(!x[0])return;const t=String(x[0]),y=String(x[1]||'Manga');if(x[4])fin.push([dk(x[4]),y,t]);else bc.push({t,y,v:+x[2]||1,r:+x[3]||0})});
   const prof={};p.forEach(x=>{if(PROF.includes(x[0]))prof[x[0]]=String(x[1]??'null')});
   return{days,bc,fin,prof,empty:!d.length&&!l.length&&!p.length}}
 
