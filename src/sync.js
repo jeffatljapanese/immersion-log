@@ -26,18 +26,24 @@ async function api(url,opt={}){if(!tokenOk())throw{auth:true};
   if(!r.ok){const t=await r.text();throw new Error(r.status+' '+t.slice(0,160))}
   return r.status===204?null:r.json()}
 
-let freshSheet=false;
+let freshSheet=false,sheetChecked=false;
+// Picks this app's sheet. Drive's drive.file permission only lists files this app created,
+// so other sheets (like a personal tracker) are never visible here, whatever their name.
 async function ensureSheet(){let id=ls.get(K.sid);freshSheet=false;
-  if(id){try{await api(`${SHEETS}/${id}?fields=spreadsheetId`);return id}catch(e){if(e.auth)throw e;id=null;ls.del(K.sid);ls.del(K.base)}}
-  // Only ever look for the sheet this app created and tagged. Never match other files by name.
-  const q=encodeURIComponent("appProperties has { key='immersionLogApp' and value='1' } and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false");
-  const l=await api(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=modifiedTime%20desc&fields=files(id)&pageSize=1`);
-  if(l&&l.files&&l.files.length)id=l.files[0].id;
+  if(id&&sheetChecked)return id;
+  const q=encodeURIComponent("mimeType='application/vnd.google-apps.spreadsheet' and trashed=false and (appProperties has { key='immersionLogApp' and value='1' } or name='Immersion Log')");
+  const l=await api(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=createdTime&fields=files(id,appProperties)&pageSize=20`);
+  const files=(l&&l.files)||[];let pick=null;
+  if(files.length===1)pick=files[0];
+  else if(files.length>1){let best=-1;for(const f of files){let n=0;try{const r=await api(`${SHEETS}/${f.id}/values/Days!A2:A`);n=(r.values||[]).length}catch(e){if(e.auth)throw e}
+      if(n>best){best=n;pick=f}}}
+  if(pick){if(!(pick.appProperties&&pick.appProperties.immersionLogApp==='1')){try{await api(`https://www.googleapis.com/drive/v3/files/${pick.id}`,{method:'PATCH',body:JSON.stringify({appProperties:{immersionLogApp:'1'}})})}catch(e){if(e.auth)throw e}}
+    if(pick.id!==id){ls.del(K.base);id=pick.id}}
   else{const s=await api(SHEETS,{method:'POST',body:JSON.stringify({properties:{title:'Immersion Log'},sheets:[
       {properties:{title:'Days',gridProperties:{frozenRowCount:1}}},{properties:{title:'Library',gridProperties:{frozenRowCount:1}}},{properties:{title:'Profile'}}]})});
-    id=s.spreadsheetId;freshSheet=true;
+    id=s.spreadsheetId;freshSheet=true;ls.del(K.base);
     await api(`https://www.googleapis.com/drive/v3/files/${id}`,{method:'PATCH',body:JSON.stringify({appProperties:{immersionLogApp:'1'}})})}
-  ls.set(K.sid,id);return id}
+  ls.set(K.sid,id);sheetChecked=true;return id}
 
 const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH'];
 function proj(s){const days={};s.days.forEach(r=>{if(r[1]||r[2]||r[3])days[r[0]]=[+r[1]||0,+r[2]||0,+r[3]||0]});
