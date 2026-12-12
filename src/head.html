@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet">
 <script>
 // Theme: saved choice (day, night) or automatic from the device's light/dark setting. Set before the page draws so it doesn't flash.
-(function(){var k='tsumiage-v1-theme',m=matchMedia('(prefers-color-scheme: light)');function ap(){var c='auto';try{c=localStorage.getItem(k)||'auto'}catch(e){}document.documentElement.dataset.theme=c==='auto'?(m.matches?'day':'night'):c==='autopaper'?(m.matches?'paper':'pnight'):c;var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content={day:'#0a5fa8',night:'#1d145e',paper:'#f4efe4',pnight:'#100e0c',classic:'#1b2149'}[document.documentElement.dataset.theme]||'#1d145e'}ap();m.addEventListener&&m.addEventListener('change',ap);window.__theme=ap})();
+(function(){var k='tsumiage-v1-theme';function isDay(){var h=new Date().getHours();return h>=6&&h<18}function ap(){var c='auto';try{c=localStorage.getItem(k)||'auto'}catch(e){}var d=isDay();document.documentElement.dataset.theme=c==='auto'?(d?'day':'night'):c==='autopaper'?(d?'paper':'pnight'):c;var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content={day:'#0a5fa8',night:'#1d145e',paper:'#f4efe4',pnight:'#100e0c',classic:'#1b2149'}[document.documentElement.dataset.theme]||'#1d145e'}ap();setInterval(ap,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ap()});window.__theme=ap})();
 </script>
 <style>
 :root{color-scheme:dark;--bg:#000;--card:#161616;--card2:#1f1f1f;--ink:#f7f5f0;--mute:#a3a3a3;--line:#2a2a2a;--line2:#404040;
