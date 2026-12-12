@@ -6,7 +6,7 @@ const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const hm=m=>{m=Math.round(m||0);return Math.floor(m/60)+':'+pad(m%60)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const STORE='immersion-log-v1';
-let st, map=new Map(), chart='hours', log={finished:[]};
+let st, map=new Map(), chart='recent', log={finished:[]};
 
 const STAGES=[
  {n:'Stage 0',name:'Fundamentals',lvl:'Kana',w:0,k:0,imm:null,tip:["Learn hiragana and katakana together, by recognition", "Practice reading kana words, then drop romaji", "Set up a Japanese keyboard on your computer and phone"]},

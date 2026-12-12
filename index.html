@@ -329,7 +329,7 @@ input.bad{border-color:var(--red)}
       <p class="mute small" id="heatCap" style="margin:8px 0 0"></p>
     </section>
     <section class="card">
-      <div class="tabs"><button data-c="hours" aria-pressed="true">Hours by month</button><button data-c="days" aria-pressed="false">Days by month</button><button data-c="mix" aria-pressed="false">Mix by month</button><button data-c="words" aria-pressed="false">Words by month</button><button data-c="weekday" aria-pressed="false">By weekday</button><button data-c="recent" aria-pressed="false">Last 90 days</button><button data-c="year" aria-pressed="false">By year</button><select id="yr" aria-label="Year" hidden style="width:auto;margin-left:auto"></select></div>
+      <div class="tabs"><button data-c="recent" aria-pressed="true">Last 90 days</button><button data-c="hours" aria-pressed="false">Hours by month</button><button data-c="days" aria-pressed="false">Days by month</button><button data-c="weekday" aria-pressed="false">By weekday</button><button data-c="mix" aria-pressed="false">Mix by month</button><button data-c="words" aria-pressed="false">Words by month</button><button data-c="year" aria-pressed="false">By year</button><select id="yr" aria-label="Year" hidden style="width:auto;margin-left:auto"></select></div>
       <div class="fig"><svg id="svg" role="img" aria-label="Chart"></svg></div>
       <div class="key" id="key"></div>
       <p class="mute small" id="cap" style="margin:8px 0 0"></p>
@@ -401,7 +401,7 @@ const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const hm=m=>{m=Math.round(m||0);return Math.floor(m/60)+':'+pad(m%60)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const STORE='immersion-log-v1';
-let st, map=new Map(), chart='hours', log={finished:[]};
+let st, map=new Map(), chart='recent', log={finished:[]};
 
 const STAGES=[
  {n:'Stage 0',name:'Fundamentals',lvl:'Kana',w:0,k:0,imm:null,tip:["Learn hiragana and katakana together, by recognition", "Practice reading kana words, then drop romaji", "Set up a Japanese keyboard on your computer and phone"]},
