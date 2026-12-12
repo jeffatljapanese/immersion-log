@@ -16,7 +16,7 @@ def scope(css):
             elif x.startswith('html[data-theme]'): out.append(P + x[len('html[data-theme]'):])
             else: out.append(P + ' ' + x)
         return ','.join(out) + '{'
-    return re.sub(r'(?:(?<=[{}])|^)\s*([^@{}][^{}]*?)\{', sel, css)
+    return re.sub(r'(?:(?<=[{}])|^)\s*([^@{}\s][^{}]*?)\{', sel, css)
 html = open('head.html').read().replace('/*THEME*/', scope(open('theme.css').read())) + open('body.html').read() + '<script>\n' + m.replace('/*CHARTS*/', charts) + '</script>\n</body>\n</html>\n'
 html = html.replace("$('cap2').textContent=n?", "$('cap2').textContent=!lastK?'Your all-time graph starts once you log a day.':n?")
 open('../index.html', 'w').write(html)

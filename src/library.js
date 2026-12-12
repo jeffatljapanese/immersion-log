@@ -273,7 +273,15 @@ $('libAdd').onclick=()=>{const sh=lsheet(`<h3>Add a title<button class="x" data-
       on('manga','book')?alSearch(q,f==='all'?null:'MANGA').catch(z):on('anime','movie')?alSearch(q,'ANIME').catch(z):[],
       on('manga','book')?gbSearch(q).catch(z):[],on('web')?podSearch(q).catch(z):[],on('book','movie','show','game')?wdSearch(q).catch(z):[],
       on('movie')?itSearch(q,'movie').catch(z):[],on('show')?itSearch(q,'tvSeason').catch(z):[],on('game')?vnSearch(q).catch(z):[]]);
-    if(my!==seq)return;hits=parts.flat().filter(h=>f==='all'||(ATYOK[f]||[]).includes(h.y));
+    if(my!==seq)return;
+    // Romaji or English search: if any source found the Japanese title, look that up in Google Books too, so the Japanese edition shows.
+    const JPS=/[\u3040-\u30ff\u4e00-\u9fff]/;if(!yt&&!JPS.test(q)&&on('manga','book')){const jt=[...new Set(parts.flat().map(h=>h.t).filter(t=>t&&JPS.test(t)))].slice(0,2);
+      if(jt.length){const more=await Promise.all(jt.map(t=>gbSearch(t).catch(z)));if(my!==seq)return;parts.push(...more)}}
+    let all=parts.flat();const seen=new Set();all=all.filter(h=>{const k=(h.t||'').replace(/\s+/g,'')+'|'+(h.isbn||h.src);if(seen.has(k))return false;seen.add(k);return true});
+    // Japanese titles first, then titles that contain the words searched for, then the rest, keeping each source's own order.
+    const qw=q.toLowerCase().split(/\s+/).filter(w=>w.length>2);const sc=h=>(JPS.test(h.t||'')?2:0)+(qw.some(w=>(h.t||'').toLowerCase().includes(w))?1:0);
+    all=all.map((h,i)=>[h,i]).sort((a,b)=>sc(b[0])-sc(a[0])||a[1]-b[1]).map(x=>x[0]);
+    hits=all.filter(h=>f==='all'||(ATYOK[f]||[]).includes(h.y));
     rs.innerHTML=hits.length?hits.map((h,i)=>`<button class="lres" data-i="${i}">${coverHTML(h.t,h.c)}<span><b>${esc(h.t)}</b><span class="lsrc">${h.src}</span><br><span class="mute small">${esc(h.sub||h.y)}</span></span></button>`).join(''):'<p class="mute small">Nothing found. Try the Japanese title, or add it yourself.</p>'};
   sh.el.querySelector('#lq').oninput=()=>{clearTimeout(tm);tm=setTimeout(run,450)}};
 function addPick(h){let stt='now',scope=h.one?'one':'series';const isSeriesManga=h.y==='Manga'&&!h.one&&!h.manual;
