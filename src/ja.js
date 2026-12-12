@@ -13,7 +13,7 @@ const JAL={'day streak':'日連続','Not signed in':'未ログイン','Reconnect
  'Stage':'段階','Focus at this stage':'この段階でやること','Known words':'知っている単語','Known kanji':'知っている漢字','I can read hiragana and katakana':'ひらがなとカタカナが読める','Show my pace to the next stage':'次の段階までのペースを表示',
  'Fundamentals':'基礎','Beginner':'初級','Intermediate':'中級','Advanced':'上級','Fluent':'流暢','Native':'ネイティブ','Academic':'アカデミック',
  'Last month':'先月','Badges':'バッジ',
- '+ Add a title':'＋作品を追加','Reading and watching now':'途中の作品','Finished':'完了','Shelf':'本棚','Stats':'統計','Year':'年間','Group manga by series':'漫画をシリーズでまとめる',
+ '+ Add a title':'＋作品を追加','Reading and watching now':'途中の作品','Finished':'完了','Mark finished':'完了にする','Shelf':'本棚','Stats':'統計','Year':'年間','Group manga by series':'漫画をシリーズでまとめる',
  'All':'すべて','Manga':'漫画','Books':'本','Anime':'アニメ','Live action':'実写','Games':'ゲーム','YouTube and podcasts':'YouTubeとポッドキャスト',
  'Time':'時間','Titles':'作品','Copy for Discord':'Discord用にコピー','Titles finished by month':'月別の完了作品','Pages finished by month':'月別のページ数',
  'Past year':'過去1年','Last 90 days':'過去90日','Hours by month':'月別の時間','Days by month':'月別の日数','By weekday':'曜日別','Mix by month':'月別の内訳','Words by month':'月別の単語','By year':'年別','All time':'全期間','Total hours':'合計時間','Immersion':'イマージョン','SRS and Grammar ':'SRS・文法'};

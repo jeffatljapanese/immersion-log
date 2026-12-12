@@ -4,8 +4,11 @@ const KIND=y=>y==='Manga'?'manga':y==='Anime'?'anime':y==='Drama'||y==='Movie'?'
 const KC={manga:'#7c9cff',book:'#fbbf24',anime:'#4ade80',live:'#fb923c',web:'#f472b6',game:'#c084fc'},KN={manga:'Manga',book:'Books',anime:'Anime',live:'Live action',web:'YouTube and podcasts',game:'Games'};
 const TYPES=['Manga','Novel','Graded reader','Anime','Drama','Movie','YouTube','Podcast','Game'];
 // 'none' is for movies and games: no count, the title just collects logged time.
-const W={pages:'pages',eps:'episodes',vols:'volumes',vids:'videos',none:'time'},W1={pages:'page',eps:'episode',vols:'volume',vids:'video',none:'time'};
-const UOPT=['vols','pages','eps','vids','none'],ULAB=k=>k==='none'?"Nothing, just log time":W[k];
+const W={pages:'pages',eps:'episodes',vols:'volumes',vids:'videos',ch:'chapters',none:'time'},W1={pages:'page',eps:'episode',vols:'volume',vids:'video',ch:'chapter',none:'time'};
+const ULAB=k=>k==='none'?"Nothing, just log time":W[k];
+// What each kind of title can be tracked by. A single book or manga volume: pages or chapters. A series: volumes or chapters. Shows: episodes. YouTube: videos. Movies and games: just time.
+function unitsFor(y,one){const b=y==='Manga'||y==='Novel'||y==='Graded reader'?(one?['pages','ch']:['vols','ch']):y==='Anime'||y==='Drama'||y==='Podcast'?['eps']:y==='YouTube'?['vids']:[];return [...b,'none']}
+const isOne=x=>uOf(x)!=='vols'&&(x.y!=='Manga'||!!x.s||uOf(x)==='pages'||volOf(x.t)!=null);
 const GB_KEY='AIzaSyCCXt6Xjm0HlYOPYdyxxlqJsWhN9GiFn2Y';// same restricted key as the picker; allowed for Picker and Books APIs on this site only
 const meta=f=>f[3]||{};
 // Levels (Natively's) are hidden: they only came from repeated imports, so most titles would never have one. Stored levels are kept; set LV=true to show them again.
@@ -59,7 +62,7 @@ $('fT').onchange=()=>{$('fTr').value='';ttlShow()};
 function bookclub(){ttlFill();const now=st.bc.map((b,i)=>[b,i]).filter(([b])=>!b.st),paused=st.bc.map((b,i)=>[b,i]).filter(([b])=>b.st);
   $('lnow').innerHTML=(now.length?now.map(([x,i])=>{const u=uOf(x);return `<div class="lni">${coverHTML(x.t,x.c,x.lv)}<div class="lnb"><div class="lnh"><b>${esc(x.t)}</b><button class="x" data-m="${i}" aria-label="More options for ${esc(x.t)}">⋯</button></div>
     <div class="mute small">${esc(x.y)}${u==='none'?(x.min?` · ${hm(x.min)} logged`:' · log time to it on the Today tab'):` · ${x.v?`${x.r} of ${x.v} ${W[u]}`:`${x.r} ${x.r===1?W1[u]:W[u]} so far`}${x.min?` · ${hm(x.min)} logged`:''}`}</div>${u!=='none'&&x.v?`<div class="lbar"><i style="width:${Math.min(100,x.r/x.v*100)}%"></i></div>`:'<div style="height:12px"></div>'}
-    ${u==='none'?`<div class="lstep"><button class="ldone" data-d="${i}">Finished</button></div>`:`<div class="lstep"><button data-a="-1" data-i="${i}" aria-label="One ${W1[u]} back">−</button>${u==='pages'?`<input inputmode="numeric" value="${x.r}" data-pg="${i}" aria-label="Current page of ${esc(x.t)}">`:`<b>${x.v?`${x.r} / ${x.v}`:x.r}</b>`}<button data-a="1" data-i="${i}" aria-label="One more ${W1[u]}">+</button><button class="ldone" data-d="${i}">Finished</button></div>`}</div></div>`}).join(''):'<p class="mute small" style="margin:0">Nothing in progress. Add what you\'re reading or watching.</p>')
+    ${u==='none'?`<div class="lstep"><button class="ldone" data-d="${i}">Mark finished</button></div>`:`<div class="lstep"><button data-a="-1" data-i="${i}" aria-label="One ${W1[u]} back">−</button>${u==='pages'?`<input inputmode="numeric" value="${x.r}" data-pg="${i}" aria-label="Current page of ${esc(x.t)}">`:`<b>${x.v?`${x.r} / ${x.v}`:x.r}</b>`}<button data-a="1" data-i="${i}" aria-label="One more ${W1[u]}">+</button><button class="ldone" data-d="${i}">Mark finished</button></div>`}</div></div>`}).join(''):'<p class="mute small" style="margin:0">Nothing in progress. Add what you\'re reading or watching.</p>')
   +(paused.length?`<details class="lpaused"><summary class="small mute">On hold and dropped (${paused.length})</summary>${paused.map(([x,i])=>`<div class="lprow"><span>${esc(x.t)} <span class="small mute">· ${x.st==='hold'?'on hold':'dropped'}${uOf(x)==='none'?'':` at ${x.r} of ${x.v} ${W[uOf(x)]}`}</span></span><button data-res="${i}">Pick back up</button><button class="x" data-rm="${i}" aria-label="Remove ${esc(x.t)}">×</button></div>`).join('')}</details>`:'');
   libDraw()}
 function libFinish(i,d,pre){const snap=pre||libSnap(),x=st.bc.splice(i,1)[0],m={};if(x.c)m.c=x.c;if(x.min)m.min=x.min;if(x.lv)m.lv=x.lv;if(x.s)m.s=x.s;if(uOf(x)==='pages')m.p=x.v;
@@ -81,7 +84,7 @@ function undoBar(msg,snap){let el=$('undoBar');if(!el){el=document.createElement
 function libMore(i){const x=st.bc[i];
   const sh=lsheet(`<h3>${esc(x.t)}<button class="x" data-close aria-label="Close">×</button></h3>
    <div class="lform2"><label id="erl">done<input id="er" inputmode="numeric"></label><label id="evl">Out of<input id="ev" inputmode="numeric"></label>
-   <label>Track progress by<select id="eu">${UOPT.map(k=>`<option value="${k}">${ULAB(k)}</option>`).join('')}</select></label><label>Type<select id="ey">${TYPES.map(t=>`<option>${t}</option>`).join('')}</select></label></div>
+   <label>Track progress by<select id="eu"></select></label><label>Type<select id="ey">${TYPES.map(t=>`<option>${t}</option>`).join('')}</select></label></div>
    <p class="mute small" id="esv" style="margin:6px 0 0;min-height:1.2em"></p>
    <button id="sv" class="prim" style="width:100%;margin-top:6px">Done</button>
    <div class="lopt"><button data-o="cover">${x.c?'Change the cover':'Find a cover'}<small>Search, or paste a link, image address or ISBN</small></button><button data-o="done">I finished it<small>Moves it to your shelf</small></button><button data-o="hold">Put it on hold<small>Takes it out of Reading now. Pick it back up anytime.</small></button><button data-o="drop">Stop, I'm dropping it<small>Keeps a record of how far you got</small></button><button data-o="rm" class="lred">Remove it<small>Deletes it completely, like you never added it</small></button></div>`,
@@ -93,11 +96,11 @@ function libMore(i){const x=st.bc[i];
     if(o==='rm'){st.bc.splice(st.bc.indexOf(x),1);refresh();return undoBar(`Removed ${x.t}.`,snap)}
     x.st=o;refresh();undoBar(o==='hold'?`${x.t} is on hold, under "On hold and dropped."`:`Dropped ${x.t}. It's under "On hold and dropped."`,snap)});
   const q=id=>sh.el.querySelector(id),open=()=>x.y==='YouTube'||x.y==='Podcast';
-  const paint=()=>{const u=uOf(x),none=u==='none';q('#eu').value=u;q('#ey').value=x.y;q('#erl').hidden=q('#evl').hidden=none;
+  const paint=()=>{const u=uOf(x),none=u==='none',opts=unitsFor(x.y,isOne(x));if(!opts.includes(u))opts.unshift(u);q('#eu').innerHTML=opts.map(k=>`<option value="${k}">${ULAB(k)}</option>`).join('');q('#eu').value=u;q('#ey').value=x.y;q('#erl').hidden=q('#evl').hidden=none;
     q('#erl').firstChild.textContent=(W[u][0].toUpperCase()+W[u].slice(1))+' done';q('#evl').firstChild.textContent='Out of'+(open()?' (optional)':'');q('#er').value=x.r;q('#ev').value=x.v||''};
   const saved=()=>{refresh();q('#esv').textContent='Saved.'};
   q('#eu').onchange=()=>{const nu=q('#eu').value;if(nu===uOf(x))return;if(nu===defU(x.y))delete x.u;else x.u=nu;x.r=0;x.v=0;paint();saved();if(nu!=='none')q('#ev').focus()};
-  q('#ey').onchange=()=>{const old=uOf(x);x.y=q('#ey').value;if(!x.u&&uOf(x)!==old){x.r=0;x.v=0}paint();saved()};
+  q('#ey').onchange=()=>{const old=uOf(x),one=isOne(x);x.y=q('#ey').value;const ok=unitsFor(x.y,one);if(!ok.includes(uOf(x))){const nu=ok[0];if(nu===defU(x.y))delete x.u;else x.u=nu}if(uOf(x)!==old){x.r=0;x.v=0}paint();saved()};
   q('#ev').onchange=()=>{const t=q('#ev').value.trim(),v=parseInt(t,10);if(v>0)x.v=v;else if(!t)x.v=0;else return paint();if(x.v&&x.r>x.v)x.r=x.v;paint();saved()};
   q('#er').onchange=()=>{const r=parseInt(q('#er').value,10);if(!(r>=0))return paint();x.r=x.v?Math.min(x.v,r):r;paint();saved()};
   paint()}
@@ -287,7 +290,7 @@ function addPick(h){let stt='now',scope=h.one?'one':'series';const isSeriesManga
     // Divisible parts by type: manga series and light novel series count volumes; one book or volume counts pages; anime, dramas and podcasts count episodes; YouTube counts videos; movies and games only collect time.
     const u=one||h.one&&(h.pages||y==='Manga'||y==='Novel'||y==='Graded reader')?'pages':y==='Manga'||(y==='Novel'&&h.series&&!h.one)?'vols':defU(y),len=one?'':u==='pages'?(h.pages||''):u==='eps'?(h.eps||''):u==='vids'?'':(h.vols||'');
     s.querySelector('#aw').innerHTML=(one?`<label>Which volume?<input id="avn" inputmode="numeric" value="1"></label>`:'')+(stt==='done'?`<label>Finished on<input type="date" id="ad" value="${key(today())}"></label>${u==='pages'?`<label>Pages (optional)<input id="ap" inputmode="numeric" value="${len}"></label>`:''}`
-      :`<label>Track progress by<select id="au">${UOPT.map(k=>`<option value="${k}"${k===u?' selected':''}>${ULAB(k)}</option>`).join('')}</select></label><label id="avl"${u==='none'?' hidden':''}>${y==='YouTube'||y==='Podcast'?'Total (optional)':`How many ${W[u]}?`}<input id="av" inputmode="numeric" value="${y==='YouTube'||y==='Podcast'?'':len}"></label>`);
+      :`<label>Track progress by<select id="au">${(o=>(o.includes(u)?o:[u,...o]))(unitsFor(y,u!=='vols')).map(k=>`<option value="${k}"${k===u?' selected':''}>${ULAB(k)}</option>`).join('')}</select></label><label id="avl"${u==='none'?' hidden':''}>${y==='YouTube'||y==='Podcast'?'Total (optional)':`How many ${W[u]}?`}<input id="av" inputmode="numeric" value="${y==='YouTube'||y==='Podcast'?'':len}"></label>`);
     const au=s.querySelector('#au');if(au)au.onchange=()=>{s.querySelector('#avl').hidden=au.value==='none';if(!(y==='YouTube'||y==='Podcast')&&au.value!=='none')s.querySelector('#av').previousSibling.textContent='How many '+W[au.value]+'?'};
     s.querySelector('#ago').textContent=stt==='done'?'Add to my shelf':'Add to Reading now'};
   sh.el.querySelector('#ay').onchange=upd;upd()}
