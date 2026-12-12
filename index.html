@@ -771,12 +771,12 @@ async function coverPick(fs){const f=fs[0],q=KIND(f[1])==='manga'?serOf(f[2],met
 const badCov=new Set();let covRun=false,covAuto=false;
 window.__lcf=src=>{if(badCov.has(src))return;badCov.add(src);clearTimeout(window.__lcfT);window.__lcfT=setTimeout(()=>findCovers(),1500)};
 const imgOK=u=>new Promise(r=>{if(!u)return r(false);const i=new Image();i.referrerPolicy='no-referrer';const t=setTimeout(()=>r(false),8000);i.onload=()=>{clearTimeout(t);r(i.naturalWidth>=10&&!(i.naturalWidth===128&&i.naturalHeight===184&&u.includes('books.google')))};i.onerror=()=>{clearTimeout(t);r(false)};i.src=u});
-const needsCover=f=>{const m=meta(f);return (!m.c&&!m.nc)||(m.c&&badCov.has(fixC(m.c)))};
+const covFailed=new WeakSet();const needsCover=f=>{if(covFailed.has(f))return false;const m=meta(f);return (!m.c&&!m.nc)||(m.c&&badCov.has(fixC(m.c)))};
 // A search hit only counts if it has the series name and, when the title has a volume number, the same number. (Before Dec 2026 the finder also took the top two hits, which gave ハピネス 8 an English self-help cover.)
 const volOf=t=>{const m=String(t).normalize('NFKC').match(/(\d+)\D*$/);return m?+m[1]:null};
 function sameBook(hitT,title,ser){const h=norm(hitT),s=norm(ser);if(!s||!h.includes(s))return false;const v=volOf(title);if(v===null||ser===title)return true;return(h.slice(h.indexOf(s)+s.length).match(/\d+/g)||[]).map(Number).includes(v)}
 // One-time check of covers saved by the old finder: look up the cover's ISBN and drop it if that book isn't this title.
-async function checkCovers(){try{if(localStorage.getItem(STORE+'-covchk2'))return;localStorage.setItem(STORE+'-covchk2','1')}catch(e){return}
+async function checkCovers(){try{if(!localStorage.getItem(STORE+'-covchk3')){localStorage.setItem(STORE+'-covchk3','1');let n=0;st.finished.forEach(f=>{const m=meta(f);if(m.nc){delete m.nc;f[3]=m;n++}});if(n){save();setTimeout(findCovers,500)}}if(localStorage.getItem(STORE+'-covchk2'))return;localStorage.setItem(STORE+'-covchk2','1')}catch(e){return}
   const seen=new Map();let dropped=0;
   for(const f of st.finished){const k=KIND(f[1]);if(k!=='manga'&&k!=='book')continue;const m=meta(f);if(!m.c)continue;const c=fixC(m.c);
     let q=null;const a=c.match(/images\/P\/([0-9X]{10})\./i),g=c.match(/books\.google\.[a-z.]+\/books\/(?:content|publisher\/content)\?[^"]*\bid=([\w-]+)/i);
@@ -785,18 +785,21 @@ async function checkCovers(){try{if(localStorage.getItem(STORE+'-covchk2'))retur
     const t=seen.get(q);if(!t)continue;const title=String(f[2]),ser=k==='manga'?serOf(title,m):title;
     if(!sameBook(t,title,ser)&&!norm(title).includes(norm(t))){delete m.c;delete m.nc;f[3]=m;dropped++}}
   if(dropped){save();refresh();setTimeout(findCovers,500)}}
-async function coverFor(f){const k=KIND(f[1]),title=String(f[2]).replace(/[(（]\s*(\d+)\s*[)）]/g,' $1').replace(/\s+/g,' ').trim(),ser=k==='manga'?serOf(f[2],meta(f)):title,tries=[];
-  if(k==='book'||k==='manga'){try{const r=await gbSearch(title),exact=r.filter(h=>sameBook(h.t,title,ser));for(const h of exact){if(h.isbn)tries.push(amz(h.isbn));if(h.thumb)tries.push(h.thumb)}}catch(e){}}
+// Returns a cover URL, null when every search worked and found nothing, or undefined when a search failed (rate limit, offline) so it gets tried again later.
+let alLast=0,alMemo=new Map();
+async function alOnce(q,type){const k=type+'|'+norm(q);if(alMemo.has(k))return alMemo.get(k);const w=alLast+2200-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));alLast=Date.now();const r=await alSearch(q,type);alMemo.set(k,r);return r}
+async function coverFor(f){const k=KIND(f[1]),title=String(f[2]).replace(/[(（]\s*(\d+)\s*[)）]/g,' $1').replace(/\s+/g,' ').trim(),ser=k==='manga'?serOf(f[2],meta(f)):title,tries=[];let err=false;
+  if(k==='book'||k==='manga'){try{const r=await gbSearch(title),exact=r.filter(h=>sameBook(h.t,title,ser));for(const h of exact){if(h.isbn)tries.push(amz(h.isbn));if(h.thumb)tries.push(h.thumb)}}catch(e){err=true}}
   for(const u of [...new Set(tries.filter(Boolean))])if(await imgOK(u))return u;
-  if(k==='manga'||k==='anime'||k==='book'){try{const r=await alSearch(ser,k==='anime'?'ANIME':'MANGA');const h=r.find(x=>norm(x.t)===norm(ser))||(k!=='book'&&r[0]&&norm(r[0].t).includes(norm(ser))&&r[0]);if(h&&h.c&&await imgOK(h.c))return h.c}catch(e){}await new Promise(r=>setTimeout(r,700))}
-  if(k!=='manga'&&k!=='anime'){try{const r=await wdSearch(title);for(const h of r)if(h.c&&await imgOK(h.c))return h.c}catch(e){}}
-  return null}
-async function findCovers(){if(covRun)return;const todo=st.finished.filter(needsCover);if(!todo.length)return;covRun=true;const cache=new Map();let found=0,n=0;
+  if(k==='manga'||k==='anime'||k==='book'){try{const r=await alOnce(ser,k==='anime'?'ANIME':'MANGA');const h=r.find(x=>norm(x.t)===norm(ser))||(k!=='book'&&r[0]&&norm(r[0].t).includes(norm(ser))&&r[0]);if(h&&h.c&&await imgOK(h.c))return h.c}catch(e){err=true}}
+  if(k!=='manga'&&k!=='anime'){try{const r=await wdSearch(title);for(const h of r)if(h.c&&await imgOK(h.c))return h.c}catch(e){err=true}}
+  return err?undefined:null}
+async function findCovers(){if(covRun)return;const todo=st.finished.filter(needsCover);if(!todo.length)return;covRun=true;const cache=new Map();let found=0,n=0,fails=0;
   const say=t=>{const e=$('lfindMsg');if(e)e.textContent=t};
   for(const f of todo){n++;say(`Finding covers… ${n} of ${todo.length}`);const k=KIND(f[1]),ck=k+'|'+f[2];
-    if(!cache.has(ck))cache.set(ck,await coverFor(f));const c=cache.get(ck),m=meta(f);if(c){m.c=c;delete m.nc;found++}else{delete m.c;m.nc=1}f[3]=m;
+    if(!cache.has(ck))cache.set(ck,await coverFor(f));const c=cache.get(ck),m=meta(f);if(c){m.c=c;delete m.nc;found++}else if(c===null){delete m.c;m.nc=1}else{delete m.c;cache.delete(ck);covFailed.add(f);fails++}f[3]=m;
     if(n%8===0){save();if(libView==='shelf'&&!$('p-library').hidden)drawShelf()}}
-  covRun=false;say('');refresh()}
+  covRun=false;say(fails?`Couldn't reach the cover search for ${fails} ${fails===1?'title':'titles'}. They'll be tried again next time you open the app.`:'');save();refresh()}
 // ---------- stats and year ----------
 const libYears=()=>[...new Set(st.finished.map(f=>f[0].slice(0,4)))].sort();
 function yearChips(){const ys=libYears();if(!ys.includes(libYear))libYear=ys[ys.length-1]||libYear;return `<div class="lchips">${ys.map(y=>`<button data-y="${y}" aria-pressed="${y===libYear}">${y}</button>`).join('')}</div>`}
@@ -840,7 +843,7 @@ document.querySelectorAll('#lseg button').forEach(b=>b.onclick=()=>{libView=b.da
 ['lv-stats','lv-year'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){libYear=b.dataset.y;libDraw()}}));
 // ---------- search ----------
 async function alSearch(q,type){const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({query:'query($q:String,$t:MediaType){Page(perPage:8){media(search:$q,type:$t,sort:SEARCH_MATCH){type format episodes volumes countryOfOrigin title{native romaji} coverImage{large}}}}',variables:{q,t:type||null}})});
-  const j=await r.json();return((j.data&&j.data.Page&&j.data.Page.media)||[]).filter(m=>!m.countryOfOrigin||m.countryOfOrigin==='JP').map(m=>{const y=m.type==='ANIME'?(m.format==='MOVIE'?'Movie':'Anime'):m.format==='NOVEL'?'Novel':'Manga';
+  if(!r.ok)throw new Error('anilist '+r.status);const j=await r.json();if(j.errors&&!j.data)throw new Error('anilist');return((j.data&&j.data.Page&&j.data.Page.media)||[]).filter(m=>!m.countryOfOrigin||m.countryOfOrigin==='JP').map(m=>{const y=m.type==='ANIME'?(m.format==='MOVIE'?'Movie':'Anime'):m.format==='NOVEL'?'Novel':'Manga';
     return{t:m.title.native||m.title.romaji,y,c:m.coverImage&&m.coverImage.large,src:'AniList',series:m.type==='MANGA'&&m.format!=='ONE_SHOT',eps:m.episodes,vols:m.volumes,sub:[y==='Movie'?'Anime film':y,m.episodes?m.episodes+' episodes':m.volumes?m.volumes+' volumes':''].filter(Boolean).join(' · ')}})}
 async function wdSearch(q){const s=await(await fetch('https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&origin=*&language=ja&uselang=ja&type=item&limit=7&search='+encodeURIComponent(q))).json();const ids=(s.search||[]).map(x=>x.id);if(!ids.length)return[];
   const e=await(await fetch('https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=sitelinks|descriptions|labels&sitefilter=enwiki&languages=en|ja&ids='+ids.join('|'))).json();
@@ -852,7 +855,7 @@ async function podSearch(q){const j=await(await fetch('https://itunes.apple.com/
   return(j.results||[]).map(x=>({t:x.collectionName,y:'Podcast',c:x.artworkUrl600||x.artworkUrl100,eps:x.trackCount||0,src:'Apple Podcasts',sub:['Podcast',x.trackCount?x.trackCount+' episodes':'',x.artistName].filter(Boolean).join(' · ')}))}
 async function ytLookup(u){const r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(u));if(!r.ok)return[];const j=await r.json();
   return[{t:j.author_name||j.title,y:'YouTube',c:j.thumbnail_url,src:'YouTube',sub:'YouTube channel · from the video "'+(j.title||'')+'"'},{t:j.title,y:'YouTube',c:j.thumbnail_url,src:'YouTube',sub:'Just this video · '+(j.author_name||'')}]}
-async function gbSearch(q){const r=await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=8&printType=books&q='+encodeURIComponent(q)+(GB_KEY?'&key='+GB_KEY:''));if(!r.ok)return[];const j=await r.json();
+async function gbSearch(q){const r=await fetch('https://www.googleapis.com/books/v1/volumes?maxResults=8&printType=books&q='+encodeURIComponent(q)+(GB_KEY?'&key='+GB_KEY:''));if(!r.ok)throw new Error('books '+r.status);const j=await r.json();
   return(j.items||[]).map(it=>{const v=it.volumeInfo||{},ids=v.industryIdentifiers||[],isbn=(ids.find(i=>i.type==='ISBN_13')||ids[0]||{}).identifier,comic=(v.categories||[]).some(c=>/comic|graphic|manga/i.test(c));
     return{t:[v.title,v.subtitle].filter(Boolean).join(' '),y:comic?'Manga':'Novel',c:amz(isbn)||(v.imageLinks&&(v.imageLinks.thumbnail||'').replace('http:','https:')),thumb:v.imageLinks&&(v.imageLinks.thumbnail||'').replace('http:','https:'),isbn,pages:v.pageCount||0,src:'Google Books',one:true,sub:[comic?'Manga volume':'Book',v.pageCount?v.pageCount+' pages':'',(v.authors||[])[0]].filter(Boolean).join(' · ')}}).filter(x=>x.t)}
 $('libAdd').onclick=()=>{const sh=lsheet(`<h3>Add a title<button class="x" data-close aria-label="Close">×</button></h3><input id="lq" placeholder="Search manga, books, anime, shows, podcasts" autocomplete="off" aria-label="Search for a title"><p class="mute small" style="margin:6px 0 0">For a YouTube channel, paste a link to one of its videos.</p><div id="lrs" aria-live="polite"></div><button class="textbtn" id="lman" style="margin-top:10px">Can't find it? Add it yourself</button>`,
@@ -1239,7 +1242,7 @@ $('jpFile').onchange=async()=>{const f=$('jpFile').files[0],box=$('jpBox');jp=nu
 // ----- Anki via AnkiConnect -----
 async function ak(action,params){let r;try{r=await fetch('http://127.0.0.1:8765',{method:'POST',body:JSON.stringify({action,version:6,params:params||{}})})}catch(e){throw new Error('net')}
   const j=await r.json().catch(()=>null);if(!j)throw new Error('fail');if(j.error)throw new Error(String(j.error));return j.result}
-const akErr=e=>e.message==='net'?"Couldn't reach Anki. Make sure Anki is open and AnkiConnect is installed, then try again. If it still fails, open Tools → Add-ons → AnkiConnect → Config in Anki, add \"https://jeffatljapanese.github.io\" to webCorsOriginList, and restart Anki.":e.message==='denied'?'Anki said no. Press Connect again and choose Yes in Anki.':e.message==='key'?'Your AnkiConnect is set to require an API key. Remove the key in Tools → Add-ons → AnkiConnect → Config, restart Anki, and try again.':'Anki returned an error: '+e.message;
+const akErr=e=>e.message==='net'?"Couldn't reach Anki. Make sure Anki is open and AnkiConnect is installed, then try again. If it still fails, open Tools → Add-ons → AnkiConnect → Config in Anki, add \""+location.origin+"\" to webCorsOriginList, and restart Anki.":e.message==='denied'?'Anki said no. Press Connect again and choose Yes in Anki.':e.message==='key'?'Your AnkiConnect is set to require an API key. Remove the key in Tools → Add-ons → AnkiConnect → Config, restart Anki, and try again.':'Anki returned an error: '+e.message;
 $('akGo').onclick=async()=>{const box=$('akBox');box.innerHTML='<p class="mute">Connecting… check Anki for a popup.</p>';$('akGo').disabled=true;
   try{const p=await ak('requestPermission');if(!p||p.permission!=='granted')throw new Error('denied');if(p.requireApikey)throw new Error('key');
     const decks=(await ak('deckNames')).filter(d=>!d.includes('::')).sort();if(!decks.length){box.innerHTML='<p class="mute">No decks found in Anki.</p>';return}
