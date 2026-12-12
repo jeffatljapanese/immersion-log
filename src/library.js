@@ -25,13 +25,42 @@ function lsheet(html,onclick){const s=document.createElement('div');s.className=
   s.onclick=e=>{if(e.target===s||e.target.closest('[data-close]'))return close();onclick&&onclick(e,close)};document.body.append(s);const f=s.querySelector('input,button.prim');if(f&&f.tagName==='INPUT')setTimeout(()=>f.focus(),30);return{el:s,close}}
 const lt=m=>{banner(m)};
 // ---------- now ----------
-function bookclub(){const now=st.bc.map((b,i)=>[b,i]).filter(([b])=>!b.st),paused=st.bc.map((b,i)=>[b,i]).filter(([b])=>b.st);
+// Logging time against a title: the "What was it?" picker under Add time by hand. The time added counts toward the title (x.min), and "Now at" moves its progress.
+const TTL=STORE+'-ttl';
+function ttlFill(){const sel=$('fT');if(!sel)return;const now=st.bc.map((b,i)=>[b,i]).filter(([b])=>!b.st);$('ttlRow').hidden=!now.length;
+  let want=sel.value?((st.bc[+sel.value]||{}).t):null;if(want==null)try{want=localStorage.getItem(TTL)}catch(e){}
+  sel.innerHTML='<option value="">Nothing in particular</option>'+now.map(([x,i])=>`<option value="${i}">${esc(x.t)}</option>`).join('');
+  const hit=now.find(([x])=>x.t===want);sel.value=hit?String(hit[1]):'';ttlShow()}
+function ttlShow(){const sel=$('fT'),x=sel.value?st.bc[+sel.value]:null;$('ttlP').hidden=!x;if(!x)return;const u=uOf(x);$('fTr').placeholder=String(x.r);$('fTu').textContent=x.v?`of ${x.v} ${W[u]}`:W[u]}
+function ttlApply(delta){const sel=$('fT');if(!sel||!sel.value)return null;const x=st.bc[+sel.value];if(!x)return null;
+  if(delta>0)x.min=(x.min||0)+delta;const pv=parseInt($('fTr').value,10);if(pv>=0)x.r=x.v?Math.min(x.v,pv):pv;$('fTr').value='';
+  try{localStorage.setItem(TTL,x.t)}catch(e){}return x}
+// First-run setup: kana, rough word and kanji counts, daily goal. Shown once to a brand-new student, after the welcome screen.
+function maybeSetup(){try{if(localStorage.getItem(STORE+'-setup'))return}catch(e){}if(st.days.length||st.words||st.kana||st.finished.length||st.bc.length)return;
+  let kana=null,goal=st.goal||30;
+  const sh=lsheet(`<h3>A few quick questions<button class="x" data-close aria-label="Close">×</button></h3>
+   <p class="mute small" style="margin:0 0 12px">These set your stage and daily goal. You can change them anytime on the Progress tab.</p>
+   <b>Can you read hiragana and katakana?</b><div class="lopt" id="suK" style="margin:6px 0 14px"><button data-kana="1" aria-pressed="false">Yes</button><button data-kana="0" aria-pressed="false">Not yet</button></div>
+   <b>About how many words and kanji do you know?</b><p class="mute small" style="margin:2px 0 6px">Your Jiten profile shows both. Not sure? Leave them blank.</p>
+   <div class="lform2"><label>Known words<input id="suW" inputmode="numeric" placeholder="0"></label><label>Known kanji<input id="suJ" inputmode="numeric" placeholder="0"></label></div>
+   <b style="display:block;margin-top:14px">Daily goal</b><p class="mute small" style="margin:2px 0 6px">20 to 30 minutes a day is a good start.</p>
+   <div class="lopt" id="suG">${[15,20,30,45,60].map(n=>`<button data-g="${n}" aria-pressed="${n===goal}">${n} min</button>`).join('')}</div>
+   <button class="prim" id="suGo" style="width:100%;margin-top:16px">Done</button>`,
+  (e,close)=>{const s=sh.el,k=e.target.closest('[data-kana]'),g=e.target.closest('[data-g]');
+    if(k){kana=k.dataset.kana==='1';s.querySelectorAll('[data-kana]').forEach(b=>b.setAttribute('aria-pressed',b===k))}
+    if(g){goal=+g.dataset.g;s.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b===g))}
+    if(e.target.id==='suGo'){const n=id=>Math.max(0,parseInt(s.querySelector(id).value.replace(/,/g,''),10)||0),w=n('#suW'),j=n('#suJ');
+      if(kana!==null)st.kana=kana;if(w){st.words=w;st.wH=snap(st.wH,w)}if(j){st.kanji=j;st.kH=snap(st.kH,j)}st.goal=goal;
+      try{localStorage.setItem(STORE+'-setup','1')}catch(e){}close();refresh();banner('All set. Log your first study time below.')}});
+  try{localStorage.setItem(STORE+'-setup','1')}catch(e){}}
+$('fT').onchange=()=>{$('fTr').value='';ttlShow()};
+function bookclub(){ttlFill();const now=st.bc.map((b,i)=>[b,i]).filter(([b])=>!b.st),paused=st.bc.map((b,i)=>[b,i]).filter(([b])=>b.st);
   $('lnow').innerHTML=(now.length?now.map(([x,i])=>{const u=uOf(x);return `<div class="lni">${coverHTML(x.t,x.c,x.lv)}<div class="lnb"><div class="lnh"><b>${esc(x.t)}</b><button class="x" data-m="${i}" aria-label="More options for ${esc(x.t)}">⋯</button></div>
-    <div class="mute small">${esc(x.y)} · ${x.v?`${x.r} of ${x.v} ${W[u]}`:`${x.r} ${x.r===1?W1[u]:W[u]} so far`}</div>${x.v?`<div class="lbar"><i style="width:${Math.min(100,x.r/x.v*100)}%"></i></div>`:'<div style="height:12px"></div>'}
+    <div class="mute small">${esc(x.y)} · ${x.v?`${x.r} of ${x.v} ${W[u]}`:`${x.r} ${x.r===1?W1[u]:W[u]} so far`}${x.min?` · ${hm(x.min)} logged`:''}</div>${x.v?`<div class="lbar"><i style="width:${Math.min(100,x.r/x.v*100)}%"></i></div>`:'<div style="height:12px"></div>'}
     <div class="lstep"><button data-a="-1" data-i="${i}" aria-label="One ${W1[u]} back">−</button>${u==='pages'?`<input inputmode="numeric" value="${x.r}" data-pg="${i}" aria-label="Current page of ${esc(x.t)}">`:`<b>${x.v?`${x.r} / ${x.v}`:x.r}</b>`}<button data-a="1" data-i="${i}" aria-label="One more ${W1[u]}">+</button><button class="ldone" data-d="${i}">Finished</button></div></div></div>`}).join(''):'<p class="mute small" style="margin:0">Nothing in progress. Add what you\'re reading or watching.</p>')
   +(paused.length?`<details class="lpaused"><summary class="small mute">On hold and dropped (${paused.length})</summary>${paused.map(([x,i])=>`<div class="lprow"><span>${esc(x.t)} <span class="small mute">· ${x.st==='hold'?'on hold':'dropped'} at ${x.r} of ${x.v} ${W[uOf(x)]}</span></span><button data-res="${i}">Pick back up</button><button class="x" data-rm="${i}" aria-label="Remove ${esc(x.t)}">×</button></div>`).join('')}</details>`:'');
   libDraw()}
-function libFinish(i,d){const x=st.bc.splice(i,1)[0],m={};if(x.c)m.c=x.c;if(x.lv)m.lv=x.lv;if(x.s)m.s=x.s;if(uOf(x)==='pages')m.p=x.v;
+function libFinish(i,d){const x=st.bc.splice(i,1)[0],m={};if(x.c)m.c=x.c;if(x.min)m.min=x.min;if(x.lv)m.lv=x.lv;if(x.s)m.s=x.s;if(uOf(x)==='pages')m.p=x.v;
   st.finished.push([d||key(today()),x.y,x.t,...(Object.keys(m).length?[m]:[])]);st.finished.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);banner(`Finished ${x.t}. It's on your shelf.`);refresh();setTimeout(()=>confetti(center(),140,1.6),30)}
 $('lnow').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.a){const i=+b.dataset.i,x=st.bc[i],rc=b.getBoundingClientRect();x.r=Math.max(0,x.v?Math.min(x.v,x.r+ +b.dataset.a):x.r+ +b.dataset.a);if(x.v&&x.r>=x.v)return libFinish(i);if(+b.dataset.a>0){floatAt(rc,'+1','#7c9cff');confetti(rc,12,.8)}}
@@ -69,7 +98,7 @@ $('lv-shelf').onclick=e=>{const f=e.target.closest('[data-f]');if(f){libFilt=f.d
 $('lv-shelf').onchange=e=>{if(e.target.id==='lgrp'){libGroup=e.target.checked;libSave();drawShelf()}};
 function tileSheet(ids){const fs=ids.map(i=>st.finished[i]).filter(Boolean);if(!fs.length)return;const one=fs.length===1,f=fs[0],m=meta(f);
   lsheet(`<h3>${esc(one?f[2]:serOf(f[2],m))}<button class="x" data-close aria-label="Close">×</button></h3>
-   <div class="lhead">${coverHTML(f[2],m.c,m.lv)}<div class="small mute">${esc(f[1])}${LV&&m.lv?` · level ${m.lv}`:''}${m.p?` · ${m.p} pages`:''}<br>${one?'Finished '+esc(f[0]):fs.length+' volumes'}</div></div>
+   <div class="lhead">${coverHTML(f[2],m.c,m.lv)}<div class="small mute">${esc(f[1])}${LV&&m.lv?` · level ${m.lv}`:''}${m.p?` · ${m.p} pages`:''}${m.min?` · ${hm(m.min)} logged`:''}<br>${one?'Finished '+esc(f[0]):fs.length+' volumes'}</div></div>
    ${one?`<div class="lform2"><label>Finished on<input type="date" id="td" value="${esc(f[0])}"></label><label>Type<select id="ty">${TYPES.map(t=>`<option${t===f[1]?' selected':''}>${t}</option>`).join('')}</select></label></div><button id="tsv" style="width:100%;margin-top:10px">Save changes</button>`
      :`<ul class="lvols">${fs.map(x=>`<li>${esc(x[2])}<span class="mute small">${esc(x[0])}</span></li>`).join('')}</ul>`}
    <div class="lopt"><button data-o="cover">${m.c?'Change the cover':'Find a cover'}<small>Search, or paste an Amazon link or ISBN</small></button><button data-o="rm" class="lred">Remove from my shelf<small>${one?'Deletes this finished title':'Deletes all '+fs.length+' volumes'}</small></button></div>`,

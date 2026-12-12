@@ -56,15 +56,15 @@ function proj(s){const days={};s.days.forEach(r=>{if(r[1]||r[2]||r[3])days[r[0]]
 const baseProj=()=>{try{const b=JSON.parse(ls.get(K.base));if(b)return b}catch(e){}return Object.assign(proj(blank()),{days:{},lib:JSON.stringify({bc:[],fin:[]})})};
 function localChanged(){const L=proj(st),B=baseProj();if(JSON.stringify(L.days)!==JSON.stringify(B.days))return true;if(L.lib!==B.lib)return true;return PROF.some(k=>L.prof[k]!==B.prof[k])}
 
-async function pull(id){const r=await api(`${SHEETS}/${id}/values:batchGet?ranges=Days!A2:D&ranges=Library!A2:K&ranges=Profile!A1:B&valueRenderOption=UNFORMATTED_VALUE`);
+async function pull(id){const r=await api(`${SHEETS}/${id}/values:batchGet?ranges=Days!A2:D&ranges=Library!A2:L&ranges=Profile!A1:B&valueRenderOption=UNFORMATTED_VALUE`);
   const [d,l,p]=r.valueRanges.map(v=>v.values||[]);
   // Dates may come back as text (2026-12-11) or, if someone edited the sheet by hand, as Sheets date numbers.
   const dk=v=>{if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);return d.toISOString().slice(0,10)}
     const t=String(v||'').trim(),m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0')}return t};
   const days={};d.forEach(x=>{const k=dk(x[0]);if(/^\d{4}-\d{2}-\d{2}$/.test(k))days[k]=[+x[1]||0,+x[2]||0,+x[3]||0]});
-  const bc=[],fin=[];l.forEach(x=>{if(!x[0])return;const t=String(x[0]),y=String(x[1]||'Manga');if(x[4])fin.push([dk(x[4]),y,t]);const m={};if(+x[7])m.lv=+x[7];if(+x[8])m.p=+x[8];if(x[9])m.s=String(x[9]);if(x[10]==='-')m.nc=1;else if(x[10])m.c=String(x[10]);
+  const bc=[],fin=[];l.forEach(x=>{if(!x[0])return;const t=String(x[0]),y=String(x[1]||'Manga');if(x[4])fin.push([dk(x[4]),y,t]);const m={};if(+x[7])m.lv=+x[7];if(+x[8])m.p=+x[8];if(x[9])m.s=String(x[9]);if(x[10]==='-')m.nc=1;else if(x[10])m.c=String(x[10]);if(+x[11])m.min=+x[11];
     if(x[4]){if(Object.keys(m).length)fin[fin.length-1].push(m)}
-    else{const b={t,y,v:String(x[2])==='0'?0:(+x[2]||1),r:+x[3]||0};const u=String(x[5]||'');if(/^(vols|pages|eps|vids)$/.test(u))b.u=u;if(x[6]==='hold'||x[6]==='drop')b.st=String(x[6]);if(m.lv)b.lv=m.lv;if(m.s)b.s=m.s;if(m.c)b.c=m.c;bc.push(b)}});
+    else{const b={t,y,v:String(x[2])==='0'?0:(+x[2]||1),r:+x[3]||0};const u=String(x[5]||'');if(/^(vols|pages|eps|vids)$/.test(u))b.u=u;if(x[6]==='hold'||x[6]==='drop')b.st=String(x[6]);if(m.lv)b.lv=m.lv;if(m.s)b.s=m.s;if(m.c)b.c=m.c;if(m.min)b.min=m.min;bc.push(b)}});
   const prof={};p.forEach(x=>{if(PROF.includes(x[0]))prof[x[0]]=String(x[1]??'null')});
   return{days,bc,fin,prof,empty:!d.length&&!l.length&&!p.length}}
 
@@ -79,13 +79,13 @@ function merge(R){const L=proj(st),B=baseProj();
   PROF.forEach(k=>{if(L.prof[k]===B.prof[k]&&R.prof[k]!==undefined){try{st[k]=JSON.parse(R.prof[k])}catch(e){}}})}
 
 async function push(id){const days=st.days.filter(r=>r[1]||r[2]||r[3]).map(r=>[r[0],r[1],r[2],r[3]]);
-  const lib=[...st.bc.map(b=>[b.t,b.y,b.v,b.r,'',b.u||'',b.st||'',b.lv||'','',b.s||'',b.c||'']),...st.finished.map(f=>{const m=f[3]||{};return[f[2],f[1],'','',f[0],'','',m.lv||'',m.p||'',m.s||'',m.c||(m.nc?'-':'')]})];
+  const lib=[...st.bc.map(b=>[b.t,b.y,b.v,b.r,'',b.u||'',b.st||'',b.lv||'','',b.s||'',b.c||'',b.min||'']),...st.finished.map(f=>{const m=f[3]||{};return[f[2],f[1],'','',f[0],'','',m.lv||'',m.p||'',m.s||'',m.c||(m.nc?'-':''),m.min||'']})];
   const prof=PROF.map(k=>[k,JSON.stringify(st[k]===undefined?null:st[k])]);
   await api(`${SHEETS}/${id}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'RAW',data:[
     {range:'Days!A1',values:[['Date','SRS and Grammar (min)','Listening (min)','Reading (min)'],...days]},
-    {range:'Library!A1',values:[['Title','Type','Total','Progress','Finished on','Count by','Status','Level','Pages','Series','Cover'],...lib]},
+    {range:'Library!A1',values:[['Title','Type','Total','Progress','Finished on','Count by','Status','Level','Pages','Series','Cover','Minutes'],...lib]},
     {range:'Profile!A1',values:prof}]})});
-  await api(`${SHEETS}/${id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:[`Days!A${days.length+2}:D`,`Library!A${lib.length+2}:K`,`Profile!A${prof.length+1}:B`]})})}
+  await api(`${SHEETS}/${id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:[`Days!A${days.length+2}:D`,`Library!A${lib.length+2}:L`,`Profile!A${prof.length+1}:B`]})})}
 
 let inSync=false;
 async function sync(){if(!everSigned()){setSync('local');return}
@@ -110,18 +110,29 @@ function setSync(state,txt){syncState=state;const b=$('sync');if(!b)return;
   b.title=state==='bad'&&lastErr?lastErr:'';b.setAttribute('aria-label','Sync: '+(state==='local'?'not signed in':txt||state));
   const rb=$('rebar');if(rb){const show=state==='warn'&&everSigned();rb.hidden=!show;if(show)$('rebarTxt').textContent=localChanged()?'Your Google sign-in expired, so your latest changes are only on this device.':'Your Google sign-in expired. Reconnect to get changes from your other devices.'}acct()}
 
-async function connect(first){try{await requestToken(first);$('welcome').hidden=true;await sync()}
+async function connect(first){try{await requestToken(first);$('welcome').hidden=true;await sync();if(first)maybeSetup()}
   catch(e){if(e&&(e.type==='popup_closed'||e.error==='access_denied'))banner('Sign-in was canceled. Your log is still saved on this device.',true);
     else if(e&&e.type==='popup_failed_to_open')banner('Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.',true);
     else if(!(e&&e.message==='gis'))banner('Could not sign in. Try again in a moment.',true)}}
-function openSettings(){acct();$('settings').hidden=false;$('setClose').focus()}
+// Optional: share the sheet (view only) with the school's teacher account. Uses Drive permissions on the app's own file, which drive.file allows.
+const TEACHER='jeffatljapanese@gmail.com',DRV='https://www.googleapis.com/drive/v3/files/';
+async function tchFind(id){const r=await api(`${DRV}${id}/permissions?fields=permissions(id,emailAddress)`);return((r&&r.permissions)||[]).find(p=>(p.emailAddress||'').toLowerCase()===TEACHER)}
+async function tchCheck(){const id=ls.get(K.sid),box=$('tchSet');box.hidden=!(everSigned()&&id);if(box.hidden)return;
+  if(!tokenOk()){$('tchOn').disabled=true;$('tchSt').textContent='Reconnect to Google to change this.';return}
+  $('tchOn').disabled=true;$('tchSt').textContent='';try{$('tchOn').checked=!!(await tchFind(id))}catch(e){$('tchSt').textContent="Couldn't check sharing right now."}$('tchOn').disabled=false}
+$('tchOn').onchange=async()=>{const on=$('tchOn').checked,id=ls.get(K.sid);if(!id||!tokenOk()){$('tchOn').checked=!on;return}$('tchOn').disabled=true;$('tchSt').textContent=on?'Sharing…':'Stopping…';
+  try{if(on){await api(`${DRV}${id}/permissions?sendNotificationEmail=true&emailMessage=${encodeURIComponent('Shared from Tsumiage.')}`,{method:'POST',body:JSON.stringify({role:'reader',type:'user',emailAddress:TEACHER})});$('tchSt').textContent='Shared. Jeff can see your log now.'}
+    else{const p=await tchFind(id);if(p)await api(`${DRV}${id}/permissions/${p.id}`,{method:'DELETE'});$('tchSt').textContent='Stopped sharing.'}}
+  catch(e){$('tchOn').checked=!on;$('tchSt').textContent=e&&e.auth?'Reconnect to Google and try again.':"Couldn't change sharing. Try again in a moment."}
+  $('tchOn').disabled=false};
+function openSettings(){acct();$('settings').hidden=false;$('setClose').focus();tchCheck()}
 function closeSettings(){$('settings').hidden=true}
 $('sync').onclick=()=>{if(!everSigned())openSettings();else if(!tokenOk())connect(false);else{setSync('busy','Saving…');sync()}};
 $('gear').onclick=openSettings;$('setClose').onclick=closeSettings;
 $('settings').onclick=e=>{if(e.target===$('settings'))closeSettings()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('settings').hidden)closeSettings()});
 $('wSign').onclick=()=>connect(true);
-$('wLocal').onclick=()=>{ls.set(K.local,'1');$('welcome').hidden=true};
+$('wLocal').onclick=()=>{ls.set(K.local,'1');$('welcome').hidden=true;maybeSetup()};
 $('aSign').onclick=()=>connect(!everSigned());
 $('rebarGo').onclick=()=>connect(false);
 $('aSync').onclick=()=>{if(!tokenOk())connect(false);else sync()};

@@ -178,6 +178,11 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 .lcv{position:relative;aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:#222;flex:none;width:100%}
 .lcv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .lgen{position:absolute;inset:0;padding:8px;font-weight:700;line-height:1.25;font-size:12px;color:#fff;overflow:hidden;word-break:break-all}
+.ttl select{width:100%;margin-top:6px}.ttlp{display:flex;align-items:center;gap:8px;margin-top:8px}.ttlp input{width:90px}
+body.ja .jp,body.ja .nav button span{display:none}
+.nav button[hidden],#recCard[hidden],#ttlRow[hidden],#ttlP[hidden],#tchSet[hidden]{display:none!important}
+.lopt#suG,.lopt#suK{flex-direction:row;flex-wrap:wrap}.lopt#suG button,.lopt#suK button{flex:1;min-width:64px;min-height:44px;text-align:center}
+#impDet>summary{cursor:pointer;list-style:none}#impDet>summary::-webkit-details-marker{display:none}#impDet>summary::before{content:"▸ ";color:var(--pur)}#impDet[open]>summary::before{content:"▾ "}
 .llv{position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.8);border-radius:5px;font-size:11px;font-weight:700;padding:1px 6px;color:#fff}
 .lstk{position:absolute;left:4px;bottom:4px;background:var(--ver);color:#0b1033;border-radius:5px;font-size:11px;font-weight:900;padding:0 6px}
 .lseg{display:flex;background:#0a0a0a;border:1px solid var(--line2);border-radius:12px;padding:4px;gap:4px;margin:16px 0}
@@ -296,6 +301,7 @@ input.bad{border-color:var(--red)}
         <div class="field"><label for="f1"><i style="background:var(--pur)"></i><span>Listening<small>Anime, dramas, movies, podcasts, YouTube</small></span></label><input id="f1" placeholder="0:00"><div class="chips" data-for="f1"></div></div>
         <div class="field"><label for="f2"><i style="background:var(--pur)"></i><span>Reading<small>Graded readers, manga, novels, games</small></span></label><input id="f2" placeholder="0:00"><div class="chips" data-for="f2"></div></div>
         <div class="field"><label for="f0"><i style="background:var(--srs)"></i><span>SRS and Grammar<small>Jiten reviews, Genki or Quartet study</small></span></label><input id="f0" placeholder="0:00"><div class="chips" data-for="f0"></div></div>
+        <div class="field ttl" id="ttlRow" hidden><label for="fT"><i style="background:transparent"></i><span>What was it?<small>Optional. The time counts toward that title.</small></span></label><select id="fT" aria-label="Title this time was for"></select><div class="ttlp" id="ttlP" hidden><label for="fTr">Now at</label><input id="fTr" inputmode="numeric"><span id="fTu" class="mute small"></span></div></div>
         <div class="save"><button class="go" id="go" type="submit">Save day</button><span id="status" class="mute">Type 45, 1:30 or 1.5h</span></div>
       </form>
     </section>
@@ -322,7 +328,7 @@ input.bad{border-color:var(--red)}
       </div>
       <p class="mute small" style="margin:10px 0 0">Averages count every day, including days off. Your streak counts days in a row with any listening or reading.</p>
     </section>
-    <section class="card wide">
+    <section class="card wide" id="recCard">
       <h2>Personal records <span class="jp">ベスト</span></h2>
       <div class="figs recs" id="recs"></div>
     </section>
@@ -411,8 +417,19 @@ input.bad{border-color:var(--red)}
         <a id="aSheet" class="btnlink" target="_blank" rel="noopener" hidden>Open my sheet</a>
       </div>
     </section>
+    <section class="sset">
+      <h3>Language</h3>
+      <label class="chkrow"><input type="checkbox" id="jaSet"><span>Show labels in Japanese (日本語表示)</span></label>
+      <p class="mute small" style="margin:6px 0 0">Good practice from Stage II on. Settings and import steps stay in English.</p>
+    </section>
+    <section class="sset" id="tchSet" hidden>
+      <h3>Share with your teacher</h3>
+      <label class="chkrow"><input type="checkbox" id="tchOn"><span>Let Jeff at ATLJapanese see my log</span></label>
+      <p class="mute small" style="margin:6px 0 0">Shares your Immersion Log sheet with jeffatljapanese@gmail.com so he can see your study time and titles. He can view it but not change it. Turn this off anytime to stop sharing.</p>
+      <p id="tchSt" class="mute small" style="margin:6px 0 0"></p>
+    </section>
         <section class="imp sset" id="impSec">
-        <h3>Import</h3>
+        <details id="impDet"><summary><h3 style="display:inline">Import</h3> <span class="mute small">history from another app</span></summary>
         <p class="mute small" style="margin:0 0 10px">Bring in history you tracked somewhere else when you start using the app. After that, log here. Imports can go in any order. They only fill in days you haven't logged unless you check Replace.</p>
         <div class="srcs" role="tablist" aria-label="Import from">
           <button type="button" role="tab" data-src="jiten" aria-selected="true">Jiten</button><button type="button" role="tab" data-src="csv" aria-selected="false">Spreadsheet</button><button type="button" role="tab" data-src="anilist" aria-selected="false">AniList</button><button type="button" role="tab" data-src="mal" aria-selected="false">MyAnimeList</button><button type="button" role="tab" data-src="nat" aria-selected="false">Natively</button><button type="button" role="tab" data-src="gr" aria-selected="false">Goodreads</button><button type="button" role="tab" data-src="wk" aria-selected="false">WaniKani</button><button type="button" role="tab" data-src="jpdb" aria-selected="false">JPDB</button><button type="button" role="tab" data-src="anki" aria-selected="false">Anki</button>
@@ -518,6 +535,7 @@ input.bad{border-color:var(--red)}
           <div class="row"><button type="button" id="akGo">Connect to Anki</button></div>
           <div id="akBox"></div>
         </div>
+        </details>
       </section>
     <section class="sset" id="instSet" hidden>
       <h3>Install</h3>
@@ -555,7 +573,9 @@ const STAGES=[
 function load(){try{const s=JSON.parse(localStorage.getItem(STORE));if(s&&s.days)return Object.assign(blank(),s)}catch(e){}return blank()}
 const blank=()=>({days:[],goal:30,wgoal:2.5,words:0,kanji:0,kana:false,finished:[],bc:[],wH:[],kH:[],pace:false});
 function save(){try{localStorage.setItem(STORE,JSON.stringify(st))}catch(e){}if(window.__syncReady)afterSave()}
-function refresh(){st.days.sort((a,b)=>a[0]<b[0]?-1:1);map=new Map(st.days.map(r=>[r[0],r.slice(1)]));log.finished=st.finished;years();fill();stats();goal();stage();bookclub();badges();recap();share();records();heatmap();save();draw();drawAll()}
+// New students see a simpler app: Charts shows up after 14 days with study, records after 7.
+function trim(){const n=st.days.filter(r=>r[1]||r[2]||r[3]).length,cb=document.querySelector('.nav [data-tab=charts]');if(cb){cb.hidden=n<14;if(n<14&&!$('p-charts').hidden)show('today')}const rc=$('recCard');if(rc)rc.hidden=n<7}
+function refresh(){st.days.sort((a,b)=>a[0]<b[0]?-1:1);map=new Map(st.days.map(r=>[r[0],r.slice(1)]));log.finished=st.finished;years();fill();stats();goal();stage();bookclub();badges();recap();share();records();heatmap();save();draw();drawAll();trim()}
 
 function toMin(s){s=String(s??'').trim().toLowerCase();if(!s)return 0;let m;
   if(m=s.match(/^(\d+):(\d{1,2})$/))return +m[1]*60+ +m[2];
@@ -710,13 +730,42 @@ function lsheet(html,onclick){const s=document.createElement('div');s.className=
   s.onclick=e=>{if(e.target===s||e.target.closest('[data-close]'))return close();onclick&&onclick(e,close)};document.body.append(s);const f=s.querySelector('input,button.prim');if(f&&f.tagName==='INPUT')setTimeout(()=>f.focus(),30);return{el:s,close}}
 const lt=m=>{banner(m)};
 // ---------- now ----------
-function bookclub(){const now=st.bc.map((b,i)=>[b,i]).filter(([b])=>!b.st),paused=st.bc.map((b,i)=>[b,i]).filter(([b])=>b.st);
+// Logging time against a title: the "What was it?" picker under Add time by hand. The time added counts toward the title (x.min), and "Now at" moves its progress.
+const TTL=STORE+'-ttl';
+function ttlFill(){const sel=$('fT');if(!sel)return;const now=st.bc.map((b,i)=>[b,i]).filter(([b])=>!b.st);$('ttlRow').hidden=!now.length;
+  let want=sel.value?((st.bc[+sel.value]||{}).t):null;if(want==null)try{want=localStorage.getItem(TTL)}catch(e){}
+  sel.innerHTML='<option value="">Nothing in particular</option>'+now.map(([x,i])=>`<option value="${i}">${esc(x.t)}</option>`).join('');
+  const hit=now.find(([x])=>x.t===want);sel.value=hit?String(hit[1]):'';ttlShow()}
+function ttlShow(){const sel=$('fT'),x=sel.value?st.bc[+sel.value]:null;$('ttlP').hidden=!x;if(!x)return;const u=uOf(x);$('fTr').placeholder=String(x.r);$('fTu').textContent=x.v?`of ${x.v} ${W[u]}`:W[u]}
+function ttlApply(delta){const sel=$('fT');if(!sel||!sel.value)return null;const x=st.bc[+sel.value];if(!x)return null;
+  if(delta>0)x.min=(x.min||0)+delta;const pv=parseInt($('fTr').value,10);if(pv>=0)x.r=x.v?Math.min(x.v,pv):pv;$('fTr').value='';
+  try{localStorage.setItem(TTL,x.t)}catch(e){}return x}
+// First-run setup: kana, rough word and kanji counts, daily goal. Shown once to a brand-new student, after the welcome screen.
+function maybeSetup(){try{if(localStorage.getItem(STORE+'-setup'))return}catch(e){}if(st.days.length||st.words||st.kana||st.finished.length||st.bc.length)return;
+  let kana=null,goal=st.goal||30;
+  const sh=lsheet(`<h3>A few quick questions<button class="x" data-close aria-label="Close">×</button></h3>
+   <p class="mute small" style="margin:0 0 12px">These set your stage and daily goal. You can change them anytime on the Progress tab.</p>
+   <b>Can you read hiragana and katakana?</b><div class="lopt" id="suK" style="margin:6px 0 14px"><button data-kana="1" aria-pressed="false">Yes</button><button data-kana="0" aria-pressed="false">Not yet</button></div>
+   <b>About how many words and kanji do you know?</b><p class="mute small" style="margin:2px 0 6px">Your Jiten profile shows both. Not sure? Leave them blank.</p>
+   <div class="lform2"><label>Known words<input id="suW" inputmode="numeric" placeholder="0"></label><label>Known kanji<input id="suJ" inputmode="numeric" placeholder="0"></label></div>
+   <b style="display:block;margin-top:14px">Daily goal</b><p class="mute small" style="margin:2px 0 6px">20 to 30 minutes a day is a good start.</p>
+   <div class="lopt" id="suG">${[15,20,30,45,60].map(n=>`<button data-g="${n}" aria-pressed="${n===goal}">${n} min</button>`).join('')}</div>
+   <button class="prim" id="suGo" style="width:100%;margin-top:16px">Done</button>`,
+  (e,close)=>{const s=sh.el,k=e.target.closest('[data-kana]'),g=e.target.closest('[data-g]');
+    if(k){kana=k.dataset.kana==='1';s.querySelectorAll('[data-kana]').forEach(b=>b.setAttribute('aria-pressed',b===k))}
+    if(g){goal=+g.dataset.g;s.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b===g))}
+    if(e.target.id==='suGo'){const n=id=>Math.max(0,parseInt(s.querySelector(id).value.replace(/,/g,''),10)||0),w=n('#suW'),j=n('#suJ');
+      if(kana!==null)st.kana=kana;if(w){st.words=w;st.wH=snap(st.wH,w)}if(j){st.kanji=j;st.kH=snap(st.kH,j)}st.goal=goal;
+      try{localStorage.setItem(STORE+'-setup','1')}catch(e){}close();refresh();banner('All set. Log your first study time below.')}});
+  try{localStorage.setItem(STORE+'-setup','1')}catch(e){}}
+$('fT').onchange=()=>{$('fTr').value='';ttlShow()};
+function bookclub(){ttlFill();const now=st.bc.map((b,i)=>[b,i]).filter(([b])=>!b.st),paused=st.bc.map((b,i)=>[b,i]).filter(([b])=>b.st);
   $('lnow').innerHTML=(now.length?now.map(([x,i])=>{const u=uOf(x);return `<div class="lni">${coverHTML(x.t,x.c,x.lv)}<div class="lnb"><div class="lnh"><b>${esc(x.t)}</b><button class="x" data-m="${i}" aria-label="More options for ${esc(x.t)}">⋯</button></div>
-    <div class="mute small">${esc(x.y)} · ${x.v?`${x.r} of ${x.v} ${W[u]}`:`${x.r} ${x.r===1?W1[u]:W[u]} so far`}</div>${x.v?`<div class="lbar"><i style="width:${Math.min(100,x.r/x.v*100)}%"></i></div>`:'<div style="height:12px"></div>'}
+    <div class="mute small">${esc(x.y)} · ${x.v?`${x.r} of ${x.v} ${W[u]}`:`${x.r} ${x.r===1?W1[u]:W[u]} so far`}${x.min?` · ${hm(x.min)} logged`:''}</div>${x.v?`<div class="lbar"><i style="width:${Math.min(100,x.r/x.v*100)}%"></i></div>`:'<div style="height:12px"></div>'}
     <div class="lstep"><button data-a="-1" data-i="${i}" aria-label="One ${W1[u]} back">−</button>${u==='pages'?`<input inputmode="numeric" value="${x.r}" data-pg="${i}" aria-label="Current page of ${esc(x.t)}">`:`<b>${x.v?`${x.r} / ${x.v}`:x.r}</b>`}<button data-a="1" data-i="${i}" aria-label="One more ${W1[u]}">+</button><button class="ldone" data-d="${i}">Finished</button></div></div></div>`}).join(''):'<p class="mute small" style="margin:0">Nothing in progress. Add what you\'re reading or watching.</p>')
   +(paused.length?`<details class="lpaused"><summary class="small mute">On hold and dropped (${paused.length})</summary>${paused.map(([x,i])=>`<div class="lprow"><span>${esc(x.t)} <span class="small mute">· ${x.st==='hold'?'on hold':'dropped'} at ${x.r} of ${x.v} ${W[uOf(x)]}</span></span><button data-res="${i}">Pick back up</button><button class="x" data-rm="${i}" aria-label="Remove ${esc(x.t)}">×</button></div>`).join('')}</details>`:'');
   libDraw()}
-function libFinish(i,d){const x=st.bc.splice(i,1)[0],m={};if(x.c)m.c=x.c;if(x.lv)m.lv=x.lv;if(x.s)m.s=x.s;if(uOf(x)==='pages')m.p=x.v;
+function libFinish(i,d){const x=st.bc.splice(i,1)[0],m={};if(x.c)m.c=x.c;if(x.min)m.min=x.min;if(x.lv)m.lv=x.lv;if(x.s)m.s=x.s;if(uOf(x)==='pages')m.p=x.v;
   st.finished.push([d||key(today()),x.y,x.t,...(Object.keys(m).length?[m]:[])]);st.finished.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);banner(`Finished ${x.t}. It's on your shelf.`);refresh();setTimeout(()=>confetti(center(),140,1.6),30)}
 $('lnow').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.a){const i=+b.dataset.i,x=st.bc[i],rc=b.getBoundingClientRect();x.r=Math.max(0,x.v?Math.min(x.v,x.r+ +b.dataset.a):x.r+ +b.dataset.a);if(x.v&&x.r>=x.v)return libFinish(i);if(+b.dataset.a>0){floatAt(rc,'+1','#7c9cff');confetti(rc,12,.8)}}
@@ -754,7 +803,7 @@ $('lv-shelf').onclick=e=>{const f=e.target.closest('[data-f]');if(f){libFilt=f.d
 $('lv-shelf').onchange=e=>{if(e.target.id==='lgrp'){libGroup=e.target.checked;libSave();drawShelf()}};
 function tileSheet(ids){const fs=ids.map(i=>st.finished[i]).filter(Boolean);if(!fs.length)return;const one=fs.length===1,f=fs[0],m=meta(f);
   lsheet(`<h3>${esc(one?f[2]:serOf(f[2],m))}<button class="x" data-close aria-label="Close">×</button></h3>
-   <div class="lhead">${coverHTML(f[2],m.c,m.lv)}<div class="small mute">${esc(f[1])}${LV&&m.lv?` · level ${m.lv}`:''}${m.p?` · ${m.p} pages`:''}<br>${one?'Finished '+esc(f[0]):fs.length+' volumes'}</div></div>
+   <div class="lhead">${coverHTML(f[2],m.c,m.lv)}<div class="small mute">${esc(f[1])}${LV&&m.lv?` · level ${m.lv}`:''}${m.p?` · ${m.p} pages`:''}${m.min?` · ${hm(m.min)} logged`:''}<br>${one?'Finished '+esc(f[0]):fs.length+' volumes'}</div></div>
    ${one?`<div class="lform2"><label>Finished on<input type="date" id="td" value="${esc(f[0])}"></label><label>Type<select id="ty">${TYPES.map(t=>`<option${t===f[1]?' selected':''}>${t}</option>`).join('')}</select></label></div><button id="tsv" style="width:100%;margin-top:10px">Save changes</button>`
      :`<ul class="lvols">${fs.map(x=>`<li>${esc(x[2])}<span class="mute small">${esc(x[0])}</span></li>`).join('')}</ul>`}
    <div class="lopt"><button data-o="cover">${m.c?'Change the cover':'Find a cover'}<small>Search, or paste an Amazon link or ISBN</small></button><button data-o="rm" class="lred">Remove from my shelf<small>${one?'Deletes this finished title':'Deletes all '+fs.length+' volumes'}</small></button></div>`,
@@ -1018,6 +1067,39 @@ function records(){const s=series();if(!s.length||!st.days.length){$('recs').inn
   const bs=bEnd?new Date(bEnd.getTime()-(best-1)*864e5):null,f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
   const items=[['Best day',hm(tot(bd)),f(bd.d)],['Best week',hm(bw[1]),'Week of '+f(parse(bw[0]))],['Best month',Math.round(bm.v/60)+'h',bm.d.toLocaleDateString('en-US',{month:'long',year:'numeric'})],['Longest streak',best+(best===1?' day':' days'),bs?f(bs)+' to '+f(bEnd):'']];
   $('recs').innerHTML=items.map(([a,b,c])=>`<div class="fig1"><b>${b}</b><span>${a}</span><em>${esc(c)}</em></div>`).join('')}
+// ---------- Japanese labels (optional, per device) ----------
+// Swaps exact English labels for Japanese. Settings and import instructions stay in English so setup steps stay clear.
+// To change a word, edit JAL below. Keys are the English text exactly as shown.
+const JAL={'day streak':'日連続','Not signed in':'未ログイン','Reconnect':'再接続','Saved':'保存済み','Saving…':'保存中…','Tap to reconnect':'タップして再接続','Offline':'オフライン',
+ 'Today':'今日','Progress':'成長','Library':'作品','Charts':'グラフ',
+ 'Daily goal':'1日の目標','Daily goal met':'今日の目標達成','Nothing logged yet today':'今日はまだ記録なし','Clear':'クリア','min':'分','Weekly goal':'週の目標','hours':'時間',
+ 'Timer':'タイマー','Listening':'リスニング','Reading':'リーディング','SRS & Grammar':'SRS・文法','SRS and Grammar':'SRS・文法',
+ 'Start it when your episode, chapter or reviews begin.':'エピソードや章、復習を始めたらスタート。','Start':'スタート','Pause':'一時停止','Resume':'再開','Stop and save':'止めて保存','Paused.':'一時停止中。','Running. It keeps counting if your screen locks.':'計測中。画面がロックされても止まりません。',
+ 'Add time by hand':'手入力','Anime, dramas, movies, podcasts, YouTube':'アニメ、ドラマ、映画、ポッドキャスト、YouTube','Graded readers, manga, novels, games':'多読本、漫画、小説、ゲーム','Jiten reviews, Genki or Quartet study':'Jitenの復習、げんきやQuartetの勉強',
+ 'What was it?':'何をした？','Optional. The time counts toward that title.':'任意。時間がその作品に記録されます。','Nothing in particular':'特になし','Now at':'今','Save day':'保存','Type 45, 1:30 or 1.5h':'45、1:30、1.5h のように入力',
+ 'Share your week':'今週を共有','Copies a short summary you can paste in Discord.':'Discordに貼れる短いまとめをコピーします。','Copy my week':'今週をコピー','Preview':'プレビュー',
+ 'Averages':'平均','7-day average':'7日間の平均','30-day average':'30日間の平均','Past year average':'過去1年の平均','All-time hours':'累計時間','Personal records':'自己ベスト',
+ 'Stage':'段階','Focus at this stage':'この段階でやること','Known words':'知っている単語','Known kanji':'知っている漢字','I can read hiragana and katakana':'ひらがなとカタカナが読める','Show my pace to the next stage':'次の段階までのペースを表示',
+ 'Fundamentals':'基礎','Beginner':'初級','Intermediate':'中級','Advanced':'上級','Fluent':'流暢','Native':'ネイティブ','Academic':'アカデミック',
+ 'Last month':'先月','Badges':'バッジ',
+ '+ Add a title':'＋作品を追加','Reading and watching now':'途中の作品','Finished':'完了','Shelf':'本棚','Stats':'統計','Year':'年間','Group manga by series':'漫画をシリーズでまとめる',
+ 'All':'すべて','Manga':'漫画','Books':'本','Anime':'アニメ','Live action':'実写','Games':'ゲーム','YouTube and podcasts':'YouTubeとポッドキャスト',
+ 'Time':'時間','Titles':'作品','Copy for Discord':'Discord用にコピー','Titles finished by month':'月別の完了作品','Pages finished by month':'月別のページ数',
+ 'Past year':'過去1年','Last 90 days':'過去90日','Hours by month':'月別の時間','Days by month':'月別の日数','By weekday':'曜日別','Mix by month':'月別の内訳','Words by month':'月別の単語','By year':'年別','All time':'全期間','Total hours':'合計時間','Immersion':'イマージョン','SRS and Grammar ':'SRS・文法'};
+const JA_RE=[[/^of (\S+) today$/,'目標 $1'],[/^(\S+) to go today$/,'今日あと $1'],[/^longest: (\d+) days?$/,'最長 $1日'],[/^This week · (\d+) of 7 days$/,'今週 · 7日中$1日'],[/^(\d+:\d\d) of (\d+:\d\d)$/,'$1 / $2']];
+const jaOrig=new WeakMap();let jaObs=null;
+const jaOn=()=>{try{return localStorage.getItem(STORE+'-ja')==='1'}catch(e){return false}};
+function jaText(n){const raw=jaOrig.has(n)?jaOrig.get(n):n.nodeValue,t=raw.trim();if(!t)return;let out=JAL[t];
+  if(out==null)for(const [re,rep] of JA_RE)if(re.test(t)){out=t.replace(re,rep);break}
+  if(out==null)return;if(!jaOrig.has(n))jaOrig.set(n,raw);const v=raw.replace(t,out);if(n.nodeValue!==v)n.nodeValue=v}
+function jaWalk(root){if(!root)return;if(root.nodeType===3){if(!(root.parentElement&&root.parentElement.closest('#settings,script,style,textarea,pre,option,select')))jaText(root);return}
+  if(root.nodeType!==1||root.closest('#settings,script,style,textarea,pre,option,select'))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(!(n.parentElement&&n.parentElement.closest('#settings,pre,option,select')))jaText(n)}
+function jaRestore(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(jaOrig.has(n)){n.nodeValue=jaOrig.get(n);jaOrig.delete(n)}}
+function jaApply(){const on=jaOn();document.body.classList.toggle('ja',on);document.documentElement.lang=on?'ja':'en';if(jaObs){jaObs.disconnect();jaObs=null}
+  if(!on){jaRestore();return}jaWalk(document.body);
+  jaObs=new MutationObserver(ms=>{jaObs.disconnect();ms.forEach(m=>{if(m.type==='characterData'){jaOrig.delete(m.target);jaWalk(m.target)}else m.addedNodes.forEach(jaWalk)});jaObs.observe(document.body,{subtree:true,childList:true,characterData:true})});
+  jaObs.observe(document.body,{subtree:true,childList:true,characterData:true})}
+function jaInit(){const b=$('jaSet');if(b){b.checked=jaOn();b.onchange=()=>{try{localStorage.setItem(STORE+'-ja',b.checked?'1':'0')}catch(e){}jaApply()}}jaApply()}
 
 let imp=null,impWords=0,impHist=null,impKanji=0,impKHist=null;
 // Jiten backup: known words, kanji counted from known words' written forms, and optionally past review time for history.
@@ -1404,7 +1486,8 @@ $('form').onsubmit=e=>{e.preventDefault();const s=$('status'),v=[];s.classList.r
   for(const id of ['f0','f1','f2']){const m=toMin($(id).value);if(isNaN(m)){s.textContent='Could not read "'+$(id).value+'". Try 45, 1:30 or 1.5h.';s.classList.add('err');$(id).classList.add('bad');$(id).focus();return}v.push(m)}
   v.push(0,0);
   const d=$('date').value,r=st.days.find(x=>x[0]===d),sum=a=>a?a[1]+a[2]+a[3]:0,was=sum(r),g=st.goal||30;if(r)r.splice(1,5,...v);else st.days.push([d,...v]);const now=v[0]+v[1]+v[2];
-  refresh();s.textContent='Saved '+parse(d).toLocaleDateString('en-US',{month:'short',day:'numeric'})+' ✓';
+  const tx=ttlApply(now-was);
+  refresh();if(tx&&tx.v&&tx.r>=tx.v)banner(`That's the end of ${tx.t}. Mark it finished with the Finished button in Library.`);s.textContent='Saved '+parse(d).toLocaleDateString('en-US',{month:'short',day:'numeric'})+' ✓';
   const gb=$('go');pop(gb,'flash');if(now>was)floatAt(gb.getBoundingClientRect(),'+'+hm(now-was));pop($('streak').parentNode);
   if(d===key(today())){pop($('ring').closest('.ringwrap'));if(was<g&&now>=g){const rr=$('ring').getBoundingClientRect();setTimeout(()=>confetti(rr,90,1.4),150);banner('Daily goal met. 🎉')}else if(now>was)confetti(gb.getBoundingClientRect(),18,.7)}};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{chart=b.dataset.c;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('yr').hidden=chart!=='year';draw()});
@@ -1413,7 +1496,7 @@ const tabs=[...document.querySelectorAll('.nav button')];function show(t){tabs.f
 tabs.forEach(b=>b.onclick=()=>show(b.dataset.tab));
 st=load();setDate(today());try{const t=localStorage.getItem(STORE+'-tab');if(t)show(t)}catch(e){}
 new ResizeObserver(draw).observe($('svg'));new ResizeObserver(drawAll).observe($('svg2'));
-quiet=true;refresh();quiet=false;tLoop();
+quiet=true;refresh();quiet=false;tLoop();jaInit();
 // ---------- Google sign-in and sync ----------
 const CLIENT_ID='913414363085-ae9r9j5vkg98ajqen56l8uiifr7gufe8.apps.googleusercontent.com';
 const SCOPE='https://www.googleapis.com/auth/drive.file';
@@ -1472,15 +1555,15 @@ function proj(s){const days={};s.days.forEach(r=>{if(r[1]||r[2]||r[3])days[r[0]]
 const baseProj=()=>{try{const b=JSON.parse(ls.get(K.base));if(b)return b}catch(e){}return Object.assign(proj(blank()),{days:{},lib:JSON.stringify({bc:[],fin:[]})})};
 function localChanged(){const L=proj(st),B=baseProj();if(JSON.stringify(L.days)!==JSON.stringify(B.days))return true;if(L.lib!==B.lib)return true;return PROF.some(k=>L.prof[k]!==B.prof[k])}
 
-async function pull(id){const r=await api(`${SHEETS}/${id}/values:batchGet?ranges=Days!A2:D&ranges=Library!A2:K&ranges=Profile!A1:B&valueRenderOption=UNFORMATTED_VALUE`);
+async function pull(id){const r=await api(`${SHEETS}/${id}/values:batchGet?ranges=Days!A2:D&ranges=Library!A2:L&ranges=Profile!A1:B&valueRenderOption=UNFORMATTED_VALUE`);
   const [d,l,p]=r.valueRanges.map(v=>v.values||[]);
   // Dates may come back as text (2026-12-11) or, if someone edited the sheet by hand, as Sheets date numbers.
   const dk=v=>{if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);return d.toISOString().slice(0,10)}
     const t=String(v||'').trim(),m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0')}return t};
   const days={};d.forEach(x=>{const k=dk(x[0]);if(/^\d{4}-\d{2}-\d{2}$/.test(k))days[k]=[+x[1]||0,+x[2]||0,+x[3]||0]});
-  const bc=[],fin=[];l.forEach(x=>{if(!x[0])return;const t=String(x[0]),y=String(x[1]||'Manga');if(x[4])fin.push([dk(x[4]),y,t]);const m={};if(+x[7])m.lv=+x[7];if(+x[8])m.p=+x[8];if(x[9])m.s=String(x[9]);if(x[10]==='-')m.nc=1;else if(x[10])m.c=String(x[10]);
+  const bc=[],fin=[];l.forEach(x=>{if(!x[0])return;const t=String(x[0]),y=String(x[1]||'Manga');if(x[4])fin.push([dk(x[4]),y,t]);const m={};if(+x[7])m.lv=+x[7];if(+x[8])m.p=+x[8];if(x[9])m.s=String(x[9]);if(x[10]==='-')m.nc=1;else if(x[10])m.c=String(x[10]);if(+x[11])m.min=+x[11];
     if(x[4]){if(Object.keys(m).length)fin[fin.length-1].push(m)}
-    else{const b={t,y,v:String(x[2])==='0'?0:(+x[2]||1),r:+x[3]||0};const u=String(x[5]||'');if(/^(vols|pages|eps|vids)$/.test(u))b.u=u;if(x[6]==='hold'||x[6]==='drop')b.st=String(x[6]);if(m.lv)b.lv=m.lv;if(m.s)b.s=m.s;if(m.c)b.c=m.c;bc.push(b)}});
+    else{const b={t,y,v:String(x[2])==='0'?0:(+x[2]||1),r:+x[3]||0};const u=String(x[5]||'');if(/^(vols|pages|eps|vids)$/.test(u))b.u=u;if(x[6]==='hold'||x[6]==='drop')b.st=String(x[6]);if(m.lv)b.lv=m.lv;if(m.s)b.s=m.s;if(m.c)b.c=m.c;if(m.min)b.min=m.min;bc.push(b)}});
   const prof={};p.forEach(x=>{if(PROF.includes(x[0]))prof[x[0]]=String(x[1]??'null')});
   return{days,bc,fin,prof,empty:!d.length&&!l.length&&!p.length}}
 
@@ -1495,13 +1578,13 @@ function merge(R){const L=proj(st),B=baseProj();
   PROF.forEach(k=>{if(L.prof[k]===B.prof[k]&&R.prof[k]!==undefined){try{st[k]=JSON.parse(R.prof[k])}catch(e){}}})}
 
 async function push(id){const days=st.days.filter(r=>r[1]||r[2]||r[3]).map(r=>[r[0],r[1],r[2],r[3]]);
-  const lib=[...st.bc.map(b=>[b.t,b.y,b.v,b.r,'',b.u||'',b.st||'',b.lv||'','',b.s||'',b.c||'']),...st.finished.map(f=>{const m=f[3]||{};return[f[2],f[1],'','',f[0],'','',m.lv||'',m.p||'',m.s||'',m.c||(m.nc?'-':'')]})];
+  const lib=[...st.bc.map(b=>[b.t,b.y,b.v,b.r,'',b.u||'',b.st||'',b.lv||'','',b.s||'',b.c||'',b.min||'']),...st.finished.map(f=>{const m=f[3]||{};return[f[2],f[1],'','',f[0],'','',m.lv||'',m.p||'',m.s||'',m.c||(m.nc?'-':''),m.min||'']})];
   const prof=PROF.map(k=>[k,JSON.stringify(st[k]===undefined?null:st[k])]);
   await api(`${SHEETS}/${id}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'RAW',data:[
     {range:'Days!A1',values:[['Date','SRS and Grammar (min)','Listening (min)','Reading (min)'],...days]},
-    {range:'Library!A1',values:[['Title','Type','Total','Progress','Finished on','Count by','Status','Level','Pages','Series','Cover'],...lib]},
+    {range:'Library!A1',values:[['Title','Type','Total','Progress','Finished on','Count by','Status','Level','Pages','Series','Cover','Minutes'],...lib]},
     {range:'Profile!A1',values:prof}]})});
-  await api(`${SHEETS}/${id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:[`Days!A${days.length+2}:D`,`Library!A${lib.length+2}:K`,`Profile!A${prof.length+1}:B`]})})}
+  await api(`${SHEETS}/${id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:[`Days!A${days.length+2}:D`,`Library!A${lib.length+2}:L`,`Profile!A${prof.length+1}:B`]})})}
 
 let inSync=false;
 async function sync(){if(!everSigned()){setSync('local');return}
@@ -1526,18 +1609,29 @@ function setSync(state,txt){syncState=state;const b=$('sync');if(!b)return;
   b.title=state==='bad'&&lastErr?lastErr:'';b.setAttribute('aria-label','Sync: '+(state==='local'?'not signed in':txt||state));
   const rb=$('rebar');if(rb){const show=state==='warn'&&everSigned();rb.hidden=!show;if(show)$('rebarTxt').textContent=localChanged()?'Your Google sign-in expired, so your latest changes are only on this device.':'Your Google sign-in expired. Reconnect to get changes from your other devices.'}acct()}
 
-async function connect(first){try{await requestToken(first);$('welcome').hidden=true;await sync()}
+async function connect(first){try{await requestToken(first);$('welcome').hidden=true;await sync();if(first)maybeSetup()}
   catch(e){if(e&&(e.type==='popup_closed'||e.error==='access_denied'))banner('Sign-in was canceled. Your log is still saved on this device.',true);
     else if(e&&e.type==='popup_failed_to_open')banner('Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.',true);
     else if(!(e&&e.message==='gis'))banner('Could not sign in. Try again in a moment.',true)}}
-function openSettings(){acct();$('settings').hidden=false;$('setClose').focus()}
+// Optional: share the sheet (view only) with the school's teacher account. Uses Drive permissions on the app's own file, which drive.file allows.
+const TEACHER='jeffatljapanese@gmail.com',DRV='https://www.googleapis.com/drive/v3/files/';
+async function tchFind(id){const r=await api(`${DRV}${id}/permissions?fields=permissions(id,emailAddress)`);return((r&&r.permissions)||[]).find(p=>(p.emailAddress||'').toLowerCase()===TEACHER)}
+async function tchCheck(){const id=ls.get(K.sid),box=$('tchSet');box.hidden=!(everSigned()&&id);if(box.hidden)return;
+  if(!tokenOk()){$('tchOn').disabled=true;$('tchSt').textContent='Reconnect to Google to change this.';return}
+  $('tchOn').disabled=true;$('tchSt').textContent='';try{$('tchOn').checked=!!(await tchFind(id))}catch(e){$('tchSt').textContent="Couldn't check sharing right now."}$('tchOn').disabled=false}
+$('tchOn').onchange=async()=>{const on=$('tchOn').checked,id=ls.get(K.sid);if(!id||!tokenOk()){$('tchOn').checked=!on;return}$('tchOn').disabled=true;$('tchSt').textContent=on?'Sharing…':'Stopping…';
+  try{if(on){await api(`${DRV}${id}/permissions?sendNotificationEmail=true&emailMessage=${encodeURIComponent('Shared from Tsumiage.')}`,{method:'POST',body:JSON.stringify({role:'reader',type:'user',emailAddress:TEACHER})});$('tchSt').textContent='Shared. Jeff can see your log now.'}
+    else{const p=await tchFind(id);if(p)await api(`${DRV}${id}/permissions/${p.id}`,{method:'DELETE'});$('tchSt').textContent='Stopped sharing.'}}
+  catch(e){$('tchOn').checked=!on;$('tchSt').textContent=e&&e.auth?'Reconnect to Google and try again.':"Couldn't change sharing. Try again in a moment."}
+  $('tchOn').disabled=false};
+function openSettings(){acct();$('settings').hidden=false;$('setClose').focus();tchCheck()}
 function closeSettings(){$('settings').hidden=true}
 $('sync').onclick=()=>{if(!everSigned())openSettings();else if(!tokenOk())connect(false);else{setSync('busy','Saving…');sync()}};
 $('gear').onclick=openSettings;$('setClose').onclick=closeSettings;
 $('settings').onclick=e=>{if(e.target===$('settings'))closeSettings()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('settings').hidden)closeSettings()});
 $('wSign').onclick=()=>connect(true);
-$('wLocal').onclick=()=>{ls.set(K.local,'1');$('welcome').hidden=true};
+$('wLocal').onclick=()=>{ls.set(K.local,'1');$('welcome').hidden=true;maybeSetup()};
 $('aSign').onclick=()=>connect(!everSigned());
 $('rebarGo').onclick=()=>connect(false);
 $('aSync').onclick=()=>{if(!tokenOk())connect(false);else sync()};

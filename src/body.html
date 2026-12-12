@@ -53,6 +53,7 @@
         <div class="field"><label for="f1"><i style="background:var(--pur)"></i><span>Listening<small>Anime, dramas, movies, podcasts, YouTube</small></span></label><input id="f1" placeholder="0:00"><div class="chips" data-for="f1"></div></div>
         <div class="field"><label for="f2"><i style="background:var(--pur)"></i><span>Reading<small>Graded readers, manga, novels, games</small></span></label><input id="f2" placeholder="0:00"><div class="chips" data-for="f2"></div></div>
         <div class="field"><label for="f0"><i style="background:var(--srs)"></i><span>SRS and Grammar<small>Jiten reviews, Genki or Quartet study</small></span></label><input id="f0" placeholder="0:00"><div class="chips" data-for="f0"></div></div>
+        <div class="field ttl" id="ttlRow" hidden><label for="fT"><i style="background:transparent"></i><span>What was it?<small>Optional. The time counts toward that title.</small></span></label><select id="fT" aria-label="Title this time was for"></select><div class="ttlp" id="ttlP" hidden><label for="fTr">Now at</label><input id="fTr" inputmode="numeric"><span id="fTu" class="mute small"></span></div></div>
         <div class="save"><button class="go" id="go" type="submit">Save day</button><span id="status" class="mute">Type 45, 1:30 or 1.5h</span></div>
       </form>
     </section>
@@ -79,7 +80,7 @@
       </div>
       <p class="mute small" style="margin:10px 0 0">Averages count every day, including days off. Your streak counts days in a row with any listening or reading.</p>
     </section>
-    <section class="card wide">
+    <section class="card wide" id="recCard">
       <h2>Personal records <span class="jp">ベスト</span></h2>
       <div class="figs recs" id="recs"></div>
     </section>
@@ -168,8 +169,19 @@
         <a id="aSheet" class="btnlink" target="_blank" rel="noopener" hidden>Open my sheet</a>
       </div>
     </section>
+    <section class="sset">
+      <h3>Language</h3>
+      <label class="chkrow"><input type="checkbox" id="jaSet"><span>Show labels in Japanese (日本語表示)</span></label>
+      <p class="mute small" style="margin:6px 0 0">Good practice from Stage II on. Settings and import steps stay in English.</p>
+    </section>
+    <section class="sset" id="tchSet" hidden>
+      <h3>Share with your teacher</h3>
+      <label class="chkrow"><input type="checkbox" id="tchOn"><span>Let Jeff at ATLJapanese see my log</span></label>
+      <p class="mute small" style="margin:6px 0 0">Shares your Immersion Log sheet with jeffatljapanese@gmail.com so he can see your study time and titles. He can view it but not change it. Turn this off anytime to stop sharing.</p>
+      <p id="tchSt" class="mute small" style="margin:6px 0 0"></p>
+    </section>
         <section class="imp sset" id="impSec">
-        <h3>Import</h3>
+        <details id="impDet"><summary><h3 style="display:inline">Import</h3> <span class="mute small">history from another app</span></summary>
         <p class="mute small" style="margin:0 0 10px">Bring in history you tracked somewhere else when you start using the app. After that, log here. Imports can go in any order. They only fill in days you haven't logged unless you check Replace.</p>
         <div class="srcs" role="tablist" aria-label="Import from">
           <button type="button" role="tab" data-src="jiten" aria-selected="true">Jiten</button><button type="button" role="tab" data-src="csv" aria-selected="false">Spreadsheet</button><button type="button" role="tab" data-src="anilist" aria-selected="false">AniList</button><button type="button" role="tab" data-src="mal" aria-selected="false">MyAnimeList</button><button type="button" role="tab" data-src="nat" aria-selected="false">Natively</button><button type="button" role="tab" data-src="gr" aria-selected="false">Goodreads</button><button type="button" role="tab" data-src="wk" aria-selected="false">WaniKani</button><button type="button" role="tab" data-src="jpdb" aria-selected="false">JPDB</button><button type="button" role="tab" data-src="anki" aria-selected="false">Anki</button>
@@ -275,6 +287,7 @@
           <div class="row"><button type="button" id="akGo">Connect to Anki</button></div>
           <div id="akBox"></div>
         </div>
+        </details>
       </section>
     <section class="sset" id="instSet" hidden>
       <h3>Install</h3>
