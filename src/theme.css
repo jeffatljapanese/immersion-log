@@ -1,6 +1,6 @@
 /* ---------- City pop themes. Colors only, flat shapes, hard shadows. Day = poolside, Night = city lights. html[data-theme] is set before the page draws. ---------- */
 .top{position:sticky;overflow:hidden}
-.sky{position:absolute;left:0;right:0;top:0;height:64px;pointer-events:none;z-index:0}
+.sky{display:block;position:absolute;left:0;right:0;top:0;height:64px;pointer-events:none;z-index:0}
 .sky-art{position:absolute;left:0;bottom:0;width:100%;height:100%;display:none}
 .topin,.top .nav{position:relative;z-index:1}
 html[data-theme=day] .sky-day,html[data-theme=night] .sky-night{display:block}
@@ -36,8 +36,9 @@ pre#sharePrev,.pace{background:var(--well)!important;border-color:var(--line)!im
 .undobar button{color:var(--acc)!important;border-color:var(--acc)!important}
 .field label i[style*="--pur"]{background:var(--dotL)!important}.field label i[style*="--srs"]{background:var(--dotS)!important}
 a{color:var(--link)}
-/* Charts keep their own dark panel in both themes, like a little screen. */
+/* Charts keep their own dark panel, like a little screen. */
 #p-charts .fig,#heat,.lch{background:#141b3f;border-radius:3px;padding:8px}
+html[data-theme=paper] #p-charts .fig,html[data-theme=paper] #heat,html[data-theme=paper] .lch{background:#24221e}
 /* ---- Day: poolside ---- */
 html[data-theme=day]{color-scheme:light;--bg:#eef5f6;--card:#ffffff;--card2:#f1f7f8;--well:#f8fbfc;--ink:#17324a;--mute:#4c6676;--line:#d3e3e7;--line2:#6f8d99;
   --acc:#b83a63;--on:#ffffff;--acc2:#127684;--on2:#ffffff;--soft2:#d9eef1;--acc2txt:#0d5f6b;--jp:#b83a63;--shadow:#d6e7eb;--track:#dbe9ec;--link:#0d6c79;
@@ -74,8 +75,25 @@ html[data-theme=day] .lscrim,html[data-theme=day] .welcome{background:rgba(10,40
 /* Accessibility: text meets WCAG AA (4.5:1) and controls 3:1 in both themes; strong color is kept to small accents. Motion is cut for people who ask for less. */
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 :focus-visible{outline:2px solid var(--acc2)!important;outline-offset:2px}
-/* Header: Nagai-style sky over the brand row, and a band of pool water under it for the tabs. Text sits only on the darker parts (white text 5:1 or more). */
+/* Header: a city pop sky over the brand row, and a band of pool water under it for the tabs. Text sits only on the darker parts (white text 5:1 or more). */
 .top .nav{border-top:1px solid rgba(255,255,255,.35)}
+html[data-theme=paper] .top .nav{border-top:0}
 @media(max-width:759px){html[data-theme] .top{min-height:64px}}
 /* Phones: keep the art out from behind the brand name */
 @media(max-width:759px){.sky{-webkit-mask-image:linear-gradient(90deg,transparent 0,transparent 215px,#000 245px);mask-image:linear-gradient(90deg,transparent 0,transparent 215px,#000 245px)}}
+/* ---- Paper: notebook paper, ink and a red seal color ---- */
+html[data-theme=paper]{color-scheme:light;--bg:#f4efe4;--card:#fbf8f1;--card2:#efe8da;--well:#fffdf8;--ink:#1d1b18;--mute:#5f584d;--line:#ddd3c1;--line2:#8a7f6b;
+  --acc:#b5382a;--on:#ffffff;--acc2:#b5382a;--on2:#ffffff;--soft2:#f1dcd4;--acc2txt:#9c2f22;--jp:#b5382a;--shadow:#e4dac6;--track:#e6dcc8;--link:#9c2f22;
+  --dotL:#b5382a;--dotS:#5f584d;--s1:#b5382a;--s2:#b5382a;--s3:#b5382a;--pur:#9c2f22;--ver:#b5382a;--grn:#b5382a;--red:#b3261e}
+html[data-theme=paper] body{background:var(--bg) linear-gradient(transparent 31px,rgba(150,120,80,.08) 32px) 0 0/100% 32px!important;color:var(--ink)}
+html[data-theme=paper] .card{box-shadow:4px 4px 0 var(--shadow)}
+html[data-theme=paper] .top{background:var(--bg)!important;border-bottom:2px solid var(--ink)}
+html[data-theme=paper] .brand h1{color:var(--ink)}
+html[data-theme=paper] .brand small,html[data-theme=paper] .brand .bk{color:var(--mute)!important}
+html[data-theme=paper] .streak,html[data-theme=paper] .sync,html[data-theme=paper] .gear{background:transparent!important;border:1px solid var(--line2)!important;color:var(--ink)!important}
+html[data-theme=paper] .streak span{color:var(--ink)!important}html[data-theme=paper] .streak small{color:var(--mute)!important}
+html[data-theme=paper] .gear svg{color:var(--ink)}
+html[data-theme=paper] .nav button{color:var(--mute)!important}
+html[data-theme=paper] .nav button[aria-selected=true]{background:transparent!important;color:var(--ink)!important;box-shadow:inset 0 -3px 0 var(--acc)}
+@media(max-width:759px){html[data-theme=paper] .nav{background:var(--card)!important;border-top:2px solid var(--ink)!important}}
+html[data-theme=paper] .lscrim,html[data-theme=paper] .welcome{background:rgba(40,30,20,.45)!important}

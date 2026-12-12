@@ -16,7 +16,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet">
 <script>
 // Theme: saved choice (day, night) or automatic from the device's light/dark setting. Set before the page draws so it doesn't flash.
-(function(){var k='tsumiage-v1-theme',m=matchMedia('(prefers-color-scheme: light)');function ap(){var c='auto';try{c=localStorage.getItem(k)||'auto'}catch(e){}document.documentElement.dataset.theme=c==='auto'?(m.matches?'day':'night'):c;var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=document.documentElement.dataset.theme==='day'?'#0a5fa8':'#1d145e'}ap();m.addEventListener&&m.addEventListener('change',ap);window.__theme=ap})();
+(function(){var k='tsumiage-v1-theme',m=matchMedia('(prefers-color-scheme: light)');function ap(){var c='auto';try{c=localStorage.getItem(k)||'auto'}catch(e){}document.documentElement.dataset.theme=c==='auto'?(m.matches?'day':'night'):c;var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content={day:'#0a5fa8',night:'#1d145e',paper:'#f4efe4',classic:'#1b2149'}[document.documentElement.dataset.theme]||'#1d145e'}ap();m.addEventListener&&m.addEventListener('change',ap);window.__theme=ap})();
 </script>
 <style>
 :root{color-scheme:dark;--bg:#000;--card:#161616;--card2:#1f1f1f;--ink:#f7f5f0;--mute:#a3a3a3;--line:#2a2a2a;--line2:#404040;
@@ -186,7 +186,8 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 body.ja .jp,body.ja .nav button span{display:none}
 .lform2 label[hidden],.nav button[hidden],#recCard[hidden],#ttlRow[hidden],#ttlP[hidden],#tchSet[hidden]{display:none!important}
 .lopt#suG,.lopt#suK{flex-direction:row;flex-wrap:wrap}.lopt#suG button,.lopt#suK button{flex:1;min-width:64px;min-height:44px;text-align:center}
-#impDet>summary{cursor:pointer;list-style:none}#impDet>summary::-webkit-details-marker{display:none}#impDet>summary::before{content:"▸ ";color:var(--pur)}#impDet[open]>summary::before{content:"▾ "}
+/* header art is for the themed looks only */.sky{display:none}
+#impDet>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px}#impDet>summary h3{margin:0}#impDet>summary::before{align-self:center}#impDet>summary::-webkit-details-marker{display:none}#impDet>summary::before{content:"▸ ";color:var(--pur)}#impDet[open]>summary::before{content:"▾ "}
 .undobar{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:14px;background:#262b45;border:1px solid var(--pur);border-radius:10px;padding:10px 12px 10px 16px;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.5)}.undobar[hidden]{display:none}@media(min-width:760px){.undobar{bottom:20px}}.undobar button{flex:none;font-weight:700;color:var(--pur);background:transparent;border:1px solid var(--pur);padding:6px 14px}
 #stageCard.nopath .stagehead,#stageCard.nopath .ladder,#stageCard.nopath .ladlab,#stageCard.nopath #stBars,#stageCard.nopath .focus,#stageCard.nopath #share,#stageCard.nopath .pacerow,#stageCard.nopath #pace,#stageCard.nopath .pathnote{display:none!important}
 .llv{position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.8);border-radius:5px;font-size:11px;font-weight:700;padding:1px 6px;color:#fff}
