@@ -31,22 +31,23 @@ let freshSheet=false,sheetChecked=false;
 // so other sheets (like a personal tracker) are never visible here, whatever their name.
 async function ensureSheet(){let id=ls.get(K.sid);freshSheet=false;
   if(id&&sheetChecked)return id;
-  const q=encodeURIComponent("mimeType='application/vnd.google-apps.spreadsheet' and trashed=false and (appProperties has { key='immersionLogApp' and value='1' } or name='Immersion Log')");
-  const l=await api(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=createdTime&fields=files(id,appProperties)&pageSize=20`);
-  let files=(l&&l.files)||[],pick=null;
-  // An untagged sheet only counts if it has the app's own Days header. A tracker the student picked to import from can share the name but must never be written to.
-  const own=[];for(const f of files){if(f.appProperties&&f.appProperties.immersionLogApp==='1'){own.push(f);continue}
-    try{const r=await api(`${SHEETS}/${f.id}/values/Days!A1:B1`);const h=(r.values||[])[0]||[];if(h[0]==='Date'&&h[1]==='SRS and Grammar (min)')own.push(f)}catch(e){if(e.auth)throw e}}
+  const q=encodeURIComponent("mimeType='application/vnd.google-apps.spreadsheet' and trashed=false and appProperties has { key='tsumiageApp' and value='1' }");
+  const l=await api(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=createdTime&fields=files(id,name,appProperties)&pageSize=20`);
+  let files=(l&&l.files)||[],pick=null;const own=[...files];
+  // A sheet this device already used, from before the app was named Tsumiage, is kept if it has the app's own Days and Library headers. Any other sheet (like one picked to import from) is never written to.
+  if(id&&!own.some(f=>f.id===id)){try{const r=await api(`${SHEETS}/${id}/values:batchGet?ranges=Days!A1:B1&ranges=Library!A1:F1`),d=((r.valueRanges[0]||{}).values||[])[0]||[],lb=((r.valueRanges[1]||{}).values||[])[0]||[];
+    if(d[0]==='Date'&&d[1]==='SRS and Grammar (min)'&&lb[0]==='Title'&&lb[5]==='Count by')own.push({id,name:'',appProperties:{}})}catch(e){if(e.auth)throw e}}
   files=own;
   if(files.length===1)pick=files[0];
   else if(files.length>1){let best=-1;for(const f of files){let n=0;try{const r=await api(`${SHEETS}/${f.id}/values/Days!A2:A`);n=(r.values||[]).length}catch(e){if(e.auth)throw e}
       if(n>best){best=n;pick=f}}}
-  if(pick){if(!(pick.appProperties&&pick.appProperties.immersionLogApp==='1')){try{await api(`https://www.googleapis.com/drive/v3/files/${pick.id}`,{method:'PATCH',body:JSON.stringify({appProperties:{immersionLogApp:'1'}})})}catch(e){if(e.auth)throw e}}
+  // The app's sheet is tagged and named Tsumiage (older sheets get renamed the first time they're found).
+  if(pick){if(!(pick.appProperties&&pick.appProperties.tsumiageApp==='1')||pick.name!=='Tsumiage'){try{await api(`https://www.googleapis.com/drive/v3/files/${pick.id}`,{method:'PATCH',body:JSON.stringify({name:'Tsumiage',appProperties:{tsumiageApp:'1'}})})}catch(e){if(e.auth)throw e}}
     if(pick.id!==id){ls.del(K.base);id=pick.id}}
-  else{const s=await api(SHEETS,{method:'POST',body:JSON.stringify({properties:{title:'Immersion Log'},sheets:[
+  else{const s=await api(SHEETS,{method:'POST',body:JSON.stringify({properties:{title:'Tsumiage'},sheets:[
       {properties:{title:'Days',gridProperties:{frozenRowCount:1}}},{properties:{title:'Library',gridProperties:{frozenRowCount:1}}},{properties:{title:'Profile'}}]})});
     id=s.spreadsheetId;freshSheet=true;ls.del(K.base);
-    await api(`https://www.googleapis.com/drive/v3/files/${id}`,{method:'PATCH',body:JSON.stringify({appProperties:{immersionLogApp:'1'}})})}
+    await api(`https://www.googleapis.com/drive/v3/files/${id}`,{method:'PATCH',body:JSON.stringify({appProperties:{tsumiageApp:'1'}})})}
   ls.set(K.sid,id);sheetChecked=true;return id}
 
 const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH','noPath'];

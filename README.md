@@ -12,7 +12,7 @@ Open the app: https://tsumiage.atljapanese.com
 - See your 7-day, 30-day, and past-year averages
 - Installs to the home screen on phones and laptops, and works offline
 
-Your log is saved to a sheet called "Immersion Log" in your own Google Drive (drive.file access only). There's no server, and nobody else can see your data unless you share the sheet. See the [privacy page](https://tsumiage.atljapanese.com/privacy.html).
+Your log is saved to a sheet called "Tsumiage" in your own Google Drive (drive.file access only). There's no server, and nobody else can see your data unless you share the sheet. See the [privacy page](https://tsumiage.atljapanese.com/privacy.html).
 
 ## Making changes
 1. Edit the files in `src/`, then run `python3 src/build.py` to rebuild `index.html`.
@@ -20,7 +20,7 @@ Your log is saved to a sheet called "Immersion Log" in your own Google Drive (dr
 3. Commit and push to `main`. GitHub Pages publishes it in about a minute.
 
 ## Google sign-in
-Google Cloud project "Immersion Log" (immersion-log-517503) on jeffatljapanese@gmail.com. OAuth web client ID is in `src/sync.js`. Authorized JavaScript origins: https://tsumiage.atljapanese.com and https://jeffatljapanese.github.io. The book search API key allows the same two sites. The domain is a CNAME record in Squarespace DNS for atljapanese.com.
+Google Cloud project on jeffatljapanese@gmail.com. OAuth web client ID is in `src/sync.js`. Authorized JavaScript origins: https://tsumiage.atljapanese.com and https://jeffatljapanese.github.io. The book search API key allows the same two sites. The domain is a CNAME record in Squarespace DNS for atljapanese.com.
 
 ## Study with ATLJapanese
 This app was made for ATLJapanese, an online Japanese school built around a Discord community. If you want to join the Discord or support the school, you can do both through Patreon: https://www.patreon.com/cw/atljapanese/membership

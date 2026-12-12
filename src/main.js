@@ -5,7 +5,11 @@ const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
 const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const hm=m=>{m=Math.round(m||0);return Math.floor(m/60)+':'+pad(m%60)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const STORE='immersion-log-v1';
+const STORE='tsumiage-v1';
+// Data saved under the app's earlier storage name moves to the current one the first time the new version opens.
+try{if(!localStorage.getItem(STORE)){const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));
+  const base=ks.find(k=>/^[a-z]+-[a-z]+-v1$/.test(k)&&k!==STORE&&/"days"/.test(localStorage.getItem(k)||''));
+  if(base)ks.filter(k=>k===base||k.startsWith(base+'-')).forEach(k=>{localStorage.setItem(STORE+k.slice(base.length),localStorage.getItem(k));localStorage.removeItem(k)})}}catch(e){}
 let st, map=new Map(), chart='recent', log={finished:[]};
 
 const STAGES=[
