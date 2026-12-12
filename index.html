@@ -690,7 +690,9 @@ const TYPES=['Manga','Novel','Graded reader','Anime','Drama','Movie','YouTube','
 const W={pages:'pages',eps:'episodes',vols:'volumes',vids:'videos'},W1={pages:'page',eps:'episode',vols:'volume',vids:'video'};
 const GB_KEY='AIzaSyCCXt6Xjm0HlYOPYdyxxlqJsWhN9GiFn2Y';// same restricted key as the picker; allowed for Picker and Books APIs on this site only
 const meta=f=>f[3]||{};
-const serOf=(t,m)=>(m&&m.s)||String(t).replace(/[\s　]*[(（]?\s*\d+\s*[)）]?\s*(巻|<完>|＜完＞)?\s*$/,'').trim()||t;
+const serOf=(t,m)=>(m&&m.s)||String(t).replace(/[\s　]*[「【［\[][^」】］\]]*[」】］\]]\s*$/,'').replace(/[\s　]*[(（]?\s*\d+\s*[)）]?\s*(巻|<完>|＜完＞)?\s*$/,'').trim()||t;
+// Edition words dropped when looking up a series cover: DRAGON BALL 完全版 is still DRAGON BALL.
+const edBase=s=>String(s).replace(/[\s　]*(完全版|新装版|愛蔵版|文庫版|ワイド版|カラー版|デラックス版|豪華版)[\s　]*/g,' ').trim();
 let libView='shelf',libFilt='all',libGroup=true,libYear=String(today().getFullYear());
 try{const o=JSON.parse(localStorage.getItem(STORE+'-lib')||'{}');if(o.v)libView=o.v;if(o.g===false)libGroup=false}catch(e){}
 const libSave=()=>{try{localStorage.setItem(STORE+'-lib',JSON.stringify({v:libView,g:libGroup}))}catch(e){}};
@@ -776,7 +778,7 @@ const covFailed=new WeakSet();const needsCover=f=>{if(covFailed.has(f))return fa
 const volOf=t=>{const m=String(t).normalize('NFKC').match(/(\d+)\D*$/);return m?+m[1]:null};
 function sameBook(hitT,title,ser){const h=norm(hitT),s=norm(ser);if(!s||!h.includes(s))return false;const v=volOf(title);if(v===null||ser===title)return true;return(h.slice(h.indexOf(s)+s.length).match(/\d+/g)||[]).map(Number).includes(v)}
 // One-time check of covers saved by the old finder: look up the cover's ISBN and drop it if that book isn't this title.
-async function checkCovers(){try{if(!localStorage.getItem(STORE+'-covchk3')){localStorage.setItem(STORE+'-covchk3','1');let n=0;st.finished.forEach(f=>{const m=meta(f);if(m.nc){delete m.nc;f[3]=m;n++}});if(n){save();setTimeout(findCovers,500)}}if(localStorage.getItem(STORE+'-covchk2'))return;localStorage.setItem(STORE+'-covchk2','1')}catch(e){return}
+async function checkCovers(){try{if(!localStorage.getItem(STORE+'-covchk4')){localStorage.setItem(STORE+'-covchk4','1');let n=0;st.finished.forEach(f=>{const m=meta(f);if(m.nc){delete m.nc;f[3]=m;n++}});if(n){save();setTimeout(findCovers,500)}}if(localStorage.getItem(STORE+'-covchk2'))return;localStorage.setItem(STORE+'-covchk2','1')}catch(e){return}
   const seen=new Map();let dropped=0;
   for(const f of st.finished){const k=KIND(f[1]);if(k!=='manga'&&k!=='book')continue;const m=meta(f);if(!m.c)continue;const c=fixC(m.c);
     let q=null;const a=c.match(/images\/P\/([0-9X]{10})\./i),g=c.match(/books\.google\.[a-z.]+\/books\/(?:content|publisher\/content)\?[^"]*\bid=([\w-]+)/i);
@@ -788,10 +790,10 @@ async function checkCovers(){try{if(!localStorage.getItem(STORE+'-covchk3')){loc
 // Returns a cover URL, null when every search worked and found nothing, or undefined when a search failed (rate limit, offline) so it gets tried again later.
 let alLast=0,alMemo=new Map();
 async function alOnce(q,type){const k=type+'|'+norm(q);if(alMemo.has(k))return alMemo.get(k);const w=alLast+2200-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));alLast=Date.now();const r=await alSearch(q,type);alMemo.set(k,r);return r}
-async function coverFor(f){const k=KIND(f[1]),title=String(f[2]).replace(/[(（]\s*(\d+)\s*[)）]/g,' $1').replace(/\s+/g,' ').trim(),ser=k==='manga'?serOf(f[2],meta(f)):title,tries=[];let err=false;
+async function coverFor(f){const k=KIND(f[1]),title=String(f[2]).replace(/[\s　]*[「【［\[][^」】］\]]*[」】］\]]\s*$/,'').replace(/[(（]\s*(\d+)\s*[)）]/g,' $1').replace(/\s+/g,' ').trim(),ser=k==='manga'?serOf(f[2],meta(f)):title,tries=[];let err=false;
   if(k==='book'||k==='manga'){try{const r=await gbSearch(title),exact=r.filter(h=>sameBook(h.t,title,ser));for(const h of exact){if(h.isbn)tries.push(amz(h.isbn));if(h.thumb)tries.push(h.thumb)}}catch(e){err=true}}
   for(const u of [...new Set(tries.filter(Boolean))])if(await imgOK(u))return u;
-  if(k==='manga'||k==='anime'||k==='book'){try{const r=await alOnce(ser,k==='anime'?'ANIME':'MANGA');const h=r.find(x=>norm(x.t)===norm(ser))||(k!=='book'&&r[0]&&norm(r[0].t).includes(norm(ser))&&r[0]);if(h&&h.c&&await imgOK(h.c))return h.c}catch(e){err=true}}
+  if(k==='manga'||k==='anime'||k==='book'){try{const q=k==='manga'?edBase(ser):ser,r=await alOnce(q,k==='anime'?'ANIME':'MANGA'),nq=norm(q),same=x=>(x.names||[x.t]).some(n=>norm(n)===nq);const h=r.find(same)||(k!=='book'&&r[0]&&(x=>(x.names||[x.t]).some(n=>norm(n).includes(nq)))(r[0])&&r[0]);if(h&&h.c&&await imgOK(h.c))return h.c}catch(e){err=true}}
   if(k!=='manga'&&k!=='anime'){try{const r=await wdSearch(title);for(const h of r)if(h.c&&await imgOK(h.c))return h.c}catch(e){err=true}}
   return err?undefined:null}
 async function findCovers(){if(covRun)return;const todo=st.finished.filter(needsCover);if(!todo.length)return;covRun=true;const cache=new Map();let found=0,n=0,fails=0;
@@ -842,9 +844,9 @@ function libDraw(){['shelf','stats','year'].forEach(v=>{$('lv-'+v).hidden=v!==li
 document.querySelectorAll('#lseg button').forEach(b=>b.onclick=()=>{libView=b.dataset.v;libSave();libDraw()});
 ['lv-stats','lv-year'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){libYear=b.dataset.y;libDraw()}}));
 // ---------- search ----------
-async function alSearch(q,type){const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({query:'query($q:String,$t:MediaType){Page(perPage:8){media(search:$q,type:$t,sort:SEARCH_MATCH){type format episodes volumes countryOfOrigin title{native romaji} coverImage{large}}}}',variables:{q,t:type||null}})});
+async function alSearch(q,type){const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({query:'query($q:String,$t:MediaType){Page(perPage:8){media(search:$q,type:$t,sort:SEARCH_MATCH){type format episodes volumes countryOfOrigin title{native romaji english} synonyms coverImage{large}}}}',variables:{q,t:type||null}})});
   if(!r.ok)throw new Error('anilist '+r.status);const j=await r.json();if(j.errors&&!j.data)throw new Error('anilist');return((j.data&&j.data.Page&&j.data.Page.media)||[]).filter(m=>!m.countryOfOrigin||m.countryOfOrigin==='JP').map(m=>{const y=m.type==='ANIME'?(m.format==='MOVIE'?'Movie':'Anime'):m.format==='NOVEL'?'Novel':'Manga';
-    return{t:m.title.native||m.title.romaji,y,c:m.coverImage&&m.coverImage.large,src:'AniList',series:m.type==='MANGA'&&m.format!=='ONE_SHOT',eps:m.episodes,vols:m.volumes,sub:[y==='Movie'?'Anime film':y,m.episodes?m.episodes+' episodes':m.volumes?m.volumes+' volumes':''].filter(Boolean).join(' · ')}})}
+    return{t:m.title.native||m.title.romaji,names:[m.title.native,m.title.romaji,m.title.english,...(m.synonyms||[])].filter(Boolean),y,c:m.coverImage&&m.coverImage.large,src:'AniList',series:m.type==='MANGA'&&m.format!=='ONE_SHOT',eps:m.episodes,vols:m.volumes,sub:[y==='Movie'?'Anime film':y,m.episodes?m.episodes+' episodes':m.volumes?m.volumes+' volumes':''].filter(Boolean).join(' · ')}})}
 async function wdSearch(q){const s=await(await fetch('https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&origin=*&language=ja&uselang=ja&type=item&limit=7&search='+encodeURIComponent(q))).json();const ids=(s.search||[]).map(x=>x.id);if(!ids.length)return[];
   const e=await(await fetch('https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=sitelinks|descriptions|labels&sitefilter=enwiki&languages=en|ja&ids='+ids.join('|'))).json();
   const out=[];for(const id of ids){const it=e.entities[id]||{},d=((it.descriptions||{}).en||{}).value||'',lab=((it.labels||{}).ja||{}).value||'';if(!lab)continue;
