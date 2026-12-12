@@ -170,7 +170,7 @@
         <h3>Import</h3>
         <p class="mute small" style="margin:0 0 10px">Pull in time, titles or word counts you've tracked somewhere else. Imports can go in any order. They only fill in days you haven't logged unless you check Replace.</p>
         <div class="srcs" role="tablist" aria-label="Import from">
-          <button type="button" role="tab" data-src="jiten" aria-selected="true">Jiten</button><button type="button" role="tab" data-src="csv" aria-selected="false">Spreadsheet</button><button type="button" role="tab" data-src="anilist" aria-selected="false">AniList</button><button type="button" role="tab" data-src="mal" aria-selected="false">MyAnimeList</button><button type="button" role="tab" data-src="nat" aria-selected="false">Natively</button><button type="button" role="tab" data-src="wk" aria-selected="false">WaniKani</button><button type="button" role="tab" data-src="jpdb" aria-selected="false">JPDB</button><button type="button" role="tab" data-src="anki" aria-selected="false">Anki</button>
+          <button type="button" role="tab" data-src="jiten" aria-selected="true">Jiten</button><button type="button" role="tab" data-src="csv" aria-selected="false">Spreadsheet</button><button type="button" role="tab" data-src="anilist" aria-selected="false">AniList</button><button type="button" role="tab" data-src="mal" aria-selected="false">MyAnimeList</button><button type="button" role="tab" data-src="nat" aria-selected="false">Natively</button><button type="button" role="tab" data-src="gr" aria-selected="false">Goodreads</button><button type="button" role="tab" data-src="wk" aria-selected="false">WaniKani</button><button type="button" role="tab" data-src="jpdb" aria-selected="false">JPDB</button><button type="button" role="tab" data-src="anki" aria-selected="false">Anki</button>
         </div>
         <div class="ipan" data-src="jiten">
         <div id="jx" hidden>
@@ -252,6 +252,11 @@
             <p class="mute small" style="margin:0 0 6px">Manga volumes from the same series share one row here. Each volume is still added to your shelf with its own date.</p>
             <div id="natBox"></div>
           </div>
+        </div>
+        <div class="ipan" data-src="gr" hidden>
+          <ol><li>On goodreads.com, open My Books, then Import and export (under Tools on the left).</li><li>Choose Export Library. When the link appears, download the .csv file.</li><li>Choose it here. Books you've read go into Finished, and books you're reading go into Reading now.</li></ol>
+          <input type="file" id="grFile" accept=".csv,text/csv" aria-label="Goodreads export file">
+          <div id="grBox"></div>
         </div>
         <div class="ipan" data-src="wk" hidden>
           <ol><li>On wanikani.com, open Settings → API Tokens and generate a new token. Leave every permission box unchecked so it can only read.</li><li>Paste it here. It's saved only on this device so you can update your numbers later.</li><li>Kanji and words count once they reach Guru, the same point WaniKani counts them as learned.</li></ol>

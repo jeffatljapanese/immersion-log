@@ -74,8 +74,14 @@ function tileSheet(ids){const fs=ids.map(i=>st.finished[i]).filter(Boolean);if(!
     const b=e.target.closest('[data-o]');if(!b)return;
     if(b.dataset.o==='rm'){if(!confirm(one?`Remove ${f[2]} from your shelf?`:`Remove all ${fs.length} volumes from your shelf?`))return;close();ids.sort((a,b)=>b-a).forEach(i=>st.finished.splice(i,1));return refresh()}
     if(b.dataset.o==='cover'){close();coverPick(fs)}})}
-async function coverPick(fs){const f=fs[0],q=KIND(f[1])==='manga'?serOf(f[2],meta(f)):f[2];const sh=lsheet(`<h3>Pick a cover<button class="x" data-close aria-label="Close">×</button></h3><input id="cq" value="${esc(q)}" aria-label="Search for a cover"><div id="cr" class="lcovs"><p class="mute small">Searching…</p></div>`,
-  (e,close)=>{const b=e.target.closest('[data-c]');if(!b)return;fs.forEach(x=>{const m=meta(x);m.c=b.dataset.c;delete m.nc;x[3]=m});close();refresh()});
+async function coverPick(fs){const f=fs[0],q=KIND(f[1])==='manga'?serOf(f[2],meta(f)):f[2];const sh=lsheet(`<h3>Pick a cover<button class="x" data-close aria-label="Close">×</button></h3><input id="cq" value="${esc(q)}" aria-label="Search for a cover">
+   <div class="lform2" style="grid-template-columns:1fr auto;margin-top:10px"><input id="cl" placeholder="Or paste an Amazon link or ISBN" aria-label="Amazon link or ISBN"><button id="clgo">Use it</button></div><p id="clmsg" class="mute small" style="margin:4px 0 0"></p>
+   <div id="cr" class="lcovs"><p class="mute small">Searching…</p></div>`,
+  (e,close)=>{const set=c=>{fs.forEach(x=>{const m=meta(x);m.c=c;delete m.nc;x[3]=m});close();refresh()};
+    if(e.target.id==='clgo'){const v=sh.el.querySelector('#cl').value.trim(),m=v.match(/\/(?:dp|gp\/product|ASIN)\/([0-9A-Z]{10})/i)||v.replace(/[-\s]/g,'').match(/^([0-9X]{10}|97[89][0-9]{10}|B0[0-9A-Z]{8})$/i),c=m&&(/^B0/i.test(m[1])?`https://m.media-amazon.com/images/P/${m[1].toUpperCase()}.09._SCLZZZZZZZ_.jpg`:amz(m[1]));
+      if(!c){sh.el.querySelector('#clmsg').textContent='Paste a book link from Amazon, or a 10 or 13 digit ISBN.';return}
+      const im=new Image();im.referrerPolicy='no-referrer';im.onload=()=>{if(im.naturalWidth<10)sh.el.querySelector('#clmsg').textContent="Amazon doesn't have a cover for that one.";else set(c)};im.onerror=()=>{sh.el.querySelector('#clmsg').textContent="Couldn't load that cover."};im.src=c;sh.el.querySelector('#clmsg').textContent='Checking…';return}
+    const b=e.target.closest('[data-c]');if(!b)return;set(b.dataset.c)});
   const run=async()=>{const v=sh.el.querySelector('#cq').value.trim();const r=sh.el.querySelector('#cr');r.innerHTML='<p class="mute small">Searching…</p>';const hits=(await Promise.all([alSearch(v).catch(()=>[]),wdSearch(v).catch(()=>[])])).flat().filter(h=>h.c);
     r.innerHTML=hits.length?hits.map(h=>`<button data-c="${esc(h.c)}" aria-label="${esc(h.t)}">${coverHTML(h.t,h.c)}<span class="lcap">${esc(h.t)}<br><span class="mute">${esc(h.sub||'')}</span></span></button>`).join(''):'<p class="mute small">No covers found. Try another spelling.</p>'};
   let tm;sh.el.querySelector('#cq').oninput=()=>{clearTimeout(tm);tm=setTimeout(run,450)};run()}

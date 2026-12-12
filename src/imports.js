@@ -309,3 +309,18 @@ function natTitles(){if(!nat)return;const items=[],bySer=true,ser={};
   titleList($('natBox'),'nat',items,'');
   const vb=items.filter(x=>x.vols);if(vb.length){const labels=[...$('natBox').querySelectorAll('label.chk span')];labels.forEach(sp=>{const it=vb.find(x=>sp.firstChild&&sp.firstChild.textContent.trim()===x.t);if(it){const em=sp.querySelector('em');if(em)em.textContent=em.textContent.replace('Manga','Manga · '+it.vols.length+' volumes')}})}}
 
+
+// ----- Goodreads (library export .csv) -----
+const JA=/[぀-ヿ㐀-鿿ｦ-ﾟ]/;
+$('grFile').onchange=async()=>{const f=$('grFile').files[0],box=$('grBox');if(!f){box.innerHTML='';return}box.innerHTML='<p class="mute">Reading…</p>';
+  try{const o=csvObjs(await f.text());if(!o.h.includes('Exclusive Shelf')||!o.h.includes('Title'))throw 0;
+    const clean=v=>String(v||'').replace(/^=?"?|"$/g,'').trim(),gd=v=>{const m=String(v||'').match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);return m?ymd(+m[1],+m[2],+m[3]):null};
+    let other=0;const items=[];
+    o.rows.forEach(x=>{const sh=x['Exclusive Shelf'],stt=sh==='read'?'done':sh==='currently-reading'?'cur':null;if(!stt)return;const t=String(x.Title||'').trim();if(!t)return;
+      if(!JA.test(t)){other++;return}
+      const isbn=clean(x.ISBN13)||clean(x.ISBN),pages=+x['Number of Pages']||0,manga=/comic|graphic|manga/i.test((x.Binding||'')+' '+(x.Bookshelves||'')),y=manga?'Manga':'Novel',m={};
+      const c=isbn?amz(isbn):null;if(c)m.c=c;if(stt==='done'&&pages)m.p=pages;if(manga)m.s=serOf(t);
+      items.push({names:[t],t,y,st:stt,d:stt==='done'?gd(x['Date Read'])||gd(x['Date Added']):null,v:stt==='cur'?(pages||0):0,r:0,u:'pages',m})});
+    if(!items.length&&!other)throw 0;
+    titleList(box,'gr',items,other?`Left out ${other} ${other===1?'book':'books'} with no Japanese in the title, since those are usually ones read in English`:'')}
+  catch(e){box.innerHTML="<p class=\"err\">That doesn't look like a Goodreads library export. Use the .csv from My Books, then Import and export.</p>"}};

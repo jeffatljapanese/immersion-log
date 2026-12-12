@@ -412,7 +412,7 @@ input.bad{border-color:var(--red)}
         <h3>Import</h3>
         <p class="mute small" style="margin:0 0 10px">Pull in time, titles or word counts you've tracked somewhere else. Imports can go in any order. They only fill in days you haven't logged unless you check Replace.</p>
         <div class="srcs" role="tablist" aria-label="Import from">
-          <button type="button" role="tab" data-src="jiten" aria-selected="true">Jiten</button><button type="button" role="tab" data-src="csv" aria-selected="false">Spreadsheet</button><button type="button" role="tab" data-src="anilist" aria-selected="false">AniList</button><button type="button" role="tab" data-src="mal" aria-selected="false">MyAnimeList</button><button type="button" role="tab" data-src="nat" aria-selected="false">Natively</button><button type="button" role="tab" data-src="wk" aria-selected="false">WaniKani</button><button type="button" role="tab" data-src="jpdb" aria-selected="false">JPDB</button><button type="button" role="tab" data-src="anki" aria-selected="false">Anki</button>
+          <button type="button" role="tab" data-src="jiten" aria-selected="true">Jiten</button><button type="button" role="tab" data-src="csv" aria-selected="false">Spreadsheet</button><button type="button" role="tab" data-src="anilist" aria-selected="false">AniList</button><button type="button" role="tab" data-src="mal" aria-selected="false">MyAnimeList</button><button type="button" role="tab" data-src="nat" aria-selected="false">Natively</button><button type="button" role="tab" data-src="gr" aria-selected="false">Goodreads</button><button type="button" role="tab" data-src="wk" aria-selected="false">WaniKani</button><button type="button" role="tab" data-src="jpdb" aria-selected="false">JPDB</button><button type="button" role="tab" data-src="anki" aria-selected="false">Anki</button>
         </div>
         <div class="ipan" data-src="jiten">
         <div id="jx" hidden>
@@ -494,6 +494,11 @@ input.bad{border-color:var(--red)}
             <p class="mute small" style="margin:0 0 6px">Manga volumes from the same series share one row here. Each volume is still added to your shelf with its own date.</p>
             <div id="natBox"></div>
           </div>
+        </div>
+        <div class="ipan" data-src="gr" hidden>
+          <ol><li>On goodreads.com, open My Books, then Import and export (under Tools on the left).</li><li>Choose Export Library. When the link appears, download the .csv file.</li><li>Choose it here. Books you've read go into Finished, and books you're reading go into Reading now.</li></ol>
+          <input type="file" id="grFile" accept=".csv,text/csv" aria-label="Goodreads export file">
+          <div id="grBox"></div>
         </div>
         <div class="ipan" data-src="wk" hidden>
           <ol><li>On wanikani.com, open Settings → API Tokens and generate a new token. Leave every permission box unchecked so it can only read.</li><li>Paste it here. It's saved only on this device so you can update your numbers later.</li><li>Kanji and words count once they reach Guru, the same point WaniKani counts them as learned.</li></ol>
@@ -751,8 +756,14 @@ function tileSheet(ids){const fs=ids.map(i=>st.finished[i]).filter(Boolean);if(!
     const b=e.target.closest('[data-o]');if(!b)return;
     if(b.dataset.o==='rm'){if(!confirm(one?`Remove ${f[2]} from your shelf?`:`Remove all ${fs.length} volumes from your shelf?`))return;close();ids.sort((a,b)=>b-a).forEach(i=>st.finished.splice(i,1));return refresh()}
     if(b.dataset.o==='cover'){close();coverPick(fs)}})}
-async function coverPick(fs){const f=fs[0],q=KIND(f[1])==='manga'?serOf(f[2],meta(f)):f[2];const sh=lsheet(`<h3>Pick a cover<button class="x" data-close aria-label="Close">×</button></h3><input id="cq" value="${esc(q)}" aria-label="Search for a cover"><div id="cr" class="lcovs"><p class="mute small">Searching…</p></div>`,
-  (e,close)=>{const b=e.target.closest('[data-c]');if(!b)return;fs.forEach(x=>{const m=meta(x);m.c=b.dataset.c;delete m.nc;x[3]=m});close();refresh()});
+async function coverPick(fs){const f=fs[0],q=KIND(f[1])==='manga'?serOf(f[2],meta(f)):f[2];const sh=lsheet(`<h3>Pick a cover<button class="x" data-close aria-label="Close">×</button></h3><input id="cq" value="${esc(q)}" aria-label="Search for a cover">
+   <div class="lform2" style="grid-template-columns:1fr auto;margin-top:10px"><input id="cl" placeholder="Or paste an Amazon link or ISBN" aria-label="Amazon link or ISBN"><button id="clgo">Use it</button></div><p id="clmsg" class="mute small" style="margin:4px 0 0"></p>
+   <div id="cr" class="lcovs"><p class="mute small">Searching…</p></div>`,
+  (e,close)=>{const set=c=>{fs.forEach(x=>{const m=meta(x);m.c=c;delete m.nc;x[3]=m});close();refresh()};
+    if(e.target.id==='clgo'){const v=sh.el.querySelector('#cl').value.trim(),m=v.match(/\/(?:dp|gp\/product|ASIN)\/([0-9A-Z]{10})/i)||v.replace(/[-\s]/g,'').match(/^([0-9X]{10}|97[89][0-9]{10}|B0[0-9A-Z]{8})$/i),c=m&&(/^B0/i.test(m[1])?`https://m.media-amazon.com/images/P/${m[1].toUpperCase()}.09._SCLZZZZZZZ_.jpg`:amz(m[1]));
+      if(!c){sh.el.querySelector('#clmsg').textContent='Paste a book link from Amazon, or a 10 or 13 digit ISBN.';return}
+      const im=new Image();im.referrerPolicy='no-referrer';im.onload=()=>{if(im.naturalWidth<10)sh.el.querySelector('#clmsg').textContent="Amazon doesn't have a cover for that one.";else set(c)};im.onerror=()=>{sh.el.querySelector('#clmsg').textContent="Couldn't load that cover."};im.src=c;sh.el.querySelector('#clmsg').textContent='Checking…';return}
+    const b=e.target.closest('[data-c]');if(!b)return;set(b.dataset.c)});
   const run=async()=>{const v=sh.el.querySelector('#cq').value.trim();const r=sh.el.querySelector('#cr');r.innerHTML='<p class="mute small">Searching…</p>';const hits=(await Promise.all([alSearch(v).catch(()=>[]),wdSearch(v).catch(()=>[])])).flat().filter(h=>h.c);
     r.innerHTML=hits.length?hits.map(h=>`<button data-c="${esc(h.c)}" aria-label="${esc(h.t)}">${coverHTML(h.t,h.c)}<span class="lcap">${esc(h.t)}<br><span class="mute">${esc(h.sub||'')}</span></span></button>`).join(''):'<p class="mute small">No covers found. Try another spelling.</p>'};
   let tm;sh.el.querySelector('#cq').oninput=()=>{clearTimeout(tm);tm=setTimeout(run,450)};run()}
@@ -1297,6 +1308,21 @@ function natTitles(){if(!nat)return;const items=[],bySer=true,ser={};
   titleList($('natBox'),'nat',items,'');
   const vb=items.filter(x=>x.vols);if(vb.length){const labels=[...$('natBox').querySelectorAll('label.chk span')];labels.forEach(sp=>{const it=vb.find(x=>sp.firstChild&&sp.firstChild.textContent.trim()===x.t);if(it){const em=sp.querySelector('em');if(em)em.textContent=em.textContent.replace('Manga','Manga · '+it.vols.length+' volumes')}})}}
 
+
+// ----- Goodreads (library export .csv) -----
+const JA=/[぀-ヿ㐀-鿿ｦ-ﾟ]/;
+$('grFile').onchange=async()=>{const f=$('grFile').files[0],box=$('grBox');if(!f){box.innerHTML='';return}box.innerHTML='<p class="mute">Reading…</p>';
+  try{const o=csvObjs(await f.text());if(!o.h.includes('Exclusive Shelf')||!o.h.includes('Title'))throw 0;
+    const clean=v=>String(v||'').replace(/^=?"?|"$/g,'').trim(),gd=v=>{const m=String(v||'').match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);return m?ymd(+m[1],+m[2],+m[3]):null};
+    let other=0;const items=[];
+    o.rows.forEach(x=>{const sh=x['Exclusive Shelf'],stt=sh==='read'?'done':sh==='currently-reading'?'cur':null;if(!stt)return;const t=String(x.Title||'').trim();if(!t)return;
+      if(!JA.test(t)){other++;return}
+      const isbn=clean(x.ISBN13)||clean(x.ISBN),pages=+x['Number of Pages']||0,manga=/comic|graphic|manga/i.test((x.Binding||'')+' '+(x.Bookshelves||'')),y=manga?'Manga':'Novel',m={};
+      const c=isbn?amz(isbn):null;if(c)m.c=c;if(stt==='done'&&pages)m.p=pages;if(manga)m.s=serOf(t);
+      items.push({names:[t],t,y,st:stt,d:stt==='done'?gd(x['Date Read'])||gd(x['Date Added']):null,v:stt==='cur'?(pages||0):0,r:0,u:'pages',m})});
+    if(!items.length&&!other)throw 0;
+    titleList(box,'gr',items,other?`Left out ${other} ${other===1?'book':'books'} with no Japanese in the title, since those are usually ones read in English`:'')}
+  catch(e){box.innerHTML="<p class=\"err\">That doesn't look like a Goodreads library export. Use the .csv from My Books, then Import and export.</p>"}};
 
 function setDate(d){const t=today();if(d>t)d=t;$('date').value=key(d);fill()}
 $('prev').onclick=()=>{const d=parse($('date').value);d.setDate(d.getDate()-1);setDate(d)};
