@@ -133,6 +133,8 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(
   let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;location.reload()})}
 // ---------- start ----------
 addEventListener('online',()=>sync());
+addEventListener('focus',()=>{if(everSigned()&&!syncing)sync()});
+setInterval(()=>{if(document.visibilityState==='visible'&&everSigned()&&tokenOk()&&!syncing)sync()},120000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&everSigned())sync()});
 if(!everSigned()&&ls.get(K.local)!=='1'&&!st.days.length)$('welcome').hidden=false;
 setSync(everSigned()?(tokenOk()?'busy':'warn'):'local',everSigned()?(tokenOk()?'Saving…':'Tap to reconnect'):'');

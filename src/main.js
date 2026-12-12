@@ -110,11 +110,12 @@ $('tStop').onclick=()=>{const mins=Math.round(tElapsed()/60000),cat=+tEl().cat;s
 function goal(){const g=st.goal||30,s=series(),last=s[s.length-1]||{lis:0,read:0,srs:0},mn=tot(last);
   $('gMin').value=g;$('gNow').textContent=hm(mn);$('gOf').textContent='of '+hm(g)+' today';
   $('ring').style.strokeDashoffset=(477.5*(1-Math.min(1,mn/g))).toFixed(1);
-  const wk=s.slice(-7),met=wk.filter(x=>tot(x)>=g).length;
+  
   $('gSub').textContent=mn>=g?'Daily goal met':mn?`${hm(g-mn)} to go today`:'Nothing logged yet today';
   const W=week(),wg=(st.wgoal||2.5)*60;$('wGoal').value=st.wgoal||2.5;
   $('wkBar').innerHTML=`<div class="lab"><span>This week · ${W.days} of 7 days</span><span>${hm(W.mins)} of ${hm(wg)}</span></div><div class="trk"><div class="fill" data-w="${Math.min(100,W.mins/wg*100)}" style="background:#4ade80"></div></div>`;
-  $('week').innerHTML=wk.map((x,i)=>`<span class="${tot(x)>=g?'on':''}${i===wk.length-1?' today':''}" title="${x.d.toLocaleDateString()}">${'SMTWTFS'[x.d.getDay()]}</span>`).join('')}
+  const m0=parse(monday(today())),tk=key(today());$('week').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=new Date(m0);d.setDate(d.getDate()+i);const k=key(d),v=map.get(k)||[0,0,0],t=(v[0]||0)+(v[1]||0)+(v[2]||0);
+    return `<span class="${t>=g?'on':''}${k===tk?' today':''}${k>tk?' future':''}" title="${d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}${t?': '+hm(t):''}">${['Mo','Tu','We','Th','Fr','Sa','Su'][i]}</span>`}).join('')}
 function curStage(){if(!st.kana)return 0;let i=1;for(let j=2;j<STAGES.length;j++){const s=STAGES[j];if(st.words>=s.w&&st.kanji>=s.k)i=j;else break}return i}
 function stage(){const i=curStage(),s=STAGES[i],nx=STAGES[i+1];
   $('stNum').textContent=s.n.replace('Stage ','');$('stName').textContent=s.name;$('stLvl').textContent=s.lvl;
