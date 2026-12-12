@@ -1,6 +1,6 @@
 {
-  "name": "Immersion Log",
-  "short_name": "Immersion Log",
+  "name": "Tsumiage",
+  "short_name": "Tsumiage",
   "description": "Track your Japanese listening, reading and SRS time.",
   "start_url": "./",
   "scope": "./",

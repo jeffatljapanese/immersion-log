@@ -1,9 +1,18 @@
-# Immersion Log
+# Tsumiage (積み上げ)
 
-Installable study tracker for ATLJapanese students. Live at https://jeffatljapanese.github.io/immersion-log/
+A study tracker for Japanese learners, made by ATLJapanese. 積み上げ means "stacking up": log a little immersion every day and watch it add up.
 
-- Each student signs in with Google. Their log is saved to a sheet called "Immersion Log" in their own Google Drive (drive.file access only).
-- Works offline and installs to the home screen on phones and laptops.
+Open the app: https://jeffatljapanese.github.io/immersion-log/
+
+## What it does
+- Log listening, reading, and SRS time, plus the shows, games, and books you're working through
+- Set your own daily goal and keep a streak going
+- Track your stage on the ATLJapanese learning path
+- Keep a log for your book club
+- See your 7-day, 30-day, and past-year averages
+- Installs to the home screen on phones and laptops, and works offline
+
+Your log is saved to a sheet called "Immersion Log" in your own Google Drive (drive.file access only). There's no server, and nobody else can see your data unless you share the sheet. See the [privacy page](https://jeffatljapanese.github.io/immersion-log/privacy.html).
 
 ## Making changes
 1. Edit the files in `src/`, then run `python3 src/build.py` to rebuild `index.html`.
@@ -12,3 +21,6 @@ Installable study tracker for ATLJapanese students. Live at https://jeffatljapan
 
 ## Google sign-in
 Google Cloud project "Immersion Log" (immersion-log-517503) on jeffatljapanese@gmail.com. OAuth web client ID is in `src/sync.js`. Authorized JavaScript origin: https://jeffatljapanese.github.io
+
+## Study with ATLJapanese
+This app was made for ATLJapanese, an online Japanese school built around a Discord community. If you want to join the Discord or support the school, you can do both through Patreon: https://www.patreon.com/cw/atljapanese/membership
