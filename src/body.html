@@ -62,7 +62,8 @@
     <section class="card a-share">
       <h2>Share your week <span class="jp">共有</span></h2>
       <p class="mute small" style="margin:-6px 0 12px">Copies a short summary you can paste in Discord.</p>
-      <div class="share2"><button type="button" id="shareBtn">Copy my week</button><span id="shareMsg" class="mute small"></span></div>
+      <div class="share2"><button type="button" id="shareBtn">Copy my week</button><button type="button" id="dcBtn" hidden>Post to Discord</button><span id="shareMsg" class="mute small"></span></div>
+      <p class="mute small" id="dcHint" style="margin:8px 0 0">To post with one tap, add your class's Discord link in Settings.</p>
       <details><summary>Preview</summary><pre id="sharePrev"></pre></details>
     </section>
 
@@ -104,6 +105,19 @@
       <p class="mute small" style="margin:12px 0 0">Known words and kanji fill in when you import your Jiten backup in Settings, or you can type them here. A kanji counts as known once you know at least one word that uses it.</p>
     </section>
     <div class="stack">
+      <section class="card" id="mockCard">
+        <h2>Practice tests <span class="jp">模試</span></h2>
+        <p class="mute small" style="margin:-6px 0 10px">Take a full JLPT practice test about once a month, timed, start to finish. Log your scores here and watch the trend.</p>
+        <div id="mockList"></div>
+        <button type="button" id="mockAdd" style="margin-top:10px">Add a result</button>
+        <details style="margin-top:10px"><summary>Where to find practice tests</summary>
+          <ul class="small" style="margin:8px 0 0;padding-left:18px">
+            <li><a href="https://www.jlpt.jp/e/samples/sampleindex.html" target="_blank" rel="noopener">JLPT official sample tests</a>, two full tests per level from the people who make the exam</li>
+            <li><a href="https://nihonez.com/jlpt-test/" target="_blank" rel="noopener">Nihonez</a>, past tests, timed and graded online (unofficial site)</li>
+            <li><a href="https://unojapano.com/mock-tests-collection/" target="_blank" rel="noopener">Unojapano mock tests</a> (unofficial site)</li>
+          </ul>
+        </details>
+      </section>
       <section class="card">
         <h2>Last month <span class="jp">先月</span></h2>
         <div id="recap"></div>
@@ -199,6 +213,15 @@
       <label class="chkrow"><input type="checkbox" id="tchOn"><span>Let Jeff at ATLJapanese see my log</span></label>
       <p class="mute small" style="margin:6px 0 0">Shares your Tsumiage sheet with jeffatljapanese@gmail.com so he can see your study time and titles. He can view it but not change it. Turn this off anytime to stop sharing.</p>
       <p id="tchSt" class="mute small" style="margin:6px 0 0"></p>
+    </section>
+    <section class="sset" id="dcSet">
+      <h3>Post to Discord</h3>
+      <p class="mute small" style="margin:0 0 8px">Paste the posting link your teacher pinned in Discord. Then Share your week gets a Post to Discord button. The link stays on your account and is only used when you press the button.</p>
+      <label class="small mute" for="dcUrl">Posting link</label>
+      <input id="dcUrl" type="url" inputmode="url" placeholder="https://discord.com/api/webhooks/..." autocomplete="off" spellcheck="false">
+      <label class="small mute" for="dcName" style="display:block;margin-top:8px">Name to post as</label>
+      <input id="dcName" autocomplete="off" placeholder="Your Discord name">
+      <p id="dcSt" class="mute small" style="margin:6px 0 0"></p>
     </section>
         <section class="imp sset" id="impSec">
         <details id="impDet"><summary><h3 style="display:inline">Import</h3> <span class="mute small">history from another app</span></summary>
