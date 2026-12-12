@@ -292,7 +292,7 @@ function natTime(){const r=natTimeRows();if(!r)return;const h=o=>Object.values(o
 $('natGo').onclick=()=>{const r=natTimeRows();if(!r)return;const l=$('natL').checked&&!$('natL').parentElement.hidden,rd=$('natR').checked&&!$('natR').parentElement.hidden;if(!l&&!rd){say('natSt','Nothing checked.');return}
   const rows=r.rows.map(([d,v])=>[d,[null,l?v[1]:null,rd?v[2]:null]]).filter(([,v])=>(v[1]||0)>=.5||(v[2]||0)>=.5);
   const res=mergeDays(rows,$('natRep').checked);refresh();say('natSt','Done: '+doneMsg(res)+'.');confetti($('natGo').getBoundingClientRect(),40,1)};
-function natTitles(){if(!nat)return;const items=[],bySer=$('natSer').checked,ser={};
+function natTitles(){if(!nat)return;const items=[],bySer=true,ser={};
   const bookType=t=>t==='manga'?'Manga':'Novel',gbc=i=>i?`https://books.google.com/books/content?vid=ISBN${i.replace(/[^0-9X]/gi,'')}&printsec=frontcover&img=1&zoom=1`:null;
   (nat.books||[]).forEach(x=>{const st_=x.Status==='finished'?'done':x.Status==='in_progress'?'cur':null;if(!st_)return;const y=bookType(x['Book Type']),title=x['Book Title'].replace(/\s+$/,''),pages=+x['My Total Page Count']||+x['Book Page Count']||0;
     const m={};if(+x['Difficulty Level'])m.lv=+x['Difficulty Level'];if(st_==='done'&&pages)m.p=pages;if(x['Series Title']&&y==='Manga')m.s=x['Series Title'].trim();const c=gbc(x['Book ISBN']);if(c)m.c=c;
@@ -308,4 +308,4 @@ function natTitles(){if(!nat)return;const items=[],bySer=$('natSer').checked,ser
   $('natLib').hidden=!items.length;if(!items.length)return;
   titleList($('natBox'),'nat',items,'');
   const vb=items.filter(x=>x.vols);if(vb.length){const labels=[...$('natBox').querySelectorAll('label.chk span')];labels.forEach(sp=>{const it=vb.find(x=>sp.firstChild&&sp.firstChild.textContent.trim()===x.t);if(it){const em=sp.querySelector('em');if(em)em.textContent=em.textContent.replace('Manga','Manga · '+it.vols.length+' volumes')}})}}
-$('natSer').onchange=natTitles;
+

@@ -4,7 +4,7 @@ const KIND=y=>y==='Manga'?'manga':y==='Anime'?'anime':y==='Drama'||y==='Movie'?'
 const KC={manga:'#7c9cff',book:'#fbbf24',anime:'#4ade80',live:'#fb923c',game:'#c084fc'},KN={manga:'Manga',book:'Books',anime:'Anime',live:'Live action',game:'Games'};
 const TYPES=['Manga','Novel','Anime','Drama','Movie','Game'];
 const W={pages:'pages',eps:'episodes',vols:'volumes'},W1={pages:'page',eps:'episode',vols:'volume'};
-const GB_KEY='';// Google Books key, once the Books API is turned on for the project
+const GB_KEY='AIzaSyCCXt6Xjm0HlYOPYdyxxlqJsWhN9GiFn2Y';// same restricted key as the picker; allowed for Picker and Books APIs on this site only
 const meta=f=>f[3]||{};
 const serOf=(t,m)=>(m&&m.s)||String(t).replace(/[\s　]*[(（]?\s*\d+\s*[)）]?\s*(巻|<完>|＜完＞)?\s*$/,'').trim()||t;
 let libView='shelf',libFilt='all',libGroup=true,libYear=String(today().getFullYear());
