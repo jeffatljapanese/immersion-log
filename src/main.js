@@ -51,7 +51,7 @@ const BADGES=[
  ['d','Days logged','#4ade80',[7,14,30,60,100,150,200,250,300,365,500,730,1000],n=>n===365?'1 year of days':n===730?'2 years of days':n+' days',n=>n+'d'],
  ['s','Streak','#fbbf24',[3,7,14,30,60,90,180,365],n=>n+'-day streak',n=>String(n)],
  ['w','Words','#c084fc',[100,250,500,1000,1500,2000,2500,3000,4000,5000,6000,7000,8000,9000,10000,12500,15000,17500,20000,25000,30000],n=>n.toLocaleString()+' words',n=>n>=1000?n/1000+'k':String(n)],
- ['k','Kanji','#c95a55',[50,100,250,500,750,1000,1250,1500,1750,2000,2136],n=>n===2136?'All 2,136 jōyō':n.toLocaleString()+' kanji',n=>n===2136?'全':n>=1000?n/1000+'k':String(n)],
+ ['k','Kanji','#c95a55',[50,100,250,500,750,1000,1250,1500,1750,2000,2500,3000],n=>n.toLocaleString()+' kanji',n=>n>=1000?n/1000+'k':String(n)],
  ['f','Titles finished','#fde68a',[1,5,10,25,50,100],n=>n+(n===1?' title':' titles'),n=>String(n)]];
 function badgeVals(){const s=series();return{h:s.reduce((p,x)=>p+tot(x),0)/60,d:st.days.filter(r=>r[1]+r[2]+r[3]>0).length,s:st._best||0,w:st.words||0,k:st.kanji||0,f:st.finished.length}}
 let quiet=true,freshB=new Set();
