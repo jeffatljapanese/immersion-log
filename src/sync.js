@@ -107,7 +107,8 @@ function afterSave(){if(inSync||!everSigned())return;if(!localChanged())return;
 
 function setSync(state,txt){syncState=state;const b=$('sync');if(!b)return;
   b.className='sync '+state;b.querySelector('span').textContent=state==='local'?'Not signed in':txt||'';
-  b.title=state==='bad'&&lastErr?lastErr:'';b.setAttribute('aria-label','Sync: '+(state==='local'?'not signed in':txt||state));acct()}
+  b.title=state==='bad'&&lastErr?lastErr:'';b.setAttribute('aria-label','Sync: '+(state==='local'?'not signed in':txt||state));
+  const rb=$('rebar');if(rb){const show=state==='warn'&&everSigned();rb.hidden=!show;if(show)$('rebarTxt').textContent=localChanged()?'Your Google sign-in expired, so your latest changes are only on this device.':'Your Google sign-in expired. Reconnect to get changes from your other devices.'}acct()}
 
 async function connect(first){try{await requestToken(first);$('welcome').hidden=true;await sync()}
   catch(e){if(e&&(e.type==='popup_closed'||e.error==='access_denied'))banner('Sign-in was canceled. Your log is still saved on this device.',true);
@@ -122,6 +123,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('settings').hidd
 $('wSign').onclick=()=>connect(true);
 $('wLocal').onclick=()=>{ls.set(K.local,'1');$('welcome').hidden=true};
 $('aSign').onclick=()=>connect(!everSigned());
+$('rebarGo').onclick=()=>connect(false);
 $('aSync').onclick=()=>{if(!tokenOk())connect(false);else sync()};
 $('aOut').onclick=()=>{if(!confirm('Sign out? Your log stays in your Google Sheet. This device\'s copy will be cleared.'))return;
   try{if(tok&&window.google)google.accounts.oauth2.revoke(tok.t,()=>{})}catch(e){}
