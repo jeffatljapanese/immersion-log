@@ -710,7 +710,7 @@ const KC={manga:'#7c9cff',book:'#fbbf24',anime:'#4ade80',live:'#fb923c',web:'#f4
 const TYPES=['Manga','Novel','Graded reader','Anime','Drama','Movie','YouTube','Podcast','Game'];
 // 'none' is for movies and games: no count, the title just collects logged time.
 const W={pages:'pages',eps:'episodes',vols:'volumes',vids:'videos',none:'time'},W1={pages:'page',eps:'episode',vols:'volume',vids:'video',none:'time'};
-const UOPT=['vols','pages','eps','vids','none'],ULAB=k=>k==='none'?"Don't count, just log time":W[k];
+const UOPT=['vols','pages','eps','vids','none'],ULAB=k=>k==='none'?"Nothing, just log time":W[k];
 const GB_KEY='AIzaSyCCXt6Xjm0HlYOPYdyxxlqJsWhN9GiFn2Y';// same restricted key as the picker; allowed for Picker and Books APIs on this site only
 const meta=f=>f[3]||{};
 // Levels (Natively's) are hidden: they only came from repeated imports, so most titles would never have one. Stored levels are kept; set LV=true to show them again.
@@ -780,7 +780,7 @@ $('lnow').onchange=e=>{const t=e.target.closest('[data-pg]');if(!t)return;const 
 function libMore(i){const x=st.bc[i],u=uOf(x);
   lsheet(`<h3>${esc(x.t)}<button class="x" data-close aria-label="Close">×</button></h3>
    <div class="lform2"><label${u==='none'?' hidden':''}>${W[u][0].toUpperCase()+W[u].slice(1)} done<input id="er" inputmode="numeric" value="${x.r}"></label><label${u==='none'?' hidden':''}>Out of${x.y==="YouTube"||x.y==="Podcast"?" (optional)":""}<input id="ev" inputmode="numeric" value="${x.v||''}"></label>
-   <label>Count<select id="eu">${UOPT.map(k=>`<option value="${k}"${k===u?' selected':''}>${ULAB(k)}</option>`).join('')}</select></label><label>Type<select id="ey">${TYPES.map(t=>`<option${t===x.y?' selected':''}>${t}</option>`).join('')}</select></label></div>
+   <label>Track progress by<select id="eu">${UOPT.map(k=>`<option value="${k}"${k===u?' selected':''}>${ULAB(k)}</option>`).join('')}</select></label><label>Type<select id="ey">${TYPES.map(t=>`<option${t===x.y?' selected':''}>${t}</option>`).join('')}</select></label></div>
    <button id="sv" style="width:100%;margin-top:10px">Save changes</button>
    <div class="lopt"><button data-o="cover">${x.c?'Change the cover':'Find a cover'}<small>Search, or paste a link, image address or ISBN</small></button><button data-o="done">I finished it<small>Moves it to your shelf</small></button><button data-o="hold">Put it on hold<small>Takes it out of Reading now. Pick it back up anytime.</small></button><button data-o="drop">Stop, I'm dropping it<small>Keeps a record of how far you got</small></button><button data-o="rm" class="lred">Remove it<small>Deletes it completely, like you never added it</small></button></div>`,
   (e,close)=>{const s=e.target.closest('.lsheet');
@@ -976,7 +976,7 @@ function addPick(h){let stt='now',scope=h.one?'one':'series';const isSeriesManga
     // Divisible parts by type: manga series and light novel series count volumes; one book or volume counts pages; anime, dramas and podcasts count episodes; YouTube counts videos; movies and games only collect time.
     const u=one||h.one&&(h.pages||y==='Manga'||y==='Novel'||y==='Graded reader')?'pages':y==='Manga'||(y==='Novel'&&h.series&&!h.one)?'vols':defU(y),len=one?'':u==='pages'?(h.pages||''):u==='eps'?(h.eps||''):u==='vids'?'':(h.vols||'');
     s.querySelector('#aw').innerHTML=(one?`<label>Which volume?<input id="avn" inputmode="numeric" value="1"></label>`:'')+(stt==='done'?`<label>Finished on<input type="date" id="ad" value="${key(today())}"></label>${u==='pages'?`<label>Pages (optional)<input id="ap" inputmode="numeric" value="${len}"></label>`:''}`
-      :`<label>Count<select id="au">${UOPT.map(k=>`<option value="${k}"${k===u?' selected':''}>${ULAB(k)}</option>`).join('')}</select></label><label id="avl"${u==='none'?' hidden':''}>${y==='YouTube'||y==='Podcast'?'Total (optional)':`How many ${W[u]}?`}<input id="av" inputmode="numeric" value="${y==='YouTube'||y==='Podcast'?'':len}"></label>`);
+      :`<label>Track progress by<select id="au">${UOPT.map(k=>`<option value="${k}"${k===u?' selected':''}>${ULAB(k)}</option>`).join('')}</select></label><label id="avl"${u==='none'?' hidden':''}>${y==='YouTube'||y==='Podcast'?'Total (optional)':`How many ${W[u]}?`}<input id="av" inputmode="numeric" value="${y==='YouTube'||y==='Podcast'?'':len}"></label>`);
     const au=s.querySelector('#au');if(au)au.onchange=()=>{s.querySelector('#avl').hidden=au.value==='none';if(!(y==='YouTube'||y==='Podcast')&&au.value!=='none')s.querySelector('#av').previousSibling.textContent='How many '+W[au.value]+'?'};
     s.querySelector('#ago').textContent=stt==='done'?'Add to my shelf':'Add to Reading now'};
   sh.el.querySelector('#ay').onchange=upd;upd()}
