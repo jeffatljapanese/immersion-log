@@ -249,3 +249,51 @@ $('jxSec').onchange=()=>{const c=jxGet(),v=Math.round(+$('jxSec').value);if(c&&v
   if(!on)return;$('jx').hidden=false;jxShow();
   const due=()=>{const c=jxGet();return c&&(!c.at||Date.now()-c.at>6*3600e3)};if(due())jxPull(false);
   addEventListener('focus',()=>{if(due())jxPull(false)})})();
+
+// ----- Natively (learnnatively.com data download) -----
+function csvObjs(t){const r=parseCSV(t);if(r.length<1)return{h:[],rows:[]};const h=r[0].map(x=>x.trim());return{h,rows:r.slice(1).map(a=>{const o={};h.forEach((k,i)=>o[k]=(a[i]||'').trim());return o})}}
+const natKind=h=>{const has=k=>h.includes(k);
+  if(has('Is Auto Adjustment Reading Session'))return'rs';if(has('Book Title')&&has('My Total Page Count'))return'books';
+  if(has('Is Auto Adjustment Partial Episode Session'))return'eps';if(has('TV Episode Title')&&has('Episode Date Finished'))return'ep';
+  if(has('Number Of Episodes')&&has('TV Season Title'))return'tv';if(has('Movie Title')&&has('Session Date'))return'ms';if(has('Movie Title')&&has('Movie Runtime'))return'mov';return null};
+const NAMES={rs:'reading sessions',books:'books',eps:'TV episode sessions',ep:'TV episodes',tv:'TV seasons',ms:'movie sessions',mov:'movies'};
+let nat=null;
+const isAnim=tags=>/animation|anime/i.test(tags||'');
+const nDate=s=>/^\d{4}-\d{2}-\d{2}/.test(s||'')?s.slice(0,10):null;
+$('natFile').onchange=async()=>{const fs=[...$('natFile').files];nat=null;['natTime','natLib'].forEach(id=>$(id).hidden=true);say('natSt','');if(!fs.length){say('natPrev','');return}
+  const got={},skipped=[];for(const f of fs){try{const o=csvObjs(await f.text()),k=natKind(o.h);if(k)got[k]=o.rows;else skipped.push(f.name)}catch(e){skipped.push(f.name)}}
+  const ks=Object.keys(got);if(!ks.length){say('natPrev',"These don't look like Natively data files. Use the files from Settings → Data Download (not the Key Files).",true);return}
+  nat=got;say('natPrev','Read '+ks.map(k=>`${got[k].length} ${NAMES[k]}`).join(', ')+'.'+(skipped.length?` Skipped ${skipped.length} ${skipped.length===1?'file':'files'} that aren't data files, like the Key Files.`:''));natTime();natTitles()};
+function natTimeRows(){if(!nat)return null;const L={},R={};let lN=0,rM=0,rP=0,auto=0;const add=(o,d,m)=>{if(d&&m>0)o[d]=(o[d]||0)+m};
+  const mp=Math.max(.05,+$('natMp').value||.4),bp=Math.max(.1,+$('natBp').value||2);
+  if(nat.eps)nat.eps.forEach(x=>add(L,nDate(x['Session Date']),+x['Minutes Watched']||0));
+  else if(nat.ep)nat.ep.forEach(x=>add(L,nDate(x['Episode Date Finished'])||nDate(x['Episode Date Started']),+x['Current Minute']||0));
+  if(nat.ms)nat.ms.forEach(x=>add(L,nDate(x['Session Date']),+x['Minutes Watched']||+x['Minutes Spent']||0));
+  else if(nat.mov)nat.mov.forEach(x=>{if(x.Status==='wish_list')return;add(L,nDate(x['Date Finished'])||nDate(x['Date Started']),+x['Current Minute']||0)});
+  if(nat.rs)nat.rs.forEach(x=>{const d=nDate(x['Session Date']),m=+x['Minutes Spent'],p=+x['Pages Read']||0;if(x['Is Auto Adjustment Reading Session']==='TRUE')auto++;
+    if(m>0){add(R,d,m);rM++}else if(p>0){add(R,d,p*(x['Book Type']==='manga'?mp:bp));rP++}});
+  const t0=key(today()),keys=[...new Set([...Object.keys(L),...Object.keys(R)])].filter(d=>d<=t0).sort();
+  return{rows:keys.map(d=>[d,[null,L[d]||null,R[d]||null]]),L,R,rM,rP,auto}}
+function natTime(){const r=natTimeRows();if(!r)return;const h=o=>Object.values(o).reduce((a,b)=>a+b,0)/60,dn=o=>Object.keys(o).length;
+  const hasL=dn(r.L)>0,hasR=dn(r.R)>0;$('natTime').hidden=!hasL&&!hasR;
+  $('natL').parentElement.hidden=!hasL;$('natR').parentElement.hidden=!hasR;$('natRates').hidden=!hasR||!r.rP;
+  $('natLl').textContent=`Listening from movies and TV: ${h(r.L).toFixed(1)} hours over ${dn(r.L)} days`;
+  $('natRl').textContent=`Reading: ${h(r.R).toFixed(1)} hours over ${dn(r.R)} days`+(r.rP?`, estimated from pages for ${r.rP} of ${r.rP+r.rM} sessions since Natively has no minutes for them`:'')}
+['natMp','natBp'].forEach(id=>$(id).oninput=natTime);
+$('natGo').onclick=()=>{const r=natTimeRows();if(!r)return;const l=$('natL').checked&&!$('natL').parentElement.hidden,rd=$('natR').checked&&!$('natR').parentElement.hidden;if(!l&&!rd){say('natSt','Nothing checked.');return}
+  const rows=r.rows.map(([d,v])=>[d,[null,l?v[1]:null,rd?v[2]:null]]).filter(([,v])=>(v[1]||0)>=.5||(v[2]||0)>=.5);
+  const res=mergeDays(rows,$('natRep').checked);refresh();say('natSt','Done: '+doneMsg(res)+'.');confetti($('natGo').getBoundingClientRect(),40,1)};
+function natTitles(){if(!nat)return;const items=[],bySer=$('natSer').checked,ser={};
+  const bookType=t=>t==='manga'?'Manga':'Novel';
+  (nat.books||[]).forEach(x=>{const st_=x.Status==='finished'?'done':x.Status==='in_progress'?'cur':null;if(!st_)return;const y=bookType(x['Book Type']),title=x['Book Title'].replace(/\s+$/,'');
+    if(bySer&&y==='Manga'&&x['Series Title']){const k=x['Series Title'].trim(),g=ser[k]||(ser[k]={t:k,done:0,cur:0,d:null,names:[k],one:title});if(st_==='done'){g.done++;g.one=title;const d=nDate(x['Date Finished']);if(d&&(!g.d||d>g.d))g.d=d}else g.cur++;g.names.push(title);return}
+    const pages=+x['My Total Page Count']||+x['Book Page Count']||0;
+    items.push({names:[title,x['Series Title']].filter(Boolean),t:title,y,st:st_,d:nDate(x['Date Finished']),v:st_==='cur'?(y==='Novel'?pages:1):0,r:st_==='cur'?(y==='Novel'?(+x['Current Page']||0):0):0})});
+  let open=0;Object.values(ser).forEach(g=>{if(g.cur){open++;return}if(g.done)items.push({names:g.names,t:g.done===1?g.one:g.t,y:'Manga',st:'done',d:g.d,v:0,r:0,vols:g.done})});
+  (nat.mov||[]).forEach(x=>{if(x.Status!=='finished')return;const t=x['Movie Title'];items.push({names:[t],t,y:isAnim(x['Movie Tags (No Spoilers)'])?'Anime':'Drama',st:'done',d:nDate(x['Date Finished']),v:0,r:0})});
+  (nat.tv||[]).forEach(x=>{const s_=x.Status==='finished'?'done':x.Status==='in_progress'||x.Status==='watching'?'cur':null;if(!s_)return;const t=x['TV Season Title'].replace(/\s+$/,'');
+    items.push({names:[t,x['Series Title']].filter(Boolean),t,y:isAnim(x['TV Season Tags (No Spoilers)'])?'Anime':'Drama',st:s_,d:nDate(x['Date Finished']),v:+x['Number Of Episodes']||0,r:+x['Episodes Watched']||0})});
+  $('natLib').hidden=!items.length&&!open;if(!items.length&&!open)return;
+  titleList($('natBox'),'nat',items,open?`${open} manga ${open===1?'series is':'series are'} still in progress and left out, since Natively doesn't know how many volumes ${open===1?'it has':'they have'}. Add ${open===1?'it':'those'} by hand in 作品`:'');
+  const vb=items.filter(x=>x.vols);if(vb.length){const labels=[...$('natBox').querySelectorAll('label.chk span')];labels.forEach(sp=>{const it=vb.find(x=>sp.firstChild&&sp.firstChild.textContent.trim()===x.t);if(it){const em=sp.querySelector('em');if(em)em.textContent=em.textContent.replace('Manga','Manga · '+it.vols+(it.vols===1?' volume':' volumes'))}})}}
+$('natSer').onchange=natTitles;

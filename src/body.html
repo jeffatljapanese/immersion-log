@@ -189,7 +189,7 @@
         <h3>Import</h3>
         <p class="mute small" style="margin:0 0 10px">Pull in time, titles or word counts you've tracked somewhere else. Imports can go in any order. They only fill in days you haven't logged unless you check Replace.</p>
         <div class="srcs" role="tablist" aria-label="Import from">
-          <button type="button" role="tab" data-src="jiten" aria-selected="true">Jiten</button><button type="button" role="tab" data-src="csv" aria-selected="false">Spreadsheet</button><button type="button" role="tab" data-src="anilist" aria-selected="false">AniList</button><button type="button" role="tab" data-src="mal" aria-selected="false">MyAnimeList</button><button type="button" role="tab" data-src="wk" aria-selected="false">WaniKani</button><button type="button" role="tab" data-src="jpdb" aria-selected="false">JPDB</button><button type="button" role="tab" data-src="anki" aria-selected="false">Anki</button>
+          <button type="button" role="tab" data-src="jiten" aria-selected="true">Jiten</button><button type="button" role="tab" data-src="csv" aria-selected="false">Spreadsheet</button><button type="button" role="tab" data-src="anilist" aria-selected="false">AniList</button><button type="button" role="tab" data-src="mal" aria-selected="false">MyAnimeList</button><button type="button" role="tab" data-src="nat" aria-selected="false">Natively</button><button type="button" role="tab" data-src="wk" aria-selected="false">WaniKani</button><button type="button" role="tab" data-src="jpdb" aria-selected="false">JPDB</button><button type="button" role="tab" data-src="anki" aria-selected="false">Anki</button>
         </div>
         <div class="ipan" data-src="jiten">
         <div id="jx" hidden>
@@ -246,6 +246,25 @@
           <ol><li>On a computer, open <a href="https://myanimelist.net/panel.php?go=export" target="_blank" rel="noopener" style="color:var(--pur)">myanimelist.net/panel.php?go=export</a> while signed in.</li><li>Export your anime list, then your manga list. Each one downloads a .gz file. You don't need to unzip it.</li><li>Choose one or both files here.</li></ol>
           <input type="file" id="malFile" accept=".gz,.xml,application/gzip,text/xml" multiple aria-label="MyAnimeList export files">
           <div id="malBox"></div>
+        </div>
+        <div class="ipan" data-src="nat" hidden>
+          <ol><li>On a computer, open learnnatively.com → Settings → Data Download.</li><li>Generate and download any of the files: User Books, Reading Sessions, User Movies, User TV Seasons, User TV Episodes, and the session files. You don't need the Key Files.</li><li>Choose them all here at once.</li></ol>
+          <input type="file" id="natFile" accept=".csv,text/csv" multiple aria-label="Natively data files">
+          <p id="natPrev" class="mute small"></p>
+          <div id="natTime" hidden>
+            <h4 class="ih" style="margin-top:12px">Time</h4>
+            <label class="chk"><input type="checkbox" id="natL" checked><span id="natLl"></span></label>
+            <label class="chk"><input type="checkbox" id="natR" checked><span id="natRl"></span></label>
+            <div class="maps" id="natRates"><label>Minutes per manga page<input id="natMp" type="number" min="0.05" max="10" step="0.05" value="0.4" inputmode="decimal"></label><label>Minutes per book page<input id="natBp" type="number" min="0.1" max="20" step="0.1" value="2" inputmode="decimal"></label></div>
+            <p class="mute small" style="margin:0">Natively often dates a whole book to the day you finished it, so this works best for totals, not exact days. If you already logged this time somewhere else, leave these unchecked.</p>
+            <label class="chk"><input type="checkbox" id="natRep"><span>Replace time I already logged on those days</span></label>
+            <div class="row"><button type="button" id="natGo">Add this time</button><span id="natSt" class="mute small"></span></div>
+          </div>
+          <div id="natLib" hidden>
+            <h4 class="ih" style="margin-top:16px">Titles</h4>
+            <label class="chk"><input type="checkbox" id="natSer" checked><span>List manga by series instead of by volume</span></label>
+            <div id="natBox"></div>
+          </div>
         </div>
         <div class="ipan" data-src="wk" hidden>
           <ol><li>On wanikani.com, open Settings → API Tokens and generate a new token. Leave every permission box unchecked so it can only read.</li><li>Paste it here. It's saved only on this device so you can update your numbers later.</li><li>Kanji and words count once they reach Guru, the same point WaniKani counts them as learned.</li></ol>
