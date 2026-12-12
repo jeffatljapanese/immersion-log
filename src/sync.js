@@ -64,7 +64,7 @@ async function pull(id){const r=await api(`${SHEETS}/${id}/values:batchGet?range
   const days={};d.forEach(x=>{const k=dk(x[0]);if(/^\d{4}-\d{2}-\d{2}$/.test(k))days[k]=[+x[1]||0,+x[2]||0,+x[3]||0]});
   const bc=[],fin=[];l.forEach(x=>{if(!x[0])return;const t=String(x[0]),y=String(x[1]||'Manga');if(x[4])fin.push([dk(x[4]),y,t]);const m={};if(+x[7])m.lv=+x[7];if(+x[8])m.p=+x[8];if(x[9])m.s=String(x[9]);if(x[10]==='-')m.nc=1;else if(x[10])m.c=String(x[10]);
     if(x[4]){if(Object.keys(m).length)fin[fin.length-1].push(m)}
-    else{const b={t,y,v:+x[2]||1,r:+x[3]||0};const u=String(x[5]||'');if(/^(vols|pages|eps)$/.test(u))b.u=u;if(x[6]==='hold'||x[6]==='drop')b.st=String(x[6]);if(m.lv)b.lv=m.lv;if(m.s)b.s=m.s;if(m.c)b.c=m.c;bc.push(b)}});
+    else{const b={t,y,v:String(x[2])==='0'?0:(+x[2]||1),r:+x[3]||0};const u=String(x[5]||'');if(/^(vols|pages|eps|vids)$/.test(u))b.u=u;if(x[6]==='hold'||x[6]==='drop')b.st=String(x[6]);if(m.lv)b.lv=m.lv;if(m.s)b.s=m.s;if(m.c)b.c=m.c;bc.push(b)}});
   const prof={};p.forEach(x=>{if(PROF.includes(x[0]))prof[x[0]]=String(x[1]??'null')});
   return{days,bc,fin,prof,empty:!d.length&&!l.length&&!p.length}}
 

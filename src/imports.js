@@ -293,7 +293,7 @@ $('natGo').onclick=()=>{const r=natTimeRows();if(!r)return;const l=$('natL').che
   const rows=r.rows.map(([d,v])=>[d,[null,l?v[1]:null,rd?v[2]:null]]).filter(([,v])=>(v[1]||0)>=.5||(v[2]||0)>=.5);
   const res=mergeDays(rows,$('natRep').checked);refresh();say('natSt','Done: '+doneMsg(res)+'.');confetti($('natGo').getBoundingClientRect(),40,1)};
 function natTitles(){if(!nat)return;const items=[],bySer=true,ser={};
-  const bookType=t=>t==='manga'?'Manga':'Novel',gbc=i=>i?amz(i):null;
+  const bookType=t=>t==='manga'?'Manga':t==='graded_reader'?'Graded reader':'Novel',gbc=i=>i?amz(i):null;
   (nat.books||[]).forEach(x=>{const st_=x.Status==='finished'?'done':x.Status==='in_progress'?'cur':null;if(!st_)return;const y=bookType(x['Book Type']),title=x['Book Title'].replace(/\s+$/,''),pages=+x['My Total Page Count']||+x['Book Page Count']||0;
     const m={};if(+x['Difficulty Level'])m.lv=+x['Difficulty Level'];if(st_==='done'&&pages)m.p=pages;if(x['Series Title']&&y==='Manga')m.s=x['Series Title'].trim();const c=gbc(x['Book ISBN']);if(c)m.c=c;
     const it={names:[title,x['Series Title']].filter(Boolean),t:title,y,st:st_,d:nDate(x['Date Finished']),v:st_==='cur'?pages:0,r:st_==='cur'?(+x['Current Page']||0):0,u:'pages',m};

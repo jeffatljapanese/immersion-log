@@ -146,8 +146,8 @@ function confetti(r,n=70,spread=1){if(calm)return;if(!r||!r.width)r=center();let
   const t0=performance.now();(function step(t){const k=(t-t0)/1400;g.clearRect(0,0,innerWidth,innerHeight);if(k>=1){c.remove();return}
     g.globalAlpha=1-k*k;ps.forEach(p=>{p.vy+=.22;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);g.restore()});requestAnimationFrame(step)})(t0)}
 const center=()=>({left:innerWidth/2-1,top:innerHeight*.45,width:2,height:2});
-const defU=y=>y==='Anime'||y==='Drama'?'eps':y==='Novel'?'pages':'vols',uOf=b=>b.u||defU(b.y),unit=b=>uOf(b);
-const UW={vols:'volumes',pages:'pages',eps:'episodes'};
+const defU=y=>y==='Anime'||y==='Drama'||y==='Podcast'?'eps':y==='YouTube'?'vids':y==='Novel'||y==='Graded reader'?'pages':y==='Movie'||y==='Game'?'eps':'vols',uOf=b=>b.u||defU(b.y),unit=b=>uOf(b);
+const UW={vols:'volumes',pages:'pages',eps:'episodes',vids:'videos'};
 /*LIBRARY*/
 $('wGoal').onchange=()=>{const v=parseFloat($('wGoal').value);if(v>0&&v<=100){st.wgoal=Math.round(v*4)/4;refresh()}else $('wGoal').value=st.wgoal};
 $('gMin').onchange=()=>{const v=parseInt($('gMin').value,10);if(v>0&&v<=600){st.goal=v;refresh()}else $('gMin').value=st.goal};
