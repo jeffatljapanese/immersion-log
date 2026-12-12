@@ -189,6 +189,7 @@ $('impEst').onchange=impSummary;
 $('impGo').onclick=()=>{const rows=impSummary();if(!rows||!rows.length)return;const rep=$('impRep').checked;let changed=0,added=0;
   rows.forEach(([d,m])=>{m=Math.round(m);if(!m)return;const r=st.days.find(x=>x[0]===d);if(r){if(rep||!r[1]){r[1]=m;changed++}}else{st.days.push([d,m,0,0,0,0]);added++}});
   if(impWords){st.words=impWords;if(impHist)st.wH=impHist;else st.wH=snap(st.wH,impWords)}refresh();$('impStatus').textContent=`Done: ${added} new days added, ${changed} days updated${impWords?', known words updated':''}.`};
+/*IMPORTS*/
 function setDate(d){const t=today();if(d>t)d=t;$('date').value=key(d);fill()}
 $('prev').onclick=()=>{const d=parse($('date').value);d.setDate(d.getDate()-1);setDate(d)};
 $('next').onclick=()=>{const d=parse($('date').value);d.setDate(d.getDate()+1);setDate(d)};

@@ -149,6 +149,17 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.pop,.flash,.medal.new i{animation:none}}
 .bc li .vol{flex:1 1 100%;order:3}
+.srcs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.srcs button{min-height:36px;padding:0 12px;border-radius:18px;font-size:14px;color:var(--mute)}
+.srcs button[aria-selected=true]{background:var(--ind);border-color:var(--pur);color:#fff}
+.imp .maps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.imp .maps label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.imp .ilist{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin:10px 0;padding:4px 10px}
+.imp .ilist label.chk{margin:6px 0}
+.imp .ilist em{color:var(--mute);font-style:normal;font-size:13px}
+.imp .ilist h4{font-size:13px;color:var(--mute);margin:10px 0 2px;font-weight:600}
+.imp .row input[type=date]{width:auto}
+@media (max-width:480px){.imp .maps{grid-template-columns:1fr}}
 .err{color:var(--red)!important}
 input.bad{border-color:var(--red)}
 .banner.bad{border-color:var(--red);background:#2a1212;color:#fee2e2}
@@ -368,8 +379,13 @@ input.bad{border-color:var(--red)}
         <a id="aSheet" class="btnlink" target="_blank" rel="noopener" hidden>Open my sheet</a>
       </div>
     </section>
-        <section class="imp sset">
-        <h3>Import from Jiten</h3>
+        <section class="imp sset" id="impSec">
+        <h3>Import</h3>
+        <p class="mute small" style="margin:0 0 10px">Pull in time, titles or word counts you've tracked somewhere else.</p>
+        <div class="srcs" role="tablist" aria-label="Import from">
+          <button type="button" role="tab" data-src="jiten" aria-selected="true">Jiten</button><button type="button" role="tab" data-src="csv" aria-selected="false">Spreadsheet</button><button type="button" role="tab" data-src="anilist" aria-selected="false">AniList</button><button type="button" role="tab" data-src="mal" aria-selected="false">MyAnimeList</button><button type="button" role="tab" data-src="wk" aria-selected="false">WaniKani</button><button type="button" role="tab" data-src="jpdb" aria-selected="false">JPDB</button><button type="button" role="tab" data-src="anki" aria-selected="false">Anki</button>
+        </div>
+        <div class="ipan" data-src="jiten">
         <ol><li>On jiten.moe, go to Settings → Vocabulary.</li><li>Choose Export, then Complete Backup. It asks whether to include word readings. Either answer works.</li><li>Choose the .json file it downloads here. Your review time goes into SRS and Grammar, and your known words go into Stage.</li></ol>
         <input type="file" id="impFile" accept=".json,application/json" aria-label="Jiten backup file">
         <p id="impPrev" class="mute"></p>
@@ -377,6 +393,50 @@ input.bad{border-color:var(--red)}
           <label class="chk"><input type="checkbox" id="impEst" checked><span>Estimate time for days Jiten didn't time (reviews imported from JPDB or Anki), using your average seconds per review</span></label>
           <label class="chk"><input type="checkbox" id="impRep"><span>Replace SRS time I already logged on those days. Leave this off if your logged time also includes grammar study.</span></label>
           <div class="row"><button type="button" id="impGo">Import into my log</button><span id="impStatus" class="mute small"></span></div>
+        </div>
+        </div>
+        <div class="ipan" data-src="csv" hidden>
+          <ol><li>Export your tracker as a .csv file. In Google Sheets: File → Download → Comma-separated values. In Excel: Save As → CSV. Toggl and most tracking apps can export CSV too.</li><li>It needs a date column and at least one time column. Rows with the same date are added together.</li><li>Choose the file, then match its columns below.</li></ol>
+          <input type="file" id="csvFile" accept=".csv,.tsv,.txt,text/csv" aria-label="CSV file">
+          <p id="csvPrev" class="mute"></p>
+          <div id="csvOpts" hidden>
+            <div class="maps">
+              <label>Date<select id="csvD"></select></label>
+              <label>SRS and Grammar<select id="csvS"></select></label>
+              <label>Listening<select id="csvL"></select></label>
+              <label>Reading<select id="csvR"></select></label>
+              <label>Plain numbers are<select id="csvU"><option value="m">Minutes</option><option value="h">Hours</option></select></label>
+              <label>Dates like 3/4/2024 are<select id="csvO"><option value="md">Month first (March 4)</option><option value="dm">Day first (3 April)</option></select></label>
+            </div>
+            <p id="csvSum" class="mute small"></p>
+            <label class="chk"><input type="checkbox" id="csvRep"><span>Replace time I already logged on those days. Leave this off to only fill in days and categories that are empty.</span></label>
+            <div class="row"><button type="button" id="csvGo">Import into my log</button><span id="csvStatus" class="mute small"></span></div>
+          </div>
+        </div>
+        <div class="ipan" data-src="anilist" hidden>
+          <ol><li>Enter your AniList username. Your lists need to be public.</li><li>Finished anime and manga go into Finished. Things you're watching or reading go into In progress.</li></ol>
+          <div class="row"><input id="alUser" placeholder="AniList username" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="AniList username" style="flex:1;min-width:160px"><button type="button" id="alGet">Get my lists</button></div>
+          <div id="alBox"></div>
+        </div>
+        <div class="ipan" data-src="mal" hidden>
+          <ol><li>On a computer, open <a href="https://myanimelist.net/panel.php?go=export" target="_blank" rel="noopener" style="color:var(--pur)">myanimelist.net/panel.php?go=export</a> while signed in.</li><li>Export your anime list, then your manga list. Each one downloads a .gz file. You don't need to unzip it.</li><li>Choose one or both files here.</li></ol>
+          <input type="file" id="malFile" accept=".gz,.xml,application/gzip,text/xml" multiple aria-label="MyAnimeList export files">
+          <div id="malBox"></div>
+        </div>
+        <div class="ipan" data-src="wk" hidden>
+          <ol><li>On wanikani.com, open Settings → API Tokens and generate a new token. Leave every permission box unchecked so it can only read.</li><li>Paste it here. It's saved only on this device so you can update your numbers later.</li><li>Kanji and words count once they reach Guru, the same point WaniKani counts them as learned.</li></ol>
+          <div class="row"><input id="wkTok" placeholder="WaniKani API token" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="WaniKani API token" style="flex:1;min-width:160px"><button type="button" id="wkGet">Get my numbers</button></div>
+          <div id="wkBox"></div>
+        </div>
+        <div class="ipan" data-src="jpdb" hidden>
+          <ol><li>On jpdb.io, open Settings and scroll to the export section near the bottom.</li><li>Export your reviews as a .json file and choose it here.</li><li>JPDB doesn't record how long reviews take, so time is estimated from the number of reviews each day. Kanji are counted from the words you know, so a kanji counts once a known word uses it.</li></ol>
+          <input type="file" id="jpFile" accept=".json,application/json" aria-label="JPDB review export">
+          <div id="jpBox"></div>
+        </div>
+        <div class="ipan" data-src="anki" hidden>
+          <ol><li>Use Chrome, Edge or Firefox on the computer where Anki is installed. This doesn't work on phones or in Safari.</li><li>In Anki, open Tools → Add-ons → Get Add-ons and enter code 2055492159 to install AnkiConnect. Restart Anki and leave it open.</li><li>Press Connect. Anki will ask whether to allow this site. Choose Yes. If your browser asks to let the site reach devices on your network, allow that too.</li><li>Anki records how long each review took, so this imports your exact review time.</li></ol>
+          <div class="row"><button type="button" id="akGo">Connect to Anki</button></div>
+          <div id="akBox"></div>
         </div>
       </section>
     <section class="sset" id="instSet" hidden>
@@ -681,6 +741,202 @@ $('impEst').onchange=impSummary;
 $('impGo').onclick=()=>{const rows=impSummary();if(!rows||!rows.length)return;const rep=$('impRep').checked;let changed=0,added=0;
   rows.forEach(([d,m])=>{m=Math.round(m);if(!m)return;const r=st.days.find(x=>x[0]===d);if(r){if(rep||!r[1]){r[1]=m;changed++}}else{st.days.push([d,m,0,0,0,0]);added++}});
   if(impWords){st.words=impWords;if(impHist)st.wH=impHist;else st.wH=snap(st.wH,impWords)}refresh();$('impStatus').textContent=`Done: ${added} new days added, ${changed} days updated${impWords?', known words updated':''}.`};
+// ---------- more imports: spreadsheet, AniList, MyAnimeList, WaniKani, JPDB, Anki ----------
+document.querySelectorAll('.srcs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.srcs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.ipan').forEach(p=>p.hidden=p.dataset.src!==b.dataset.src)});
+const ymd=(y,m,d)=>{if(!(m>=1&&m<=12&&d>=1&&d<=31&&y>=1980&&y<=2100))return null;const x=new Date(y,m-1,d);return x.getMonth()===m-1?key(x):null};
+const fmtD=d=>parse(d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+const nf=n=>Math.round(n).toLocaleString();
+const say=(id,t,bad)=>{const e=$(id);if(!e)return;e.textContent=t;e.classList.toggle('err',!!bad)};
+// rows: [[date,[srs,lis,read]]] in minutes; null means that column wasn't in the source
+function mergeDays(rows,rep){const m=new Map(st.days.map(r=>[r[0],r]));let added=0,changed=0;
+  rows.forEach(([d,v])=>{v=v.map(x=>x==null?null:Math.round(x));if(!v.some(x=>x>0))return;let r=m.get(d);
+    if(!r){r=[d,0,0,0,0,0];v.forEach((x,i)=>{if(x>0)r[i+1]=x});st.days.push(r);m.set(d,r);added++;return}
+    let hit=false;v.forEach((x,i)=>{if(!(x>0))return;if((rep||!r[i+1])&&r[i+1]!==x){r[i+1]=x;hit=true}});if(hit)changed++});
+  return{added,changed}}
+// cumulative weekly points from the dates each item became known, for the pace estimate
+function cumHist(dates,final){dates=dates.filter(Boolean).sort();if(!dates.length)return null;const per={};dates.forEach(d=>per[d]=(per[d]||0)+1);
+  const pts=[],end=today();let cum=0;for(let d=parse(dates[0]),n=0;d<=end;d.setDate(d.getDate()+1),n++){cum+=per[key(d)]||0;if(n%7===0)pts.push([key(d),cum])}
+  if(pts.length&&pts[pts.length-1][0]===key(end))pts.pop();pts.push([key(end),final]);return pts}
+function setCounts(w,k,wh,kh){if(w!=null){st.words=w;st.wH=wh||snap(st.wH,w)}if(k!=null){st.kanji=k;st.kH=kh||snap(st.kH,k)}}
+function doneMsg(r){return`${r.added} new ${r.added===1?'day':'days'} added, ${r.changed} ${r.changed===1?'day':'days'} updated`}
+
+// ----- spreadsheet / CSV -----
+function parseCSV(t){t=t.replace(/^﻿/,'');const f0=t.split(/\r?\n/,1)[0],cnt=c=>f0.split(c).length;const sep=cnt('\t')>cnt(',')?'\t':cnt(';')>cnt(',')?';':',';
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===sep){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()))}
+function csvDate(s,dm){s=String(s||'').trim().replace(/^'/,'');let m;
+  if(m=s.match(/^(\d{4})[-\/.年](\d{1,2})[-\/.月](\d{1,2})/))return ymd(+m[1],+m[2],+m[3]);
+  if(m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4}|\d{2})\b/)){let a=+m[1],b=+m[2],y=+m[3];if(y<100)y+=2000;return dm?ymd(y,b,a):ymd(y,a,b)}
+  if(/^\d{5}(\.\d+)?$/.test(s)){const d=new Date(Date.UTC(1899,11,30)+Math.floor(+s)*864e5);return ymd(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate())}
+  if(/[a-z]{3}/i.test(s)){const d=new Date(s);if(!isNaN(d))return ymd(d.getFullYear(),d.getMonth()+1,d.getDate())}return null}
+function csvMin(s,hrs){s=String(s??'').trim().toLowerCase().replace(/^'/,'');if(!s||s==='-')return 0;let m;
+  if(m=s.match(/^(\d+):(\d{1,2}):(\d{1,2})$/))return +m[1]*60+ +m[2]+ +m[3]/60;
+  if(m=s.match(/^(\d+):(\d{1,2})$/))return +m[1]*60+ +m[2];
+  if(/^\d+([.,]\d+)?$/.test(s)){const n=+s.replace(',','.');return hrs?n*60:n}
+  if(m=s.match(/^(?:(\d+(?:[.,]\d+)?)\s*h(?:ours?|rs?)?)?\s*(?:(\d+(?:[.,]\d+)?)\s*m(?:in(?:utes?|s)?)?)?$/))if(m[1]||m[2])return(m[1]?+m[1].replace(',','.')*60:0)+(m[2]?+m[2].replace(',','.'):0);
+  return NaN}
+let csv=null;
+$('csvFile').onchange=async()=>{const f=$('csvFile').files[0];csv=null;$('csvOpts').hidden=true;say('csvStatus','');if(!f)return;say('csvPrev','Reading file…');
+  try{const rows=parseCSV(await f.text());if(rows.length<1)throw 0;const w=Math.max(...rows.map(r=>r.length));
+    const head=!rows[0].some(c=>csvDate(c,false));const names=head?rows[0].map((c,i)=>c.trim()||'Column '+(i+1)):Array.from({length:w},(_,i)=>'Column '+String.fromCharCode(65+i%26));
+    while(names.length<w)names.push('Column '+(names.length+1));const body=head?rows.slice(1):rows;if(!body.length)throw 0;
+    const share=i=>body.filter(r=>csvDate(r[i],false)||csvDate(r[i],true)).length/body.length;
+    const find=re=>names.findIndex(n=>re.test(n));
+    let di=find(/date|day|日付|日/i);if(di<0||share(di)<.5){di=-1;let b=0;names.forEach((_,i)=>{const s=share(i);if(s>b){b=s;di=i}});if(b<.5)di=-1}
+    const pick=(re)=>{const i=find(re);return i===di?-1:i};
+    const g=[di,pick(/srs|anki|jiten|jpdb|review|grammar|flash|wanikani|genki|textbook|study|勉強/i),pick(/listen|watch|anime|audio|podcast|movie|film|drama|tv|聞|聴/i),pick(/read|manga|novel|book|game|\bvn\b|読/i)];
+    const opt=(sel,allowNone)=>(allowNone?'<option value="-1">Not in this file</option>':'')+names.map((n,i)=>`<option value="${i}"${i===sel?' selected':''}>${esc(n)}</option>`).join('');
+    $('csvD').innerHTML=opt(di<0?0:di,false);['csvS','csvL','csvR'].forEach((id,k)=>$(id).innerHTML=opt(g[k+1],true));
+    const nums=[];g.slice(1).forEach(i=>{if(i>=0)body.forEach(r=>{const v=String(r[i]||'').trim();if(/^\d+([.,]\d+)?$/.test(v))nums.push(+v.replace(',','.'))})});
+    $('csvU').value=nums.length&&nums.every(n=>n<=16)&&nums.some(n=>n%1)?'h':'m';
+    const slash=body.map(r=>String(r[di<0?0:di]||'').match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.]/)).filter(Boolean);
+    $('csvO').value=slash.some(m=>+m[1]>12)&&!slash.some(m=>+m[2]>12)?'dm':'md';
+    csv={body};say('csvPrev',`Read ${body.length} rows${head?' with headers':''}. Check that the columns match.`);$('csvOpts').hidden=false;csvSum()}
+  catch(e){say('csvPrev',"Couldn't read that file. Save it as a .csv (comma-separated) file and try again.",true)}};
+function csvRows(){if(!csv)return null;const di=+$('csvD').value,cols=['csvS','csvL','csvR'].map(id=>+$(id).value),hrs=$('csvU').value==='h',dm=$('csvO').value==='dm';
+  const agg=new Map();let bad=0,badT=0;
+  csv.body.forEach(r=>{const d=csvDate(r[di],dm);if(!d){if(String(r[di]||'').trim())bad++;return}if(d>key(today()))return;
+    const v=cols.map(i=>{if(i<0)return null;const m=csvMin(r[i],hrs);if(isNaN(m)){badT++;return 0}return m});
+    const a=agg.get(d)||[null,null,null];v.forEach((x,k)=>{if(x!=null)a[k]=(a[k]||0)+x});agg.set(d,a)});
+  return{rows:[...agg.entries()].sort((a,b)=>a[0]<b[0]?-1:1),bad,badT,cols}}
+function csvSum(){const r=csvRows();if(!r)return;const{rows,bad,badT,cols}=r;
+  if(cols.every(i=>i<0)){say('csvSum','Pick at least one time column.',true);$('csvGo').disabled=true;return}
+  const live=rows.filter(([,v])=>v.some(x=>x>0));if(!live.length){say('csvSum','No time found in those columns. Check the column choices and whether numbers are minutes or hours.',true);$('csvGo').disabled=true;return}
+  const t=k=>rows.reduce((p,[,v])=>p+(v[k]||0),0)/60;const parts=[['SRS and Grammar',0],['Listening',1],['Reading',2]].filter(([,k])=>cols[k]>=0).map(([n,k])=>`${n} ${t(k).toFixed(1)} h`);
+  say('csvSum',`${live.length} days from ${fmtD(live[0][0])} to ${fmtD(live[live.length-1][0])}. ${parts.join(', ')}.`+(bad?` ${bad} rows had a date it couldn't read and will be skipped.`:'')+(badT?` ${badT} time cells couldn't be read and count as 0.`:''));$('csvGo').disabled=false}
+['csvD','csvS','csvL','csvR','csvU','csvO'].forEach(id=>$(id).onchange=csvSum);
+$('csvGo').onclick=()=>{const r=csvRows();if(!r)return;const res=mergeDays(r.rows,$('csvRep').checked);refresh();say('csvStatus','Done: '+doneMsg(res)+'.');confetti($('csvGo').getBoundingClientRect(),40,1)};
+
+// ----- titles from AniList / MyAnimeList -----
+const norm=s=>String(s||'').toLowerCase().normalize('NFKC').replace(/[\s\-_:・!?.,'"“”「」『』（）()〜~]/g,'');
+function titleList(box,src,items,note){const have=new Set([...st.finished.map(f=>norm(f[2])),...st.bc.map(b=>norm(b.t))]);
+  items.forEach(x=>{x.dup=x.names.some(n=>n&&have.has(norm(n)))});
+  const done=items.filter(x=>x.st==='done').sort((a,b)=>(b.d||'')<(a.d||'')?-1:1),cur=items.filter(x=>x.st==='cur'&&x.v>0),skip=items.filter(x=>x.st==='cur'&&!(x.v>0));
+  if(!done.length&&!cur.length){box.innerHTML=`<p class="mute">No finished or in-progress titles found${note?'. '+note:''}.</p>`;return}
+  const from=st.days.length?st.days[0][0]:'';
+  const row=(x,i)=>`<label class="chk"><input type="checkbox" data-i="${i}"${x.dup?' disabled':''}><span>${esc(x.t)} <em>${esc(x.y)}${x.st==='done'?(x.d?' · '+fmtD(x.d):' · no finish date'):' · '+x.r+' / '+x.v+' '+unit(x.y)}${x.dup?' · already in your log':''}</em></span></label>`;
+  const all=[...done,...cur];
+  box.innerHTML=`<p class="mute small" style="margin-top:12px">Found ${done.length} finished and ${cur.length+skip.length} in progress${note?'. '+note:''}.${skip.length?` ${skip.length} in progress ${skip.length===1?"doesn't":"don't"} have a known length yet, so add ${skip.length===1?'it':'those'} by hand in 作品.`:''}</p>
+    ${src==='al'?'<div class="maps"><label>Show titles in<select data-k="lang"><option value="ja">Japanese</option><option value="ro">Romaji</option><option value="en">English</option></select></label></div>':''}
+    ${done.length?`<div class="row"><label class="mute small" for="${src}From">Check finished titles from</label><input type="date" id="${src}From" value="${from}"></div><p class="mute small" style="margin:6px 0 0">Older titles are often ones you watched or read in English. Uncheck anything you didn't do in Japanese.</p>`:''}
+    <div class="ilist">${done.length?'<h4>Finished</h4>':''}${done.map(x=>row(x,all.indexOf(x))).join('')}${cur.length?'<h4>In progress</h4>':''}${cur.map(x=>row(x,all.indexOf(x))).join('')}</div>
+    <div class="row"><button type="button" data-k="go">Add checked titles</button><span class="mute small" data-k="st"></span></div>`;
+  const boxes=[...box.querySelectorAll('input[data-i]')];
+  const check=()=>{const f=box.querySelector('input[type=date]');const v=f?f.value:'';boxes.forEach(c=>{const x=all[+c.dataset.i];if(x.dup)return;c.checked=x.st==='cur'||(!v?true:!!x.d&&x.d>=v)})};
+  const label=()=>{const lang=(box.querySelector('[data-k=lang]')||{}).value;boxes.forEach(c=>{const x=all[+c.dataset.i];if(lang)x.t=x.pick(lang);c.nextElementSibling.firstChild.textContent=x.t+' '})};
+  const ls=box.querySelector('[data-k=lang]');if(ls){try{ls.value=localStorage.getItem(STORE+'-allang')||'ja'}catch(e){}ls.onchange=()=>{try{localStorage.setItem(STORE+'-allang',ls.value)}catch(e){}label()};label()}
+  const df=box.querySelector('input[type=date]');if(df)df.onchange=check;check();
+  box.querySelector('[data-k=go]').onclick=e=>{const pick=boxes.filter(c=>c.checked&&!c.disabled).map(c=>all[+c.dataset.i]);if(!pick.length){box.querySelector('[data-k=st]').textContent='Nothing checked.';return}
+    let nf_=0,nc=0;pick.forEach(x=>{if(x.st==='done'){st.finished.push([x.d||key(today()),x.y,x.t]);nf_++}else{st.bc.push({t:x.t,y:x.y,v:x.v,r:Math.min(x.r,x.v)});nc++}x.dup=true});
+    st.finished.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);refresh();
+    boxes.forEach(c=>{const x=all[+c.dataset.i];if(x.dup){c.checked=false;c.disabled=true}});
+    box.querySelector('[data-k=st]').textContent=`Added ${nf_} finished${nc?` and ${nc} in progress`:''}.`;confetti(e.target.getBoundingClientRect(),50,1.2)}}
+const AQ='query($u:String,$t:MediaType){MediaListCollection(userName:$u,type:$t){lists{entries{status progress progressVolumes completedAt{year month day} media{format episodes volumes countryOfOrigin title{native romaji english}}}}}}';
+async function alFetch(u,t){let r;try{r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({query:AQ,variables:{u,t}})})}catch(e){throw new Error('net')}
+  const j=await r.json().catch(()=>null);if(r.status===429)throw new Error('rate');
+  if(!r.ok||!j||j.errors){const m=(j&&j.errors&&j.errors[0]&&j.errors[0].message)||'';throw new Error(/private/i.test(m)?'private':r.status===404||/not found|invalid/i.test(m)?'nouser':'fail')}
+  return(j.data.MediaListCollection&&j.data.MediaListCollection.lists||[]).flatMap(l=>l.entries||[])}
+try{$('alUser').value=localStorage.getItem(STORE+'-al')||''}catch(e){}
+$('alUser').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('alGet').click()}};
+$('alGet').onclick=async()=>{const u=$('alUser').value.trim().replace(/^.*anilist\.co\/user\//i,'').replace(/\/.*$/,'');const box=$('alBox');if(!u){$('alUser').focus();return}
+  box.innerHTML='<p class="mute">Getting your lists…</p>';$('alGet').disabled=true;
+  try{const [an,ma]=await Promise.all([alFetch(u,'ANIME'),alFetch(u,'MANGA')]);try{localStorage.setItem(STORE+'-al',u)}catch(e){}
+    let other=0;const items=[];[[an,'ANIME'],[ma,'MANGA']].forEach(([list,t])=>list.forEach(e=>{const m=e.media||{};const s=e.status==='COMPLETED'||e.status==='REPEATING'?'done':e.status==='CURRENT'?'cur':null;if(!s)return;
+      if(m.countryOfOrigin&&m.countryOfOrigin!=='JP'){other++;return}
+      const y=t==='ANIME'?'Anime':m.format==='NOVEL'?'Novel':'Manga',c=e.completedAt||{},ti=m.title||{};
+      const names=[ti.native,ti.romaji,ti.english].filter(Boolean);
+      items.push({names,pick:l=>(l==='en'?ti.english||ti.romaji:l==='ro'?ti.romaji:ti.native||ti.romaji)||names[0],t:ti.native||ti.romaji||names[0],y,st:s,d:c.year?ymd(c.year,c.month||1,c.day||1):null,
+        v:y==='Anime'?(m.episodes||0):y==='Manga'?(m.volumes||0):0,r:y==='Anime'?(e.progress||0):(e.progressVolumes||0)})}));
+    titleList(box,'al',items,other?`Left out ${other} that aren't Japanese, like Korean manhwa`:'')}
+  catch(e){const m={nouser:"Couldn't find that AniList user. Check the spelling.",private:'That profile is private. On AniList, open Settings → Lists and make your lists public, then try again.',rate:'AniList is busy. Wait a minute and try again.',net:"Couldn't reach AniList. Check your connection."}[e.message]||'Something went wrong getting your lists. Try again in a minute.';
+    box.innerHTML=`<p class="err">${m}</p>`}
+  $('alGet').disabled=false};
+async function readText(f){const b=new Uint8Array(await f.slice(0,2).arrayBuffer());
+  if(b[0]===0x1f&&b[1]===0x8b){if(typeof DecompressionStream==='undefined')throw new Error('gz');return await new Response(f.stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+  return f.text()}
+$('malFile').onchange=async()=>{const fs=[...$('malFile').files],box=$('malBox');if(!fs.length){box.innerHTML='';return}box.innerHTML='<p class="mute">Reading…</p>';
+  try{const items=[];let any=false;
+    for(const f of fs){const x=new DOMParser().parseFromString(await readText(f),'text/xml');if(x.querySelector('parsererror'))throw new Error('bad');
+      x.querySelectorAll('anime,manga').forEach(a=>{any=true;const g=n=>((a.querySelector(n)||{}).textContent||'').trim(),isA=a.tagName==='anime';
+        const ms=g('my_status').toLowerCase(),s=ms==='completed'?'done':ms==='watching'||ms==='reading'?'cur':null;if(!s)return;
+        const t=g(isA?'series_title':'manga_title');if(!t)return;const fd=g('my_finish_date').match(/^(\d{4})-(\d{2})-(\d{2})/);
+        const y=isA?'Anime':/novel/i.test(g('series_type')||g('manga_type'))?'Novel':'Manga';
+        items.push({names:[t],t,y,st:s,d:fd&&+fd[1]?ymd(+fd[1],+fd[2]||1,+fd[3]||1):null,v:isA?+g('series_episodes')||0:y==='Manga'?+g('manga_volumes')||0:0,r:isA?+g('my_watched_episodes')||0:+g('my_read_volumes')||0})})}
+    if(!any)throw new Error('bad');titleList(box,'mal',items,'')}
+  catch(e){box.innerHTML=`<p class="err">${e.message==='gz'?'This browser can\'t open .gz files. Unzip it first, then choose the .xml file.':"That doesn't look like a MyAnimeList export. Use the .gz file from the export page."}</p>`}};
+
+// ----- WaniKani -----
+const WK='https://api.wanikani.com/v2/';
+async function wkGet(u,tok){let r;try{r=await fetch(u.startsWith('http')?u:WK+u,{headers:{Authorization:'Bearer '+tok,'Wanikani-Revision':'20170710'}})}catch(e){throw new Error('net')}
+  if(r.status===401)throw new Error('tok');if(r.status===429)throw new Error('rate');if(!r.ok)throw new Error('fail');return r.json()}
+async function wkAll(path,tok){const out=[];let u=path;while(u){const j=await wkGet(u,tok);out.push(...(j.data||[]));u=j.pages&&j.pages.next_url}return out}
+try{$('wkTok').value=localStorage.getItem(STORE+'-wk')||''}catch(e){}
+$('wkGet').onclick=async()=>{const tok=$('wkTok').value.trim(),box=$('wkBox');if(!tok){$('wkTok').focus();return}box.innerHTML='<p class="mute">Getting your numbers…</p>';$('wkGet').disabled=true;
+  try{const q='&srs_stages=5,6,7,8,9&hidden=false';const [u,ka,vo]=await Promise.all([wkGet('user',tok),wkAll('assignments?subject_types=kanji'+q,tok),wkAll('assignments?subject_types=vocabulary,kana_vocabulary'+q,tok)]);
+    try{localStorage.setItem(STORE+'-wk',tok)}catch(e){}
+    const day=a=>{const t=a.data.passed_at||a.data.started_at;return t?key(new Date(t)):null};const kc=ka.length,vc=vo.length;
+    box.innerHTML=`<p class="mute small" style="margin-top:12px">Level ${u.data.level}. ${nf(kc)} kanji and ${nf(vc)} words at Guru or higher.</p>
+      <label class="chk"><input type="checkbox" id="wkK"${kc>(st.kanji||0)?' checked':''}><span>Set my kanji to ${nf(kc)}${st.kanji?` (now ${nf(st.kanji)})`:''}</span></label>
+      <label class="chk"><input type="checkbox" id="wkW"${vc>(st.words||0)?' checked':''}><span>Set my known words to ${nf(vc)}${st.words?` (now ${nf(st.words)}). If you also use Jiten, your Jiten count is usually the better one.`:''}</span></label>
+      <div class="row"><button type="button" id="wkGo">Update my numbers</button><span id="wkSt" class="mute small"></span></div>`;
+    $('wkGo').onclick=()=>{const k=$('wkK').checked,w=$('wkW').checked;if(!k&&!w){say('wkSt','Nothing checked.');return}
+      setCounts(w?vc:null,k?kc:null,w?cumHist(vo.map(day),vc):null,k?cumHist(ka.map(day),kc):null);refresh();say('wkSt','Updated.');confetti($('wkGo').getBoundingClientRect(),40,1)}}
+  catch(e){box.innerHTML=`<p class="err">${{tok:"WaniKani didn't accept that token. Copy it again from Settings → API Tokens.",rate:'WaniKani is busy. Wait a minute and try again.',net:"Couldn't reach WaniKani. Check your connection."}[e.message]||'Something went wrong. Try again in a minute.'}</p>`}
+  $('wkGet').disabled=false};
+
+// ----- JPDB -----
+const JFAIL=new Set(['nothing','something','fail','forgot','unknown','again']);
+const KANJI=/[㐀-䶿一-鿿豈-﫿]/g;
+let jp=null;
+$('jpFile').onchange=async()=>{const f=$('jpFile').files[0],box=$('jpBox');jp=null;if(!f){box.innerHTML='';return}box.innerHTML='<p class="mute">Reading file…</p>';
+  try{const j=JSON.parse(await f.text());const keys=Object.keys(j).filter(k=>/^cards_/.test(k)&&Array.isArray(j[k]));if(!keys.length)throw 0;
+    const per={},words=new Map();let n=0;const ts=v=>{v=+v;return v<1e12?v*1000:v};
+    keys.forEach(k=>j[k].forEach(c=>{const rv=(c.reviews||[]).filter(r=>r&&r.timestamp).sort((a,b)=>ts(a.timestamp)-ts(b.timestamp));
+      rv.forEach(r=>{const d=key(new Date(ts(r.timestamp)));per[d]=(per[d]||0)+1;n++});
+      if(/vocabulary/.test(k)&&rv.length){const id=c.vid!=null?c.vid+'|'+(c.spelling||''):(c.spelling||'')+'|'+(c.reading||'');const w=words.get(id)||{sp:c.spelling||'',last:0,grade:'',first:null};
+        rv.forEach(r=>{const t=ts(r.timestamp),g=String(r.grade||'').toLowerCase();if(t>=w.last){w.last=t;w.grade=g}if(!JFAIL.has(g)){const d=key(new Date(t));if(!w.first||d<w.first)w.first=d}});words.set(id,w)}}));
+    if(!n)throw 0;const known=[...words.values()].filter(w=>w.first&&!JFAIL.has(w.grade));
+    const kf=new Map();known.forEach(w=>(w.sp.match(KANJI)||[]).forEach(ch=>{if(!kf.has(ch)||w.first<kf.get(ch))kf.set(ch,w.first)}));
+    jp={per,n,words:known.length,wh:cumHist(known.map(w=>w.first),known.length),kanji:kf.size,kh:cumHist([...kf.values()],kf.size)};
+    const days=Object.keys(per).sort();
+    box.innerHTML=`<p class="mute small" style="margin-top:12px">Found ${nf(n)} reviews on ${nf(days.length)} days, from ${fmtD(days[0])} to ${fmtD(days[days.length-1])}. Known words: ${nf(jp.words)}. Kanji in those words: ${nf(jp.kanji)}.</p>
+      <div class="maps"><label>Seconds per review<input id="jpSec" type="number" min="2" max="60" step="1" value="10" inputmode="numeric"></label></div>
+      <label class="chk"><input type="checkbox" id="jpT" checked><span id="jpTl"></span></label>
+      <label class="chk"><input type="checkbox" id="jpRep"><span>Replace SRS time I already logged on those days. Leave this off if your logged time also includes grammar study.</span></label>
+      <label class="chk"><input type="checkbox" id="jpW"${jp.words>(st.words||0)?' checked':''}><span>Set my known words to ${nf(jp.words)}${st.words?` (now ${nf(st.words)})`:''}</span></label>
+      <label class="chk"><input type="checkbox" id="jpK"${jp.kanji>(st.kanji||0)?' checked':''}><span>Set my kanji to ${nf(jp.kanji)}${st.kanji?` (now ${nf(st.kanji)})`:''}</span></label>
+      <div class="row"><button type="button" id="jpGo">Import into my log</button><span id="jpSt" class="mute small"></span></div>`;
+    const lbl=()=>{const s=Math.min(60,Math.max(2,+$('jpSec').value||10));$('jpTl').textContent=`Add review time to SRS and Grammar: about ${(n*s/3600).toFixed(1)} hours at ${s} seconds per review. Most people take 6 to 15 seconds.`};$('jpSec').oninput=lbl;lbl();
+    $('jpGo').onclick=()=>{const s=Math.min(60,Math.max(2,+$('jpSec').value||10)),t=$('jpT').checked,w=$('jpW').checked,k=$('jpK').checked;if(!t&&!w&&!k){say('jpSt','Nothing checked.');return}
+      let res=null;if(t)res=mergeDays(Object.entries(jp.per).map(([d,c])=>[d,[c*s/60,null,null]]).filter(([,v])=>v[0]>=.5),$('jpRep').checked);
+      setCounts(w?jp.words:null,k?jp.kanji:null,w?jp.wh:null,k?jp.kh:null);refresh();
+      say('jpSt','Done'+(res?': '+doneMsg(res):'')+(w||k?(res?', ':': ')+[w&&'known words',k&&'kanji'].filter(Boolean).join(' and ')+' updated':'')+'.');confetti($('jpGo').getBoundingClientRect(),40,1)}}
+  catch(e){box.innerHTML='<p class="err">That doesn\'t look like a JPDB review export. On jpdb.io, export your reviews as JSON from Settings and choose that file.</p>'}};
+
+// ----- Anki via AnkiConnect -----
+async function ak(action,params){let r;try{r=await fetch('http://127.0.0.1:8765',{method:'POST',body:JSON.stringify({action,version:6,params:params||{}})})}catch(e){throw new Error('net')}
+  const j=await r.json().catch(()=>null);if(!j)throw new Error('fail');if(j.error)throw new Error(String(j.error));return j.result}
+const akErr=e=>e.message==='net'?"Couldn't reach Anki. Make sure Anki is open and AnkiConnect is installed, then try again. If it still fails, open Tools → Add-ons → AnkiConnect → Config in Anki, add \"https://jeffatljapanese.github.io\" to webCorsOriginList, and restart Anki.":e.message==='denied'?'Anki said no. Press Connect again and choose Yes in Anki.':e.message==='key'?'Your AnkiConnect is set to require an API key. Remove the key in Tools → Add-ons → AnkiConnect → Config, restart Anki, and try again.':'Anki returned an error: '+e.message;
+$('akGo').onclick=async()=>{const box=$('akBox');box.innerHTML='<p class="mute">Connecting… check Anki for a popup.</p>';$('akGo').disabled=true;
+  try{const p=await ak('requestPermission');if(!p||p.permission!=='granted')throw new Error('denied');if(p.requireApikey)throw new Error('key');
+    const decks=(await ak('deckNames')).filter(d=>!d.includes('::')).sort();if(!decks.length){box.innerHTML='<p class="mute">No decks found in Anki.</p>';return}
+    box.innerHTML=`<p class="mute small" style="margin-top:12px">Connected. Choose which decks to count. Subdecks are included.</p><div class="ilist">${decks.map((d,i)=>`<label class="chk"><input type="checkbox" data-d="${i}"${d==='Default'?'':' checked'}><span>${esc(d)}</span></label>`).join('')}</div>
+      <div class="row"><button type="button" id="akRead">Get review time</button></div><div id="akRes"></div>`;
+    $('akRead').onclick=async()=>{const pick=[...box.querySelectorAll('input[data-d]')].filter(c=>c.checked).map(c=>decks[+c.dataset.d]),res=$('akRes');if(!pick.length){res.innerHTML='<p class="mute small">Choose at least one deck.</p>';return}
+      res.innerHTML='<p class="mute small">Reading reviews…</p>';$('akRead').disabled=true;
+      try{const ms={},cnt={};let n=0;for(const d of pick){const rv=await ak('cardReviews',{deck:d,startID:0});(rv||[]).forEach(r=>{const dur=+r[7]||0;if(dur<=0)return;const k=key(new Date(+r[0]));ms[k]=(ms[k]||0)+Math.min(dur,120000);cnt[k]=(cnt[k]||0)+1;n++})}
+        const days=Object.keys(ms).sort();if(!days.length){res.innerHTML='<p class="mute small">No timed reviews found in those decks.</p>';return}const tot=days.reduce((p,d)=>p+ms[d],0);
+        res.innerHTML=`<p class="mute small">Found ${nf(n)} reviews on ${nf(days.length)} days, from ${fmtD(days[0])} to ${fmtD(days[days.length-1])}: ${(tot/3.6e6).toFixed(1)} hours of review time.</p>
+          <label class="chk"><input type="checkbox" id="akRep"><span>Replace SRS time I already logged on those days. Leave this off if your logged time also includes grammar study.</span></label>
+          <div class="row"><button type="button" id="akImp">Import into my log</button><span id="akSt" class="mute small"></span></div>`;
+        $('akImp').onclick=()=>{const r=mergeDays(days.map(d=>[d,[ms[d]/60000,null,null]]).filter(([,v])=>v[0]>=.5),$('akRep').checked);refresh();say('akSt','Done: '+doneMsg(r)+'.');confetti($('akImp').getBoundingClientRect(),40,1)}}
+      catch(e){res.innerHTML=`<p class="err">${esc(akErr(e))}</p>`}$('akRead').disabled=false}}
+  catch(e){box.innerHTML=`<p class="err">${esc(akErr(e))}</p>`}finally{$('akGo').disabled=false}};
+
 function setDate(d){const t=today();if(d>t)d=t;$('date').value=key(d);fill()}
 $('prev').onclick=()=>{const d=parse($('date').value);d.setDate(d.getDate()-1);setDate(d)};
 $('next').onclick=()=>{const d=parse($('date').value);d.setDate(d.getDate()+1);setDate(d)};

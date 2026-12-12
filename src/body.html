@@ -185,8 +185,13 @@
         <a id="aSheet" class="btnlink" target="_blank" rel="noopener" hidden>Open my sheet</a>
       </div>
     </section>
-        <section class="imp sset">
-        <h3>Import from Jiten</h3>
+        <section class="imp sset" id="impSec">
+        <h3>Import</h3>
+        <p class="mute small" style="margin:0 0 10px">Pull in time, titles or word counts you've tracked somewhere else.</p>
+        <div class="srcs" role="tablist" aria-label="Import from">
+          <button type="button" role="tab" data-src="jiten" aria-selected="true">Jiten</button><button type="button" role="tab" data-src="csv" aria-selected="false">Spreadsheet</button><button type="button" role="tab" data-src="anilist" aria-selected="false">AniList</button><button type="button" role="tab" data-src="mal" aria-selected="false">MyAnimeList</button><button type="button" role="tab" data-src="wk" aria-selected="false">WaniKani</button><button type="button" role="tab" data-src="jpdb" aria-selected="false">JPDB</button><button type="button" role="tab" data-src="anki" aria-selected="false">Anki</button>
+        </div>
+        <div class="ipan" data-src="jiten">
         <ol><li>On jiten.moe, go to Settings → Vocabulary.</li><li>Choose Export, then Complete Backup. It asks whether to include word readings. Either answer works.</li><li>Choose the .json file it downloads here. Your review time goes into SRS and Grammar, and your known words go into Stage.</li></ol>
         <input type="file" id="impFile" accept=".json,application/json" aria-label="Jiten backup file">
         <p id="impPrev" class="mute"></p>
@@ -194,6 +199,50 @@
           <label class="chk"><input type="checkbox" id="impEst" checked><span>Estimate time for days Jiten didn't time (reviews imported from JPDB or Anki), using your average seconds per review</span></label>
           <label class="chk"><input type="checkbox" id="impRep"><span>Replace SRS time I already logged on those days. Leave this off if your logged time also includes grammar study.</span></label>
           <div class="row"><button type="button" id="impGo">Import into my log</button><span id="impStatus" class="mute small"></span></div>
+        </div>
+        </div>
+        <div class="ipan" data-src="csv" hidden>
+          <ol><li>Export your tracker as a .csv file. In Google Sheets: File → Download → Comma-separated values. In Excel: Save As → CSV. Toggl and most tracking apps can export CSV too.</li><li>It needs a date column and at least one time column. Rows with the same date are added together.</li><li>Choose the file, then match its columns below.</li></ol>
+          <input type="file" id="csvFile" accept=".csv,.tsv,.txt,text/csv" aria-label="CSV file">
+          <p id="csvPrev" class="mute"></p>
+          <div id="csvOpts" hidden>
+            <div class="maps">
+              <label>Date<select id="csvD"></select></label>
+              <label>SRS and Grammar<select id="csvS"></select></label>
+              <label>Listening<select id="csvL"></select></label>
+              <label>Reading<select id="csvR"></select></label>
+              <label>Plain numbers are<select id="csvU"><option value="m">Minutes</option><option value="h">Hours</option></select></label>
+              <label>Dates like 3/4/2024 are<select id="csvO"><option value="md">Month first (March 4)</option><option value="dm">Day first (3 April)</option></select></label>
+            </div>
+            <p id="csvSum" class="mute small"></p>
+            <label class="chk"><input type="checkbox" id="csvRep"><span>Replace time I already logged on those days. Leave this off to only fill in days and categories that are empty.</span></label>
+            <div class="row"><button type="button" id="csvGo">Import into my log</button><span id="csvStatus" class="mute small"></span></div>
+          </div>
+        </div>
+        <div class="ipan" data-src="anilist" hidden>
+          <ol><li>Enter your AniList username. Your lists need to be public.</li><li>Finished anime and manga go into Finished. Things you're watching or reading go into In progress.</li></ol>
+          <div class="row"><input id="alUser" placeholder="AniList username" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="AniList username" style="flex:1;min-width:160px"><button type="button" id="alGet">Get my lists</button></div>
+          <div id="alBox"></div>
+        </div>
+        <div class="ipan" data-src="mal" hidden>
+          <ol><li>On a computer, open <a href="https://myanimelist.net/panel.php?go=export" target="_blank" rel="noopener" style="color:var(--pur)">myanimelist.net/panel.php?go=export</a> while signed in.</li><li>Export your anime list, then your manga list. Each one downloads a .gz file. You don't need to unzip it.</li><li>Choose one or both files here.</li></ol>
+          <input type="file" id="malFile" accept=".gz,.xml,application/gzip,text/xml" multiple aria-label="MyAnimeList export files">
+          <div id="malBox"></div>
+        </div>
+        <div class="ipan" data-src="wk" hidden>
+          <ol><li>On wanikani.com, open Settings → API Tokens and generate a new token. Leave every permission box unchecked so it can only read.</li><li>Paste it here. It's saved only on this device so you can update your numbers later.</li><li>Kanji and words count once they reach Guru, the same point WaniKani counts them as learned.</li></ol>
+          <div class="row"><input id="wkTok" placeholder="WaniKani API token" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="WaniKani API token" style="flex:1;min-width:160px"><button type="button" id="wkGet">Get my numbers</button></div>
+          <div id="wkBox"></div>
+        </div>
+        <div class="ipan" data-src="jpdb" hidden>
+          <ol><li>On jpdb.io, open Settings and scroll to the export section near the bottom.</li><li>Export your reviews as a .json file and choose it here.</li><li>JPDB doesn't record how long reviews take, so time is estimated from the number of reviews each day. Kanji are counted from the words you know, so a kanji counts once a known word uses it.</li></ol>
+          <input type="file" id="jpFile" accept=".json,application/json" aria-label="JPDB review export">
+          <div id="jpBox"></div>
+        </div>
+        <div class="ipan" data-src="anki" hidden>
+          <ol><li>Use Chrome, Edge or Firefox on the computer where Anki is installed. This doesn't work on phones or in Safari.</li><li>In Anki, open Tools → Add-ons → Get Add-ons and enter code 2055492159 to install AnkiConnect. Restart Anki and leave it open.</li><li>Press Connect. Anki will ask whether to allow this site. Choose Yes. If your browser asks to let the site reach devices on your network, allow that too.</li><li>Anki records how long each review took, so this imports your exact review time.</li></ol>
+          <div class="row"><button type="button" id="akGo">Connect to Anki</button></div>
+          <div id="akBox"></div>
         </div>
       </section>
     <section class="sset" id="instSet" hidden>
