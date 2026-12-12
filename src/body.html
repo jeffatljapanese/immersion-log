@@ -202,8 +202,10 @@
         </div>
         </div>
         <div class="ipan" data-src="csv" hidden>
-          <ol><li>Save your tracker as a .csv file. In Google Sheets: File → Download → Comma-separated values. In Excel: Save As → CSV.</li><li>Choose it here and check the preview. If a column landed in the wrong place, change it.</li></ol>
-          <input type="file" id="csvFile" accept=".csv,.tsv,.txt,text/csv" aria-label="CSV file">
+          <ol><li>If your tracker is a Google Sheet, choose it from your Drive. The app can read only the sheet you pick, and it never changes it.</li><li>For Excel or another app, save it as a .csv file and upload that.</li><li>Check the preview. If a column landed in the wrong place, change it.</li></ol>
+          <div class="row"><button type="button" id="csvPick">Choose a Google Sheet</button><span class="mute small">or</span><label class="btnlink" for="csvFile" style="cursor:pointer">Upload a .csv file</label></div>
+          <input type="file" id="csvFile" accept=".csv,.tsv,.txt,text/csv" aria-label="CSV file" hidden>
+          <div id="csvTabs" class="maps" hidden><label>Tab<select id="csvTab"></select></label></div>
           <p id="csvPrev" class="mute"></p>
           <div id="csvOpts" hidden>
             <div id="csvTbl"></div>

@@ -33,7 +33,11 @@ async function ensureSheet(){let id=ls.get(K.sid);freshSheet=false;
   if(id&&sheetChecked)return id;
   const q=encodeURIComponent("mimeType='application/vnd.google-apps.spreadsheet' and trashed=false and (appProperties has { key='immersionLogApp' and value='1' } or name='Immersion Log')");
   const l=await api(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=createdTime&fields=files(id,appProperties)&pageSize=20`);
-  const files=(l&&l.files)||[];let pick=null;
+  let files=(l&&l.files)||[],pick=null;
+  // An untagged sheet only counts if it has the app's own Days header. A tracker the student picked to import from can share the name but must never be written to.
+  const own=[];for(const f of files){if(f.appProperties&&f.appProperties.immersionLogApp==='1'){own.push(f);continue}
+    try{const r=await api(`${SHEETS}/${f.id}/values/Days!A1:B1`);const h=(r.values||[])[0]||[];if(h[0]==='Date'&&h[1]==='SRS and Grammar (min)')own.push(f)}catch(e){if(e.auth)throw e}}
+  files=own;
   if(files.length===1)pick=files[0];
   else if(files.length>1){let best=-1;for(const f of files){let n=0;try{const r=await api(`${SHEETS}/${f.id}/values/Days!A2:A`);n=(r.values||[]).length}catch(e){if(e.auth)throw e}
       if(n>best){best=n;pick=f}}}

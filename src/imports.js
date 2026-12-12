@@ -37,8 +37,11 @@ function csvMin(s,hrs){s=String(s??'').trim().toLowerCase().replace(/^'/,'');if(
   if(m=s.match(/^(?:(\d+(?:[.,]\d+)?)\s*h(?:ours?|rs?)?)?\s*(?:(\d+(?:[.,]\d+)?)\s*m(?:in(?:utes?|s)?)?)?$/))if(m[1]||m[2])return(m[1]?+m[1].replace(',','.')*60:0)+(m[2]?+m[2].replace(',','.'):0);
   return NaN}
 let csv=null;
-$('csvFile').onchange=async()=>{const f=$('csvFile').files[0];csv=null;$('csvOpts').hidden=true;say('csvStatus','');if(!f)return;say('csvPrev','Reading file…');
-  try{const rows=parseCSV(await f.text());if(rows.length<1)throw 0;const w=Math.max(...rows.map(r=>r.length));
+$('csvFile').onchange=async()=>{const f=$('csvFile').files[0];$('csvTabs').hidden=true;if(!f)return;csvReset('Reading file…');
+  try{csvLoad(parseCSV(await f.text()))}catch(e){csv=null;$('csvOpts').hidden=true;say('csvPrev',"Couldn't read that file. Save it as a .csv (comma-separated) file and try again.",true)}};
+function csvReset(t){csv=null;$('csvOpts').hidden=true;say('csvStatus','');say('csvPrev',t||'')}
+function csvLoad(rows){rows=rows.map(r=>r.map(c=>c==null?'':String(c))).filter(r=>r.some(x=>x.trim()));
+  {if(rows.length<1)throw 0;const w=Math.max(...rows.map(r=>r.length));
     const head=!rows[0].some(c=>csvDate(c,false));const names=head?rows[0].map((c,i)=>c.trim()||'Column '+(i+1)):Array.from({length:w},(_,i)=>'Column '+String.fromCharCode(65+i%26));
     while(names.length<w)names.push('Column '+(names.length+1));const body=head?rows.slice(1):rows;if(!body.length)throw 0;
     const share=i=>body.filter(r=>csvDate(r[i],false)||csvDate(r[i],true)).length/body.length;
@@ -52,8 +55,26 @@ $('csvFile').onchange=async()=>{const f=$('csvFile').files[0];csv=null;$('csvOpt
     $('csvU').value=nums.length&&nums.every(n=>n<=16)&&nums.some(n=>n%1)?'h':'m';
     const slash=body.map(r=>String(r[di<0?0:di]||'').match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.]/)).filter(Boolean);
     $('csvO').value=slash.some(m=>+m[1]>12)&&!slash.some(m=>+m[2]>12)?'dm':'md';
-    csv={body};$('csvMap').open=di<0||g.slice(1).every(i=>i<0);say('csvPrev','');$('csvOpts').hidden=false;csvSum()}
-  catch(e){say('csvPrev',"Couldn't read that file. Save it as a .csv (comma-separated) file and try again.",true)}};
+    csv={body};$('csvMap').open=di<0||g.slice(1).every(i=>i<0);say('csvPrev','');$('csvOpts').hidden=false;csvSum()}}
+// ----- pick a Google Sheet (Google Picker; the drive.file permission covers only the sheet picked) -----
+const PICK_KEY='AIzaSyCCXt6Xjm0HlYOPYdyxxlqJsWhN9GiFn2Y',PICK_APP='913414363085';let pickerP=null,pickId=null;
+function loadPicker(){if(pickerP)return pickerP;pickerP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://apis.google.com/js/api.js';
+  s.onload=()=>window.gapi.load('picker',{callback:res,onerror:()=>{pickerP=null;rej(new Error('load'))}});s.onerror=()=>{pickerP=null;rej(new Error('load'))};document.head.append(s)});return pickerP}
+const SH='https://sheets.googleapis.com/v4/spreadsheets/';
+async function csvReadTab(title){csvReset('Reading '+title+'…');
+  try{const r=await api(SH+pickId+'/values/'+encodeURIComponent("'"+title.replace(/'/g,"''")+"'")+'?valueRenderOption=FORMATTED_VALUE&dateTimeRenderOption=FORMATTED_STRING');csvLoad(r.values||[])}
+  catch(e){say('csvPrev',e&&e.auth?'Your Google sign-in expired. Choose the sheet again.':"Couldn't read that tab. It needs a date column and at least one time column.",true)}}
+$('csvTab').onchange=()=>csvReadTab($('csvTab').value);
+$('csvPick').onclick=async()=>{$('csvFile').value='';
+  if(!everSigned()){say('csvPrev','Sign in with Google at the top of this panel first, then choose your sheet.',true);return}
+  try{if(!tokenOk())await requestToken(false);await loadPicker();const P=window.google.picker;
+    new P.PickerBuilder().addView(new P.DocsView(P.ViewId.SPREADSHEETS).setMode(P.DocsViewMode.LIST)).setOAuthToken(tok.t).setDeveloperKey(PICK_KEY).setAppId(PICK_APP).setTitle('Choose your tracker')
+      .setCallback(async d=>{if(d[P.Response.ACTION]!==P.Action.PICKED)return;const doc=d[P.Response.DOCUMENTS][0];pickId=doc[P.Document.ID];csvReset('Opening '+doc[P.Document.NAME]+'…');
+        try{const m=await api(SH+pickId+'?fields=sheets.properties(title,index)');const tabs=(m.sheets||[]).map(x=>x.properties.title);
+          $('csvTab').innerHTML=tabs.map(t=>`<option>${esc(t)}</option>`).join('');$('csvTabs').hidden=tabs.length<2;
+          const guess=tabs.find(t=>/log|track|daily|day|記録/i.test(t))||tabs[0];$('csvTab').value=guess;await csvReadTab(guess)}
+        catch(e){say('csvPrev',"Couldn't open that sheet. Try choosing it again.",true)}}).build().setVisible(true)}
+  catch(e){say('csvPrev',e&&e.message==='load'?"Google's file picker didn't load. Check your connection and try again.":"Couldn't connect to Google. Try again.",true)}};
 function csvRows(){if(!csv)return null;const di=+$('csvD').value,cols=['csvS','csvL','csvR'].map(id=>+$(id).value),hrs=$('csvU').value==='h',dm=$('csvO').value==='dm';
   const agg=new Map();let bad=0,badT=0;
   csv.body.forEach(r=>{const d=csvDate(r[di],dm);if(!d){if(String(r[di]||'').trim())bad++;return}if(d>key(today()))return;
