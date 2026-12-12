@@ -52,7 +52,7 @@ $('csvFile').onchange=async()=>{const f=$('csvFile').files[0];csv=null;$('csvOpt
     $('csvU').value=nums.length&&nums.every(n=>n<=16)&&nums.some(n=>n%1)?'h':'m';
     const slash=body.map(r=>String(r[di<0?0:di]||'').match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.]/)).filter(Boolean);
     $('csvO').value=slash.some(m=>+m[1]>12)&&!slash.some(m=>+m[2]>12)?'dm':'md';
-    csv={body};say('csvPrev',`Read ${body.length} rows${head?' with headers':''}. Check that the columns match.`);$('csvOpts').hidden=false;csvSum()}
+    csv={body};$('csvMap').open=di<0||g.slice(1).every(i=>i<0);say('csvPrev','');$('csvOpts').hidden=false;csvSum()}
   catch(e){say('csvPrev',"Couldn't read that file. Save it as a .csv (comma-separated) file and try again.",true)}};
 function csvRows(){if(!csv)return null;const di=+$('csvD').value,cols=['csvS','csvL','csvR'].map(id=>+$(id).value),hrs=$('csvU').value==='h',dm=$('csvO').value==='dm';
   const agg=new Map();let bad=0,badT=0;
@@ -61,7 +61,9 @@ function csvRows(){if(!csv)return null;const di=+$('csvD').value,cols=['csvS','c
     const a=agg.get(d)||[null,null,null];v.forEach((x,k)=>{if(x!=null)a[k]=(a[k]||0)+x});agg.set(d,a)});
   return{rows:[...agg.entries()].sort((a,b)=>a[0]<b[0]?-1:1),bad,badT,cols}}
 function csvSum(){const r=csvRows();if(!r)return;const{rows,bad,badT,cols}=r;
-  if(cols.every(i=>i<0)){say('csvSum','Pick at least one time column.',true);$('csvGo').disabled=true;return}
+  const live0=rows.filter(([,v])=>v.some(x=>x>0)),cell=(x)=>x==null?'<td class="na">·</td>':`<td>${hm(x)}</td>`;
+  $('csvTbl').innerHTML=live0.length?`<table><thead><tr><th>Date</th><th>SRS</th><th>Listening</th><th>Reading</th></tr></thead><tbody>${live0.slice(-4).map(([d,v])=>`<tr><td>${fmtD(d)}</td>${v.map(cell).join('')}</tr>`).join('')}</tbody></table><p class="mute small" style="margin:-4px 0 0">Your ${Math.min(4,live0.length)} most recent days, as they'll be imported. A dot means that column isn't in the file.</p>`:'';
+  if(cols.every(i=>i<0)){say('csvSum','Choose at least one time column under "Change which columns are used".',true);$('csvMap').open=true;$('csvGo').disabled=true;return}
   const live=rows.filter(([,v])=>v.some(x=>x>0));if(!live.length){say('csvSum','No time found in those columns. Check the column choices and whether numbers are minutes or hours.',true);$('csvGo').disabled=true;return}
   const t=k=>rows.reduce((p,[,v])=>p+(v[k]||0),0)/60;const parts=[['SRS and Grammar',0],['Listening',1],['Reading',2]].filter(([,k])=>cols[k]>=0).map(([n,k])=>`${n} ${t(k).toFixed(1)} h`);
   say('csvSum',`${live.length} days from ${fmtD(live[0][0])} to ${fmtD(live[live.length-1][0])}. ${parts.join(', ')}.`+(bad?` ${bad} rows had a date it couldn't read and will be skipped.`:'')+(badT?` ${badT} time cells couldn't be read and count as 0.`:''));$('csvGo').disabled=false}

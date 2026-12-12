@@ -187,7 +187,7 @@
     </section>
         <section class="imp sset" id="impSec">
         <h3>Import</h3>
-        <p class="mute small" style="margin:0 0 10px">Pull in time, titles or word counts you've tracked somewhere else.</p>
+        <p class="mute small" style="margin:0 0 10px">Pull in time, titles or word counts you've tracked somewhere else. Imports can go in any order. They only fill in days you haven't logged unless you check Replace.</p>
         <div class="srcs" role="tablist" aria-label="Import from">
           <button type="button" role="tab" data-src="jiten" aria-selected="true">Jiten</button><button type="button" role="tab" data-src="csv" aria-selected="false">Spreadsheet</button><button type="button" role="tab" data-src="anilist" aria-selected="false">AniList</button><button type="button" role="tab" data-src="mal" aria-selected="false">MyAnimeList</button><button type="button" role="tab" data-src="wk" aria-selected="false">WaniKani</button><button type="button" role="tab" data-src="jpdb" aria-selected="false">JPDB</button><button type="button" role="tab" data-src="anki" aria-selected="false">Anki</button>
         </div>
@@ -202,18 +202,19 @@
         </div>
         </div>
         <div class="ipan" data-src="csv" hidden>
-          <ol><li>Export your tracker as a .csv file. In Google Sheets: File → Download → Comma-separated values. In Excel: Save As → CSV. Toggl and most tracking apps can export CSV too.</li><li>It needs a date column and at least one time column. Rows with the same date are added together.</li><li>Choose the file, then match its columns below.</li></ol>
+          <ol><li>Save your tracker as a .csv file. In Google Sheets: File → Download → Comma-separated values. In Excel: Save As → CSV.</li><li>Choose it here and check the preview. If a column landed in the wrong place, change it.</li></ol>
           <input type="file" id="csvFile" accept=".csv,.tsv,.txt,text/csv" aria-label="CSV file">
           <p id="csvPrev" class="mute"></p>
           <div id="csvOpts" hidden>
-            <div class="maps">
+            <div id="csvTbl"></div>
+            <details id="csvMap"><summary>Change which columns are used</summary><div class="maps">
               <label>Date<select id="csvD"></select></label>
               <label>SRS and Grammar<select id="csvS"></select></label>
               <label>Listening<select id="csvL"></select></label>
               <label>Reading<select id="csvR"></select></label>
               <label>Plain numbers are<select id="csvU"><option value="m">Minutes</option><option value="h">Hours</option></select></label>
               <label>Dates like 3/4/2024 are<select id="csvO"><option value="md">Month first (March 4)</option><option value="dm">Day first (3 April)</option></select></label>
-            </div>
+            </div></details>
             <p id="csvSum" class="mute small"></p>
             <label class="chk"><input type="checkbox" id="csvRep"><span>Replace time I already logged on those days. Leave this off to only fill in days and categories that are empty.</span></label>
             <div class="row"><button type="button" id="csvGo">Import into my log</button><span id="csvStatus" class="mute small"></span></div>

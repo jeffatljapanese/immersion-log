@@ -160,6 +160,10 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 .imp .ilist h4{font-size:13px;color:var(--mute);margin:10px 0 2px;font-weight:600}
 .imp .row input[type=date]{width:auto}
 @media (max-width:480px){.imp .maps{grid-template-columns:1fr}}
+.imp table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0;font-variant-numeric:tabular-nums}
+.imp th,.imp td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}.imp th:first-child,.imp td:first-child{text-align:left}
+.imp th{color:var(--mute);font-weight:600;font-size:13px}.imp td.na{color:var(--mute)}
+.imp details{margin:6px 0 10px}.imp summary{cursor:pointer;color:var(--pur);font-size:14px;min-height:32px;display:flex;align-items:center}
 .err{color:var(--red)!important}
 input.bad{border-color:var(--red)}
 .banner.bad{border-color:var(--red);background:#2a1212;color:#fee2e2}
@@ -381,7 +385,7 @@ input.bad{border-color:var(--red)}
     </section>
         <section class="imp sset" id="impSec">
         <h3>Import</h3>
-        <p class="mute small" style="margin:0 0 10px">Pull in time, titles or word counts you've tracked somewhere else.</p>
+        <p class="mute small" style="margin:0 0 10px">Pull in time, titles or word counts you've tracked somewhere else. Imports can go in any order. They only fill in days you haven't logged unless you check Replace.</p>
         <div class="srcs" role="tablist" aria-label="Import from">
           <button type="button" role="tab" data-src="jiten" aria-selected="true">Jiten</button><button type="button" role="tab" data-src="csv" aria-selected="false">Spreadsheet</button><button type="button" role="tab" data-src="anilist" aria-selected="false">AniList</button><button type="button" role="tab" data-src="mal" aria-selected="false">MyAnimeList</button><button type="button" role="tab" data-src="wk" aria-selected="false">WaniKani</button><button type="button" role="tab" data-src="jpdb" aria-selected="false">JPDB</button><button type="button" role="tab" data-src="anki" aria-selected="false">Anki</button>
         </div>
@@ -396,18 +400,19 @@ input.bad{border-color:var(--red)}
         </div>
         </div>
         <div class="ipan" data-src="csv" hidden>
-          <ol><li>Export your tracker as a .csv file. In Google Sheets: File → Download → Comma-separated values. In Excel: Save As → CSV. Toggl and most tracking apps can export CSV too.</li><li>It needs a date column and at least one time column. Rows with the same date are added together.</li><li>Choose the file, then match its columns below.</li></ol>
+          <ol><li>Save your tracker as a .csv file. In Google Sheets: File → Download → Comma-separated values. In Excel: Save As → CSV.</li><li>Choose it here and check the preview. If a column landed in the wrong place, change it.</li></ol>
           <input type="file" id="csvFile" accept=".csv,.tsv,.txt,text/csv" aria-label="CSV file">
           <p id="csvPrev" class="mute"></p>
           <div id="csvOpts" hidden>
-            <div class="maps">
+            <div id="csvTbl"></div>
+            <details id="csvMap"><summary>Change which columns are used</summary><div class="maps">
               <label>Date<select id="csvD"></select></label>
               <label>SRS and Grammar<select id="csvS"></select></label>
               <label>Listening<select id="csvL"></select></label>
               <label>Reading<select id="csvR"></select></label>
               <label>Plain numbers are<select id="csvU"><option value="m">Minutes</option><option value="h">Hours</option></select></label>
               <label>Dates like 3/4/2024 are<select id="csvO"><option value="md">Month first (March 4)</option><option value="dm">Day first (3 April)</option></select></label>
-            </div>
+            </div></details>
             <p id="csvSum" class="mute small"></p>
             <label class="chk"><input type="checkbox" id="csvRep"><span>Replace time I already logged on those days. Leave this off to only fill in days and categories that are empty.</span></label>
             <div class="row"><button type="button" id="csvGo">Import into my log</button><span id="csvStatus" class="mute small"></span></div>
@@ -795,7 +800,7 @@ $('csvFile').onchange=async()=>{const f=$('csvFile').files[0];csv=null;$('csvOpt
     $('csvU').value=nums.length&&nums.every(n=>n<=16)&&nums.some(n=>n%1)?'h':'m';
     const slash=body.map(r=>String(r[di<0?0:di]||'').match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.]/)).filter(Boolean);
     $('csvO').value=slash.some(m=>+m[1]>12)&&!slash.some(m=>+m[2]>12)?'dm':'md';
-    csv={body};say('csvPrev',`Read ${body.length} rows${head?' with headers':''}. Check that the columns match.`);$('csvOpts').hidden=false;csvSum()}
+    csv={body};$('csvMap').open=di<0||g.slice(1).every(i=>i<0);say('csvPrev','');$('csvOpts').hidden=false;csvSum()}
   catch(e){say('csvPrev',"Couldn't read that file. Save it as a .csv (comma-separated) file and try again.",true)}};
 function csvRows(){if(!csv)return null;const di=+$('csvD').value,cols=['csvS','csvL','csvR'].map(id=>+$(id).value),hrs=$('csvU').value==='h',dm=$('csvO').value==='dm';
   const agg=new Map();let bad=0,badT=0;
@@ -804,7 +809,9 @@ function csvRows(){if(!csv)return null;const di=+$('csvD').value,cols=['csvS','c
     const a=agg.get(d)||[null,null,null];v.forEach((x,k)=>{if(x!=null)a[k]=(a[k]||0)+x});agg.set(d,a)});
   return{rows:[...agg.entries()].sort((a,b)=>a[0]<b[0]?-1:1),bad,badT,cols}}
 function csvSum(){const r=csvRows();if(!r)return;const{rows,bad,badT,cols}=r;
-  if(cols.every(i=>i<0)){say('csvSum','Pick at least one time column.',true);$('csvGo').disabled=true;return}
+  const live0=rows.filter(([,v])=>v.some(x=>x>0)),cell=(x)=>x==null?'<td class="na">·</td>':`<td>${hm(x)}</td>`;
+  $('csvTbl').innerHTML=live0.length?`<table><thead><tr><th>Date</th><th>SRS</th><th>Listening</th><th>Reading</th></tr></thead><tbody>${live0.slice(-4).map(([d,v])=>`<tr><td>${fmtD(d)}</td>${v.map(cell).join('')}</tr>`).join('')}</tbody></table><p class="mute small" style="margin:-4px 0 0">Your ${Math.min(4,live0.length)} most recent days, as they'll be imported. A dot means that column isn't in the file.</p>`:'';
+  if(cols.every(i=>i<0)){say('csvSum','Choose at least one time column under "Change which columns are used".',true);$('csvMap').open=true;$('csvGo').disabled=true;return}
   const live=rows.filter(([,v])=>v.some(x=>x>0));if(!live.length){say('csvSum','No time found in those columns. Check the column choices and whether numbers are minutes or hours.',true);$('csvGo').disabled=true;return}
   const t=k=>rows.reduce((p,[,v])=>p+(v[k]||0),0)/60;const parts=[['SRS and Grammar',0],['Listening',1],['Reading',2]].filter(([,k])=>cols[k]>=0).map(([n,k])=>`${n} ${t(k).toFixed(1)} h`);
   say('csvSum',`${live.length} days from ${fmtD(live[0][0])} to ${fmtD(live[live.length-1][0])}. ${parts.join(', ')}.`+(bad?` ${bad} rows had a date it couldn't read and will be skipped.`:'')+(badT?` ${badT} time cells couldn't be read and count as 0.`:''));$('csvGo').disabled=false}
