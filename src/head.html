@@ -507,5 +507,36 @@ input.bad{border-color:var(--red)}
 .cvh{margin:16px 0 2px;font-size:15px}
 .cvmiss{display:flex;flex-wrap:wrap;gap:8px}.cvmiss span{border:1px solid var(--line2);border-radius:8px;padding:6px 10px;font-size:18px;cursor:pointer}
 .cvline{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0 0}
+/* Grammar tab: conjugation practice and grammar drills */
+#grBody{max-width:640px;margin:0 auto}
+.grtop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.grtop button{min-height:40px}
+.grcard{text-align:center}
+.grtype{display:inline-block;font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--line2);border-radius:999px;padding:2px 10px}
+.grword{font-size:42px;font-weight:500;line-height:1.3;margin:14px 0 0}.grword rt{font-size:14px;color:var(--mute)}
+.grmean{margin:2px 0 14px}
+.grform{font-size:20px;font-weight:700;color:var(--pur);margin:0 0 14px}
+#grIn{text-align:center;font-size:22px;min-height:54px}
+.grres{display:grid;gap:6px;margin-top:14px;padding:12px 14px;border-radius:10px;text-align:left;background:var(--card2);border-left:4px solid var(--grn)}
+.grres.bad{border-left-color:var(--red)}.grres>b{font-size:17px}.grres.ok>b{color:var(--grn)}.grres.bad>b{color:var(--red)}
+.grans{font-size:24px;font-weight:500}
+.grh{font-size:15px;margin:16px 0 4px}.grh:first-child{margin-top:0}
+.grforms .chkrow{margin-top:8px}.grforms .chkrow span{flex:1}.grforms .chkrow em{font-style:normal;font-size:12px}
+.grup{display:flex;align-items:center;gap:10px;font-size:15px}.grup select{width:auto;flex:0 0 auto;min-width:96px}
+.grles .grpt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 2px;min-height:48px;font-size:16px}
+.grles .grh+.grpt{border-top:0}.grpt em{font-style:normal;color:var(--grn);font-weight:700}
+.grpth{font-size:22px}
+.grsent{font-size:22px;line-height:2.1;margin:4px 0 6px}.grsent rt,.grch rt,.grpth rt,.grnote rt,.grpt rt,.knnext rt{font-size:.55em;color:var(--mute)}
+.grblank{display:inline-block;min-width:3em;border-bottom:2px solid var(--pur);color:transparent}
+.grfill{color:var(--grn);font-weight:700;border-bottom:2px solid var(--grn)}
+.grch{display:grid;gap:8px;margin:14px 0 4px}
+.grch button{display:flex;align-items:center;gap:12px;min-height:54px;font-size:19px;text-align:left;padding:4px 14px}
+.grch button small{font-size:12px;color:var(--mute);width:1em}
+.grch button.ok{border-color:var(--grn);background:color-mix(in srgb,var(--grn) 15%,transparent);opacity:1}
+.grch button.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 15%,transparent);opacity:1}
+.grch button:disabled{cursor:default}.grch button:disabled:not(.ok):not(.bad){opacity:.55}
+.grnote{text-align:left;background:var(--card2);border-radius:10px;padding:10px 12px;line-height:1.9}
+.grnofuri rt{display:none}
+.grcredit{text-align:center}
+@media(max-width:420px){.nav button span{font-size:11px;letter-spacing:-.01em}.nav button b{font-size:13px}}
 </style>
 </head>
