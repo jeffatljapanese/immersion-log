@@ -1,7 +1,7 @@
 # Builds index.html from the pieces in src/. Run from the repo root: python3 src/build.py
 import os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-m = open('main.js').read().replace('/*SYNC*/', open('sync.js').read()).replace('/*IMPORTS*/', open('imports.js').read()).replace('/*LIBRARY*/', open('library.js').read())
+m = open('main.js').read().replace('/*SYNC*/', open('sync.js').read()).replace('/*IMPORTS*/', open('imports.js').read()).replace('/*LIBRARY*/', open('library.js').read() + open('reader.js').read())
 charts = ''.join(open(f + '.js').read() for f in ['months', 'nice', 'draw', 'drawAll', 'years', 'extra', 'ja'])
 import re
 P = ':is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight])'
