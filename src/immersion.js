@@ -3,7 +3,8 @@
 // articles are turned into a small EPUB in the browser and open in the book reader, so reading time, characters and
 // page sync work as for any book. YouTube plays in YouTube's own embedded player and podcasts play from their own
 // audio links; time counts toward Listening while they play. Sites whose terms don't allow showing their text here
-// open in a new tab with the timer running. The list of recommendations is src/catalog.json.
+// open in a new tab with the timer running. Tadoku picture books show their own page images and audio from Tadoku's site,
+// unchanged and credited (CC BY-NC-ND 4.0). The list of recommendations is src/catalog.json.
 const IMM=__CATALOG__;
 const AZ_RAW='https://raw.githubusercontent.com/aozorahack/aozorabunko_text/0984f7dc18a2270bdfd2ff99bf14fd1b3ebb4f65/';
 // Every item has a JLPT level, 5 for N5 down to 1 for N1. Each section lists N5 first and N1 last, and opens the levels that fit
@@ -18,7 +19,11 @@ const imSub=x=>`<div class="mute small">${imPick(x)}${esc(x.n||'')}</div>`;
 function imRow(x,saved){const by=x.a?` <span class="mute small">${esc(x.a)}</span>`:'';
   if(x.k==='az'){const m=saved.get('az:'+x.id),P=m&&m.fp&&(st.pos||{})[m.fp];let pct=0;if(m&&m.total){let p=m.pos||0;if(P&&(+P.t||0)>(m.pt||0))p=P.p;pct=Math.min(100,Math.floor(p/m.total*100))}
     return `<div class="rdrow imrow"><div class="rdb"><b>${esc(x.t)}${by}</b><div class="mute small">Aozora Bunko · ${esc(x.n||'')}${pct?` · ${pct}% read`:''}</div>${pct?`<div class="lbar"><i style="width:${pct}%"></i></div>`:''}</div>
-    <span class="rdbtn"><button type="button" class="prim" data-azo="${esc(x.id)}">Read</button></span></div>`}
+    <span class="rdbtn"><button type="button" class="prim" data-azo="${esc(x.id)}">Read</button>${lbxFor(x.id)?`<button type="button" data-azl="${esc(lbxFor(x.id).id)}">Listen</button>`:''}</span></div>`}
+  if(x.k==='tdk'){const p=tdkPos()[x.id],n=x.pg.length+2,pct=p&&!p.done&&p.p?Math.round((p.p+1)/n*100):0;
+    return `<div class="rdrow imrow"><img class="tdkcv" src="${TDK+x.cv}" alt="" loading="lazy" referrerpolicy="no-referrer"><div class="rdb"><b>${esc(x.t)}</b><div class="mute small">${imPick(x)}Tadoku · ${esc(x.n)}${p&&p.done?' · Finished':pct?` · ${pct}% read`:''}</div></div>
+    <span class="rdbtn"><button type="button" class="prim" data-tdk="${esc(x.id)}">Read</button></span></div>`}
+  if(x.k==='tat')return `<div class="podshow"><button type="button" class="podh" data-tat="${esc(x.id)}" aria-expanded="false"><span class="rdb"><b>${esc(x.t)}</b>${imSub(x)}</span><span class="podar" aria-hidden="true">›</span></button><div class="podeps" id="ta-${esc(x.id)}" hidden></div></div>`;
   if(x.k==='title'){const on=onList(x.t);return `<div class="rdrow imrow"><div class="rdb"><b>${esc(x.t)} <span class="mute small">${esc(x.y)}</span></b>${imSub(x)}</div>
     <span class="rdbtn">${on?'<span class="mute small">On your list</span>':`<button type="button" data-imadd="${esc(x.t)}" data-y="${esc(x.y)}">Add to Titles</button>`}</span></div>`}
   if(x.k==='yt')return `<div class="rdrow imrow"><div class="rdb"><b>${esc(x.t)}</b>${imSub(x)}</div>
@@ -35,8 +40,7 @@ async function imLevels(sec){const box=$('im-'+sec+'-lv');if(!box)return;const l
     return `<details class="imlvl" data-lv="${lv}"${open?' open':''}><summary><b>N${lv}</b> <span class="mute small">${it.length+(sec==='read'&&lv===1?1:0)} to try</span>${me?' <span class="imyou">Your level</span>':''}</summary>${sec==='read'&&lv===1?WPBOX:''}${it.map(x=>imRow(x,saved)).join('')}</details>`}).join('');
   if($('wpQ')){if(wq)$('wpQ').value=wq;$('wpGo').onclick=()=>wpSearch($('wpQ').value);$('wpQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();wpSearch($('wpQ').value)}};$('wpRand').onclick=wpRandom}
   box.querySelectorAll('details.imlvl').forEach(d=>d.ontoggle=()=>{const o=[...box.querySelectorAll('details.imlvl')].filter(z=>z.open).map(z=>+z.dataset.lv);imPrefSet({['open-'+sec]:o})});
-  const pod=imPref().pod;if(sec==='listen'&&pod&&$('pe-'+pod))podEps(pod);
-  const tb=$('im-'+sec+'-tools'),tl=(IMM.tools||{})[sec]||[];if(tb){tb.hidden=!tl.length;tb.innerHTML=tl.length?`<details class="imlvl"><summary><b>Helpers</b> <span class="mute small">Dictionaries, readers and add-ons</span></summary>${tl.map(t=>`<div class="rdrow imrow"><div class="rdb"><b>${esc(t.t)}</b><div class="mute small">${esc(t.n)}</div></div><span class="rdbtn"><a class="btnl" href="${esc(t.u)}" target="_blank" rel="noopener">Open</a></span></div>`).join('')}</details>`:''}}
+  const pod=imPref().pod;if(sec==='listen'&&pod&&$('pe-'+pod))podEps(pod);}
 
 // ---- Drawing ----
 function imDraw(){if(!$('p-read')||$('p-read').hidden)return;const sec=imPref().sec||'read';
@@ -45,6 +49,7 @@ function imDraw(){if(!$('p-read')||$('p-read').hidden)return;const sec=imPref().
   imTimerBar();if(sec==='read')readDraw();imLevels(sec)}
 const imDrawListen=()=>imLevels('listen');
 const imFind=id=>IMM.read.concat(IMM.watch,IMM.listen).find(x=>x.id===id);
+const lbxFor=azid=>IMM.listen.find(x=>x.az===azid);
 
 // ---- Link-outs: open in a new tab and start the timer ----
 function imTimerBar(){const bar=$('imTimer');if(!bar)return;const t=st.timer;bar.hidden=!(t&&(t.start||t.acc));if(bar.hidden)return;
@@ -122,8 +127,10 @@ async function wpOpen(title){const bid='wp:'+title,have=(await rMetaAll().catch(
 // Time counts only while something is playing. Whole minutes go to Listening as they build up; on close, 30 seconds or more rounds up.
 function lgNew(name,link){return{name,link:link||null,sec:0,done:0,on:false}}
 function lgCommit(lg,final){if(!lg)return;const left=lg.sec-lg.done,m=Math.floor(left/60)+(final&&left%60>=30?1:0);if(m<1)return;lg.done+=m*60;
-  addToday(1,m);const x=lg.link&&st.bc.find(b=>b.t===lg.link&&!b.st);if(x){x.min=(x.min||0)+m;tlAdd(key(today()),x.t,m)}refresh()}
-function lgTick(lg){if(!lg||!lg.on||document.hidden&&lg.vid)return;lg.sec++;if(lg.sec-lg.done>=60)lgCommit(lg,false)}
+  addToday(lg.cat||1,m);const x=lg.link&&st.bc.find(b=>b.t===lg.link&&!b.st);if(x){x.min=(x.min||0)+m;tlAdd(key(today()),x.t,m)}refresh()}
+// Audio that plays while the book or manga reader is open counts as Reading there, so it isn't counted twice.
+const rdOpenNow=()=>!!(rd||mg);
+function lgTick(lg){if(!lg||!lg.on||document.hidden&&lg.vid||lg.aud&&rdOpenNow())return;lg.sec++;if(lg.sec-lg.done>=60)lgCommit(lg,false)}
 function lgOpts(lg,addName,y){const now=st.bc.filter(b=>!b.st);return `<option value="">Don't count toward a title</option>`+now.map(b=>`<option value="${esc(b.t)}"${b.t===lg.link?' selected':''}>${esc(b.t)}</option>`).join('')+(addName&&!now.some(b=>b.t===addName)?`<option value="+add">Add “${esc(addName)}” to Titles as ${esc(y)}</option>`:'')}
 function lgPick(lg,sel,addName,y){let v=sel.value;if(v==='+add'){if(!onList(addName))st.bc.unshift({t:addName,y,v:0,r:0});v=addName;refresh();banner(`Added ${addName} to Reading now on the Titles tab.`)}lg.link=v||null;sel.innerHTML=lgOpts(lg,addName,y)}
 const lgClock=s=>Math.floor(s/60)+':'+pad(s%60);
@@ -137,14 +144,19 @@ function ytParse(u){u=String(u||'').trim();let m=u.match(/(?:youtu\.be\/|[?&]v=|
 async function ytOpen(o,name,addName){ytClose();const lg=lgNew(name,(st.bc.find(b=>!b.st&&addName&&b.t===addName)||{}).t);lg.vid=true;
   const w=document.createElement('div');w.id='ytw';w.setAttribute('role','dialog');w.setAttribute('aria-label','YouTube player');
   w.innerHTML=`<div class="rbar"><button type="button" id="ytX" aria-label="Close the player">×</button><b class="rttl">${esc(name)}</b><select id="ytLink" aria-label="Count listening time toward">${lgOpts(lg,addName,'YouTube')}</select></div>
-    <div class="ytbox"><div class="ytfr"><div id="ytP"></div></div><p class="mute small" id="ytSt" role="status">Loading the player…</p></div>`;
-  document.body.append(w);yt={lg,w,t:setInterval(()=>{lgTick(lg);ytSay()},1000)};
-  $('ytX').onclick=ytClose;$('ytLink').onchange=e=>lgPick(lg,e.target,addName,'YouTube');
-  try{const YT=await ytLoad();if(!yt||yt.w!==w)return;const pv={rel:0,playsinline:1,hl:'ja',cc_lang_pref:'ja'};if(o.list&&!o.v){pv.listType='playlist';pv.list=o.list}else if(o.list)pv.list=o.list;
+    <div class="ytbox"><div class="ytfr"><div id="ytP"></div></div><p class="mute small" id="ytSt" role="status">Loading the player…</p>
+    <div id="ytSub" class="ytsub" lang="ja"></div>
+    <div class="ytsubf"><button type="button" id="ytSubPrev" hidden aria-label="Back one line">‹ Line</button><button type="button" id="ytSubRe" hidden>Replay line</button><button type="button" id="ytSubNext" hidden aria-label="Next line">Line ›</button>
+      <label class="btnl" id="ytSubAdd">Add subtitles<input type="file" id="ytSubF" accept=".srt,.vtt,.ass,.ssa" hidden></label><button type="button" id="ytSubX" hidden>Remove subtitles</button>
+      <label class="mute small ythov"><input type="checkbox" id="ytHov" checked> Pause while I point at the line</label></div>
+    <p class="mute small" id="ytSubNote">Japanese captions show in the player when the video has them. To read each line as text you can look up with Jiten Reader or Yomitan, add a subtitle file for this video (.srt, .vtt or .ass).</p></div>`;
+  document.body.append(w);yt={lg,w,o,t:setInterval(()=>{lgTick(lg);ytSay()},1000),sub:setInterval(subSync,250)};
+  $('ytX').onclick=ytClose;subBind();$('ytLink').onchange=e=>lgPick(lg,e.target,addName,'YouTube');
+  try{const YT=await ytLoad();if(!yt||yt.w!==w)return;const pv={rel:0,playsinline:1,hl:'ja',cc_lang_pref:'ja',cc_load_policy:1};if(o.list&&!o.v){pv.listType='playlist';pv.list=o.list}else if(o.list)pv.list=o.list;
     yt.p=new YT.Player('ytP',{width:'100%',height:'100%',videoId:o.v||undefined,playerVars:pv,events:{onReady:()=>ytSay(),onStateChange:e=>{lg.on=e.data===1;if(e.data===0||e.data===2)lgCommit(lg,false);ytSay()},onError:()=>{$('ytSt').textContent="YouTube can't play this here. The owner may have turned off playing on other sites. Use the YouTube button to watch it there."}}})}
   catch(e){$('ytSt').textContent="The YouTube player didn't load. Check your connection and try again."}}
 function ytSay(){if(!yt)return;const el=$('ytSt');if(!el||/can't|didn't/.test(el.textContent)&&!yt.lg.on)return;el.textContent=(yt.lg.on?'Counting toward Listening while it plays':'Paused. Time counts only while a video plays')+` · ${lgClock(yt.lg.sec)} this session`}
-function ytClose(){if(!yt)return;clearInterval(yt.t);lgCommit(yt.lg,true);try{yt.p&&yt.p.destroy()}catch(e){}yt.w.remove();yt=null}
+function ytClose(){if(!yt)return;clearInterval(yt.t);clearInterval(yt.sub);lgCommit(yt.lg,true);try{yt.p&&yt.p.destroy()}catch(e){}yt.w.remove();yt=null}
 
 // ---- Podcasts: episodes from Apple's public podcast directory, played from the podcast's own audio link ----
 const PCACHE=STORE+'-pods',pc={};
@@ -154,7 +166,10 @@ function podCacheSet(id,v){const c=podCache();c[id]=v;try{localStorage.setItem(P
 function itJsonp(u){return new Promise((ok,no)=>{const cb='__it'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script');const done=v=>{delete window[cb];s.remove();clearTimeout(t)};
   const t=setTimeout(()=>{done();no(new Error('timeout'))},15000);window[cb]=j=>{done();ok(j)};s.onerror=()=>{done();no(new Error('load'))};s.src=u+'&callback='+cb;document.head.append(s)})}
 async function itGet(q){const u='https://itunes.apple.com/'+q;try{return await(await imFetch(u,12000)).json()}catch(e){return itJsonp(u)}}
-async function podLoad(x,force){const c=podCache()[x.id];if(c&&!force&&Date.now()-c.at<12*3600e3)return c;
+// LibriVox audiobooks list their chapters in catalog.json and play from archive.org, in order.
+const ARCH='https://archive.org/download/';
+const podTitle=x=>x.az?(imFind(x.az)||x).t:x.t;
+async function podLoad(x,force){if(x.eps)return{at:Date.now(),st:1,n:x.t,by:x.by||'',art:'',ap:'',eps:x.eps.map(([t,u,s])=>({t,u:ARCH+u,s,d:0,g:ARCH+u}))};const c=podCache()[x.id];if(c&&!force&&Date.now()-c.at<12*3600e3)return c;
   let cid=x.ap;
   if(!cid){const j=await itGet('search?media=podcast&entity=podcast&limit=15&term='+encodeURIComponent(x.q||x.t)),m=(x.m||[]).map(s=>s.toLowerCase()),xx=(x.x||[]).map(s=>s.toLowerCase());
     const hit=(j.results||[]).find(s=>{const n=String(s.collectionName||'').toLowerCase();return m.every(k=>n.includes(k))&&!xx.some(k=>n.includes(k))});if(!hit)throw new Error('notfound');cid=hit.collectionId}
@@ -167,35 +182,118 @@ const epPos=()=>{try{return JSON.parse(localStorage.getItem(STORE+'-eps')||'{}')
 function epPosSet(g,o){const p=epPos();p[g]=Object.assign(p[g]||{},o,{at:Date.now()});const k=Object.keys(p);if(k.length>400)k.sort((a,b)=>p[a].at-p[b].at).slice(0,k.length-400).forEach(z=>delete p[z]);try{localStorage.setItem(STORE+'-eps',JSON.stringify(p))}catch(e){}}
 async function podEps(id,force){const x=imFind(id),box=$('pe-'+id);if(!x||!box)return;box.innerHTML='<p class="mute small">Getting episodes…</p>';
   try{const v=await podLoad(x,force),P=epPos();pc[id]=v;
-    box.innerHTML=(v.all?`<p class="mute small">The episode titles don't name a level, so this shows them all.</p>`:'')+`<p class="mute small">${esc(v.by)}${v.ap?` · <a href="${esc(v.ap)}" target="_blank" rel="noopener">Apple Podcasts</a>`:''}${x.u?` · <a href="${esc(x.u)}" target="_blank" rel="noopener">Show page</a>`:''}</p>`+v.eps.slice(0,20).map((e,i)=>{const p=P[e.g]||{},done=p.done,pct=!done&&e.s&&p.t?Math.min(99,Math.round(p.t/e.s*100)):0;
+    box.classList.toggle('long',!!v.st);
+    box.innerHTML=(v.all?`<p class="mute small">The episode titles don't name a level, so this shows them all.</p>`:'')+`<p class="mute small">${esc(v.by)}${v.ap?` · <a href="${esc(v.ap)}" target="_blank" rel="noopener">Apple Podcasts</a>`:''}${x.u?` · <a href="${esc(x.u)}" target="_blank" rel="noopener">${v.st?'Recording page':'Show page'}</a>`:''}${x.az?` · <button type="button" class="linkb" data-azo="${esc(x.az)}">Read the text</button>`:''}</p>`+(v.st?v.eps:v.eps.slice(0,20)).map((e,i)=>{const p=P[e.g]||{},done=p.done,pct=!done&&e.s&&p.t?Math.min(99,Math.round(p.t/e.s*100)):0;
       return `<div class="rdrow imrow"><div class="rdb"><b>${esc(e.t)}</b><div class="mute small">${e.d?new Date(e.d).toLocaleDateString():''}${e.s?' · '+Math.round(e.s/60)+' min':''}${done?' · Played':pct?` · ${pct}% played`:''}</div></div><span class="rdbtn"><button type="button" class="prim" data-ep="${esc(id)}|${i}">Play</button></span></div>`}).join('')}
   catch(e){box.innerHTML=`<p class="mute small">The episode list didn't load${e&&e.message==='notfound'?" because Apple's podcast directory didn't find this show":''}.${x.u?` You can listen on the <a href="${esc(x.u)}" target="_blank" rel="noopener">show's page</a> and use the timer.`:''} <button type="button" class="linkb" data-podr="${esc(id)}">Try again</button></p>`}}
 let pod=null;
-function podPlay(id,i){const v=pc[id],x=imFind(id);if(!v||!v.eps[i])return;const e=v.eps[i];
+function podPlay(id,i,link){const v=pc[id],x=imFind(id);if(!v||!v.eps[i])return;const e=v.eps[i],tt=podTitle(x),ty=x.az?'Novel':'Podcast';
   if(pod&&pod.e.g===e.g){pod.a.paused?pod.a.play().catch(()=>{}):pod.a.pause();return}podClose();
   const bar=document.createElement('div');bar.id='podbar';bar.setAttribute('role','region');bar.setAttribute('aria-label','Podcast player');
-  const show=v.n||x.t;const lg=lgNew(show,(st.bc.find(b=>!b.st&&(b.t===x.t||b.t===show))||{}).t);
+  const show=v.n||x.t;const lg=lgNew(show,link!==undefined?link:(st.bc.find(b=>!b.st&&(b.t===tt||b.t===show))||{}).t);lg.aud=true;
   bar.innerHTML=`<div class="pbrow"><button type="button" id="pbPlay" class="prim" aria-label="Play">▶</button><button type="button" id="pbBack" aria-label="Back 15 seconds">−15</button><button type="button" id="pbFwd" aria-label="Forward 30 seconds">+30</button>
     <div class="pbt"><b>${esc(e.t)}</b><span class="mute small" id="pbSt"></span></div><button type="button" id="pbRate" aria-label="Playback speed">1×</button><button type="button" class="x" id="pbX" aria-label="Close the player">×</button></div>
-    <div class="pbrow2"><input type="range" id="pbSeek" min="0" max="${e.s||1}" value="0" aria-label="Position"><select id="pbLink" aria-label="Count listening time toward">${lgOpts(lg,x.t,'Podcast')}</select></div>`;
+    <div class="pbrow2"><input type="range" id="pbSeek" min="0" max="${e.s||1}" value="0" aria-label="Position"><select id="pbLink" aria-label="Count listening time toward">${lgOpts(lg,tt,ty)}</select></div>`;
   document.body.append(bar);document.body.classList.add('haspod');
   const a=new Audio();a.preload='metadata';a.src=e.u;const P=epPos()[e.g];if(P&&P.t&&!P.done)a.currentTime=P.t;
   pod={a,e,id,lg,bar,t:setInterval(()=>{lgTick(lg);podSay();if(!a.paused)epPosSet(e.g,{t:Math.floor(a.currentTime)})},1000)};
-  a.onplay=()=>{lg.on=true;podSay()};a.onpause=()=>{lg.on=false;lgCommit(lg,false);podSay()};a.onended=()=>{lg.on=false;epPosSet(e.g,{done:1,t:0});lgCommit(lg,false);podSay()};
+  a.onplay=()=>{lg.on=true;podSay()};a.onpause=()=>{lg.on=false;lgCommit(lg,false);podSay()};a.onended=()=>{lg.on=false;epPosSet(e.g,{done:1,t:0});lgCommit(lg,false);podSay();if(v.st&&v.eps[i+1]){const l=lg.link;setTimeout(()=>{if(pod&&pod.e===e)podPlay(id,i+1,l)},800)}};
   a.onloadedmetadata=()=>{if(isFinite(a.duration))$('pbSeek').max=Math.floor(a.duration);if(P&&P.t&&!P.done&&Math.abs(a.currentTime-P.t)>2)a.currentTime=P.t};
   a.onerror=()=>{$('pbSt').textContent="This episode didn't load. The podcast's host may be down. Try another episode or the show's page."};
   $('pbPlay').onclick=()=>a.paused?a.play().catch(()=>{}):a.pause();$('pbBack').onclick=()=>a.currentTime=Math.max(0,a.currentTime-15);$('pbFwd').onclick=()=>a.currentTime=a.currentTime+30;
   const rates=[1,1.25,0.75,0.9];$('pbRate').onclick=()=>{const r=rates[(rates.indexOf(a.playbackRate)+1)%rates.length];a.playbackRate=r;$('pbRate').textContent=r+'×'};
-  $('pbSeek').oninput=ev=>{a.currentTime=+ev.target.value};$('pbX').onclick=podClose;$('pbLink').onchange=ev=>lgPick(lg,ev.target,x.t,'Podcast');
+  $('pbSeek').oninput=ev=>{a.currentTime=+ev.target.value};$('pbX').onclick=podClose;$('pbLink').onchange=ev=>lgPick(lg,ev.target,tt,ty);
   if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:e.t,artist:show,artwork:v.art?[{src:v.art,sizes:'100x100'}]:[]});
     navigator.mediaSession.setActionHandler('play',()=>a.play());navigator.mediaSession.setActionHandler('pause',()=>a.pause());
     navigator.mediaSession.setActionHandler('seekbackward',()=>a.currentTime=Math.max(0,a.currentTime-15));navigator.mediaSession.setActionHandler('seekforward',()=>a.currentTime+=30)}catch(err){}}
   a.play().catch(()=>{});podSay()}
 function podSay(){if(!pod)return;const {a,lg}=pod;$('pbPlay').textContent=a.paused?'▶':'❚❚';$('pbPlay').setAttribute('aria-label',a.paused?'Play':'Pause');
   const s=$('pbSeek');if(document.activeElement!==s)s.value=Math.floor(a.currentTime||0);
-  if(!/didn't load/.test($('pbSt').textContent)||!a.paused)$('pbSt').textContent=`${lgClock(Math.floor(a.currentTime||0))}${isFinite(a.duration)?' of '+lgClock(Math.floor(a.duration)):''} · ${lg.on?'counting toward Listening':'paused'} · ${lgClock(lg.sec)} this session`}
+  if(!/didn't load/.test($('pbSt').textContent)||!a.paused)$('pbSt').textContent=`${lgClock(Math.floor(a.currentTime||0))}${isFinite(a.duration)?' of '+lgClock(Math.floor(a.duration)):''} · ${lg.on?(rdOpenNow()?'counting as Reading in the book':'counting toward Listening'):'paused'} · ${lgClock(lg.sec)} this session`}
+async function azListen(id,btn){const x=imFind(id);if(!x)return;try{const v=await podLoad(x);pc[id]=v;const P=epPos();let i=v.eps.findIndex(e=>!(P[e.g]||{}).done);podPlay(id,i<0?0:i)}catch(e){banner("The recording didn't load. Check your connection and try again.",true)}}
 function podClose(){if(!pod)return;clearInterval(pod.t);pod.a.pause();if(!pod.a.ended&&pod.a.currentTime)epPosSet(pod.e.g,{t:Math.floor(pod.a.currentTime)});lgCommit(pod.lg,true);pod.a.removeAttribute('src');pod.bar.remove();document.body.classList.remove('haspod');pod=null;if(!$('p-read').hidden&&(imPref().sec||'read')==='listen')imDrawListen()}
 addEventListener('pagehide',()=>{if(pod)lgCommit(pod.lg,true);if(yt)lgCommit(yt.lg,true)});
+
+// ---- Tadoku picture books: the book's own pages and audio from tadoku.org, unchanged, with its credit and license ----
+const TDK='https://tadoku.org/japanese/wp-content/uploads/';
+const tdkPos=()=>{try{return JSON.parse(localStorage.getItem(STORE+'-tdk')||'{}')}catch(e){return{}}};
+function tdkPosSet(id,o){const p=tdkPos();p[id]=Object.assign(p[id]||{},o);try{localStorage.setItem(STORE+'-tdk',JSON.stringify(p))}catch(e){}}
+let tk=null;
+function tdkOpen(id){const x=imFind(id);if(!x)return;tdkClose();const n=x.pg.length+2,P=tdkPos()[id]||{},start=P.done?0:Math.min(P.p||0,n-2);
+  const lg=lgNew(x.t,(st.bc.find(b=>!b.st&&b.t===x.t)||{}).t);lg.cat=2;
+  const w=document.createElement('div');w.id='tdw';w.setAttribute('role','dialog');w.setAttribute('aria-label',x.t);
+  w.innerHTML=`<div class="rbar"><button type="button" id="tdX" aria-label="Close the book">×</button><b class="rttl">${esc(x.t)}</b>${x.au?'<button type="button" id="tdAu">▶ Read aloud</button>':''}<select id="tdLink" aria-label="Count reading time toward">${lgOpts(lg,x.t,'Graded reader')}</select></div>
+    <div class="tdpg" id="tdPg"></div>
+    <div class="tdnav"><button type="button" id="tdPrev">‹ Back</button><span class="mute small" id="tdN"></span><button type="button" class="prim" id="tdNext">Next ›</button></div>
+    <p class="mute small tdcr">${esc(x.cr)} · NPO多言語多読 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ja" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br><span id="tdSt" role="status"></span></p>`;
+  document.body.append(w);
+  const a=x.au?new Audio():null;if(a){a.preload='none';a.src=TDK+x.au;a.onplay=a.onpause=a.onended=()=>{$('tdAu').textContent=a.paused?'▶ Read aloud':'❚❚ Pause'};
+    a.onerror=()=>{$('tdAu').textContent='Audio not available';$('tdAu').disabled=true}}
+  tk={x,w,lg,a,n,i:start,last:Date.now(),t:setInterval(()=>{if(!tk)return;lg.on=!document.hidden&&(Date.now()-tk.last<180000||!!(a&&!a.paused));lgTick(lg);tdkSay()},1000)};
+  $('tdX').onclick=tdkClose;$('tdPrev').onclick=()=>tdkShow(tk.i-1);$('tdNext').onclick=()=>tk.i>=n-1?tdkClose():tdkShow(tk.i+1);
+  $('tdLink').onchange=e=>lgPick(lg,e.target,x.t,'Graded reader');if(a)$('tdAu').onclick=()=>{tk.last=Date.now();a.paused?a.play().catch(()=>{}):a.pause()};
+  $('tdPg').onclick=e=>{if(e.target.tagName!=='IMG')return;const r=e.target.getBoundingClientRect();tdkShow(tk.i+(e.clientX<r.left+r.width/3?-1:1))};
+  w.onkeydown=e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();tdkShow(tk.i+1)}else if(e.key==='ArrowLeft'){e.preventDefault();tdkShow(tk.i-1)}else if(e.key==='Escape')tdkClose()};
+  tdkShow(start);$('tdNext').focus()}
+const tdkSrc=(x,i)=>TDK+(i===0?x.cv:x.pg[i-1]);
+function tdkShow(i){if(!tk)return;const {x,n}=tk;i=Math.max(0,Math.min(n-1,i));tk.i=i;tk.last=Date.now();const box=$('tdPg'),book=`https://tadoku.org/japanese/book/${x.pid}/`;
+  if(i<n-1){box.innerHTML=`<img src="${tdkSrc(x,i)}" alt="${i?'Page '+i:'Cover'}" referrerpolicy="no-referrer">`;
+    box.firstChild.onerror=()=>{box.innerHTML=`<p class="mute">This page didn't load from Tadoku's site. Check your connection, or <a href="${book}" target="_blank" rel="noopener">read the book on Tadoku</a>.</p>`};
+    if(i+1<n-1){const im=new Image();im.referrerPolicy='no-referrer';im.src=tdkSrc(x,i+1)}}
+  else box.innerHTML=`<div class="tdend"><h3>${esc(x.t)}</h3><p>${esc(x.cr)}</p><p>発行：NPO多言語多読</p>
+    <p>この作品は <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ja" target="_blank" rel="noopener">クリエイティブ・コモンズ 表示-非営利-改変禁止 4.0 国際ライセンス</a> の下に提供されています。</p>
+    <p><a href="${book}" target="_blank" rel="noopener">にほんごたどく: this book's page</a></p><p class="mute small">Tsumiage shows the book's pages from Tadoku's site without changes.</p></div>`;
+  $('tdN').textContent=i===0?'Cover':i===n-1?'The end':`${i} / ${n-2}`;$('tdPrev').disabled=i===0;$('tdNext').textContent=i===n-1?'Close':'Next ›';
+  tdkPosSet(x.id,i===n-1?{p:0,done:1}:{p:i,done:i===0?(tdkPos()[x.id]||{}).done||0:0})}
+function tdkSay(){if(!tk)return;$('tdSt').textContent=`${tk.lg.on?'Counting toward Reading':'Paused. Turn a page to keep counting'} · ${lgClock(tk.lg.sec)} this session`}
+function tdkClose(){if(!tk)return;clearInterval(tk.t);lgCommit(tk.lg,true);if(tk.a){tk.a.pause();tk.a.removeAttribute('src')}tk.w.remove();tk=null;imDraw()}
+
+// ---- Tatoeba: short sentences graded by the JLPT level of their kanji ----
+// Kanji levels come from the kanji-data project (MIT license, from KANJIDIC). A sentence is N5 when all its kanji are N5 kanji,
+// and N4 when its hardest kanji is N4. Grammar and words aren't checked, so a few sentences can be harder than their level.
+const KJLV={};Object.entries(IMM.kanji||{}).forEach(([l,s])=>{for(const ch of s)KJLV[ch]=+l});
+function kjLevel(t){let lv=5;for(const ch of t)if(/\p{Script=Han}/u.test(ch)){const k=KJLV[ch]||0;if(k<lv)lv=k}return lv}
+const TAT='https://api.tatoeba.org/v1/sentences?lang=jpn&sort=random&limit=100&is_unapproved=no&trans:lang=eng&showtrans:lang=eng';
+const tatFit=(x,t)=>{const k=kjLevel(t),n=[...t].length;return x.lv===5?k===5&&n<=22:k===4&&n<=32||k===5&&n>22&&n<=32};
+const tatOwner=o=>typeof o==='string'?o:o&&(o.username||o.name)||'';
+async function tatShow(id){const x=imFind(id),box=$('ta-'+id);if(!x||!box)return;box.innerHTML='<p class="mute small">Getting sentences…</p>';
+  try{const got=[];for(let k=0;k<3&&got.length<10;k++){const j=await(await imFetch(TAT,15000)).json();
+      for(const s of j.data||[]){if(got.length>=10)break;const t=String(s.text||'').trim();if(!t||!tatFit(x,t)||got.some(g=>g.t===t))continue;
+        const tr=[].concat(...(s.translations||[]).map(z=>Array.isArray(z)?z:[z])).find(z=>z&&z.lang==='eng');if(!tr)continue;
+        got.push({id:s.id,t,e:tr.text,o:tatOwner(s.owner),l:s.license||''})}}
+    if(!got.length)throw new Error('none');
+    box.innerHTML=got.map(g=>`<div class="tatrow"><p class="tatj" lang="ja">${esc(g.t)}</p><details><summary class="mute small">English</summary><p class="small">${esc(g.e)}</p></details>
+      <a class="mute small" href="https://tatoeba.org/ja/sentences/show/${+g.id}" target="_blank" rel="noopener">Tatoeba #${+g.id}${g.o?' by '+esc(g.o):''}${/CC0/.test(g.l)?' · CC0':''}</a></div>`).join('')+
+      `<p class="mute small">From Tatoeba, CC BY 2.0 FR unless marked CC0. Levels go by kanji only, so a few may use harder words. <button type="button" class="linkb" data-tat="${esc(id)}" data-more="1">More sentences</button></p>`}
+  catch(e){box.innerHTML=`<p class="mute small">Tatoeba didn't answer. Check your connection and try again, or <a href="https://tatoeba.org/ja/sentences/search?from=jpn&to=eng" target="_blank" rel="noopener">open Tatoeba</a>. <button type="button" class="linkb" data-tat="${esc(id)}" data-more="1">Try again</button></p>`}}
+
+// ---- Subtitle files under the YouTube player, shown as page text so pop-up dictionaries can read them ----
+const SUBS=STORE+'-subs';
+const subAll=()=>{try{return JSON.parse(localStorage.getItem(SUBS)||'{}')}catch(e){return{}}};
+function subSave(v,o){const a=subAll();if(o)a[v]=Object.assign(o,{at:Date.now()});else delete a[v];const k=Object.keys(a);if(k.length>8)k.sort((p,q)=>a[p].at-a[q].at).slice(0,k.length-8).forEach(z=>delete a[z]);
+  try{localStorage.setItem(SUBS,JSON.stringify(a))}catch(e){try{localStorage.setItem(SUBS,JSON.stringify({[v]:a[v]}))}catch(e2){}}}
+const subTime=s=>{const m=String(s).trim().match(/^(?:(\d+):)?(\d+):(\d+)(?:[.,](\d+))?/);return m?(+m[1]||0)*3600+(+m[2])*60+(+m[3])+(m[4]?+('0.'+m[4]):0):NaN};
+function subParse(txt){txt=String(txt).replace(/^﻿/,'').replace(/\r/g,'');const out=[];
+  if(/^Dialogue:/m.test(txt)){for(const l of txt.split('\n')){if(!/^Dialogue:/.test(l))continue;const f=l.slice(9).split(',');if(f.length<10)continue;
+      const t=f.slice(9).join(',').replace(/\{[^}]*\}/g,'').replace(/\\N/gi,'\n').replace(/\\h/g,' ').trim();const s=subTime(f[1]),e=subTime(f[2]);if(t&&s<e)out.push({s,e,t})}}
+  else for(const b of txt.split(/\n\s*\n/)){const L=b.split('\n'),i=L.findIndex(l=>l.includes('-->'));if(i<0)continue;const [a,z]=L[i].split('-->'),s=subTime(a),e=subTime(z);
+      const t=L.slice(i+1).join('\n').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,' ').trim();if(t&&s<e)out.push({s,e,t})}
+  return out.sort((p,q)=>p.s-q.s)}
+const ytVid=()=>{try{return yt.p.getVideoData().video_id||yt.o.v||''}catch(e){return yt&&yt.o.v||''}};
+function subBind(){const f=$('ytSubF');f.onchange=async()=>{const file=f.files[0];f.value='';if(!file||!yt)return;let cues=[];
+    try{cues=subParse(await file.text())}catch(e){}
+    if(!cues.length){banner("That file has no subtitle lines Tsumiage can read. Use an .srt, .vtt or .ass file.",true);return}
+    const v=ytVid();yt.cues=cues;yt.ci=-1;yt.subName=file.name;if(v)subSave(v,{name:file.name,cues});subUi();subSync(true);banner(`Added ${cues.length} subtitle lines from ${file.name}.`)};
+  $('ytSubX').onclick=()=>{const v=ytVid();if(v)subSave(v,null);yt.cues=null;yt.ci=-1;$('ytSub').textContent='';subUi()};
+  const go=d=>{if(!yt||!yt.cues||!yt.p)return;let i=yt.ci;if(i<0){const t=yt.p.getCurrentTime();i=yt.cues.findIndex(c=>c.s>t)-1}i=Math.max(0,Math.min(yt.cues.length-1,i+d));yt.p.seekTo(yt.cues[i].s,true);yt.ci=-1;subSync(true)};
+  $('ytSubPrev').onclick=()=>go(-1);$('ytSubRe').onclick=()=>go(0);$('ytSubNext').onclick=()=>go(1);
+  const sub=$('ytSub');sub.onmouseenter=()=>{if($('ytHov').checked&&yt&&yt.p&&yt.lg.on){yt.p.pauseVideo();yt.hp=true}};sub.onmouseleave=()=>{if(yt&&yt.hp){yt.hp=false;yt.p.playVideo()}}}
+function subUi(){const on=!!(yt&&yt.cues);['ytSubPrev','ytSubRe','ytSubNext','ytSubX'].forEach(i=>$(i).hidden=!on);$('ytSubAdd').firstChild.textContent=on?'Change subtitles':'Add subtitles';
+  $('ytSubNote').textContent=on?`${yt.subName} · ${yt.cues.length} lines. Point at a line with Jiten Reader or Yomitan to look up words.`:'Japanese captions show in the player when the video has them. To read each line as text you can look up with Jiten Reader or Yomitan, add a subtitle file for this video (.srt, .vtt or .ass).'}
+function subSync(force){if(!yt||!yt.p||!yt.p.getCurrentTime)return;const v=ytVid();
+  if(v&&v!==yt.vid){yt.vid=v;const s=subAll()[v];yt.cues=s?s.cues:null;yt.subName=s?s.name:'';yt.ci=-1;$('ytSub').textContent='';subUi()}
+  if(!yt.cues)return;const t=yt.p.getCurrentTime(),c=yt.cues;let i=-1;for(let k=0;k<c.length;k++){if(c[k].s>t)break;if(t<c[k].e)i=k}
+  const el=$('ytSub');if(i<0){el.classList.add('old');return}el.classList.remove('old');if(i!==yt.ci||force){yt.ci=i;el.textContent=c[i].t}}
 
 // ---- Events ----
 if($('p-read')){
@@ -209,5 +307,7 @@ if($('p-read')){
     else if(d.ytgo){const x=imFind(d.ytgo);if(x)imOpenOut(x.u||'https://www.youtube.com/channel/'+x.ch,1,x.t)}
     else if(d.podt){const open=imPref().pod===d.podt?'':d.podt;imPrefSet({pod:open});document.querySelectorAll('.podh').forEach(b=>b.setAttribute('aria-expanded',b.dataset.podt===open));document.querySelectorAll('.podeps').forEach(b=>b.hidden=b.id!=='pe-'+open);if(open)podEps(open)}
     else if(d.podr)podEps(d.podr,true);
+    else if(d.tdk)tdkOpen(d.tdk);else if(d.azl)azListen(d.azl,t);
+    else if(d.tat){const box=$('ta-'+d.tat);if(!box)return;if(d.more){tatShow(d.tat);return}const open=box.hidden;box.hidden=!open;t.setAttribute('aria-expanded',open);if(open&&!box.innerHTML)tatShow(d.tat)}
     else if(d.ep){const [id,i]=d.ep.split('|');podPlay(id,+i)}});
 }
