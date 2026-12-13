@@ -2,7 +2,7 @@ import json
 # Builds index.html from the pieces in src/. Run from the repo root: python3 src/build.py
 import os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-m = open('main.js').read().replace('/*SYNC*/', open('sync.js').read()).replace('/*IMPORTS*/', open('imports.js').read()).replace('/*LIBRARY*/', open('library.js').read() + open('reader.js').read() + open('manga.js').read() + open('readtab.js').read() + open('immersion.js').read().replace('__CATALOG__', json.dumps(json.load(open('catalog.json')), ensure_ascii=False, separators=(',', ':'))) + open('lookup.js').read() + open('kanji.js').read() + open('srs.js').read() + open('cover.js').read() + open('kvg.js').read() + open('kana.js').read() + open('kanawrite.js').read() + open('shadow.js').read())
+m = open('main.js').read().replace('/*SYNC*/', open('sync.js').read()).replace('/*IMPORTS*/', open('imports.js').read()).replace('/*LIBRARY*/', open('library.js').read() + open('reader.js').read() + open('manga.js').read() + open('readtab.js').read() + open('immersion.js').read().replace('__CATALOG__', json.dumps(json.load(open('catalog.json')), ensure_ascii=False, separators=(',', ':'))) + open('lookup.js').read() + open('kanji.js').read() + open('srs.js').read() + open('mine.js').read() + open('cover.js').read() + open('kvg.js').read() + open('kana.js').read() + open('kanawrite.js').read() + open('shadow.js').read())
 charts = ''.join(open(f + '.js').read() for f in ['months', 'nice', 'draw', 'drawAll', 'years', 'extra', 'speed', 'ja'])
 import re
 P = ':is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight])'

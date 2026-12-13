@@ -62,7 +62,7 @@ const sKMap=()=>{const m=new Map();for(const c of SR.cards.values())if(!c.x&&c.t
 // A new card waits until the kanji cards it builds on are past their first learning steps (or suspended).
 function sLocked(c,km){const need=c.t==='k'?[...(c.p||'')]:[...new Set([...c.w])];
   return need.some(ch=>{if(c.t==='k'&&ch===c.w)return false;const k=km.get(ch);return k&&k!==c&&!k.sus&&k.q.st!==2})}
-let sSyncT=null;function srsChanged(){try{srsBadge();if(!$('p-words').hidden)srsDraw()}catch(e){}
+let sSyncT=null;function srsChanged(){try{srsBadge();if(!$('p-words').hidden)srsDraw()}catch(e){}try{mnKnownChanged()}catch(e){}
   try{if(window.__syncReady&&everSigned()&&tokenOk()){clearTimeout(sSyncT);sSyncT=setTimeout(()=>{if(!syncing)sync();else again=true},2000)}}catch(e){}}
 const sQ0=()=>({st:0,S:0,D:0,reps:0,lap:0,last:0,step:0,due:0});
 async function srsAdd(o){await SR.ready;const now=Date.now(),c={id:sId('c'),t:'',w:o.w,r:o.r||'',m:o.m||'',s:o.s||'',f:o.f||'',src:o.src||'',n:'',seq:o.seq||0,a:now,u:now,q:sQ0(),sus:0,x:0};
