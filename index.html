@@ -373,7 +373,7 @@ input.bad{border-color:var(--red)}
         <div class="field"><label for="f1"><i style="background:var(--pur)"></i><span>Listening<small>Anime, dramas, movies, podcasts, YouTube</small></span></label><input id="f1" placeholder="0:00"><div class="chips" data-for="f1"></div></div>
         <div class="field"><label for="f2"><i style="background:var(--pur)"></i><span>Reading<small>Graded readers, manga, novels, games</small></span></label><input id="f2" placeholder="0:00"><div class="chips" data-for="f2"></div></div>
         <div class="field"><label for="f0"><i style="background:var(--srs)"></i><span>SRS and Grammar<small>Jiten reviews, Genki or Quartet study</small></span></label><input id="f0" placeholder="0:00"><div class="chips" data-for="f0"></div></div>
-        <div class="field ttl" id="ttlRow" hidden><label for="fT"><i style="background:transparent"></i><span>Was it all one title?<small>Optional. Pick the book, show or game and the time you add here also goes on its total.</small></span></label><select id="fT" aria-label="Title this time was for"></select><p id="ttlPv" class="small" style="margin:6px 0 0;color:var(--acc2txt,var(--ink))" aria-live="polite"></p><div class="ttlp" id="ttlP" hidden><label for="fTr">Now at</label><input id="fTr" inputmode="numeric"><span id="fTu" class="mute small"></span></div></div>
+        <div class="field ttl" id="ttlRow" hidden><label for="fT"><i style="background:transparent"></i><span>Was the time you're adding one title?<small>Optional. Only the time you add since your last save goes on the title, not the whole day.</small></span></label><select id="fT" aria-label="Title this time was for"></select><p id="ttlPv" class="small" style="margin:6px 0 0;color:var(--acc2txt,var(--ink))" aria-live="polite"></p><div class="ttlp" id="ttlP" hidden><label for="fTr">Now at</label><input id="fTr" inputmode="numeric"><span id="fTu" class="mute small"></span></div></div>
         <div class="save"><button class="go" id="go" type="submit">Save day</button><span id="status" class="mute"></span></div>
       </form>
     </section>
@@ -871,8 +871,10 @@ function ttlFill(){const sel=$('fT');if(!sel)return;const now=st.bc.map((b,i)=>[
   sel.innerHTML='<option value="">No, just the time</option>'+now.map(([x,i])=>`<option value="${i}">${esc(x.t)}</option>`).join('');
   const hit=now.find(([x])=>x.t===want);sel.value=hit?String(hit[1]):'';ttlShow()}
 function ttlPrev(){const el=$('ttlPv');if(!el)return;const sel=$('fT'),x=sel&&sel.value?st.bc[+sel.value]:null;if(!x){el.textContent='';return}
-  const r=st.days.find(y=>y[0]===$('date').value),was=r?r[1]+r[2]+r[3]:0,now=['f0','f1','f2'].reduce((a,id)=>{const m=toMin($(id).value);return a+(isNaN(m)?0:m)},0),d=now-was;
-  el.textContent=d>0?`Saving adds ${hm(d)} to ${x.t}.`:`Type the time above first. Only time you add now goes on ${x.t}.`}
+  const r=st.days.find(y=>y[0]===$('date').value),NM={f0:'SRS and Grammar',f1:'Listening',f2:'Reading'},parts=[];let d=0;
+  ['f0','f1','f2'].forEach((id,i)=>{const m=toMin($(id).value),c=(isNaN(m)?0:m)-(r?r[i+1]:0);if(c>0){parts.push(hm(c)+' of '+NM[id]);d+=c}else if(c<0)d+=c});
+  const before=r?r[1]+r[2]+r[3]:0;
+  el.textContent=d>0?`Saving adds ${parts.join(' and ')} to ${x.t}.`+(before?` The ${hm(before)} you saved earlier today isn't added again.`:''):`Raise a time above first. Only what you add now goes on ${x.t}${before?`, not the ${hm(before)} already saved today`:''}.`}
 function ttlShow(){ttlPrev();const sel=$('fT'),x=sel.value?st.bc[+sel.value]:null;const u=x&&uOf(x);$('ttlP').hidden=!x||u==='none';if(!x||u==='none')return;$('fTr').placeholder=String(x.r);$('fTu').textContent=x.v?`of ${x.v} ${W[u]}`:W[u]}
 function ttlApply(delta){const sel=$('fT');if(!sel||!sel.value)return null;const x=st.bc[+sel.value];if(!x)return null;
   if(delta>0)x.min=(x.min||0)+delta;const pv=parseInt($('fTr').value,10);if(pv>=0)x.r=x.v?Math.min(x.v,pv):pv;$('fTr').value='';sel.value='';ttlShow();return x}
@@ -1520,7 +1522,7 @@ function drawAll(){const sv=$('svg2'),W=sv.clientWidth,H=sv.clientHeight;if(!W)r
   g+=`<polyline fill="none" stroke="#fbbf24" stroke-width="2" points="${pts(S)}"/><polyline fill="none" stroke="#7c9cff" stroke-width="2" points="${pts(I)}"/><polyline fill="none" stroke="#fff" stroke-width="2.5" points="${pts(A)}"/>`;
   const step=Math.max(1,Math.ceil(n/(narrow?4:8)));for(let i=0;i<n;i+=step)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="#a3a3a3">${s[i].d.toLocaleDateString('en-US',{month:'short',year:'2-digit'})}</text>`;
   sv.innerHTML=g;$('cap2').textContent=!lastK?'Your all-time graph starts once you log a day.':n?`${(A[n-1]||0).toFixed(1)} hours from ${s[0].d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})} to ${s[n-1].d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}: ${(I[n-1]||0).toFixed(1)}h immersion and ${(S[n-1]||0).toFixed(1)}h SRS and Grammar.`:''}
-function years(){const s=series(),t=today(),sel=$('yr'),keep=sel.value;const s0=s[0].d;let n=1;while(new Date(s0.getFullYear()+n,s0.getMonth(),s0.getDate())<=t)n++;
+function years(){const s=series(),t=today(),sel=$('yr'),keep=sel.value;if(!s.length){sel.textContent='';return}const s0=s[0].d;let n=1;while(new Date(s0.getFullYear()+n,s0.getMonth(),s0.getDate())<=t)n++;
   sel.textContent='';for(let y=1;y<=n;y++){const o=document.createElement('option');o.value=y;o.textContent='Year '+y;sel.append(o)}{const o=document.createElement('option');o.value='all';o.textContent='All time';sel.append(o)}sel.value=keep==='all'?'all':keep&&+keep<=n?keep:String(n)}
 // ---------- extra charts: time mix, words by month, weekday pattern ----------
 function drawExtra(sv,W,H){const narrow=W<520,L=narrow?34:44,R=8,T=10,B=26,iw=W-L-R,ih=H-T-B;let g='',k=[],cap='';
@@ -1583,7 +1585,7 @@ const JAL={'day streak':'日連続','Not signed in':'未ログイン','Reconnect
  'Timer':'タイマー','Listening':'リスニング','Reading':'リーディング','SRS & Grammar':'SRS・文法','SRS and Grammar':'SRS・文法',
  'Start it when your episode, chapter or reviews begin.':'エピソードや章、復習を始めたらスタート。','Start':'スタート','Pause':'一時停止','Resume':'再開','Stop and save':'止めて保存','Paused.':'一時停止中。','Running. It keeps counting if your screen locks.':'計測中。画面がロックされても止まりません。',
  'Add time by hand':'手入力','Anime, dramas, movies, podcasts, YouTube':'アニメ、ドラマ、映画、ポッドキャスト、YouTube','Graded readers, manga, novels, games':'多読本、漫画、小説、ゲーム','Jiten reviews, Genki or Quartet study':'Jitenの復習、げんきやQuartetの勉強',
- 'Was it all one title?':'一つの作品だけ？','Optional. Pick the book, show or game and the time you add here also goes on its total.':'任意。本・番組・ゲームを選ぶと、ここで追加した時間がその作品の合計にも入ります。','No, just the time':'いいえ、時間だけ','Type minutes or hours: 45, 1:30 or 1.5h.':'分か時間で入力：45、1:30、1.5h','Now at':'今','Save day':'保存','Type 45, 1:30 or 1.5h':'45、1:30、1.5h のように入力',
+ "Was the time you're adding one title?":'今回追加する時間は一つの作品？','Optional. Only the time you add since your last save goes on the title, not the whole day.':'任意。前回の保存から追加した時間だけが作品に入ります。一日の合計ではありません。','No, just the time':'いいえ、時間だけ','Type minutes or hours: 45, 1:30 or 1.5h.':'分か時間で入力：45、1:30、1.5h','Now at':'今','Save day':'保存','Type 45, 1:30 or 1.5h':'45、1:30、1.5h のように入力',
  'Share your week':'今週を共有','Copies a short summary you can paste in Discord.':'Discordに貼れる短いまとめをコピーします。','Copy my week':'今週をコピー','Preview':'プレビュー',
  'Averages':'平均','7-day average':'7日間の平均','30-day average':'30日間の平均','Past year average':'過去1年の平均','All-time hours':'累計時間','Personal records':'自己ベスト',
  'Stage':'段階','Focus at this stage':'この段階でやること','Known words':'知っている単語','Known kanji':'知っている漢字','I can read hiragana and katakana':'ひらがなとカタカナが読める','Show my pace to the next stage':'次の段階までのペースを表示',
