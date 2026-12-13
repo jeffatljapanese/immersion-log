@@ -77,7 +77,7 @@ async function rOpen(id){await posFresh();const m=(await rMetaAll()).find(x=>x.i
   if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('rLink').innerHTML=rLinkOpts(m)}}
   try{const bk=await rEpub(f.buf),tx=$('rTxt');tx.innerHTML='';for(const it of bk.spine){if(!/html|xml/.test(it.t))continue;const s=await rChapter(bk,it,rd.urls);if(s)tx.append(s)}
     let c=0;rd.leaves=[...tx.querySelectorAll(RBLK)].filter(el=>!el.querySelector(RBLK)&&(el.textContent.trim()||el.querySelector('img')));
-    for(const el of rd.leaves){el.dataset.c=c;c+=rCount(el)}m.total=c;if(!m.fp)m.fp='b'+fpHash((bk.title||'')+'|'+c+'|'+rd.leaves.length);
+    for(const el of rd.leaves){el.dataset.c=c;c+=rCount(el)}m.total=c;if(!m.fp)m.fp='b'+fpHash((bk.title||'')+'|'+c+'|'+rd.leaves.length);drvNote(m);
     const P=posNewer(m,rd.pos);if(P&&P.p<=c){rd.pos=rd.p0=m.pos=P.p;m.pt=P.t;posTip('rJump','Picked up where you stopped on your other device.')}await rMetaPut(m).catch(()=>{});
     const at=[...rd.leaves].reverse().find(el=>+el.dataset.c<=rd.pos);if(at&&rd.pos>0)at.scrollIntoView({block:'start',inline:'start'});}
   catch(e){$('rTxt').innerHTML=`<p>${esc(e.message||'This book could not be opened.')}</p>`}
@@ -134,4 +134,4 @@ async function rHome(){const list=(await rMetaAll().catch(()=>[])).sort((a,b)=>(
 if($('libRead'))$('libRead').onclick=rHome;if($('lnowOpen'))$('lnowOpen').onclick=rHome;
 window.addEventListener('pagehide',()=>{if(rd){rCommit(true);rPosWrite(true);rMetaPut(rd.meta).catch(()=>{})}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(rd)rPosWrite(true);if(mg)mPosWrite(true)}});
-window.posPulled=()=>{rPosCheck();if(mg)mPosCheck()};
+window.posPulled=()=>{rPosCheck();if(mg)mPosCheck();readDraw()};
