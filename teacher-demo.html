@@ -36,6 +36,8 @@ const of=window.fetch;window.fetch=async(u,o)=>{u=String(u);if(!/googleapis\.com
  if(/files\/card1\/permissions\?fields/.test(u))return J({permissions:[{id:'o',role:'owner',emailAddress:'me@example.com'},{id:'p1',role:'reader',emailAddress:'jeffatljapanese@gmail.com'},{id:'p2',role:'reader',emailAddress:'mika.partner@gmail.com'}]});
  if(/permissions\?fields/.test(u))return J({permissions:[]});
  if(/drive\/v3\/files\?q=/.test(u))return J({files:[{id:'demoSheet',name:'Tsumiage',appProperties:{tsumiageApp:'1'}}]});
+ if(/demoSheet\/values:batchUpdate/.test(u)){JSON.parse(o.body).data.forEach(d=>{localStorage.setItem('demo-'+d.range.split('!')[0],JSON.stringify(d.values))});return J({})}
+ if(/demoSheet\/values:batchGet/.test(u)){const rs=[...u.matchAll(/ranges=([A-Za-z]+)!A(\d)/g)];return J({valueRanges:rs.map(m=>{const v=JSON.parse(localStorage.getItem('demo-'+m[1])||'null');return v?{values:m[2]==='2'?v.slice(1):v}:{}})})}
  if(/values:batchGet/.test(u)){const n=(u.match(/ranges=/g)||[]).length;return J({valueRanges:Array.from({length:n},()=>({}))})}
  if(/fields=sheets/.test(u))return J({sheets:[{properties:{title:'Reading'}},{properties:{title:'Cards'}},{properties:{title:'Reviews'}}]});
  return J({})}
