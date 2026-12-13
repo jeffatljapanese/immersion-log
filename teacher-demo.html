@@ -6028,7 +6028,7 @@ $('pshList').onclick=e=>{const b=e.target.closest('[data-shx]');if(!b)return;con
 
 // ----- Progress tab: Shared with you -----
 // Each entry: i = file id, n = name last seen. Kept in the synced profile so every device of yours has the same list.
-let swData={},swBusy=false,swAt=0,swSort='n',swOpen=null;
+let swData={},swHtml='',swBusy=false,swAt=0,swSort='n',swOpen=null;
 try{swData=JSON.parse(ls.get(SW_KEY))||{}}catch(e){}
 const swList=()=>Array.isArray(st.sw)?st.sw:[];
 const minTxt=m=>{m=Math.round(m||0);return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')};
@@ -6060,11 +6060,13 @@ function swDraw(noLoad){const card=$('swCard');if(!card)return;const signed=ever
   let rows=L.map(e=>({e,c:swData[e.i]||{}})).filter(x=>!q||(x.c.n||x.e.n||'').toLowerCase().includes(q));
   const dir=swSort==='n'?1:-1;rows.sort((a,b)=>{if(!a.c.ok!==!b.c.ok)return a.c.ok?-1:1;const x=swVal(a.c,swSort),y=swVal(b.c,swSort);return(x<y?-1:x>y?1:0)*dir});
   $('swTbl').hidden=!L.length;
-  $('swTbl').innerHTML=`<thead><tr>${SW_COLS.map(([k,l])=>`<th class="sw-${k}"><button type="button" data-sws="${k}" aria-pressed="${swSort===k}">${l}</button></th>`).join('')}</tr></thead><tbody>`+rows.map(({e,c})=>{
+  const html=`<thead><tr>${SW_COLS.map(([k,l])=>`<th class="sw-${k}"><button type="button" data-sws="${k}" aria-pressed="${swSort===k}">${l}</button></th>`).join('')}</tr></thead><tbody>`+rows.map(({e,c})=>{
     const nm=esc(c.n||e.n||'Someone');if(!c.ok)return`<tr class="swr" data-swi="${esc(e.i)}"><td class="sw-n"><b>${nm}</b></td><td colspan="6" class="mute small">${c.err==='gone'?"Can't open this anymore. They may have stopped sharing.":c.err?"Couldn't load. Try Refresh.":'Loading…'}</td></tr>`+(swOpen===e.i?`<tr class="swd"><td colspan="7"><div class="swdb"><div class="acctbtns"><button type="button" data-swrm="${esc(e.i)}">Remove from this list</button></div></div></td></tr>`:'');
     const quiet=!c.last||(today()-parse(c.last))/864e5>=4;
     return`<tr class="swr${swOpen===e.i?' open':''}" data-swi="${esc(e.i)}" tabindex="0" aria-expanded="${swOpen===e.i}"><td class="sw-n"><b>${nm}</b></td><td class="sw-stg">${esc(stgTxt(c))}</td><td class="sw-w">${c.w.toLocaleString()}</td><td class="sw-wk">${minTxt(c.wl+c.wr)}</td><td class="sw-a30">${minTxt(c.a30)}</td><td class="sw-sk">${c.sk?'🔥 '+c.sk:'0'}</td><td class="sw-last${quiet?' quiet':''}">${dayTxt(c.last)}</td></tr>`
       +(swOpen===e.i?`<tr class="swd"><td colspan="7">${swDetail(c)}<div class="acctbtns" style="margin-top:12px"><a class="btnlink" href="https://docs.google.com/spreadsheets/d/${encodeURIComponent(e.i)}/edit" target="_blank" rel="noopener">Open the sheet</a><button type="button" data-swrm="${esc(e.i)}">Remove from this list</button></div></td></tr>`:'')}).join('')+'</tbody>';
+  // Only redrawn when something changed, so a row that has focus keeps it.
+  if(html!==swHtml){$('swTbl').innerHTML=html;swHtml=html}
   if(!noLoad)swLoad(false)}
 // The detail for one person. Also used in Settings to show students exactly what they share.
 function swDetail(c,self){const mx=Math.max(c.g||0,...(c.rec||[]).map(r=>r[1]+r[2]+r[3]),1);
