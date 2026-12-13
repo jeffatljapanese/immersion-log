@@ -10,6 +10,7 @@
   </div>
   <nav class="nav" role="tablist" aria-label="Sections">
     <button role="tab" data-tab="today" aria-selected="true"><b>今日</b><span>Today</span></button>
+    <button role="tab" data-tab="kana" aria-selected="false" hidden><b>かな</b><span>Kana</span></button>
     <button role="tab" data-tab="progress" aria-selected="false"><b>成長</b><span>Progress</span></button>
     <button role="tab" data-tab="library" aria-selected="false"><b>作品</b><span>Titles</span></button>
     <button role="tab" data-tab="read" aria-selected="false"><b>多読多聴</b><span>Immersion</span></button>
@@ -173,6 +174,12 @@
     <div id="im-listen-lv"></div>
   </div>
 </section>
+<section class="panel" id="p-kana" hidden>
+  <div class="ltop"><h2>Kana <span class="jp">かな</span></h2></div>
+  <div class="lseg" id="knSeg" role="tablist" aria-label="Kana sections"><button type="button" role="tab" data-s="cols" aria-selected="true">Columns</button><button type="button" role="tab" data-s="drill" aria-selected="false">Drill</button><button type="button" role="tab" data-s="spell" aria-selected="false">Spelling</button><button type="button" role="tab" data-s="read" aria-selected="false">Reading</button></div>
+  <div class="stack" id="knBody"></div>
+</section>
+<div class="kndrill" id="knDrill" hidden role="dialog" aria-modal="true" aria-label="Kana drill"></div>
 <section class="panel" id="p-words" hidden>
   <div class="stack">
     <section class="card">
@@ -268,6 +275,8 @@
       <h3>Learning path</h3>
       <label class="chkrow"><input type="checkbox" id="pathSet"><span>Show the ATLJapanese learning path (stages 0 to VI)</span></label>
       <p class="mute small" style="margin:6px 0 0">The stages your teacher uses, with tips for each one. Turn it off to just track your known words and kanji.</p>
+      <label class="chkrow" style="margin-top:10px"><input type="checkbox" id="kanaTabSet"><span>Keep the Kana tab (かな) after Stage 0</span></label>
+      <p class="mute small" style="margin:6px 0 0">The Kana tab shows until you mark that you can read hiragana and katakana. Turn this on to keep it for review.</p>
     </section>
     <section class="sset">
       <h3>Language</h3>
