@@ -18,7 +18,7 @@
 <h2>Books you read in the app</h2>
 <p>EPUB files you open in the reader are stored only in your browser on that device. They are never uploaded. The app saves your place, reading time and character counts with the book in your browser, and adds your reading time to your log like any other time.</p>
 <h2>Manga and reading speech bubbles</h2>
-<p>Manga files you open are stored only in your browser on that device and are never uploaded. The first time you use Read a bubble or Read every page, your browser downloads the text-reading model (manga-ocr) and a small bubble-finding model (ascon-bubble) from Hugging Face, and the code that runs them from jsDelivr. After that the model is saved in your browser, and the bubble images are read on your device. The images are not sent anywhere.</p>
+<p>Manga files you open are stored only in your browser on that device and are never uploaded. The first time you use Read a bubble or Read every page, your browser downloads the text-reading model (manga-ocr) and a small bubble-finding model (ascon-bubble) from Hugging Face, and the code that runs them (ONNX Runtime) from jsDelivr. After that the model is saved in your browser, and the bubble images are read on your device. The images are not sent anywhere.</p>
 <h2>Posting to Discord</h2>
 <p>If you paste a Discord posting link in Settings, the app keeps it in your account and sheet. When you press Post to Discord, it sends your weekly summary text and the name you chose to that Discord channel. Nothing is posted unless you press the button. Remove the link in Settings to turn this off.</p>
 <h2>Imports</h2>

@@ -1345,14 +1345,27 @@ function mCommit(final){if(!mg)return;const left=mg.sec-mg.done-(final?0:RHOLD),
 async function mClose(){if(!mg)return;clearInterval(mg.tick);mCommit(true);const m=mg.meta;m.sec=(m.sec||0)+mg.sec;m.ch=(m.ch||0)+mg.ch;await mMetaPut(m).catch(()=>{});
   mg.urls.forEach(u=>u&&URL.revokeObjectURL(u));['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.removeEventListener(ev,mg.act));$('mgr').remove();mg=null}
 // Reading a bubble: crop the box from the full-size page and run manga-ocr (the model mokuro uses) in the browser.
-async function mOcrLoad(){if(!mOcrP)mOcrP=(async()=>{const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3');
-    const dev=navigator.gpu?'webgpu':'wasm';try{return await T.pipeline('image-to-text','onnx-community/manga-ocr-base-ONNX',{device:dev,dtype:'q8'})}
-    catch(e){return await T.pipeline('image-to-text','onnx-community/manga-ocr-base-ONNX',{dtype:'q8'})}})();
+// manga-ocr (kha-white/manga-ocr-base, the model mokuro uses) as ONNX: a 224x224 image encoder and a text decoder, run greedily.
+// Settings from the model's config: decoder starts at token 2, stops at 3; images grayscale, scaled to 0..1, then (x-0.5)/0.5.
+const MOCR='https://huggingface.co/onnx-community/manga-ocr-base-ONNX/resolve/main/onnx/',MVOC='https://huggingface.co/kha-white/manga-ocr-base/resolve/main/vocab.txt';
+async function mOcrLoad(){if(!mOcrP)mOcrP=(async()=>{await mScript(MORT+'ort.min.js');ort.env.wasm.wasmPaths=MORT;
+    mg&&(mg.step='downloading manga-ocr (about 120 MB the first time)');const [eb,db,vt]=await Promise.all([mCached(MOCR+'encoder_model_quantized.onnx'),mCached(MOCR+'decoder_model_quantized.onnx'),mCached(MVOC)]);
+    mg&&(mg.step='starting manga-ocr');const o={executionProviders:['wasm']},enc=await ort.InferenceSession.create(eb,o),dec=await ort.InferenceSession.create(db,o),voc=new TextDecoder().decode(vt).split(/\r?\n/);
+    console.log('Tsumiage manga-ocr',enc.inputNames,enc.outputNames,dec.inputNames,dec.outputNames);
+    return async c=>{const S=224,t=document.createElement('canvas');t.width=t.height=S;const g=t.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,S,S);
+      const d=g.getImageData(0,0,S,S).data,n=S*S,px=new Float32Array(3*n);for(let k=0;k<n;k++){const y=(0.299*d[k*4]+0.587*d[k*4+1]+0.114*d[k*4+2])/255*2-1;px[k]=px[n+k]=px[2*n+k]=y}
+      const eo=await enc.run({[enc.inputNames[0]]:new ort.Tensor('float32',px,[1,3,S,S])}),hid=eo[enc.outputNames[0]],L=hid.dims[1];const ids=[2];
+      for(let step=0;step<150;step++){const f={};for(const nm of dec.inputNames){if(/input_ids/.test(nm))f[nm]=new ort.Tensor('int64',BigInt64Array.from(ids.map(BigInt)),[1,ids.length]);
+          else if(/encoder_hidden_states/.test(nm))f[nm]=hid;else if(/encoder_attention_mask/.test(nm))f[nm]=new ort.Tensor('int64',new BigInt64Array(L).fill(1n),[1,L]);
+          else if(/attention_mask/.test(nm))f[nm]=new ort.Tensor('int64',new BigInt64Array(ids.length).fill(1n),[1,ids.length])}
+        const lo=(await dec.run(f))[dec.outputNames[0]],V=lo.dims[2],base=(ids.length-1)*V;let best=0,bv=-Infinity;for(let v=0;v<V;v++){const x=lo.data[base+v];if(x>bv){bv=x;best=v}}
+        if(best===3)break;ids.push(best)}
+      return[{generated_text:ids.slice(1).filter(i=>i>4).map(i=>voc[i]||'').join('')}]}})();
   try{return await mOcrP}catch(e){mOcrP=null;throw e}}
 async function mOcr(w,r){const i=+w.dataset.i,im=w.querySelector('img'),nm=mg.names[i],W=im.naturalWidth,H=im.naturalHeight,sx=W/im.clientWidth,sy=H/im.clientHeight;
   const c=document.createElement('canvas');c.width=Math.max(1,Math.round(r.w*sx));c.height=Math.max(1,Math.round(r.h*sy));c.getContext('2d').drawImage(im,r.x*sx,r.y*sy,c.width,c.height,0,0,c.width,c.height);
   mg.ocrMsg=mOcrP?'Reading the bubble…':'Getting the text reader ready. The first time it downloads about 120 MB, then it is saved in this browser.';mStatus();
-  try{const pipe=await mOcrLoad();mg&&(mg.ocrMsg='Reading the bubble…');mStatus();const out=await pipe(c.toDataURL('image/png'));
+  try{const pipe=await mOcrLoad();mg&&(mg.ocrMsg='Reading the bubble…');mStatus();const out=await pipe(c);
     let t=mClean((out&&out[0]&&out[0].generated_text)||'');
     if(!mg)return;mg.ocrMsg=t?'':'No text found in that box.';if(t){const b={x:r.x/im.clientWidth,y:r.y/im.clientHeight,w:r.w/im.clientWidth,h:r.h/im.clientHeight,v:r.h>r.w,t};
       (mg.meta.ocr=mg.meta.ocr||{})[nm]=((mg.meta.ocr[nm])||[]).concat(b);mMetaPut(mg.meta).catch(()=>{});mShow();mCount(i)}}
@@ -1416,14 +1429,14 @@ async function mRunQ(){if(!mg)return;mg.qRun=true;const me=mg;
       mg.step='loading manga-ocr';const pipe=await mOcrLoad(),res=[];let k=0;mg.step='reading bubbles';
       for(const b of boxes){if(me!==mg||!mg.pref.auto)return;mg.ocrMsg=`Reading page ${i+1}: ${++k} of ${boxes.length} bubbles`;mStatus();
         const c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.w));c.height=Math.max(1,Math.round(b.h));c.getContext('2d').drawImage(img,b.x,b.y,b.w,b.h,0,0,c.width,c.height);
-        const out=await pipe(c.toDataURL('image/png'));const t=mClean((out&&out[0]&&out[0].generated_text)||'');
+        const out=await pipe(c);const t=mClean((out&&out[0]&&out[0].generated_text)||'');
         if(t)res.push({x:b.x/img.naturalWidth,y:b.y/img.naturalHeight,w:b.w/img.naturalWidth,h:b.h/img.naturalHeight,v:b.h>b.w*1.1,t,a:1})}
       if(me!==mg)return;mg.meta.ocr=mg.meta.ocr||{};mg.meta.ocr[nm]=((mg.meta.ocr[nm])||[]).filter(x=>!x.a).concat(res);(mg.meta.auto=mg.meta.auto||{})[nm]=1;
       mMetaPut(mg.meta).catch(()=>{});if(mSpread().includes(i)){mShow();mCount(i)}}
     if(me===mg){mg.ocrMsg='';mStatus()}}
   catch(e){console.error('Tsumiage page reading failed while '+(me.step||'starting'),e);if(me===mg){mg.ocrMsg=`Couldn't read the pages. It failed while ${mg.step||'starting'}: ${String((e&&e.message)||e).slice(0,160)}`;mStatus()}}
   finally{if(me===mg)mg.qRun=false}}
-const mClean=t=>t.replace(/\s+/g,'').replace(/[・.]{2,}/g,m=>'.'.repeat(m.length)).replace(/\.\.\./g,'…');
+const mClean=t=>t.replace(/\s+/g,'').replace(/…/g,'...').replace(/[・.]{2,}/g,m=>'.'.repeat(m.length)).replace(/[!-~]/g,ch=>String.fromCharCode(ch.charCodeAt(0)+0xFEE0));
 
 // Pages picked as separate images are packed into an uncompressed zip, so they are stored and read the same way as a CBZ.
 const mCrcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
