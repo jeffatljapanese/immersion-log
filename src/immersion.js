@@ -16,32 +16,56 @@ const imMine=()=>{const s=curStage();return s<=0?[5]:s===1?[5,4]:s===2?[3]:s===3
 const onList=t=>st.bc.some(b=>b.t===t)||(st.finished||[]).some(f=>f[2]===t);
 function imAddTitle(t,y){if(onList(t)){banner(`${t} is already on your list.`);return}st.bc.unshift({t,y,v:0,r:0});refresh();banner(`Added ${t} to Reading now on the Titles tab.`);imDraw()}
 const imPick=x=>x.j?'<span class="impick">Jeff-sensei\'s pick</span> ':'';
+// Finished marks: one per item, kept in this browser. A value of 0 means the student took the mark off, so it isn't set again by itself.
+const imKey=x=>x.id||'t:'+x.t;
+const imDoneAll=()=>{try{return JSON.parse(localStorage.getItem(STORE+'-done')||'{}')}catch(e){return{}}};
+function imDoneSet(k,on){const d=imDoneAll();d[k]=on?Date.now():0;try{localStorage.setItem(STORE+'-done',JSON.stringify(d))}catch(e){}}
+function imDoneAuto(k){if(!(k in imDoneAll()))imDoneSet(k,true)}
+const imIsDone=x=>!!imDoneAll()[imKey(x)];
+const imCk=x=>{const d=imIsDone(x);return `<button type="button" class="imck${d?' on':''}" data-done="${esc(imKey(x))}" aria-pressed="${d}" aria-label="${d?'Finished. Tap to take the mark off':'Mark as finished'}" title="${d?'Finished':'Mark as finished'}">✓</button>`};
+const imCls=x=>imIsDone(x)?' isdone':'';
 const imSub=x=>`<div class="mute small">${imPick(x)}${esc(x.n||'')}</div>`;
 function imRow(x,saved){const by=x.a?` <span class="mute small">${esc(x.a)}</span>`:'';
   if(x.k==='az'){const m=saved.get('az:'+x.id),P=m&&m.fp&&(st.pos||{})[m.fp];let pct=0;if(m&&m.total){let p=m.pos||0;if(P&&(+P.t||0)>(m.pt||0))p=P.p;pct=Math.min(100,Math.floor(p/m.total*100))}
-    return `<div class="rdrow imrow"><div class="rdb"><b>${esc(x.t)}${by}</b><div class="mute small">Aozora Bunko · ${esc(x.n||'')}${pct?` · ${pct}% read`:''}</div>${pct?`<div class="lbar"><i style="width:${pct}%"></i></div>`:''}</div>
+    if(pct>=99)imDoneAuto(imKey(x));
+    return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<div class="rdb"><b>${esc(x.t)}${by}</b><div class="mute small">Aozora Bunko · ${esc(x.n||'')}${pct?` · ${pct}% read`:''}</div>${pct?`<div class="lbar"><i style="width:${pct}%"></i></div>`:''}</div>
     <span class="rdbtn"><button type="button" class="prim" data-azo="${esc(x.id)}">Read</button>${lbxFor(x.id)?`<button type="button" data-azl="${esc(lbxFor(x.id).id)}">Listen</button>`:''}</span></div>`}
-  if(x.k==='tdk'){const p=tdkPos()[x.id],n=x.pg.length+2,pct=p&&!p.done&&p.p?Math.round((p.p+1)/n*100):0;
-    return `<div class="rdrow imrow"><img class="tdkcv" src="${TDK+x.cv}" alt="" loading="lazy" referrerpolicy="no-referrer"><div class="rdb"><b>${esc(x.t)}</b><div class="mute small">${imPick(x)}Tadoku · ${esc(x.n)}${p&&p.done?' · Finished':pct?` · ${pct}% read`:''}</div></div>
-    <span class="rdbtn"><button type="button" class="prim" data-tdk="${esc(x.id)}">Read</button></span></div>`}
+  if(x.k==='tdk'){const p=tdkPos()[x.id],c=tdkCount(x),n=c+2,pct=c&&p&&!p.done&&p.p?Math.round((p.p+1)/n*100):0;if(p&&p.done)imDoneAuto(x.id);const dn=imIsDone(x);
+    return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<img class="tdkcv" src="${TDK+x.cv}" alt="" loading="lazy" referrerpolicy="no-referrer"><div class="rdb"><b>${esc(x.t)}</b><div class="mute small">${imPick(x)}Tadoku · ${esc(x.n)}${c&&!x.pg?` · ${c} pages`:''}${dn?' · Finished':pct?` · ${pct}% read`:''}</div></div>
+    <span class="rdbtn"><button type="button" class="prim" data-tdkm="${esc(x.id)}">Read</button>${x.au||x.b?`<button type="button" data-tdk="${esc(x.id)}" title="Pages with the read-aloud audio">Listen</button>`:''}</span></div>`}
   if(x.k==='tat')return `<div class="podshow"><button type="button" class="podh" data-tat="${esc(x.id)}" aria-expanded="false"><span class="rdb"><b>${esc(x.t)}</b>${imSub(x)}</span><span class="podar" aria-hidden="true">›</span></button><div class="podeps" id="ta-${esc(x.id)}" hidden></div></div>`;
-  if(x.k==='title'){const on=onList(x.t);return `<div class="rdrow imrow"><div class="rdb"><b>${esc(x.t)} <span class="mute small">${esc(x.y)}</span></b>${imSub(x)}</div>
+  if(x.k==='title'){const on=onList(x.t);return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<div class="rdb"><b>${esc(x.t)} <span class="mute small">${esc(x.y)}</span></b>${imSub(x)}</div>
     <span class="rdbtn">${on?'<span class="mute small">On your list</span>':`<button type="button" data-imadd="${esc(x.t)}" data-y="${esc(x.y)}">Add to Titles</button>`}</span></div>`}
-  if(x.k==='yt')return `<div class="rdrow imrow"><div class="rdb"><b>${esc(x.t)}</b>${imSub(x)}</div>
+  if(x.k==='yt')return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<div class="rdb"><b>${esc(x.t)}</b>${imSub(x)}</div>
     <span class="rdbtn">${x.ch?`<button type="button" class="prim" data-yt="${esc(x.id)}">Watch here</button>`:''}<button type="button" data-ytgo="${esc(x.id)}">YouTube</button></span></div>`;
-  if(x.k==='pod'){const open=imPref().pod===x.id;return `<div class="podshow"><button type="button" class="podh" data-podt="${esc(x.id)}" aria-expanded="${open}"><span class="rdb"><b>${esc(x.t)}</b>${imSub(x)}</span><span class="podar" aria-hidden="true">›</span></button><div class="podeps" id="pe-${esc(x.id)}"${open?'':' hidden'}></div></div>`}
-  return `<div class="rdrow imrow"><div class="rdb"><b>${esc(x.t)}${by}</b>${imSub(x)}</div><span class="rdbtn"><button type="button" data-imgo="${esc(x.id)}">Open</button></span></div>`}
+  if(x.k==='pod'){const open=imPref().pod===x.id;return `<div class="podshow${imCls(x)}"><div class="podrow">${imCk(x)}<button type="button" class="podh" data-podt="${esc(x.id)}" aria-expanded="${open}"><span class="rdb"><b>${esc(x.t)}</b>${imSub(x)}</span><span class="podar" aria-hidden="true">›</span></button></div><div class="podeps" id="pe-${esc(x.id)}"${open?'':' hidden'}></div></div>`}
+  return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<div class="rdb"><b>${esc(x.t)}${by}</b>${imSub(x)}</div><span class="rdbtn"><button type="button" data-imgo="${esc(x.id)}">Open</button></span></div>`}
 const WPBOX=`<div class="imwp"><b>Japanese Wikipedia</b><div class="mute small">Search for any topic. The article opens in the book reader, so time and characters count like a book.</div>
   <div class="imwpf"><input id="wpQ" type="search" placeholder="Search Wikipedia" aria-label="Search Japanese Wikipedia" enterkeyhint="search"><button type="button" id="wpGo">Search</button><button type="button" id="wpRand">Random</button></div><div id="wpRes"></div></div>`;
 async function imLevels(sec){const box=$('im-'+sec+'-lv');if(!box)return;const list=IMM[sec],mine=imMine(),openSet=imPref()['open-'+sec];
   const saved=sec==='read'?new Map((await rMetaAll().catch(()=>[])).filter(m=>m.az).map(m=>[m.id,m])):new Map();
   const wq=$('wpQ')&&$('wpQ').value;
-  box.innerHTML=[5,4,3,2,1].map(lv=>{const it=list.filter(x=>x.lv===lv).sort((a,b)=>(b.j||0)-(a.j||0)||(a.nl??99)-(b.nl??99)),me=mine.includes(lv),open=openSet?openSet.includes(lv):me;
-    if(!it.length&&!(sec==='read'&&lv===1))return '';
-    return `<details class="imlvl" data-lv="${lv}"${open?' open':''}><summary><b>N${lv}</b> <span class="mute small">${it.length+(sec==='read'&&lv===1?1:0)} to try</span>${me?' <span class="imyou">Your level</span>':''}</summary>${sec==='read'&&lv===1?WPBOX:''}${it.map(x=>imRow(x,saved)).join('')}</details>`}).join('');
+  const grp=imPref().grp||[],gOpen=g=>grp.includes(g)?' open':'';
+  const cnt=pre=>`<span class="mute small imcnt" data-pre="${pre}">${pre}</span>`;
+  box.innerHTML=[5,4,3,2,1].map(lv=>{const all=list.filter(x=>x.lv===lv).sort((a,b)=>(b.j||0)-(a.j||0)||(a.nl??99)-(b.nl??99)),me=mine.includes(lv),open=openSet?openSet.includes(lv):me;
+    if(!all.length&&!(sec==='read'&&lv===1))return '';
+    const td=all.filter(x=>x.k==='tdk'),pick=all.filter(x=>x.k!=='tdk'&&x.j),rest=all.filter(x=>x.k!=='tdk'&&!x.j);
+    const nls=[...new Set(td.map(x=>x.nl))];
+    const tdBox=td.length?`<details class="imgrp" data-g="tdk${lv}"${gOpen('tdk'+lv)}><summary><b>Tadoku picture books</b> ${cnt(td.length+' books')}</summary>
+      <p class="mute small">Free graded readers from NPO多言語多読, easiest first by their level on Natively.</p>
+      ${nls.map(nl=>{const b=td.filter(x=>x.nl===nl);return `<details class="imgrp sub" data-g="tdk${lv}-${nl}"${gOpen('tdk'+lv+'-'+nl)}><summary>Natively level ${nl} ${cnt(b.length+(b.length===1?' book':' books'))}</summary>${b.map(x=>imRow(x,saved)).join('')}</details>`}).join('')}</details>`:'';
+    return `<details class="imlvl" data-lv="${lv}"${open?' open':''}><summary><b>N${lv}</b> ${cnt((all.length+(sec==='read'&&lv===1?1:0))+' to try')}${me?' <span class="imyou">Your level</span>':''}</summary>${sec==='read'&&lv===1?WPBOX:''}${pick.map(x=>imRow(x,saved)).join('')}${tdBox}${rest.map(x=>imRow(x,saved)).join('')}</details>`}).join('');
+  imCounts(box);
+  box.querySelectorAll('details.imgrp').forEach(d=>d.ontoggle=()=>{const g=new Set(imPref().grp||[]);d.open?g.add(d.dataset.g):g.delete(d.dataset.g);imPrefSet({grp:[...g]})});
   if($('wpQ')){if(wq)$('wpQ').value=wq;$('wpGo').onclick=()=>wpSearch($('wpQ').value);$('wpQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();wpSearch($('wpQ').value)}};$('wpRand').onclick=wpRandom}
   box.querySelectorAll('details.imlvl').forEach(d=>d.ontoggle=()=>{const o=[...box.querySelectorAll('details.imlvl')].filter(z=>z.open).map(z=>+z.dataset.lv);imPrefSet({['open-'+sec]:o})});
   const pod=imPref().pod;if(sec==='listen'&&pod&&$('pe-'+pod))podEps(pod);}
+
+// Each list's heading counts the finished marks inside it.
+function imCounts(box){box.querySelectorAll('details.imlvl,details.imgrp').forEach(d=>{const el=d.querySelector(':scope>summary .imcnt');if(!el)return;const n=d.querySelectorAll('.imck.on').length;el.textContent=el.dataset.pre+(n?` · ${n} done`:'')})}
+function imDoneTap(b){const on=b.getAttribute('aria-pressed')!=='true';imDoneSet(b.dataset.done,on);
+  document.querySelectorAll(`.imck[data-done="${CSS.escape(b.dataset.done)}"]`).forEach(c=>{c.classList.toggle('on',on);c.setAttribute('aria-pressed',on);c.title=on?'Finished':'Mark as finished';c.setAttribute('aria-label',on?'Finished. Tap to take the mark off':'Mark as finished');const r=c.closest('.imrow,.podshow');if(r)r.classList.toggle('isdone',on)});
+  const box=b.closest('[id$="-lv"]');if(box)imCounts(box)}
 
 // ---- Drawing ----
 function imDraw(){if(!$('p-read')||$('p-read').hidden)return;const sec=imPref().sec||'read';
@@ -219,33 +243,88 @@ addEventListener('pagehide',()=>{if(pod)lgCommit(pod.lg,true);if(yt)lgCommit(yt.
 const TDK='https://tadoku.org/japanese/wp-content/uploads/';
 const tdkPos=()=>{try{return JSON.parse(localStorage.getItem(STORE+'-tdk')||'{}')}catch(e){return{}}};
 function tdkPosSet(id,o){const p=tdkPos();p[id]=Object.assign(p[id]||{},o);try{localStorage.setItem(STORE+'-tdk',JSON.stringify(p))}catch(e){}}
+// Most books list only their cover (cv), code (b) and name (s). Their page files are found when the book is read:
+// page k is {b}s{kk}-{s}{suffix}.jpg with one of the suffixes below, and the first page number with no file ends the book.
+// Found names are kept in this browser, so each page is looked up once.
+const TDV=['','-v2','-v3','-1','-scaled','-v4','-2','-v2-scaled'];
+const tdkCache=()=>{try{return JSON.parse(localStorage.getItem(STORE+'-tdkpg')||'{}')}catch(e){return{}}};
+function tdkCacheSet(id,o){const c=tdkCache();c[id]=Object.assign(c[id]||{pg:[]},o);try{localStorage.setItem(STORE+'-tdkpg',JSON.stringify(c))}catch(e){}}
+const tdkKnown=x=>x.pg||(tdkCache()[x.id]||{}).pg||[];
+const tdkCount=x=>x.pg?x.pg.length:(tdkCache()[x.id]||{}).end?tdkKnown(x).length:0;
+const imgOk=src=>new Promise(r=>{const im=new Image();im.referrerPolicy='no-referrer';im.onload=()=>r(true);im.onerror=()=>r(false);im.src=src});
+const tdkBusy={};
+function tdkPage(x,k){const kn=tdkKnown(x);if(kn[k-1])return Promise.resolve(kn[k-1]);if(x.pg||!x.b)return Promise.resolve(null);
+  const c=tdkCache()[x.id]||{};if(c.end&&k>kn.length)return Promise.resolve(null);
+  const key=x.id+':'+k;if(tdkBusy[key])return tdkBusy[key];
+  return tdkBusy[key]=(async()=>{const nn=String(k).padStart(2,'0');
+    for(const v of TDV){const f=`${x.b}s${nn}-${x.s}${v}.jpg`;if(await imgOk(TDK+f)){const pg=(tdkCache()[x.id]||{pg:[]}).pg.slice();pg[k-1]=f;tdkCacheSet(x.id,{pg});return f}}
+    if(k>1&&tdkKnown(x)[k-2]&&navigator.onLine!==false)tdkCacheSet(x.id,{end:1,pg:tdkKnown(x).slice(0,k-1)});
+    return null})().finally(()=>{delete tdkBusy[key]})}
 let tk=null;
-function tdkOpen(id){const x=imFind(id);if(!x)return;tdkClose();const n=x.pg.length+2,P=tdkPos()[id]||{},start=P.done?0:Math.min(P.p||0,n-2);
+function tdkOpen(id){const x=imFind(id);if(!x)return;tdkClose();const c=tdkCount(x),n=c?c+2:0,P=tdkPos()[id]||{},start=P.done?0:Math.max(0,n?Math.min(P.p||0,n-2):P.p||0);
   const lg=lgNew(x.t,(st.bc.find(b=>!b.st&&b.t===x.t)||{}).t);lg.cat=2;
   const w=document.createElement('div');w.id='tdw';w.setAttribute('role','dialog');w.setAttribute('aria-label',x.t);
-  w.innerHTML=`<div class="rbar"><button type="button" id="tdX" aria-label="Close the book">×</button><b class="rttl">${esc(x.t)}</b>${x.au?'<button type="button" id="tdAu">▶ Read aloud</button>':''}<select id="tdLink" aria-label="Count reading time toward">${lgOpts(lg,x.t,'Graded reader')}</select></div>
+  const hasAu=!!(x.au||x.b);
+  w.innerHTML=`<div class="rbar"><button type="button" id="tdX" aria-label="Close the book">×</button><b class="rttl">${esc(x.t)}</b>${hasAu?'<button type="button" id="tdAu">▶ Read aloud</button>':''}<select id="tdLink" aria-label="Count reading time toward">${lgOpts(lg,x.t,'Graded reader')}</select></div>
     <div class="tdpg" id="tdPg"></div>
     <div class="tdnav"><button type="button" id="tdPrev">‹ Back</button><span class="mute small" id="tdN"></span><button type="button" class="prim" id="tdNext">Next ›</button></div>
-    <p class="mute small tdcr">${esc(x.cr)} · NPO多言語多読 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ja" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br><span id="tdSt" role="status"></span></p>`;
+    <p class="mute small tdcr">${x.cr?esc(x.cr)+' · ':''}NPO多言語多読 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ja" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br><span id="tdSt" role="status"></span></p>`;
   document.body.append(w);
-  const a=x.au?new Audio():null;if(a){a.preload='none';a.src=TDK+x.au;a.onplay=a.onpause=a.onended=()=>{$('tdAu').textContent=a.paused?'▶ Read aloud':'❚❚ Pause'};
-    a.onerror=()=>{$('tdAu').textContent='Audio not available';$('tdAu').disabled=true}}
-  tk={x,w,lg,a,n,i:start,last:Date.now(),t:setInterval(()=>{if(!tk)return;lg.on=!document.hidden&&(Date.now()-tk.last<180000||!!(a&&!a.paused));lgTick(lg);tdkSay()},1000)};
-  $('tdX').onclick=tdkClose;$('tdPrev').onclick=()=>tdkShow(tk.i-1);$('tdNext').onclick=()=>tk.i>=n-1?tdkClose():tdkShow(tk.i+1);
-  $('tdLink').onchange=e=>lgPick(lg,e.target,x.t,'Graded reader');if(a)$('tdAu').onclick=()=>{tk.last=Date.now();a.paused?a.play().catch(()=>{}):a.pause()};
+  // Read-aloud audio: the stored file, or {b}a-{s}.mp3 and its usual variants, tried in turn when one doesn't load.
+  const srcs=x.au?[x.au]:x.b?['','-v2','-v3'].map(v=>`${x.b}a-${x.s}${v}.mp3`):[];
+  const a=hasAu?new Audio():null;if(a){let ai=0,want=false;a.preload='none';a.src=TDK+srcs[0];a.onplay=a.onpause=a.onended=()=>{$('tdAu').textContent=a.paused?'▶ Read aloud':'❚❚ Pause'};
+    a.onerror=()=>{if(++ai<srcs.length){a.src=TDK+srcs[ai];if(want)a.play().catch(()=>{});return}$('tdAu').textContent='No audio for this book';$('tdAu').disabled=true};
+    a.wantPlay=()=>{want=true;a.play().catch(()=>{})}}
+  tk={x,w,lg,a,n,i:start,seq:0,last:Date.now(),t:setInterval(()=>{if(!tk)return;lg.on=!document.hidden&&(Date.now()-tk.last<180000||!!(a&&!a.paused));lgTick(lg);tdkSay()},1000)};
+  $('tdX').onclick=tdkClose;$('tdPrev').onclick=()=>tdkShow(tk.i-1);$('tdNext').onclick=()=>tk.n&&tk.i>=tk.n-1?tdkClose():tdkShow(tk.i+1);
+  $('tdLink').onchange=e=>lgPick(lg,e.target,x.t,'Graded reader');if(a)$('tdAu').onclick=()=>{tk.last=Date.now();a.paused?a.wantPlay():a.pause()};
   $('tdPg').onclick=e=>{if(e.target.tagName!=='IMG')return;const r=e.target.getBoundingClientRect();tdkShow(tk.i+(e.clientX<r.left+r.width/3?-1:1))};
-  w.onkeydown=e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();tdkShow(tk.i+1)}else if(e.key==='ArrowLeft'){e.preventDefault();tdkShow(tk.i-1)}else if(e.key==='Escape')tdkClose()};
+  w.onkeydown=e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();if(!(tk.n&&tk.i>=tk.n-1))tdkShow(tk.i+1)}else if(e.key==='ArrowLeft'){e.preventDefault();tdkShow(tk.i-1)}else if(e.key==='Escape')tdkClose()};
   tdkShow(start);$('tdNext').focus()}
-const tdkSrc=(x,i)=>TDK+(i===0?x.cv:x.pg[i-1]);
-function tdkShow(i){if(!tk)return;const {x,n}=tk;i=Math.max(0,Math.min(n-1,i));tk.i=i;tk.last=Date.now();const box=$('tdPg'),book=`https://tadoku.org/japanese/book/${x.pid}/`;
-  if(i<n-1){box.innerHTML=`<img src="${tdkSrc(x,i)}" alt="${i?'Page '+i:'Cover'}" referrerpolicy="no-referrer">`;
+// Reading a Tadoku book in the manga reader, so its text can be read off the pages and words looked up there.
+// The cover and pages are downloaded once from tadoku.org, unchanged, and kept in this browser like a manga added by hand,
+// with a last page that gives the book's credit and license. If Tadoku's site doesn't let the app download its pages,
+// the book opens in the picture viewer instead (pages and read-aloud, no word lookup).
+async function tdkCredit(x){try{const c=document.createElement('canvas');c.width=1000;c.height=1400;const g=c.getContext('2d');if(!g)return null;
+  g.fillStyle='#fff';g.fillRect(0,0,1000,1400);g.fillStyle='#111';g.textAlign='center';
+  const L=[[x.t,56],[x.cr||'',30],['発行：NPO多言語多読',34],['',20],['クリエイティブ・コモンズ',30],['表示-非営利-改変禁止 4.0 国際ライセンス',30],['CC BY-NC-ND 4.0',30],['',20],['tadoku.org/japanese/book/'+x.pid+'/',28],['Pages shown unchanged from Tadoku\'s site',24]];
+  let y=420;for(const [t,f] of L){g.font=f+'px sans-serif';if(t)g.fillText(t,500,y,900);y+=f*1.9}
+  const b=await new Promise(r=>c.toBlob(r,'image/png'));return b?new File([b],'zz_credit.png'):null}catch(e){return null}}
+async function tdkManga(id,btn){const x=imFind(id);if(!x)return;const mid='tdk:'+x.pid;
+  if((await mMetaAll().catch(()=>[])).some(m=>m.id===mid)){mOpen(mid);return}
+  const lab=btn?btn.textContent:'',say=t=>{if(btn)btn.textContent=t};if(btn)btn.disabled=true;
+  try{const names=[];for(let k=1;k<=80;k++){say(`Finding page ${k}`);const f=await tdkPage(x,k);if(!f)break;names.push(f)}
+    if(!names.length)throw{pages:1};
+    const all=[x.cv].concat(names),files=[];
+    for(const [i,f] of all.entries()){say(`Downloading ${i+1} of ${all.length}`);let r;try{r=await fetch(TDK+f,{mode:'cors',referrerPolicy:'no-referrer'})}catch(e){throw{cors:1}}
+      if(!r.ok)throw{pages:1};files.push(new File([await r.blob()],String(i).padStart(3,'0')+'_'+f))}
+    const cr=await tdkCredit(x);if(cr)files.push(cr);
+    say('Opening…');const buf=await(await mZip(files)).arrayBuffer(),z=await rUnzip(buf),pn=mNames(z);
+    const m={id:mid,name:x.t,title:x.t,page:0,pages:pn.length,sec:0,ch:0,ocr:{},tdk:x.id,src:'tadoku.org',opened:Date.now()};
+    await mFilePut({id:mid,buf});await mMetaPut(m);mOpen(mid)}
+  catch(e){if(e&&e.cors){banner("Tadoku's site doesn't let the app download its pages, so this book opens in the picture viewer, where word lookup isn't available.",true);tdkOpen(id)}
+    else if(e&&e.pages){banner("This book's pages didn't load from Tadoku's site, so it opens in the picture viewer.",true);tdkOpen(id)}
+    else{console.error(e);banner("The book didn't open in the manga reader, so it opens in the picture viewer.",true);tdkOpen(id)}}
+  finally{if(btn){btn.disabled=false;btn.textContent=lab}}}
+// i: 0 is the cover, 1 to N the pages, N+1 the credit page. tk.n is N+2 once the number of pages is known, else 0.
+function tdkNav(i,end){const n=tk.n;$('tdN').textContent=i===0?'Cover':end?'The end':`${i} / ${n?n-2:'…'}`;$('tdPrev').disabled=i===0;$('tdNext').textContent=end?'Close':'Next ›'}
+async function tdkShow(i){if(!tk)return;const {x}=tk;i=Math.max(0,i);if(tk.n)i=Math.min(tk.n-1,i);tk.i=i;tk.last=Date.now();const my=++tk.seq,box=$('tdPg'),book=`https://tadoku.org/japanese/book/${x.pid}/`;
+  let src=null,end=!!tk.n&&i===tk.n-1;
+  if(i===0)src=TDK+x.cv;
+  else if(!end){const known=tdkKnown(x)[i-1];if(!known)box.innerHTML='<p class="mute">Finding the page on Tadoku\'s site…</p>';
+    const f=known||await tdkPage(x,i);if(!tk||my!==tk.seq)return;
+    if(f)src=TDK+f;
+    else if(i===1){box.innerHTML=`<p class="mute">This book's pages didn't load from Tadoku's site. Check your connection, or <a href="${book}" target="_blank" rel="noopener">read the book on Tadoku</a>.</p>`;tdkNav(i,false);return}
+    else{tk.n=i+1;end=true}}
+  if(!end){box.innerHTML=`<img src="${src}" alt="${i?'Page '+i:'Cover'}" referrerpolicy="no-referrer">`;
     box.firstChild.onerror=()=>{box.innerHTML=`<p class="mute">This page didn't load from Tadoku's site. Check your connection, or <a href="${book}" target="_blank" rel="noopener">read the book on Tadoku</a>.</p>`};
-    if(i+1<n-1){const im=new Image();im.referrerPolicy='no-referrer';im.src=tdkSrc(x,i+1)}}
-  else box.innerHTML=`<div class="tdend"><h3>${esc(x.t)}</h3><p>${esc(x.cr)}</p><p>発行：NPO多言語多読</p>
+    tdkPage(x,i+1).then(f=>{if(!tk||tk.x!==x)return;if(f){const im=new Image();im.referrerPolicy='no-referrer';im.src=TDK+f}else if(i>0&&!tk.n&&tdkCount(x)){tk.n=tdkCount(x)+2;if(tk.i===i)tdkNav(i,false)}})}
+  else box.innerHTML=`<div class="tdend"><h3>${esc(x.t)}</h3>${x.cr?`<p>${esc(x.cr)}</p>`:''}<p>発行：NPO多言語多読</p>
     <p>この作品は <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ja" target="_blank" rel="noopener">クリエイティブ・コモンズ 表示-非営利-改変禁止 4.0 国際ライセンス</a> の下に提供されています。</p>
-    <p><a href="${book}" target="_blank" rel="noopener">にほんごたどく: this book's page</a></p><p class="mute small">Tsumiage shows the book's pages from Tadoku's site without changes.</p></div>`;
-  $('tdN').textContent=i===0?'Cover':i===n-1?'The end':`${i} / ${n-2}`;$('tdPrev').disabled=i===0;$('tdNext').textContent=i===n-1?'Close':'Next ›';
-  tdkPosSet(x.id,i===n-1?{p:0,done:1}:{p:i,done:i===0?(tdkPos()[x.id]||{}).done||0:0})}
+    <p><a href="${book}" target="_blank" rel="noopener">にほんごたどく: this book's page${x.cr?'':', with the author and artist'}</a></p><p class="mute small">Tsumiage shows the book's pages from Tadoku's site without changes.</p></div>`;
+  tdkNav(i,end);
+  if(end)imDoneSet(x.id,true);
+  tdkPosSet(x.id,end?{p:0,done:1}:{p:i,done:i===0?(tdkPos()[x.id]||{}).done||0:0})}
 function tdkSay(){if(!tk)return;$('tdSt').textContent=`${tk.lg.on?'Counting toward Reading':'Paused. Turn a page to keep counting'} · ${lgClock(tk.lg.sec)} this session`}
 function tdkClose(){if(!tk)return;clearInterval(tk.t);lgCommit(tk.lg,true);if(tk.a){tk.a.pause();tk.a.removeAttribute('src')}tk.w.remove();tk=null;imDraw()}
 
@@ -302,13 +381,13 @@ if($('p-read')){
   $('imTimerStop').onclick=()=>{show('today');$('tStop').click()};
   $('ytGo').onclick=()=>{const o=ytParse($('ytQ').value);if(!o){banner('Paste a YouTube video or playlist link, like https://www.youtube.com/watch?v=…',true);return}$('ytQ').value='';ytOpen(o,'YouTube video')};
   $('p-read').addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
-    if(d.azo)azOpen(d.azo,t);else if(d.wp)wpOpen(d.wp);else if(d.imadd)imAddTitle(d.imadd,d.y);
+    if(d.done!==undefined)imDoneTap(t);else if(d.azo)azOpen(d.azo,t);else if(d.wp)wpOpen(d.wp);else if(d.imadd)imAddTitle(d.imadd,d.y);
     else if(d.imgo){const x=imFind(d.imgo);if(x)imOpenOut(x.u,x.c,x.t)}
     else if(d.yt){const x=imFind(d.yt);if(x)ytOpen({list:'UU'+x.ch.slice(2)},x.t,x.t)}
     else if(d.ytgo){const x=imFind(d.ytgo);if(x)imOpenOut(x.u||'https://www.youtube.com/channel/'+x.ch,1,x.t)}
     else if(d.podt){const open=imPref().pod===d.podt?'':d.podt;imPrefSet({pod:open});document.querySelectorAll('.podh').forEach(b=>b.setAttribute('aria-expanded',b.dataset.podt===open));document.querySelectorAll('.podeps').forEach(b=>b.hidden=b.id!=='pe-'+open);if(open)podEps(open)}
     else if(d.podr)podEps(d.podr,true);
-    else if(d.tdk)tdkOpen(d.tdk);else if(d.azl)azListen(d.azl,t);
+    else if(d.tdkm)tdkManga(d.tdkm,t);else if(d.tdk)tdkOpen(d.tdk);else if(d.azl)azListen(d.azl,t);
     else if(d.tat){const box=$('ta-'+d.tat);if(!box)return;if(d.more){tatShow(d.tat);return}const open=box.hidden;box.hidden=!open;t.setAttribute('aria-expanded',open);if(open&&!box.innerHTML)tatShow(d.tat)}
     else if(d.ep){const [id,i]=d.ep.split('|');podPlay(id,+i)}});
 }
