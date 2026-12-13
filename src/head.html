@@ -264,7 +264,17 @@ input.bad{border-color:var(--red)}
 .mockrow{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.mockrow .x{flex:none;min-height:32px;min-width:32px;padding:0}
 .mtag{font-size:12px;padding:1px 6px;border:1px solid var(--line2);border-radius:3px;color:var(--mute)}.mtag.ok{border-color:var(--acc2,#4ade80);color:var(--ink)}
 #dcBtn[hidden],#dcHint[hidden]{display:none!important}.share2{flex-wrap:wrap}
-#rdr{position:fixed;inset:0;z-index:90;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+#rdr,#mgr{position:fixed;inset:0;z-index:90;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+#mgr .rbar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--card)}
+#mgr .rbar button{min-height:36px;padding:0 10px}#mgr .rttl{flex:1;min-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mgr select{max-width:16em;min-height:36px}#mgr .rtools{display:flex;gap:6px;flex-wrap:wrap}
+#mgr .rst{padding:6px 12px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);background:var(--card)}
+#mgr #mOcrB[aria-pressed=true]{background:var(--acc,#7c9cff);color:var(--on,#000);border-color:var(--acc,#7c9cff)}
+.mview{flex:1;display:flex;justify-content:center;align-items:center;gap:0;overflow:hidden;outline:none;user-select:text;background:#111}
+.mpg{position:relative;height:100%;display:flex;align-items:center}.mpg img{max-height:calc(100vh - 110px);max-width:100%;display:block;user-select:none}
+.mview .mpg:only-child img{max-width:100vw}
+.mblk{position:absolute;color:transparent;line-height:1.15;font-family:"Noto Sans JP",sans-serif;white-space:pre-wrap;overflow:visible;z-index:2;border:1px solid transparent}
+.mblk.v{writing-mode:vertical-rl}.mblk:hover{color:#000;background:#fff;border-color:#888;z-index:3}
+#mgr.ocr .mview{cursor:crosshair}#mgr.ocr .mblk{pointer-events:none}.mbox{position:absolute;border:2px dashed #e7684f;background:rgba(231,104,79,.12);z-index:4;pointer-events:none}
 #rdr .rbar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--card)}
 #rdr .rbar button{min-height:36px;padding:0 10px}#rdr .rttl{flex:1;min-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rdr select{max-width:16em;min-height:36px}
 #rdr .rtools{display:flex;gap:6px}

@@ -1,7 +1,7 @@
 // Book reader: opens EPUB files, keeps them in this browser (IndexedDB), and logs reading time and characters while you read.
 // Lookups come from the Yomitan browser extension, which works on the page text like any other site.
 const RDB='tsumiage-books',RIDLE=300,RHOLD=180,CJ=/[0-9A-Z○◯々-〇〻ぁ-ゖゝ-ゞァ-ヺー０-９Ａ-Ｚｦ-ﾝ\p{Radical}\p{Unified_Ideograph}]/gu;
-function rIdb(){return new Promise((ok,no)=>{const r=indexedDB.open(RDB,1);r.onupgradeneeded=()=>{r.result.createObjectStore('meta',{keyPath:'id'});r.result.createObjectStore('file',{keyPath:'id'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function rIdb(){return new Promise((ok,no)=>{const r=indexedDB.open(RDB,2);r.onupgradeneeded=()=>{const d=r.result;['meta','file','mmeta','mfile'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 async function rStore(s,mode,fn){const db=await rIdb();return new Promise((ok,no)=>{const t=db.transaction(s,mode),q=fn(t.objectStore(s));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})}
 const rMetaAll=()=>rStore('meta','readonly',o=>o.getAll()),rMetaPut=m=>rStore('meta','readwrite',o=>o.put(m)),rFileGet=id=>rStore('file','readonly',o=>o.get(id)),
   rFilePut=f=>rStore('file','readwrite',o=>o.put(f)),rDel=async id=>{await rStore('meta','readwrite',o=>o.delete(id));await rStore('file','readwrite',o=>o.delete(id))};
@@ -13,7 +13,7 @@ async function rUnzip(buf){const v=new DataView(buf),u8=new Uint8Array(buf),td=n
   const get=async name=>{const f=files[name]||files[decodeURIComponent(name)];if(!f)return null;const s=f.off+30+v.getUint16(f.off+26,true)+v.getUint16(f.off+28,true),d=u8.subarray(s,s+f.cs);
     if(f.m===0)return d.slice();if(typeof DecompressionStream==='undefined')throw new Error('This browser is too old to open EPUB files.');
     return new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())};
-  return{get}}
+  return{get,names:Object.keys(files)}}
 function rRel(base,href){const out=[];(base+href.split('#')[0]).split('/').forEach(s=>{if(s==='..')out.pop();else if(s&&s!=='.')out.push(s)});return out.join('/')}
 async function rEpub(buf){const z=await rUnzip(buf),td=new TextDecoder(),txt=async n=>{const d=await z.get(n);return d?td.decode(d):null},X=s=>new DOMParser().parseFromString(s,'application/xml');
   const cont=await txt('META-INF/container.xml');if(!cont)throw new Error('This file is not an EPUB.');const op=X(cont).querySelector('rootfile').getAttribute('full-path');
@@ -79,20 +79,33 @@ async function rOpen(id){const m=(await rMetaAll()).find(x=>x.id===id),f=await r
   $('rDir').onclick=()=>{const at=rd.leaves.find(el=>+el.dataset.c>=rd.pos);rd.pref.v=!rd.pref.v;rPrefSet(rd.pref);sc.classList.toggle('v',rd.pref.v);$('rDir').textContent=rd.pref.v?'横書き':'縦書き';if(at)at.scrollIntoView({block:'start',inline:'start'})};
   $('rLink').onchange=e=>{let v=e.target.value;if(v==='+add'){st.bc.unshift({t:m.title,y:'Novel',v:0,r:0});v=m.title;refresh();banner(`Added ${m.title} to Reading now.`)}m.link=v||null;rMetaPut(m).catch(()=>{});$('rLink').innerHTML=rLinkOpts(m)};
   rStatus()}
-async function rHome(){const list=(await rMetaAll().catch(()=>[])).sort((a,b)=>(b.opened||0)-(a.opened||0));
+async function rHome(){const list=(await rMetaAll().catch(()=>[])).sort((a,b)=>(b.opened||0)-(a.opened||0)),mlist=(await mMetaAll().catch(()=>[])).sort((a,b)=>(b.opened||0)-(a.opened||0));
   const row=m=>{const pct=m.total?Math.min(100,Math.floor((m.pos||0)/m.total*100)):0,sp=m.sec>=600?Math.round(m.ch/(m.sec/3600)):0;
     return `<div class="rbk"><div><b>${esc(m.title||m.name)}</b><br><span class="mute small">${pct}% read${m.sec?' · '+hm(m.sec/60)+' in the reader':''}${sp?' · about '+sp.toLocaleString()+' characters per hour':''}</span></div><span><button type="button" data-ro="${esc(m.id)}">Read</button><button type="button" class="x" data-rdel="${esc(m.id)}" aria-label="Remove from this browser">×</button></span></div>`};
   const sh=lsheet(`<h3>Read a book<button class="x" data-close aria-label="Close">×</button></h3>
     <p class="mute small" style="margin:0 0 10px">Open an EPUB file. It stays in this browser and isn't uploaded anywhere. Reading time logs while you read. After 5 minutes with no scrolling or mouse movement it pauses and takes off the last 3 minutes, in case you stepped away. For word lookups, use the Yomitan extension in a desktop browser.</p>
     <label class="btnlink prim" style="display:inline-flex;align-items:center;cursor:pointer">Open an EPUB file<input type="file" id="rFile" accept=".epub,application/epub+zip" hidden></label>
-    <p id="rErr" class="small" style="color:var(--red);margin:8px 0 0"></p><div id="rList" style="margin-top:10px">${list.map(row).join('')}</div>`,
-    async(e,close)=>{const o=e.target.closest('[data-ro]'),d=e.target.closest('[data-rdel]');
+    <p id="rErr" class="small" style="color:var(--red);margin:8px 0 0"></p><div id="rList" style="margin-top:10px">${list.map(row).join('')}</div>
+    <h3 style="margin-top:18px">Manga</h3>
+    <p class="mute small" style="margin:0 0 10px">Open a CBZ or ZIP of page images. If you have a .mokuro file for it, pick both files together and every page gets text right away. Without one, drag a box around a speech bubble and the app reads it.</p>
+    <label class="btnlink prim" style="display:inline-flex;align-items:center;cursor:pointer">Open manga<input type="file" id="mFile" accept=".cbz,.zip,.mokuro,application/zip" multiple hidden></label>
+    <p id="mErr" class="small" style="color:var(--red);margin:8px 0 0"></p><div id="mList" style="margin-top:10px">${mlist.map(mRow).join('')}</div>`,
+    async(e,close)=>{const o=e.target.closest('[data-ro]'),d=e.target.closest('[data-rdel]'),mo=e.target.closest('[data-mo]'),md=e.target.closest('[data-mdel2]');
+      if(mo){close();const m=mlist.find(x=>x.id===mo.dataset.mo);if(m){m.opened=Date.now();await mMetaPut(m).catch(()=>{})}mOpen(mo.dataset.mo)}
+      if(md&&confirm('Remove this manga from this browser? Your logged time stays.')){await mDel(md.dataset.mdel2);md.closest('.rbk').remove()}
       if(o){close();const m=list.find(x=>x.id===o.dataset.ro);if(m){m.opened=Date.now();await rMetaPut(m).catch(()=>{})}rOpen(o.dataset.ro)}
       if(d&&confirm('Remove this book from this browser? Your logged time stays.')){await rDel(d.dataset.rdel);d.closest('.rbk').remove()}});
   sh.el.querySelector('#rFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const err=sh.el.querySelector('#rErr');err.textContent='';
     try{const buf=await f.arrayBuffer(),bk=await rEpub(buf),id=f.name+'|'+f.size,old=list.find(x=>x.id===id);
       const m=old||{id,name:f.name,title:bk.title||f.name.replace(/\.epub$/i,''),pos:0,total:0,sec:0,ch:0};m.opened=Date.now();
       await rFilePut({id,buf});await rMetaPut(m);sh.close();rOpen(id)}
-    catch(x){err.textContent=x&&x.name==='QuotaExceededError'?'This browser is out of room for books. Remove one and try again.':(x.message||'That file could not be opened.')}}}
+    catch(x){err.textContent=x&&x.name==='QuotaExceededError'?'This browser is out of room for books. Remove one and try again.':(x.message||'That file could not be opened.')}};
+  sh.el.querySelector('#mFile').onchange=async e=>{const fs=[...e.target.files],err=sh.el.querySelector('#mErr');err.textContent='';
+    const zf=fs.find(f=>/\.(cbz|zip)$/i.test(f.name)),mf=fs.find(f=>/\.mokuro$/i.test(f.name));if(!zf){err.textContent='Pick a CBZ or ZIP file of the pages (and the .mokuro file too, if you have one).';return}
+    try{const buf=await zf.arrayBuffer(),z=await rUnzip(buf),names=mNames(z);if(!names.length)throw new Error('No page images were found in that file.');
+      let mk=null;if(mf){try{mk=JSON.parse(await mf.text())}catch(x){throw new Error("That .mokuro file couldn't be read.")}}
+      const id=zf.name+'|'+zf.size,old=mlist.find(x=>x.id===id),m=old||{id,name:zf.name,title:(mk&&(mk.volume||mk.title))||zf.name.replace(/\.(cbz|zip)$/i,''),page:0,pages:names.length,sec:0,ch:0,ocr:{}};
+      if(mk)m.mk=mk;m.opened=Date.now();await mFilePut({id,buf});await mMetaPut(m);sh.close();mOpen(id)}
+    catch(x){err.textContent=x&&x.name==='QuotaExceededError'?'This browser is out of room. Remove a book or manga and try again.':(x.message||'That file could not be opened.')}}}
 if($('libRead'))$('libRead').onclick=rHome;
 window.addEventListener('pagehide',()=>{if(rd){rCommit(true);rMetaPut(rd.meta).catch(()=>{})}});

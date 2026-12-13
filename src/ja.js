@@ -23,8 +23,8 @@ const jaOn=()=>{try{return localStorage.getItem(STORE+'-ja')==='1'}catch(e){retu
 function jaText(n){const raw=jaOrig.has(n)?jaOrig.get(n):n.nodeValue,t=raw.trim();if(!t)return;let out=JAL[t];
   if(out==null)for(const [re,rep] of JA_RE)if(re.test(t)){out=t.replace(re,rep);break}
   if(out==null)return;if(!jaOrig.has(n))jaOrig.set(n,raw);const v=raw.replace(t,out);if(n.nodeValue!==v)n.nodeValue=v}
-function jaWalk(root){if(!root)return;if(root.nodeType===3){if(!(root.parentElement&&root.parentElement.closest('#settings,#rTxt,script,style,textarea,pre,option,select')))jaText(root);return}
-  if(root.nodeType!==1||root.closest('#settings,#rTxt,script,style,textarea,pre,option,select'))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(!(n.parentElement&&n.parentElement.closest('#settings,#rTxt,pre,option,select')))jaText(n)}
+function jaWalk(root){if(!root)return;if(root.nodeType===3){if(!(root.parentElement&&root.parentElement.closest('#settings,#rTxt,#mView,script,style,textarea,pre,option,select')))jaText(root);return}
+  if(root.nodeType!==1||root.closest('#settings,#rTxt,#mView,script,style,textarea,pre,option,select'))return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(!(n.parentElement&&n.parentElement.closest('#settings,#rTxt,#mView,pre,option,select')))jaText(n)}
 function jaRestore(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode()))if(jaOrig.has(n)){n.nodeValue=jaOrig.get(n);jaOrig.delete(n)}}
 function jaApply(){const on=jaOn();document.body.classList.toggle('ja',on);document.documentElement.lang=on?'ja':'en';if(jaObs){jaObs.disconnect();jaObs=null}
   if(!on){jaRestore();return}jaWalk(document.body);
