@@ -390,6 +390,36 @@
    "j": 1
   },
   {
+   "id": "tdk8597",
+   "k": "tdk",
+   "t": "じゃんけん",
+   "lv": 5,
+   "tl": "Start",
+   "pid": 8597,
+   "cv": "f0079t-janken-v2.jpg",
+   "pg": [
+    "f0079s01-janken.jpg",
+    "f0079s02-janken.jpg",
+    "f0079s03-janken.jpg",
+    "f0079s04-janken.jpg",
+    "f0079s05-janken.jpg",
+    "f0079s06-janken.jpg",
+    "f0079s07-janken.jpg",
+    "f0079s08-janken.jpg",
+    "f0079s09-janken.jpg",
+    "f0079s10-janken.jpg",
+    "f0079s11-janken.jpg",
+    "f0079s12-janken.jpg",
+    "f0079s13-janken.jpg",
+    "f0079s14-janken.jpg"
+   ],
+   "au": "f0079a-janken-v2.mp3",
+   "cr": "作：長田奈都子／絵：長田奈都子、高橋智子",
+   "n": "Natively L0 · Tadoku level Start · 14 pages · read aloud",
+   "src": "tadoku.org",
+   "nl": 0
+  },
+  {
    "id": "tdk39479",
    "k": "tdk",
    "t": "あっ、まるい",
@@ -421,37 +451,9 @@
    ],
    "au": "f0094a-marui-v2.mp3",
    "cr": "作：池田あきつ、田中麻美、田中るり子、中越尚美／絵：池田あきつ",
-   "n": "Tadoku level Start · 20 pages · read aloud",
-   "src": "tadoku.org"
-  },
-  {
-   "id": "tdk8597",
-   "k": "tdk",
-   "t": "じゃんけん",
-   "lv": 5,
-   "tl": "Start",
-   "pid": 8597,
-   "cv": "f0079t-janken-v2.jpg",
-   "pg": [
-    "f0079s01-janken.jpg",
-    "f0079s02-janken.jpg",
-    "f0079s03-janken.jpg",
-    "f0079s04-janken.jpg",
-    "f0079s05-janken.jpg",
-    "f0079s06-janken.jpg",
-    "f0079s07-janken.jpg",
-    "f0079s08-janken.jpg",
-    "f0079s09-janken.jpg",
-    "f0079s10-janken.jpg",
-    "f0079s11-janken.jpg",
-    "f0079s12-janken.jpg",
-    "f0079s13-janken.jpg",
-    "f0079s14-janken.jpg"
-   ],
-   "au": "f0079a-janken-v2.mp3",
-   "cr": "作：長田奈都子／絵：長田奈都子、高橋智子",
-   "n": "Tadoku level Start · 14 pages · read aloud",
-   "src": "tadoku.org"
+   "n": "Natively L1 · Tadoku level Start · 20 pages · read aloud",
+   "src": "tadoku.org",
+   "nl": 1
   },
   {
    "id": "tdk44963",
@@ -482,8 +484,9 @@
    ],
    "au": "f0112a-zarusoba.mp3",
    "cr": "作：大越貴子・川本かず子・松田緑／絵：大島史子／写真：大越貴子",
-   "n": "Tadoku level 0 · 17 pages · read aloud",
-   "src": "tadoku.org"
+   "n": "Natively L6 · Tadoku level 0 · 17 pages · read aloud",
+   "src": "tadoku.org",
+   "nl": 6
   },
   {
    "id": "tdk7347",
@@ -511,8 +514,9 @@
    ],
    "au": "f0062a-karasutomizusashi.mp3",
    "cr": "再話：塚越 紗衣",
-   "n": "Tadoku level 0 · 14 pages · read aloud",
-   "src": "tadoku.org"
+   "n": "Natively L6 · Tadoku level 0 · 14 pages · read aloud",
+   "src": "tadoku.org",
+   "nl": 6
   },
   {
    "id": "tdk6988",
@@ -540,39 +544,9 @@
    ],
    "au": "w0006a-hitsujikainootokonoko.mp3",
    "cr": "再話：NPO多言語多読／絵：伊藤 壮",
-   "n": "Tadoku level 0 · 14 pages · read aloud",
-   "src": "tadoku.org"
-  },
-  {
-   "id": "tdk64329",
-   "k": "tdk",
-   "t": "金の斧銀の斧",
-   "lv": 5,
-   "tl": "1",
-   "pid": 64329,
-   "cv": "w0020t-kinnoonoginnoono.jpg",
-   "pg": [
-    "w0020s01-kinnoonoginnoono.jpg",
-    "w0020s02-kinnoonoginnoono.jpg",
-    "w0020s03-kinnoonoginnoono.jpg",
-    "w0020s04-kinnoonoginnoono.jpg",
-    "w0020s05-kinnoonoginnoono.jpg",
-    "w0020s06-kinnoonoginnoono.jpg",
-    "w0020s07-kinnoonoginnoono.jpg",
-    "w0020s08-kinnoonoginnoono.jpg",
-    "w0020s09-kinnoonoginnoono.jpg",
-    "w0020s10-kinnoonoginnoono.jpg",
-    "w0020s11-kinnoonoginnoono.jpg",
-    "w0020s12-kinnoonoginnoono.jpg",
-    "w0020s13-kinnoonoginnoono.jpg",
-    "w0020s14-kinnoonoginnoono.jpg",
-    "w0020s15-kinnoonoginnoono.jpg",
-    "w0020s16-kinnoonoginnoono.jpg"
-   ],
-   "au": "w0020a-kinnoonoginnoono.mp3",
-   "cr": "再話：NPO多言語多読／絵：太田 玲子",
-   "n": "Tadoku level 1 · 16 pages · read aloud",
-   "src": "tadoku.org"
+   "n": "Natively L7 · Tadoku level 0 · 14 pages · read aloud",
+   "src": "tadoku.org",
+   "nl": 7
   },
   {
    "id": "tdk48395",
@@ -606,8 +580,41 @@
    ],
    "au": "f0116a-obaachangainai.mp3",
    "cr": "作：くどうみさと、原千裕、Hao Wenyu／絵：くどうみさと",
-   "n": "Tadoku level 1 · 20 pages · read aloud",
-   "src": "tadoku.org"
+   "n": "Natively L7 · Tadoku level 1 · 20 pages · read aloud",
+   "src": "tadoku.org",
+   "nl": 7
+  },
+  {
+   "id": "tdk64329",
+   "k": "tdk",
+   "t": "金の斧銀の斧",
+   "lv": 5,
+   "tl": "1",
+   "pid": 64329,
+   "cv": "w0020t-kinnoonoginnoono.jpg",
+   "pg": [
+    "w0020s01-kinnoonoginnoono.jpg",
+    "w0020s02-kinnoonoginnoono.jpg",
+    "w0020s03-kinnoonoginnoono.jpg",
+    "w0020s04-kinnoonoginnoono.jpg",
+    "w0020s05-kinnoonoginnoono.jpg",
+    "w0020s06-kinnoonoginnoono.jpg",
+    "w0020s07-kinnoonoginnoono.jpg",
+    "w0020s08-kinnoonoginnoono.jpg",
+    "w0020s09-kinnoonoginnoono.jpg",
+    "w0020s10-kinnoonoginnoono.jpg",
+    "w0020s11-kinnoonoginnoono.jpg",
+    "w0020s12-kinnoonoginnoono.jpg",
+    "w0020s13-kinnoonoginnoono.jpg",
+    "w0020s14-kinnoonoginnoono.jpg",
+    "w0020s15-kinnoonoginnoono.jpg",
+    "w0020s16-kinnoonoginnoono.jpg"
+   ],
+   "au": "w0020a-kinnoonoginnoono.mp3",
+   "cr": "再話：NPO多言語多読／絵：太田 玲子",
+   "n": "Natively L9 · Tadoku level 1 · 16 pages · read aloud",
+   "src": "tadoku.org",
+   "nl": 9
   },
   {
    "id": "tdk7348",
@@ -643,8 +650,38 @@
    ],
    "au": "f0063a-peterrabbit.mp3",
    "cr": "原作：ベアトリクス・ポッター／簡約：井尾 藍",
-   "n": "Tadoku level 1 · 22 pages · read aloud",
-   "src": "tadoku.org"
+   "n": "Natively L9 · Tadoku level 1 · 22 pages · read aloud",
+   "src": "tadoku.org",
+   "nl": 9
+  },
+  {
+   "id": "tdk44313",
+   "k": "tdk",
+   "t": "夜の図書館",
+   "lv": 4,
+   "tl": "2",
+   "pid": 44313,
+   "cv": "f0110t-yorunotoshokan.jpg",
+   "pg": [
+    "f0110s01-yorunotoshokan.jpg",
+    "f0110s02-yorunotoshokan-v2.jpg",
+    "f0110s03-yorunotoshokan.jpg",
+    "f0110s04-yorunotoshokan-v2.jpg",
+    "f0110s05-yorunotoshokan.jpg",
+    "f0110s06-yorunotoshokan-v2.jpg",
+    "f0110s07-yorunotoshokan.jpg",
+    "f0110s08-yorunotoshokan.jpg",
+    "f0110s09-yorunotoshokan.jpg",
+    "f0110s10-yorunotoshokan.jpg",
+    "f0110s11-yorunotoshokan.jpg",
+    "f0110s12-yorunotoshokan.jpg",
+    "f0110s13-yorunotoshokan.jpg"
+   ],
+   "au": "f0110a-yorunotoshokan.mp3",
+   "cr": "作：和田朋也、任群、門倉未来／写真：作田奈苗",
+   "n": "Natively L11 · Tadoku level 2 · 13 pages · read aloud",
+   "src": "tadoku.org",
+   "nl": 11
   },
   {
    "id": "tdk65357",
@@ -671,8 +708,9 @@
    ],
    "au": "f0122a-oishiiokayu.mp3",
    "cr": "再話・絵：芙蓉（グリム童話より）",
-   "n": "Tadoku level 2 · 13 pages · read aloud",
-   "src": "tadoku.org"
+   "n": "Natively L12 · Tadoku level 2 · 13 pages · read aloud",
+   "src": "tadoku.org",
+   "nl": 12
   },
   {
    "id": "tdk61371",
@@ -703,36 +741,9 @@
    ],
    "au": "w0018a-kagaminonaimura.mp3",
    "cr": "再話：NPO多言語多読／絵：池田あきつ",
-   "n": "Tadoku level 2 · 17 pages · read aloud",
-   "src": "tadoku.org"
-  },
-  {
-   "id": "tdk44313",
-   "k": "tdk",
-   "t": "夜の図書館",
-   "lv": 4,
-   "tl": "2",
-   "pid": 44313,
-   "cv": "f0110t-yorunotoshokan.jpg",
-   "pg": [
-    "f0110s01-yorunotoshokan.jpg",
-    "f0110s02-yorunotoshokan-v2.jpg",
-    "f0110s03-yorunotoshokan.jpg",
-    "f0110s04-yorunotoshokan-v2.jpg",
-    "f0110s05-yorunotoshokan.jpg",
-    "f0110s06-yorunotoshokan-v2.jpg",
-    "f0110s07-yorunotoshokan.jpg",
-    "f0110s08-yorunotoshokan.jpg",
-    "f0110s09-yorunotoshokan.jpg",
-    "f0110s10-yorunotoshokan.jpg",
-    "f0110s11-yorunotoshokan.jpg",
-    "f0110s12-yorunotoshokan.jpg",
-    "f0110s13-yorunotoshokan.jpg"
-   ],
-   "au": "f0110a-yorunotoshokan.mp3",
-   "cr": "作：和田朋也、任群、門倉未来／写真：作田奈苗",
-   "n": "Tadoku level 2 · 13 pages · read aloud",
-   "src": "tadoku.org"
+   "n": "Natively L13 · Tadoku level 2 · 17 pages · read aloud",
+   "src": "tadoku.org",
+   "nl": 13
   },
   {
    "id": "tdk38919",
@@ -762,8 +773,9 @@
    ],
    "au": "f0092a-yamadasan.mp3",
    "cr": "作：池田あきつ",
-   "n": "Tadoku level 2 · 16 pages · read aloud",
-   "src": "tadoku.org"
+   "n": "Natively L15 · Tadoku level 2 · 16 pages · read aloud",
+   "src": "tadoku.org",
+   "nl": 15
   },
   {
    "id": "tdk65631",
@@ -795,8 +807,9 @@
    ],
    "au": null,
    "cr": "作：塚越紗衣",
-   "n": "Tadoku level 3 · 18 pages",
-   "src": "tadoku.org"
+   "n": "Natively L16 · Tadoku level 3 · 18 pages",
+   "src": "tadoku.org",
+   "nl": 16
   },
   {
    "id": "tat5",

@@ -9,6 +9,7 @@ const IMM=__CATALOG__;
 const AZ_RAW='https://raw.githubusercontent.com/aozorahack/aozorabunko_text/0984f7dc18a2270bdfd2ff99bf14fd1b3ebb4f65/';
 // Every item has a JLPT level, 5 for N5 down to 1 for N1. Each section lists N5 first and N1 last, and opens the levels that fit
 // the student's stage. Jeff's own picks come first in each level; the rest are extras from Tofugu and other lists.
+// Tadoku books are ordered by their Natively level (nl), easiest first.
 function imPref(){let p={};try{p=JSON.parse(localStorage.getItem(STORE+'-imm')||'{}')}catch(e){}return p}
 function imPrefSet(o){try{localStorage.setItem(STORE+'-imm',JSON.stringify(Object.assign(imPref(),o)))}catch(e){}}
 const imMine=()=>{const s=curStage();return s<=0?[5]:s===1?[5,4]:s===2?[3]:s===3?[2]:[1]};
@@ -35,7 +36,7 @@ const WPBOX=`<div class="imwp"><b>Japanese Wikipedia</b><div class="mute small">
 async function imLevels(sec){const box=$('im-'+sec+'-lv');if(!box)return;const list=IMM[sec],mine=imMine(),openSet=imPref()['open-'+sec];
   const saved=sec==='read'?new Map((await rMetaAll().catch(()=>[])).filter(m=>m.az).map(m=>[m.id,m])):new Map();
   const wq=$('wpQ')&&$('wpQ').value;
-  box.innerHTML=[5,4,3,2,1].map(lv=>{const it=list.filter(x=>x.lv===lv).sort((a,b)=>(b.j||0)-(a.j||0)),me=mine.includes(lv),open=openSet?openSet.includes(lv):me;
+  box.innerHTML=[5,4,3,2,1].map(lv=>{const it=list.filter(x=>x.lv===lv).sort((a,b)=>(b.j||0)-(a.j||0)||(a.nl??99)-(b.nl??99)),me=mine.includes(lv),open=openSet?openSet.includes(lv):me;
     if(!it.length&&!(sec==='read'&&lv===1))return '';
     return `<details class="imlvl" data-lv="${lv}"${open?' open':''}><summary><b>N${lv}</b> <span class="mute small">${it.length+(sec==='read'&&lv===1?1:0)} to try</span>${me?' <span class="imyou">Your level</span>':''}</summary>${sec==='read'&&lv===1?WPBOX:''}${it.map(x=>imRow(x,saved)).join('')}</details>`}).join('');
   if($('wpQ')){if(wq)$('wpQ').value=wq;$('wpGo').onclick=()=>wpSearch($('wpQ').value);$('wpQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();wpSearch($('wpQ').value)}};$('wpRand').onclick=wpRandom}
