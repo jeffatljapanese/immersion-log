@@ -94,8 +94,9 @@ async function rHome(){const list=(await rMetaAll().catch(()=>[])).sort((a,b)=>(
     <label class="btnlink prim" style="display:inline-flex;align-items:center;cursor:pointer">Open an EPUB file<input type="file" id="rFile" accept=".epub,application/epub+zip" hidden></label>
     <p id="rErr" class="small" style="color:var(--red);margin:8px 0 0"></p><div id="rList" style="margin-top:10px">${list.map(row).join('')}</div>
     <h3 style="margin-top:18px">Manga</h3>
-    <p class="mute small" style="margin:0 0 10px">Open a CBZ or ZIP of page images. If you have a .mokuro file for it, pick both files together and every page gets text right away. Without one, drag a box around a speech bubble and the app reads it.</p>
-    <label class="btnlink prim" style="display:inline-flex;align-items:center;cursor:pointer">Open manga<input type="file" id="mFile" accept=".cbz,.zip,.mokuro,application/zip" multiple hidden></label>
+    <p class="mute small" style="margin:0 0 10px">Open a CBZ or ZIP, pick the page images themselves (JPG, PNG or WebP), or open a whole folder of pages. If you have a .mokuro file, include it and every page gets text right away. Without one, use Read every page in the reader.</p>
+    <span style="display:flex;gap:8px;flex-wrap:wrap"><label class="btnlink prim" style="display:inline-flex;align-items:center;cursor:pointer">Open files<input type="file" id="mFile" accept=".cbz,.zip,.mokuro,application/zip,image/jpeg,image/png,image/webp,image/gif,image/avif" multiple hidden></label>
+    <label class="btnlink" style="display:inline-flex;align-items:center;cursor:pointer">Open a folder<input type="file" id="mDir" webkitdirectory multiple hidden></label></span>
     <p id="mErr" class="small" style="color:var(--red);margin:8px 0 0"></p><div id="mList" style="margin-top:10px">${mlist.map(mRow).join('')}</div>`,
     async(e,close)=>{const o=e.target.closest('[data-ro]'),d=e.target.closest('[data-rdel]'),mo=e.target.closest('[data-mo]'),md=e.target.closest('[data-mdel2]');
       if(mo){close();const m=mlist.find(x=>x.id===mo.dataset.mo);if(m){m.opened=Date.now();await mMetaPut(m).catch(()=>{})}mOpen(mo.dataset.mo)}
@@ -108,12 +109,16 @@ async function rHome(){const list=(await rMetaAll().catch(()=>[])).sort((a,b)=>(
       const m=old||{id,name:f.name,title:bk.title||f.name.replace(/\.epub$/i,''),pos:0,total:0,sec:0,ch:0};m.opened=Date.now();
       await rFilePut({id,buf});await rMetaPut(m);sh.close();rOpen(id)}
     catch(x){err.textContent=x&&x.name==='QuotaExceededError'?'This browser is out of room for books. Remove one and try again.':(x.message||'That file could not be opened.')}};
-  sh.el.querySelector('#mFile').onchange=async e=>{const fs=[...e.target.files],err=sh.el.querySelector('#mErr');err.textContent='';
-    const zf=fs.find(f=>/\.(cbz|zip)$/i.test(f.name)),mf=fs.find(f=>/\.mokuro$/i.test(f.name));if(!zf){err.textContent='Pick a CBZ or ZIP file of the pages (and the .mokuro file too, if you have one).';return}
+  const mPick=async e=>{const fs=[...e.target.files],err=sh.el.querySelector('#mErr');err.textContent='';
+    let zf=fs.find(f=>/\.(cbz|zip)$/i.test(f.name));const mf=fs.find(f=>/\.mokuro$/i.test(f.name)),ims=fs.filter(f=>MIMG.test(f.name)).sort((a,b)=>mColl.compare(a.webkitRelativePath||a.name,b.webkitRelativePath||b.name));
+    if(!zf&&ims.length){const dir=(ims[0].webkitRelativePath||'').split('/').slice(-2,-1)[0];err.textContent='Packing '+ims.length+' pages…';
+      zf=new File([await mZip(ims)],(mf?mf.name.replace(/\.mokuro$/i,''):dir||ims[0].name.replace(/\.[^.]+$/,''))+'.cbz');err.textContent=''}
+    if(!zf){err.textContent='Pick a CBZ or ZIP, or the page images (and the .mokuro file too, if you have one).';return}
     try{const buf=await zf.arrayBuffer(),z=await rUnzip(buf),names=mNames(z);if(!names.length)throw new Error('No page images were found in that file.');
       let mk=null;if(mf){try{mk=JSON.parse(await mf.text())}catch(x){throw new Error("That .mokuro file couldn't be read.")}}
       const id=zf.name+'|'+zf.size,old=mlist.find(x=>x.id===id),m=old||{id,name:zf.name,title:(mk&&(mk.volume||mk.title))||zf.name.replace(/\.(cbz|zip)$/i,''),page:0,pages:names.length,sec:0,ch:0,ocr:{}};
       if(mk)m.mk=mk;m.opened=Date.now();await mFilePut({id,buf});await mMetaPut(m);sh.close();mOpen(id)}
-    catch(x){err.textContent=x&&x.name==='QuotaExceededError'?'This browser is out of room. Remove a book or manga and try again.':(x.message||'That file could not be opened.')}}}
+    catch(x){err.textContent=x&&x.name==='QuotaExceededError'?'This browser is out of room. Remove a book or manga and try again.':(x.message||'That file could not be opened.')}};
+  sh.el.querySelector('#mFile').onchange=mPick;sh.el.querySelector('#mDir').onchange=mPick}
 if($('libRead'))$('libRead').onclick=rHome;
 window.addEventListener('pagehide',()=>{if(rd){rCommit(true);rMetaPut(rd.meta).catch(()=>{})}});

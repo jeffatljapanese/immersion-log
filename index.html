@@ -1276,8 +1276,9 @@ async function rHome(){const list=(await rMetaAll().catch(()=>[])).sort((a,b)=>(
     <label class="btnlink prim" style="display:inline-flex;align-items:center;cursor:pointer">Open an EPUB file<input type="file" id="rFile" accept=".epub,application/epub+zip" hidden></label>
     <p id="rErr" class="small" style="color:var(--red);margin:8px 0 0"></p><div id="rList" style="margin-top:10px">${list.map(row).join('')}</div>
     <h3 style="margin-top:18px">Manga</h3>
-    <p class="mute small" style="margin:0 0 10px">Open a CBZ or ZIP of page images. If you have a .mokuro file for it, pick both files together and every page gets text right away. Without one, drag a box around a speech bubble and the app reads it.</p>
-    <label class="btnlink prim" style="display:inline-flex;align-items:center;cursor:pointer">Open manga<input type="file" id="mFile" accept=".cbz,.zip,.mokuro,application/zip" multiple hidden></label>
+    <p class="mute small" style="margin:0 0 10px">Open a CBZ or ZIP, pick the page images themselves (JPG, PNG or WebP), or open a whole folder of pages. If you have a .mokuro file, include it and every page gets text right away. Without one, use Read every page in the reader.</p>
+    <span style="display:flex;gap:8px;flex-wrap:wrap"><label class="btnlink prim" style="display:inline-flex;align-items:center;cursor:pointer">Open files<input type="file" id="mFile" accept=".cbz,.zip,.mokuro,application/zip,image/jpeg,image/png,image/webp,image/gif,image/avif" multiple hidden></label>
+    <label class="btnlink" style="display:inline-flex;align-items:center;cursor:pointer">Open a folder<input type="file" id="mDir" webkitdirectory multiple hidden></label></span>
     <p id="mErr" class="small" style="color:var(--red);margin:8px 0 0"></p><div id="mList" style="margin-top:10px">${mlist.map(mRow).join('')}</div>`,
     async(e,close)=>{const o=e.target.closest('[data-ro]'),d=e.target.closest('[data-rdel]'),mo=e.target.closest('[data-mo]'),md=e.target.closest('[data-mdel2]');
       if(mo){close();const m=mlist.find(x=>x.id===mo.dataset.mo);if(m){m.opened=Date.now();await mMetaPut(m).catch(()=>{})}mOpen(mo.dataset.mo)}
@@ -1290,13 +1291,17 @@ async function rHome(){const list=(await rMetaAll().catch(()=>[])).sort((a,b)=>(
       const m=old||{id,name:f.name,title:bk.title||f.name.replace(/\.epub$/i,''),pos:0,total:0,sec:0,ch:0};m.opened=Date.now();
       await rFilePut({id,buf});await rMetaPut(m);sh.close();rOpen(id)}
     catch(x){err.textContent=x&&x.name==='QuotaExceededError'?'This browser is out of room for books. Remove one and try again.':(x.message||'That file could not be opened.')}};
-  sh.el.querySelector('#mFile').onchange=async e=>{const fs=[...e.target.files],err=sh.el.querySelector('#mErr');err.textContent='';
-    const zf=fs.find(f=>/\.(cbz|zip)$/i.test(f.name)),mf=fs.find(f=>/\.mokuro$/i.test(f.name));if(!zf){err.textContent='Pick a CBZ or ZIP file of the pages (and the .mokuro file too, if you have one).';return}
+  const mPick=async e=>{const fs=[...e.target.files],err=sh.el.querySelector('#mErr');err.textContent='';
+    let zf=fs.find(f=>/\.(cbz|zip)$/i.test(f.name));const mf=fs.find(f=>/\.mokuro$/i.test(f.name)),ims=fs.filter(f=>MIMG.test(f.name)).sort((a,b)=>mColl.compare(a.webkitRelativePath||a.name,b.webkitRelativePath||b.name));
+    if(!zf&&ims.length){const dir=(ims[0].webkitRelativePath||'').split('/').slice(-2,-1)[0];err.textContent='Packing '+ims.length+' pages…';
+      zf=new File([await mZip(ims)],(mf?mf.name.replace(/\.mokuro$/i,''):dir||ims[0].name.replace(/\.[^.]+$/,''))+'.cbz');err.textContent=''}
+    if(!zf){err.textContent='Pick a CBZ or ZIP, or the page images (and the .mokuro file too, if you have one).';return}
     try{const buf=await zf.arrayBuffer(),z=await rUnzip(buf),names=mNames(z);if(!names.length)throw new Error('No page images were found in that file.');
       let mk=null;if(mf){try{mk=JSON.parse(await mf.text())}catch(x){throw new Error("That .mokuro file couldn't be read.")}}
       const id=zf.name+'|'+zf.size,old=mlist.find(x=>x.id===id),m=old||{id,name:zf.name,title:(mk&&(mk.volume||mk.title))||zf.name.replace(/\.(cbz|zip)$/i,''),page:0,pages:names.length,sec:0,ch:0,ocr:{}};
       if(mk)m.mk=mk;m.opened=Date.now();await mFilePut({id,buf});await mMetaPut(m);sh.close();mOpen(id)}
-    catch(x){err.textContent=x&&x.name==='QuotaExceededError'?'This browser is out of room. Remove a book or manga and try again.':(x.message||'That file could not be opened.')}}}
+    catch(x){err.textContent=x&&x.name==='QuotaExceededError'?'This browser is out of room. Remove a book or manga and try again.':(x.message||'That file could not be opened.')}};
+  sh.el.querySelector('#mFile').onchange=mPick;sh.el.querySelector('#mDir').onchange=mPick}
 if($('libRead'))$('libRead').onclick=rHome;
 window.addEventListener('pagehide',()=>{if(rd){rCommit(true);rMetaPut(rd.meta).catch(()=>{})}});
 // Manga reader: CBZ or ZIP page images, kept in this browser. Text comes from a .mokuro file if you have one,
@@ -1419,6 +1424,17 @@ async function mRunQ(){if(!mg)return;mg.qRun=true;const me=mg;
   catch(e){if(me===mg){mg.ocrMsg="Couldn't read the pages. The first time needs an internet connection; after that it works offline.";mStatus()}}
   finally{if(me===mg)mg.qRun=false}}
 const mClean=t=>t.replace(/\s+/g,'').replace(/[・.]{2,}/g,m=>'.'.repeat(m.length)).replace(/\.\.\./g,'…');
+
+// Pages picked as separate images are packed into an uncompressed zip, so they are stored and read the same way as a CBZ.
+const mCrcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function mCrc(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=mCrcT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+async function mZip(files){const te=new TextEncoder(),parts=[],cen=[],used=new Set();let off=0;
+  for(const [i,f] of files.entries()){const d=new Uint8Array(await f.arrayBuffer()),nm=te.encode(used.has(f.name)?String(i+1).padStart(4,'0')+'_'+f.name:(used.add(f.name),f.name)),crc=mCrc(d);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+    parts.push(h.buffer,nm,d);const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);
+    c.setUint16(28,nm.length,true);c.setUint32(42,off,true);cen.push(c.buffer,nm);off+=30+nm.length+d.length}
+  const cs=cen.reduce((a,b)=>a+(b.byteLength||b.length),0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,e.buffer])}
 
 $('wGoal').onchange=()=>{const v=parseFloat($('wGoal').value);if(v>0&&v<=100){st.wgoal=Math.round(v*4)/4;refresh()}else $('wGoal').value=st.wgoal};
 $('gMin').onchange=()=>{const v=parseInt($('gMin').value,10);if(v>0&&v<=600){st.goal=v;refresh()}else $('gMin').value=st.goal};
