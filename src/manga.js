@@ -31,10 +31,10 @@ function mNextIdx(idx){const a=[],l=idx[idx.length-1];for(let j=l+1;j<=l+2&&j<mg
 function mGo(d){const p=mg.pref,i=mg.meta.page||0,step=p.two&&i!==0?2:1;let n=d>0?i+(p.two&&i===0?1:step):i-(p.two?2:1);if(p.two&&d<0&&n===0-1)n=0;
   n=Math.max(0,Math.min(mg.names.length-1,n));if(n!==i){mg.meta.page=n;mShow()}}
 function mStatus(){if(!mg)return;const sp=mg.sec>=60&&mg.ch?Math.round(mg.ch/(mg.sec/3600)):0,last=mSpread().slice(-1)[0];
-  $('mSt').textContent=(mg.idle?'Paused after 5 minutes with no activity, and the last 3 of those minutes were taken off. · ':'')+(mg.ocrMsg?mg.ocrMsg+' · ':(!mg.pref.auto&&!mg.meta.mk&&!mg.hinted?(mg.hinted=1,'No .mokuro file, so turn on Read every page or drag boxes with Read a bubble. · '):''))+
-    `Page ${last+1} of ${mg.names.length} · This session ${rClock(mg.sec)}`+(mg.ch?` · ${mg.ch.toLocaleString()} characters`:'')+(sp?` · ${sp.toLocaleString()} per hour`:'')}
+  rRecPill(mg,$('mRec'));$('mSt').textContent=(mg.idle?'Logging paused after 5 minutes with no activity, and those last 3 minutes were taken off. Press Resume to go on. · ':'')+(mg.ocrMsg?mg.ocrMsg+' · ':(!mg.pref.auto&&!mg.meta.mk&&!mg.hinted?(mg.hinted=1,'No .mokuro file, so turn on Read every page or drag boxes with Read a bubble. · '):''))+
+    `Page ${last+1} of ${mg.names.length}`+(mg.ch?` · ${mg.ch.toLocaleString()} characters`:'')+(sp?` · ${sp.toLocaleString()} per hour`:'')}
 function mCommit(final){if(!mg)return;const left=mg.sec-mg.done-(final?0:RHOLD),m=Math.floor(left/60)+(final&&left%60>=30?1:0);if(m<1)return;mg.done+=m*60;
-  const d=key(today());let r=st.days.find(x=>x[0]===d);if(!r){r=[d,0,0,0,0,0];st.days.push(r)}r[2]=(r[2]||0)+m;
+  const d=key(today());let r=st.days.find(x=>x[0]===d);if(!r){r=[d,0,0,0,0,0];st.days.push(r)}r[3]=(r[3]||0)+m;
   const x=mg.meta.link&&st.bc.find(b=>b.t===mg.meta.link&&!b.st);if(x)x.min=(x.min||0)+m;refresh()}
 async function mClose(){if(!mg)return;clearInterval(mg.tick);mCommit(true);const m=mg.meta;m.sec=(m.sec||0)+mg.sec;m.ch=(m.ch||0)+mg.ch;await mMetaPut(m).catch(()=>{});
   mg.urls.forEach(u=>u&&URL.revokeObjectURL(u));['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.removeEventListener(ev,mg.act));$('mgr').remove();mg=null}
@@ -53,9 +53,9 @@ async function mOcr(w,r){const i=+w.dataset.i,im=w.querySelector('img'),nm=mg.na
   catch(e){if(mg)mg.ocrMsg="Couldn't load the text reader. It needs an internet connection the first time.";}mStatus()}
 async function mOpen(id){const m=(await mMetaAll()).find(x=>x.id===id),f=await mFileGet(id);if(!m||!f){banner('That manga is no longer saved in this browser. Open the file again.');return}
   const pref=mPref(),wrap=document.createElement('div');wrap.id='mgr';wrap.className='rdrlike';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Manga reader');
-  wrap.innerHTML=`<div class="rbar"><button type="button" id="mX" aria-label="Close">×</button><b class="rttl">${esc(m.title||m.name)}</b>
+  wrap.innerHTML=`<div class="rbar"><button type="button" id="mX" aria-label="Close">×</button><button type="button" class="rrec" id="mRec"></button><b class="rttl">${esc(m.title||m.name)}</b>
     <select id="mLink" aria-label="Count reading time toward">${rLinkOpts(m)}</select>
-    <span class="rtools"><button type="button" id="mAuto" aria-pressed="${pref.auto?'true':'false'}" title="Find and read every speech bubble on each page">Read every page</button><button type="button" id="mOcrB" aria-pressed="false" title="Drag a box around a speech bubble to read its text">Read a bubble</button><button type="button" id="mTwo">${pref.two?'One page':'Two pages'}</button><button type="button" id="mDir">${pref.rtl?'Left to right':'Right to left'}</button><button type="button" id="mPause">Pause</button></span></div>
+    <span class="rtools"><button type="button" id="mAuto" aria-pressed="${pref.auto?'true':'false'}" title="Find and read every speech bubble on each page">Read every page</button><button type="button" id="mOcrB" aria-pressed="false" title="Drag a box around a speech bubble to read its text">Read a bubble</button><button type="button" id="mTwo">${pref.two?'One page':'Two pages'}</button><button type="button" id="mDir">${pref.rtl?'Left to right':'Right to left'}</button></span></div>
     <div class="mview" id="mView" tabindex="0"></div><div class="rst" id="mSt" role="status"></div>`;
   document.body.append(wrap);const z=await rUnzip(f.buf);mg={meta:m,pref,z,names:mNames(z),urls:[],seen:new Set(),sec:0,done:0,ch:0,idle:false,held:false,last:Date.now(),seq:0,ocrMode:false,viewed:new Set(),counted:new Map(),q:[],qRun:false};
   if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('mLink').innerHTML=rLinkOpts(m)}}
@@ -72,8 +72,8 @@ async function mOpen(id){const m=(await mMetaAll()).find(x=>x.id===id),f=await m
     mg.last=Date.now();if(mg.idle){mg.idle=false;mStatus()}};
   ['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,mg.act,{passive:ev!=='keydown'}));
   mg.tick=setInterval(()=>{if(!mg)return;const live=document.visibilityState==='visible'&&!mg.held;if(live&&Date.now()-mg.last>RIDLE*1000){if(!mg.idle){mg.idle=true;mg.sec=Math.max(mg.done,mg.sec-RHOLD);mStatus()}return}
-    if(live){mg.sec++;if(mg.sec-mg.done>=60+RHOLD)mCommit(false);if(mg.sec%5===0)mStatus()}},1000);
-  $('mX').onclick=mClose;$('mPause').onclick=()=>{mg.held=!mg.held;$('mPause').textContent=mg.held?'Resume':'Pause';mStatus()};
+    if(live){mg.sec++;if(mg.sec-mg.done>=60+RHOLD)mCommit(false);rRecPill(mg,$('mRec'))}},1000);
+  $('mX').onclick=mClose;$('mRec').onclick=()=>{if(mg.idle){mg.idle=false;mg.last=Date.now()}else mg.held=!mg.held;mStatus()};
   $('mOcrB').onclick=()=>{mg.ocrMode=!mg.ocrMode;$('mOcrB').setAttribute('aria-pressed',mg.ocrMode);wrap.classList.toggle('ocr',mg.ocrMode);mg.ocrMsg=mg.ocrMode?'Drag a box around a speech bubble.':'';mStatus()};
   $('mAuto').onclick=()=>{mg.pref.auto=!mg.pref.auto;mPrefSet(mg.pref);$('mAuto').setAttribute('aria-pressed',mg.pref.auto);if(mg.pref.auto){mg.ocrMsg=mDetP?'':'Getting ready to read pages. The first time this downloads about 130 MB, then it is saved in this browser.';mShow()}else{mg.q=[];mg.ocrMsg='';mStatus()}};
   $('mTwo').onclick=()=>{mg.pref.two=!mg.pref.two;mPrefSet(mg.pref);$('mTwo').textContent=mg.pref.two?'One page':'Two pages';mShow()};

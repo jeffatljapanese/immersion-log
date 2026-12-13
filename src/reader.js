@@ -41,10 +41,14 @@ const rPref=()=>{let p={};try{p=JSON.parse(localStorage.getItem(STORE+'-rdr')||'
 const rClock=s=>{s=Math.floor(s);return Math.floor(s/3600)?Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60):Math.floor(s/60)+':'+pad(s%60)};
 // Reading time goes to today's Reading total and, if linked, to the title. Whole minutes are added as they build up; leftovers of 30 seconds or more round up when you close.
 function rCommit(final){if(!rd)return;const left=rd.sec-rd.done-(final?0:RHOLD),m=Math.floor(left/60)+(final&&left%60>=30?1:0);if(m<1)return;rd.done+=m*60;
-  const d=key(today());let r=st.days.find(x=>x[0]===d);if(!r){r=[d,0,0,0,0,0];st.days.push(r)}r[2]=(r[2]||0)+m;
+  const d=key(today());let r=st.days.find(x=>x[0]===d);if(!r){r=[d,0,0,0,0,0];st.days.push(r)}r[3]=(r[3]||0)+m;
   const x=rd.meta.link&&st.bc.find(b=>b.t===rd.meta.link&&!b.st);if(x)x.min=(x.min||0)+m;refresh()}
+function rRecPill(o,el){const off=o.held||o.idle;el.classList.toggle('off',off);
+  el.innerHTML=`<i class="dot"></i><span>${off?(o.held?'Paused':'Paused, you seemed away'):'Logging reading time'}</span><b>${rClock(o.sec)}</b><span class="rrk">${off?'Resume':'Pause'}</span>`;
+  el.setAttribute('aria-label',off?'Logging is paused. Resume logging':'Logging reading time. Pause logging')}
 function rStatus(){if(!rd)return;const ch=Math.max(0,rd.pos-rd.p0),pct=rd.meta.total?Math.min(100,Math.floor(rd.pos/rd.meta.total*100)):0,sp=rd.sec>=60?Math.round(ch/(rd.sec/3600)):0;
-  $('rSt').textContent=(rd.idle?'Paused after 5 minutes with no scrolling or mouse movement, and the last 3 of those minutes were taken off. Scroll or move the mouse to go on. · ':'')+`This session ${rClock(rd.sec)} · ${ch.toLocaleString()} characters`+(sp?` · ${sp.toLocaleString()} per hour`:'')+` · ${pct}% of the book`}
+  rRecPill(rd,$('rRec'));
+  $('rSt').textContent=(rd.idle?'Logging paused after 5 minutes with no scrolling or mouse movement, and those last 3 minutes were taken off. Press Resume or scroll to go on. · ':'Time here goes to Reading on your Today page, a minute at a time. · ')+`${ch.toLocaleString()} characters this session`+(sp?` · ${sp.toLocaleString()} per hour`:'')+` · ${pct}% of the book`}
 function rPos(){if(!rd)return;const sc=$('rScr'),R=sc.getBoundingClientRect();let best=null;
   for(const el of rd.leaves){const b=el.getBoundingClientRect();const vis=rd.pref.v?(b.left<R.right&&b.right>R.left):(b.bottom>R.top&&b.top<R.bottom);if(vis){best=el;break}}
   if(best){rd.pos=+best.dataset.c;rd.meta.pos=rd.pos;clearTimeout(rd.ps);rd.ps=setTimeout(()=>rMetaPut(rd&&rd.meta).catch(()=>{}),1500)}rStatus()}
@@ -55,9 +59,9 @@ function rLinkOpts(m){const now=st.bc.filter(b=>!b.st);const has=now.some(b=>b.t
   return `<option value="">Don't count toward a title</option>`+now.map(b=>`<option value="${esc(b.t)}"${b.t===m.link?' selected':''}>${esc(b.t)}</option>`).join('')+(m.title&&!now.some(b=>b.t===m.title)?`<option value="+add">Add “${esc(m.title)}” to Library</option>`:'')+(m.link&&!has?`<option value="${esc(m.link)}" selected>${esc(m.link)}</option>`:'')}
 async function rOpen(id){const m=(await rMetaAll()).find(x=>x.id===id),f=await rFileGet(id);if(!m||!f){banner('That book is no longer saved in this browser. Open the file again.');return}
   const pref=rPref(),wrap=document.createElement('div');wrap.id='rdr';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Book reader');
-  wrap.innerHTML=`<div class="rbar"><button type="button" id="rX" aria-label="Close the book">×</button><b class="rttl">${esc(m.title||m.name)}</b>
+  wrap.innerHTML=`<div class="rbar"><button type="button" id="rX" aria-label="Close the book">×</button><button type="button" class="rrec" id="rRec"></button><b class="rttl">${esc(m.title||m.name)}</b>
     <select id="rLink" aria-label="Count reading time toward">${rLinkOpts(m)}</select>
-    <span class="rtools"><button type="button" id="rSm" aria-label="Smaller text">A−</button><button type="button" id="rLg" aria-label="Larger text">A+</button><button type="button" id="rDir">${pref.v?'横書き':'縦書き'}</button><button type="button" id="rPause">Pause</button></span></div>
+    <span class="rtools"><button type="button" id="rSm" aria-label="Smaller text">A−</button><button type="button" id="rLg" aria-label="Larger text">A+</button><button type="button" id="rDir">${pref.v?'横書き':'縦書き'}</button></span></div>
     <div class="rscr${pref.v?' v':''}" id="rScr" tabindex="0"><div class="rtxt" id="rTxt" style="--rf:${pref.fs}px"><p class="mute">Opening…</p></div></div><div class="rst" id="rSt" role="status"></div>`;
   document.body.append(wrap);rd={meta:m,pref,urls:[],leaves:[],sec:0,done:0,pos:m.pos||0,p0:m.pos||0,idle:false,held:false,last:Date.now()};
   if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('rLink').innerHTML=rLinkOpts(m)}}
@@ -73,8 +77,8 @@ async function rOpen(id){const m=(await rMetaAll()).find(x=>x.id===id),f=await r
     rd.last=Date.now();if(rd.idle){rd.idle=false;rStatus()}};
   ['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,rd.act,{passive:ev!=='keydown'}));
   rd.tick=setInterval(()=>{if(!rd)return;const live=document.visibilityState==='visible'&&!rd.held;if(live&&Date.now()-rd.last>RIDLE*1000){if(!rd.idle){rd.idle=true;rd.sec=Math.max(rd.done,rd.sec-RHOLD);rStatus()}return}
-    if(live){rd.sec++;if(rd.sec-rd.done>=60+RHOLD)rCommit(false);if(rd.sec%5===0)rStatus()}},1000);
-  $('rX').onclick=rClose;$('rPause').onclick=()=>{rd.held=!rd.held;$('rPause').textContent=rd.held?'Resume':'Pause';rStatus()};
+    if(live){rd.sec++;if(rd.sec-rd.done>=60+RHOLD)rCommit(false);rStatus()}},1000);
+  $('rX').onclick=rClose;$('rRec').onclick=()=>{if(rd.idle){rd.idle=false;rd.last=Date.now()}else rd.held=!rd.held;rStatus()};
   const fs=d=>{rd.pref.fs=Math.max(14,Math.min(40,rd.pref.fs+d));$('rTxt').style.setProperty('--rf',rd.pref.fs+'px');rPrefSet(rd.pref)};$('rSm').onclick=()=>fs(-2);$('rLg').onclick=()=>fs(2);
   $('rDir').onclick=()=>{const at=rd.leaves.find(el=>+el.dataset.c>=rd.pos);rd.pref.v=!rd.pref.v;rPrefSet(rd.pref);sc.classList.toggle('v',rd.pref.v);$('rDir').textContent=rd.pref.v?'横書き':'縦書き';if(at)at.scrollIntoView({block:'start',inline:'start'})};
   $('rLink').onchange=e=>{let v=e.target.value;if(v==='+add'){st.bc.unshift({t:m.title,y:'Novel',v:0,r:0});v=m.title;refresh();banner(`Added ${m.title} to Reading now.`)}m.link=v||null;rMetaPut(m).catch(()=>{});$('rLink').innerHTML=rLinkOpts(m)};
