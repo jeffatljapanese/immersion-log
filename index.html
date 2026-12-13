@@ -424,9 +424,10 @@ input.bad{border-color:var(--red)}
 #knBody details>summary{cursor:pointer;list-style:none}#knBody details>summary::-webkit-details-marker{display:none}
 #knBody details>summary h3{display:inline}#knBody details>summary::before{content:'▸ ';color:var(--mute)}#knBody details[open]>summary::before{content:'▾ '}
 .kidots{display:flex;gap:6px;margin:4px 0 14px}.kidots i{flex:1;height:4px;border-radius:2px;background:var(--line)}.kidots i.ok{background:var(--pur);opacity:.45}.kidots i.on{background:var(--pur)}
-.kintro .knh{margin-top:0}.kintro p{line-height:1.55}
+.kintro .knh{margin-top:0;font-size:21px}.kintro p{line-height:1.55}
 .kinav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}.kinav>button{min-height:48px;min-width:110px;font-size:16px}
-.knsent{font-size:30px;font-weight:500;margin:6px 0 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.kisent{font-size:30px;font-weight:500;margin:6px 0 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.kitop{font-size:36px;font-weight:500;margin:4px 0 10px;letter-spacing:.04em}
 .knparts{display:grid;gap:8px;margin:12px 0}.knparts>div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:center;background:var(--card2);border-radius:10px;padding:8px 10px}
 .knparts b{font-size:22px;font-weight:500;text-align:center}.knparts i{font-style:normal;font-weight:700}
 .knbeats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.knbeats>div{background:var(--card2);border-radius:10px;padding:10px;display:grid;justify-items:center;gap:4px}
@@ -872,7 +873,7 @@ input.bad{border-color:var(--red)}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 117</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 118</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -3238,11 +3239,11 @@ function knWords(list){return `<div class="knws">${list.map(w=>`<div class="knw"
 // ---------- Intro (from the kana intro slides) ----------
 const KIRR=['し','ち','つ','ふ','を','ん'];
 const KINTRO=[
- ()=>`<p class="knbig" lang="ja">ひらがな　カタカナ</p>
+ ()=>`<h3 class="knh">Kana</h3><p class="kitop" lang="ja">ひらがな　カタカナ</p>
   <p>Hiragana and katakana, together called kana, are the two sound-based scripts of Japanese.</p>
   <p>This intro takes a few minutes: what kana are, where they came from, and how their sounds work. Then you learn them five at a time.</p>`,
  ()=>`<h3 class="knh">Three scripts in one sentence</h3>
-  <p class="knsent" lang="ja">テレビを見ます。${kPlay('テレビを見ます')}</p><p class="mute">I watch television.</p>
+  <p class="kisent" lang="ja">テレビを見ます。${kPlay('テレビを見ます')}</p><p class="mute">I watch television.</p>
   <div class="knparts">
    <div><b lang="ja">テレビ</b><span><i>katakana</i>: a borrowed word, "television"</span></div>
    <div><b lang="ja">を</b><span><i>hiragana</i>: a particle, a small grammar word that marks what is watched</span></div>

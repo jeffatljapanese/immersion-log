@@ -180,11 +180,11 @@ function knWords(list){return `<div class="knws">${list.map(w=>`<div class="knw"
 // ---------- Intro (from the kana intro slides) ----------
 const KIRR=['し','ち','つ','ふ','を','ん'];
 const KINTRO=[
- ()=>`<p class="knbig" lang="ja">ひらがな　カタカナ</p>
+ ()=>`<h3 class="knh">Kana</h3><p class="kitop" lang="ja">ひらがな　カタカナ</p>
   <p>Hiragana and katakana, together called kana, are the two sound-based scripts of Japanese.</p>
   <p>This intro takes a few minutes: what kana are, where they came from, and how their sounds work. Then you learn them five at a time.</p>`,
  ()=>`<h3 class="knh">Three scripts in one sentence</h3>
-  <p class="knsent" lang="ja">テレビを見ます。${kPlay('テレビを見ます')}</p><p class="mute">I watch television.</p>
+  <p class="kisent" lang="ja">テレビを見ます。${kPlay('テレビを見ます')}</p><p class="mute">I watch television.</p>
   <div class="knparts">
    <div><b lang="ja">テレビ</b><span><i>katakana</i>: a borrowed word, "television"</span></div>
    <div><b lang="ja">を</b><span><i>hiragana</i>: a particle, a small grammar word that marks what is watched</span></div>
