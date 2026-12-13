@@ -114,12 +114,14 @@ function bookclub(){ttlFill();const now=st.bc.map((b,i)=>[b,i]).filter(([b])=>!b
 // Anything else saved in this browser is listed under them with its own Read button.
 // Titles compared loosely: case, spaces and marks ignored, and Volume 4, Vol. 4 and v04 all read the same.
 const lnowKey=t=>String(t).toLowerCase().replace(/\.(cbz|zip|epub)$/,'').replace(/(?:volume|vol\.?|第|v|#)?\s*0*(\d+)\s*巻?/g,'v$1').replace(/[^0-9a-z\u3040-\u30ff\u3400-\u9fff]/g,'');
-async function lnowRead(){let bk=[],mn=[];try{bk=await rMetaAll()}catch(e){}try{mn=await mMetaAll()}catch(e){}
+async function lnowRead(){let bk=[],mn=[];try{bk=await rMetaAll()}catch(e){}try{mn=await mMetaAll()}catch(e){}try{await cvReady()}catch(e){}
   const all=bk.map(m=>({m,k:'b'})).concat(mn.map(m=>({m,k:'m'}))).sort((p,q)=>(q.m.opened||0)-(p.m.opened||0));
   const used=new Set();$('lnow').querySelectorAll('.lni[data-li]').forEach(el=>{const x=st.bc[+el.dataset.li];if(!x)return;const had=el.querySelector('[data-rd]');if(had){used.add(had.dataset.rd);return}
     const kt=lnowKey(x.t),hit=all.find(({m})=>m.link===x.t)||all.find(({m})=>{if(m.link)return false;const km=lnowKey(m.title||m.name||'');return km.length>2&&kt.length>2&&(km===kt||km.includes(kt)||kt.includes(km))});if(!hit)return;
     const b=document.createElement('button');b.type='button';b.className='prim lread';b.dataset.rd=hit.k+':'+hit.m.id;b.textContent='Read';b.title='Open '+(hit.m.title||hit.m.name)+' in the reader';
-    const s=el.querySelector('.lstep');if(s)s.prepend(b);used.add(hit.k+':'+hit.m.id)});
+    const s=el.querySelector('.lstep');if(s)s.prepend(b);used.add(hit.k+':'+hit.m.id);
+    // How many of its words the student knows, under the title.
+    const cv=cvFor(hit.k,hit.m),mt=el.querySelector('.lnb > .mute.small');if(cv&&mt&&!el.querySelector('.cvp'))mt.insertAdjacentHTML('afterend',`<div>${cv}</div>`)});
   // Titles with no file on this device can still match a volume in the Drive list; Read downloads it in the Immersion tab.
   const dl=(typeof drvList==='function'?drvList():[]);$('lnow').querySelectorAll('.lni[data-li]').forEach(el=>{if(el.querySelector('[data-rd]'))return;const x=st.bc[+el.dataset.li];if(!x)return;
     const kt=lnowKey(x.t),e=dl.find(e=>{const kd=lnowKey(e.n);return kd.length>2&&kt.length>2&&(kd===kt||kd.includes(kt)||kt.includes(kd))});if(!e)return;

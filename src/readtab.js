@@ -16,7 +16,7 @@ async function rdCover(z,name){try{const d=await z.get(name);if(!d)return null;c
 const mb=n=>n?(n/1048576>=100?Math.round(n/1048576):(n/1048576).toFixed(1))+' MB':'';
 
 async function readDraw(){const box=$('rdList');if(!box||$('p-read').hidden)return;
-  const [ml,bl]=await Promise.all([mMetaAll().catch(()=>[]),rMetaAll().catch(()=>[])]),pos=st.pos||{},drv=drvList();
+  const [ml,bl]=await Promise.all([mMetaAll().catch(()=>[]),rMetaAll().catch(()=>[]),cvReady()]),pos=st.pos||{},drv=drvList();
   const items=[];const used=new Set();
   for(const e of drv){const L_=e.k==='b'?bl:ml,loc=L_.find(m=>m.drv===e.i)||(e.f&&L_.find(m=>!m.drv&&m.fp===e.f));if(loc)used.add(loc.id);items.push({e,m:loc,k:e.k,title:loc?(loc.title||loc.name):e.n.replace(RD_EXT,'')})}
   for(const m of ml)if(!used.has(m.id))items.push({m,k:'m',title:m.title||m.name});
@@ -32,7 +32,7 @@ function rdRow(it){const {e,m,k}=it,fp=(m&&m.fp)||(e&&e.f),P=fp&&(st.pos||{})[fp
   const here=!!m,src=e?(here?'In Drive, on this device':`In Drive, downloads when you open it${e.z?' ('+mb(e.z)+')':''}`):(m&&m.src?m.src+', on this device':'Added on this device');
   const id=e?'d:'+e.i:(k+':'+m.id),cov=m&&m.cov?`<img src="${m.cov}" alt="">`:`<span>${esc((it.title||'?').trim().slice(0,1))}</span>`;
   const started=!!(P||(m&&(m.page||m.pos)));
-  return `<div class="rdrow" data-rdi="${esc(id)}"><div class="rdcov">${cov}</div><div class="rdb"><b>${esc(it.title)}</b><div class="mute small" data-rdst>${[started?where:'',src].filter(Boolean).join(' · ')}</div>${started&&pct?`<div class="lbar"><i style="width:${pct}%"></i></div>`:''}</div>
+  return `<div class="rdrow" data-rdi="${esc(id)}"><div class="rdcov">${cov}</div><div class="rdb"><b>${esc(it.title)}</b>${m?cvFor(k,m):''}<div class="mute small" data-rdst>${[started?where:'',src].filter(Boolean).join(' · ')}</div>${started&&pct?`<div class="lbar"><i style="width:${pct}%"></i></div>`:''}</div>
     <span class="rdbtn"><button type="button" class="prim" data-rdo="${esc(id)}">Read</button><button type="button" class="x" data-rdx="${esc(id)}" aria-label="${e&&here?'Remove the copy on this device':e?'Remove from this list':'Remove from this device'}">×</button></span></div>`}
 
 // Drive API helpers. The app only has drive.file access, so a folder lists the pages picked in it (or all of them, when Google grants the folder).

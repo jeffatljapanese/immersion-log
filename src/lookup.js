@@ -34,19 +34,21 @@ const DR=(()=>{const R=[],add=(i,o,a,b,why)=>R.push([i,o,a,b,why]);
     if(end!=='す')add(a+'される',end,T.V1,T.V5,'causative passive');
     STEM.forEach(([x,t,w])=>add(i+x,end,t,T.V5,w));
     add(e+'る',end,T.V1,T.V5,'potential');add(e+'ば',end,T.TERM,T.V5,'if');add(e,end,T.TERM,T.V5,'command');add(o+'う',end,T.TERM,T.V5,"let's");
-    add(te,end,T.TE,T.V5,'te');add(ta,end,T.TERM,T.V5,'past')}
+    add(te,end,T.TE,T.V5,'te');add(ta,end,T.TERM,T.V5,'past');add(i,end,T.TERM,T.V5,'stem')}
   // 行く is the one godan verb with って/った for く.
   for(const s of ['い','行','逝','往']){add(s+'って',s+'く',T.TE,T.V5,'te');add(s+'った',s+'く',T.TERM,T.V5,'past')}
   // Ichidan: drop る.
   NEG.forEach(([x,t,w])=>add(x,'る',t,T.V1,w));
   [['られる',T.V1,'passive / can'],['れる',T.V1,'can'],['させる',T.V1,'causative'],['させられる',T.V1,'causative passive']].forEach(([x,t,w])=>add(x,'る',t,T.V1,w));
   STEM.forEach(([x,t,w])=>add(x,'る',t,T.V1,w));
+  // The bare stem (食べに行く, 読み始める). Tried only on the text itself, not on forms already undone.
+  add('','る',T.TERM,T.V1,'stem');
   [['れば',T.TERM,'if'],['ろ',T.TERM,'command'],['よ',T.TERM,'command'],['よう',T.TERM,"let's"],['て',T.TE,'te'],['た',T.TERM,'past']].forEach(([x,t,w])=>add(x,'る',t,T.V1,w));
   // する and 来る.
   const irr=(base,t,forms)=>forms.forEach(([x,ty,w])=>add(x,base,ty,t,w));
   const suru=[['しない',T.ADJ,'negative'],['せず',T.TERM,'negative'],['せずに',T.TERM,'without'],['しなきゃ',T.TERM,'must'],['される',T.V1,'passive'],['させる',T.V1,'causative'],['させられる',T.V1,'causative passive'],
     ['して',T.TE,'te'],['した',T.TERM,'past'],['しよう',T.TERM,"let's"],['すれば',T.TERM,'if'],['しろ',T.TERM,'command'],['せよ',T.TERM,'command'],['せん',T.TERM,'negative'],...STEM.map(([x,t,w])=>['し'+x,t,w])];
-  irr('する',T.VS,suru);
+  irr('する',T.VS,[...suru,['し',T.TERM,'stem']]);
   for(const [k,c,i] of [['く','こ','き'],['来','来','来']])irr(k+'る',T.VK,[[c+'ない',T.ADJ,'negative'],[c+'ず',T.TERM,'negative'],[c+'なきゃ',T.TERM,'must'],[c+'られる',T.V1,'passive / can'],[c+'れる',T.V1,'can'],[c+'させる',T.V1,'causative'],
     [i+'て',T.TE,'te'],[i+'た',T.TERM,'past'],[c+'よう',T.TERM,"let's"],[k+'れば',T.TERM,'if'],[c+'い',T.TERM,'command'],...STEM.map(([x,t,w])=>[i+x,t,w])]);
   // Honorific verbs whose stem ends in い.
@@ -64,9 +66,11 @@ const DR=(()=>{const R=[],add=(i,o,a,b,why)=>R.push([i,o,a,b,why]);
   [['くない',T.ADJ,'negative'],['かった',T.TERM,'past'],['くて',T.TE,'te'],['ければ',T.TERM,'if'],['く',T.TERM,'adverb'],['さ',T.TERM,'-ness'],['そう',T.TERM,'looks'],
    ['すぎる',T.V1,'too'],['くありません',T.TERM,'negative'],['かろう',T.TERM,'probably'],['きゃ',T.TERM,'if']].forEach(([x,t,w])=>add(x,'い',t,T.ADJ,w));
   return R})();
+// Rules grouped by the last character they match, in their original order, so each form checks only the rules that can apply.
+const DRG=(()=>{const g=new Map(),e=DR.filter(r=>!r[0]);for(const r of DR){if(!r[0])continue;const k=r[0].slice(-1);if(!g.has(k))g.set(k,DR.filter(x=>!x[0]||x[0].slice(-1)===k))}return{g,e}})();
 function dDeinflect(s){const out=[{w:s,t:T.ALL,r:[]}],seen=new Set([s+'|'+T.ALL]);
   for(let i=0;i<out.length&&out.length<400;i++){const c=out[i];if(c.r.length>=6)continue;
-    for(const [inS,outS,a,b,why] of DR){if(!(c.t&a)||!c.w.endsWith(inS))continue;const w=c.w.slice(0,c.w.length-inS.length)+outS;
+    for(const [inS,outS,a,b,why] of DRG.g.get(c.w.slice(-1))||DRG.e){if(!(c.t&a)||!c.w.endsWith(inS)||!inS&&i)continue;const w=c.w.slice(0,c.w.length-inS.length)+outS;
       if(!w||w===outS&&inS.length<2&&outS.length<2)continue;const k=w+'|'+b;if(seen.has(k))continue;seen.add(k);out.push({w,t:b,r:[why,...c.r]})}}
   return out}
 const dPos=e=>new Set(e[3].flatMap(s=>s[0].split(',')));
@@ -75,16 +79,23 @@ function dFits(e,t){const p=dPos(e),has=f=>[...p].some(f);
   if(t&T.VS&&has(x=>x==='vs-i'||x==='vs-s'))return true;if(t&T.ADJ&&has(x=>x==='adj-i'||x==='adj-ix'))return true;return false}
 const dJa=/[々-〇぀-ヿ㐀-鿿豈-﫿ｦ-ﾟー]/;
 // All entries for text starting at its first character, longest match first.
-async function dLookup(text){text=text.slice(0,14);const cut=text.search(/[^々-〇぀-ヿ㐀-鿿豈-﫿０-ｚー々〆ヶ0-9A-Za-z]/);if(cut>=0)text=text.slice(0,cut);
-  if(!text||!dJa.test(text[0]))return null;const out=[],have=new Set();
+// The forms to look up for text starting at its first character: for each length, longest first, the text and what its
+// conjugations undo to. dLookup fetches them; the comprehension score (cover.js) fetches many at once and uses dJoin itself.
+function dPrep(text,max){text=text.slice(0,max||14);const cut=text.search(/[^々-〇぀-ヿ㐀-鿿豈-﫿０-ｚー々〆ヶ0-9A-Za-z]/);if(cut>=0)text=text.slice(0,cut);
+  if(!text||!dJa.test(text[0]))return null;const P=[];
   for(let L=text.length;L>=1;L--){const s=text.slice(0,L),cs=dDeinflect(s);
     // Noun + する: 勉強した → 勉強する → 勉強 (a noun that takes suru).
-    cs.filter(c=>c.t===T.VS&&c.w.endsWith('する')&&c.w.length>2).forEach(c=>cs.push({w:c.w.slice(0,-2),t:-1,r:c.r,sv:1}));
-    const got=await Promise.all(cs.map(c=>dGet(c.w).catch(()=>[])));
-    cs.forEach((c,i)=>{for(const e of got[i]){if(c.t===-1?!dPos(e).has('vs'):c.r.length&&!dFits(e,c.t))continue;if(have.has(e[0]))continue;have.add(e[0]);out.push({e,form:c.w,len:L,why:c.r,sv:c.sv})}})}
+    cs.filter(c=>c.t===T.VS&&c.w.endsWith('する')&&c.w.length>2).forEach(c=>cs.push({w:c.w.slice(0,-2),t:-1,r:c.r,sv:1}));P.push([L,cs])}
+  return P}
+// got(form) gives the entries for one form. All matching entries, longest first.
+function dJoin(P,got){const out=[],have=new Set();
+  for(const [L,cs] of P)for(const c of cs){for(const e of got(c.w)||[]){if(c.t===-1?!dPos(e).has('vs'):c.r.length&&!dFits(e,c.t))continue;if(have.has(e[0]))continue;have.add(e[0]);out.push({e,form:c.w,len:L,why:c.r,sv:c.sv})}}
   if(!out.length)return null;
   const com=e=>e[1].some(k=>k[1])||e[2].some(r=>r[1]);
-  out.sort((a,b)=>b.len-a.len||(com(b.e)-com(a.e))||a.why.length-b.why.length);return{len:out[0].len,items:out.slice(0,8)}}
+  out.sort((a,b)=>b.len-a.len||(com(b.e)-com(a.e))||a.why.length-b.why.length);return{len:out[0].len,items:out.slice(0,8),all:out}}
+async function dLookup(text){const P=dPrep(text);if(!P)return null;const m=new Map();
+  for(const [,cs] of P){const got=await Promise.all(cs.map(c=>dGet(c.w).catch(()=>[])));cs.forEach((c,i)=>m.set(c.w,got[i]))}
+  return dJoin(P,w=>m.get(w))}
 // What to show and save for one entry, given the spelling that matched.
 function dView(it){const e=it.e,f=dHira(it.form),byK=e[1].find(k=>dHira(k[0])===f),uk=e[3].length&&e[3][0][1].split(',').includes('uk');
   let w=byK?byK[0]:null,reads=e[2].filter(r=>!r[3]&&(!w||!r[2]||r[2].includes(w))).map(r=>r[0]);
