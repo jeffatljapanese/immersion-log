@@ -624,11 +624,12 @@ input.bad{border-color:var(--red)}
           <div id="ttBox"></div>
         </div>
         <div class="ipan" data-src="mokuro" hidden>
-          <ol><li>In mokuro reader, open Cloud (the cloud button at the top), choose Google Drive and sign in. Do this on each device you read on.</li><li>Tap the sync button at the top (the circle of arrows) on each device. mokuro saves your stats from all your devices in a mokuro-reader folder in your Drive.</li><li>Tap From Google Drive below, open the mokuro-reader folder and select volume-data.json.</li><li>Tap From Google Drive again, open history, then the folder inside it, and select all the files there. Each device you read on has its own folder in history, so do this for each one.</li><li>On a computer you can instead download volume-data.json and the history folder from Google Drive and upload the .zip here.</li></ol>
+          <ol><li>In mokuro reader, open Cloud (the cloud button at the top), choose Google Drive and sign in. Do this on each device you read on.</li><li>Tap the sync button at the top (the circle of arrows) on each device. mokuro saves your stats from all your devices in a mokuro-reader folder in your Drive.</li><li>Tap From Google Drive below. The first tab lists your files without folders. Tick volume-data.json and every file that ends in .events, then tap Select.</li><li>If you can't find them all at once, pick some now and the rest after. Each pick adds to the list under the buttons until you tap Import or Start over.</li><li>On a computer you can instead download volume-data.json and the history folder from Google Drive and upload the .zip here.</li></ol>
           <div class="row"><button type="button" id="mkPick">From Google Drive</button><span class="mute small">or</span><label class="btnlink" for="mkFile" style="cursor:pointer">Upload files</label></div>
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 99</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -2621,7 +2622,7 @@ function mkShow(){const box=$('mkBox');if(!mk){box.innerHTML='';return}const n=v
   const vols=new Set(R.map(x=>x.v)).size,hrs=a=>(a.reduce((p,x)=>p+x.sec,0)/3600).toFixed(1),moved=[...new Set(R.map(x=>x.v))].map(v=>[mk.raw.get(v),mk.map.get(v)]).filter(([a,b])=>a&&b&&a!==b);
   box.innerHTML=`<p class="small" style="margin:10px 0 4px"><b>${vols} ${vols===1?'volume':'volumes'}</b>${daily.length?`, ${new Set(ds).size} ${new Set(ds).size===1?'day':'days'} of reading from ${fmtD(ds[0])} to ${fmtD(ds[ds.length-1])}, ${hrs(daily)} hours, ${n(daily.reduce((p,x)=>p+x.ch,0))} characters`:''}.</p>
     ${lump.length?`<p class="mute small" style="margin:0 0 6px">${hrs(lump)} more hours and ${n(lump.reduce((p,x)=>p+x.ch,0))} characters on ${lump.length} ${lump.length===1?'volume':'volumes'} are from before mokuro kept a daily history. Each goes on the day that volume was finished or last read.</p>`:''}
-    ${!mk.vd?`<p class="mute small">volume-data.json isn't here yet, so titles and reading from before mokuro's daily history are missing. Pick it too. It's in the mokuro-reader folder.</p>`:''}${!mk.segs?`<p class="mute small">No history files yet, so this only has what volume-data.json holds. Pick the files in mokuro-reader, then history, then the folder inside it.</p>`:''}
+    ${!mk.vd?`<p class="mute small">volume-data.json isn't here yet, so titles and reading from before mokuro's daily history are missing. Pick it too. It's in the mokuro-reader folder.</p>`:''}${!mk.segs?`<p class="mute small">No history files yet, so this only has what volume-data.json holds. Pick the files that end in .events too. They are in the history folder inside mokuro-reader.</p>`:''}
     ${moved.length?`<p class="mute small">Matched to titles you already have: ${moved.slice(0,6).map(([a,b])=>`${esc(a)} → ${esc(b)}`).join(', ')}${moved.length>6?`, and ${moved.length-6} more`:''}.</p>`:''}
     <label class="chk"><input type="checkbox" id="mkTime" ${mk.add?'checked':''}><span>Add this reading time to my log. Characters and reading speed come in either way.</span></label>
     ${lump.length?`<label class="chk" id="mkOL"><input type="checkbox" id="mkOld" ${mk.addO?'checked':''}><span>Include the reading from before mokuro's daily history</span></label>`:''}
@@ -2636,16 +2637,19 @@ function mkNet(){if($('mkOL'))$('mkOL').hidden=!mk.add;const p=mkPlan(),h=Math.a
 function mkGo(){if(!mk)return;const p=mkPlan(),dm=new Map(st.days.map(r=>[r[0],r]));
   p.delta.forEach((v,d)=>{let r=dm.get(d);if(!r){if(v<=0)return;r=[d,0,0,0,0,0];st.days.push(r);dm.set(d,r)}r[3]=Math.max(0,(+r[3]||0)+v)});
   st.rs=p.rs;refresh();const vols=new Set(mk.rows.map(x=>x.v)).size;
-  say('mkSt',`Done. ${vols} mokuro ${vols===1?'volume is':'volumes are'} in Reading speed on the Progress tab`+(p.delta.size?`, and ${(Math.abs(p.mins)/60).toFixed(1)} hours were ${p.mins>=0?'added to':'taken off'} your log.`:'.'));$('mkGo').disabled=true;mkHeld.clear();mkHeldNote()}
+  say('mkSt',`Done. ${vols} mokuro ${vols===1?'volume is':'volumes are'} in Reading speed on the Progress tab`+(p.delta.size?`, and ${(Math.abs(p.mins)/60).toFixed(1)} hours were ${p.mins>=0?'added to':'taken off'} your log.`:'.'));$('mkGo').disabled=true;mkHeld.clear();mkHeldSave();mkHeldNote()}
 // Files picked so far, so volume-data.json and the history files can be picked one folder at a time and read together.
 const mkHeld=new Map();
+const MK_HK='tsumiage-mkheld',b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)},ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+function mkHeldSave(){try{const a=[...mkHeld.values()].filter(x=>x.u8&&x.u8.length<2e6).map(x=>[x.key,x.name,b64(x.u8)]);if(a.length)sessionStorage.setItem(MK_HK,JSON.stringify(a));else sessionStorage.removeItem(MK_HK)}catch(e){}}
 function mkHeldNote(){const n=[...mkHeld.values()].map(x=>x.name),el=$('mkHeld');if(!el)return;el.hidden=!n.length;
-  el.innerHTML=n.length?`Files so far: ${n.map(esc).join(', ')}. Pick more to add them. <button type="button" class="textbtn" id="mkClr">Start over</button>`:'';const c=$('mkClr');if(c)c.onclick=()=>{mkHeld.clear();mk=null;$('mkBox').innerHTML='';mkHeldNote()}}
+  el.innerHTML=n.length?`Files so far: ${n.map(esc).join(', ')}. Pick more to add them. <button type="button" class="textbtn" id="mkClr">Start over</button>`:'';const c=$('mkClr');if(c)c.onclick=()=>{mkHeld.clear();mkHeldSave();mk=null;$('mkBox').innerHTML='';mkHeldNote()}}
 async function mkLoad(add){add.forEach(it=>{if(!mkHeld.has(it.key))mkHeld.set(it.key,it)});mkHeldNote();const items=[...mkHeld.values()];
   const box=$('mkBox');mk=null;box.innerHTML='<p class="mute">Reading…</p>';
   try{if(typeof posFresh==='function')await posFresh()}catch(e){}
   const acc={vols:new Map(),ev:new Map(),devs:new Set(),segs:0,vd:0};
   for(const it of items){try{if(!it.u8)it.u8=new Uint8Array(await it.buf());await mkTake(acc,it.name,it.u8)}catch(e){}}
+  mkHeldSave();
   if(!acc.vd&&!acc.segs){box.innerHTML=`<p class="err">${items.length===1?esc(items[0].name)+" doesn't have mokuro stats in it":"These files don't have mokuro stats in them"}. Use volume-data.json and the files in the history folder, from the mokuro-reader folder in your Google Drive.</p>`;return}
   const rows=mkDays(acc);if(!rows.length){box.innerHTML='<p class="err">These mokuro files have no reading time or characters in them yet.</p>';return}
   const raw=new Map(),map=new Map();rows.forEach(x=>{if(raw.has(x.v))return;const r=acc.vols.get(x.v);if(!r)return;const t=mkTitle(r)||'mokuro volume';raw.set(x.v,t);map.set(x.v,mkName(r,t))});
@@ -2656,7 +2660,8 @@ $('mkPick').onclick=async()=>{if(!everSigned()){say('mkPickSt','Sign in with Goo
   try{if(!tokenOk())await requestToken(false);await loadPicker();const P=window.google.picker;
     const v=new P.DocsView(P.ViewId.DOCS).setIncludeFolders(true).setSelectFolderEnabled(true).setMode(P.DocsViewMode.LIST),
       q=(t,l)=>{const x=new P.DocsView(P.ViewId.DOCS).setMode(P.DocsViewMode.LIST).setQuery(t);try{x.setLabel(l)}catch(e){}return x};
-    new P.PickerBuilder().addView(v).addView(q('volume-data.json','volume-data.json')).addView(q('events','.events files')).enableFeature(P.Feature.MULTISELECT_ENABLED).setOAuthToken(tok.t).setDeveloperKey(PICK_KEY).setAppId(PICK_APP).setTitle('Select volume-data.json and the history files')
+    const flat=new P.DocsView(P.ViewId.DOCS).setIncludeFolders(false).setMimeTypes('application/json,application/octet-stream').setMode(P.DocsViewMode.LIST);try{flat.setLabel('mokuro files')}catch(e){}
+    new P.PickerBuilder().addView(flat).addView(v).addView(q('volume-data.json','volume-data.json')).addView(q('events','.events files')).enableFeature(P.Feature.MULTISELECT_ENABLED).setOAuthToken(tok.t).setDeveloperKey(PICK_KEY).setAppId(PICK_APP).setTitle('Tick volume-data.json and the .events files')
       .setCallback(async d=>{if(d[P.Response.ACTION]!==P.Action.PICKED)return;const docs=d[P.Response.DOCUMENTS]||[],items=[];say('mkPickSt','Looking in your Drive…');
         const want=n=>/^volume-data\.json$/i.test(n)||/^(\d{4}-\d{2}|legacy)\.events$/.test(n),walk=async(id,h)=>{for(const f of await drvKids(id)){if(f.mimeType==='application/vnd.google-apps.folder'){if(h<2&&(h||/^history$/i.test(f.name)))await walk(f.id,h+1)}else if(want(f.name))items.push({name:f.name,id:f.id})}};
         try{for(const doc of docs){const id=doc[P.Document.ID],name=String(doc[P.Document.NAME]||''),mt=String(doc[P.Document.MIME_TYPE]||'');
@@ -2666,6 +2671,8 @@ $('mkPick').onclick=async()=>{if(!everSigned()){say('mkPickSt','Sign in with Goo
         say('mkPickSt','');mkLoad(items.map(x=>({key:'d:'+x.id,name:x.name,buf:async()=>(await drvBlob(x.id)).arrayBuffer()})))})
       .build().setVisible(true)}
   catch(e){say('mkPickSt',e&&e.auth?'Your Google sign-in expired. Try again.':"Google's file picker didn't open. Check your connection and try again.")}};
+// Files picked before the app reloaded (an update reloads it) are still here.
+try{const a=JSON.parse(sessionStorage.getItem(MK_HK)||'[]');if(a.length)mkLoad(a.map(([key,name,d])=>({key,name,u8:ub64(d),buf:null})))}catch(e){}
 
 function setDate(d){const t=today();if(d>t)d=t;$('date').value=key(d);fill()}
 $('prev').onclick=()=>{const d=parse($('date').value);d.setDate(d.getDate()-1);setDate(d)};

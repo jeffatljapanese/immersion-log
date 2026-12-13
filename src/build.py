@@ -19,5 +19,7 @@ def scope(css):
     return re.sub(r'(?:(?<=[{}])|^)\s*([^@{}\s][^{}]*?)\{', sel, css)
 html = open('head.html').read().replace('/*THEME*/', scope(open('theme.css').read())) + open('body.html').read() + '<script>\n' + m.replace('/*CHARTS*/', charts) + '</script>\n</body>\n</html>\n'
 html = html.replace("$('cap2').textContent=n?", "$('cap2').textContent=!lastK?'Your all-time graph starts once you log a day.':n?")
+# The release number from sw.js, shown where a user may need to tell which version they have.
+html = html.replace('__APPV__', re.search(r"VERSION = 'ts-[0-9-]+?-(\d+)'", open('../sw.js').read()).group(1))
 open('../index.html', 'w').write(html)
 print('index.html built,', len(html), 'bytes')

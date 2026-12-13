@@ -289,11 +289,12 @@
           <div id="ttBox"></div>
         </div>
         <div class="ipan" data-src="mokuro" hidden>
-          <ol><li>In mokuro reader, open Cloud (the cloud button at the top), choose Google Drive and sign in. Do this on each device you read on.</li><li>Tap the sync button at the top (the circle of arrows) on each device. mokuro saves your stats from all your devices in a mokuro-reader folder in your Drive.</li><li>Tap From Google Drive below, open the mokuro-reader folder and select volume-data.json.</li><li>Tap From Google Drive again, open history, then the folder inside it, and select all the files there. Each device you read on has its own folder in history, so do this for each one.</li><li>On a computer you can instead download volume-data.json and the history folder from Google Drive and upload the .zip here.</li></ol>
+          <ol><li>In mokuro reader, open Cloud (the cloud button at the top), choose Google Drive and sign in. Do this on each device you read on.</li><li>Tap the sync button at the top (the circle of arrows) on each device. mokuro saves your stats from all your devices in a mokuro-reader folder in your Drive.</li><li>Tap From Google Drive below. The first tab lists your files without folders. Tick volume-data.json and every file that ends in .events, then tap Select.</li><li>If you can't find them all at once, pick some now and the rest after. Each pick adds to the list under the buttons until you tap Import or Start over.</li><li>On a computer you can instead download volume-data.json and the history folder from Google Drive and upload the .zip here.</li></ol>
           <div class="row"><button type="button" id="mkPick">From Google Drive</button><span class="mute small">or</span><label class="btnlink" for="mkFile" style="cursor:pointer">Upload files</label></div>
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
+          <p class="mute small" style="opacity:.7">Tsumiage version __APPV__</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
