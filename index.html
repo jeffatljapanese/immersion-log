@@ -2462,11 +2462,11 @@ function ttDevs(){const m=new Map();(st.rs||[]).forEach(r=>{const p=ttParse(r[0]
 // Match a ttsu title to one you already have, so the per-title lists line up: same name, or your title inside ttsu's longer one with the same volume number.
 function ttMatch(t){const k=ttKey(t),vol=s=>(s.match(/v\d+/g)||[]).join(','),names=[...new Set([...st.bc.map(b=>b.t),...st.finished.map(f=>f[2]),...(st.rs||[]).filter(r=>!ttParse(r[0])).map(r=>r[2])].filter(Boolean))];
   let best=null,bl=0;for(const n of names){const nk=ttKey(n);if(!nk)continue;if(nk===k)return n;if(nk.length>=4&&k.includes(nk)&&vol(nk)===vol(k)&&nk.length>bl){best=n;bl=nk.length}}return best||t}
-async function ttRead(f){const buf=await f.arrayBuffer(),u8=new Uint8Array(buf),out=[];let texts=[];
+async function ttRead(f){const buf=await f.arrayBuffer(),u8=new Uint8Array(buf),out=[];let texts=[];out.seen=new Set();
   if(u8[0]===0x50&&u8[1]===0x4b){const z=await rUnzip(buf);for(const n of z.names.filter(n=>/(^|\/)statistics_[^/]*\.json$/.test(n))){const d=await z.get(n);if(d)texts.push(new TextDecoder().decode(d))}}
   else texts.push(new TextDecoder().decode(u8));
   texts.forEach(s=>{let j;try{j=JSON.parse(s)}catch(e){return}(Array.isArray(j)?j:[j]).forEach(x=>{if(!x||typeof x!=='object')return;const d=String(x.dateKey||'');
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||typeof x.title!=='string'||!(+x.readingTime>0||+x.charactersRead>0))return;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||typeof x.title!=='string')return;out.seen.add(x.title);if(!(+x.readingTime>0||+x.charactersRead>0))return;
     out.push({t:x.title.trim(),d,ch:Math.max(0,Math.round(+x.charactersRead||0)),sec:Math.max(0,Math.round(+x.readingTime||0)),mod:+x.lastStatisticModified||0})})});
   return out}
 let tt=null;
@@ -2507,11 +2507,15 @@ async function ttGo(){if(!tt||tt.files.some(f=>!f.dev))return;const p=ttPlan(tt.
   st.rs=p.rs;refresh();const rows=p.rs.filter(r=>ttParse(r[0])).length;say('ttSt',`Done. ${rows} book ${rows===1?'day':'days'} from ttsu are in Reading speed on the Progress tab`+(p.delta.size?`, and ${(Math.abs(p.mins)/60).toFixed(1)} hours were ${p.mins>=0?'added to':'taken off'} your log.`:'.'));$('ttGo').disabled=true}
 $('ttFile').onchange=async()=>{const fs=[...$('ttFile').files],box=$('ttBox');tt=null;if(!fs.length){box.innerHTML='';return}box.innerHTML='<p class="mute">Reading…</p>';
   try{if(typeof posFresh==='function')await posFresh()}catch(e){}
-  const known=[...ttDevs().keys()],used=new Set(known),files=[];
-  for(const f of fs){let recs=[];try{recs=await ttRead(f)}catch(e){}if(!recs.length){box.innerHTML=`<p class="err">${esc(f.name)} doesn't have ttsu statistics in it. In ttsu, open Statistics, then the settings button, and choose Export All. Use the .zip it downloads.</p>`;return}
+  const known=[...ttDevs().keys()],used=new Set(known),files=[],skip=[];
+  for(const f of fs){let recs=[];try{recs=await ttRead(f)}catch(e){}
+    // ttsu writes a blank day for each book you open even when its tracker never ran, so a file can be from ttsu and still hold no reading.
+    if(!recs.length){const n=recs.seen?recs.seen.size:0,msg=n?`<p class="err">${esc(f.name)} is from ttsu, but its ${n} ${n===1?'book has':'books have'} no reading time or characters. ttsu only counts reading while its tracker runs. In ttsu's settings, turn on Enable Statistics, then start the tracker with the button at the bottom left of the reader, or set Autostart tracker so it starts by itself. Reading from before that wasn't recorded.</p>`
+      :`<p class="err">${esc(f.name)} doesn't have ttsu statistics in it. In ttsu, open Statistics, then the settings button, and choose Export All. Use the .zip it downloads.</p>`;skip.push(msg);continue}
     let dev='';if(!known.length){let i=files.length+1;while(used.has('Device '+i))i++;dev='Device '+i;used.add(dev)}files.push({name:f.name,recs,dev})}
   const map=new Map();files.forEach(f=>f.recs.forEach(x=>{if(!map.has(x.t))map.set(x.t,ttMatch(x.t))}));
-  tt={files,map,add:true};ttShow()};
+  if(!files.length){box.innerHTML=skip.join('');return}
+  tt={files,map,add:true};ttShow();if(skip.length)box.insertAdjacentHTML('afterbegin',skip.join(''))};
 
 function setDate(d){const t=today();if(d>t)d=t;$('date').value=key(d);fill()}
 $('prev').onclick=()=>{const d=parse($('date').value);d.setDate(d.getDate()-1);setDate(d)};
