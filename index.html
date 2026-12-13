@@ -1349,8 +1349,10 @@ async function mClose(){if(!mg)return;clearInterval(mg.tick);mCommit(true);const
 // Settings from the model's config: decoder starts at token 2, stops at 3; images grayscale, scaled to 0..1, then (x-0.5)/0.5.
 const MOCR='https://huggingface.co/onnx-community/manga-ocr-base-ONNX/resolve/main/onnx/',MVOC='https://huggingface.co/kha-white/manga-ocr-base/resolve/main/vocab.txt';
 async function mOcrLoad(){if(!mOcrP)mOcrP=(async()=>{await mScript(MORT+'ort.min.js');ort.env.wasm.wasmPaths=MORT;
-    mg&&(mg.step='downloading manga-ocr (about 120 MB the first time)');const [eb,db,vt]=await Promise.all([mCached(MOCR+'encoder_model_quantized.onnx'),mCached(MOCR+'decoder_model_quantized.onnx'),mCached(MVOC)]);
-    mg&&(mg.step='starting manga-ocr');const o={executionProviders:['wasm']},enc=await ort.InferenceSession.create(eb,o),dec=await ort.InferenceSession.create(db,o),voc=new TextDecoder().decode(vt).split(/\r?\n/);
+    // Try the smaller 4-bit files first; the 8-bit ones use operations the browser engine lacks (ConvInteger). Full size is the last resort.
+    const o={executionProviders:['wasm']},open=async(part,kinds)=>{let err;for(const k of kinds){try{mg&&(mg.step=`downloading manga-ocr ${part} (${k||'full size'})`);
+      const b=await mCached(MOCR+part+'_model'+(k?'_'+k:'')+'.onnx');mg&&(mg.step=`starting manga-ocr ${part} (${k||'full size'})`);return await ort.InferenceSession.create(b,o)}catch(e){err=e;console.warn('Tsumiage manga-ocr',part,k,e)}}throw err};
+    const vt=await mCached(MVOC),enc=await open('encoder',['q4','']),dec=await open('decoder',['q4','quantized','']),voc=new TextDecoder().decode(vt).split(/\r?\n/);
     console.log('Tsumiage manga-ocr',enc.inputNames,enc.outputNames,dec.inputNames,dec.outputNames);
     return async c=>{const S=224,t=document.createElement('canvas');t.width=t.height=S;const g=t.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,S,S);
       const d=g.getImageData(0,0,S,S).data,n=S*S,px=new Float32Array(3*n);for(let k=0;k<n;k++){const y=(0.299*d[k*4]+0.587*d[k*4+1]+0.114*d[k*4+2])/255*2-1;px[k]=px[n+k]=px[2*n+k]=y}
