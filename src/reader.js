@@ -134,7 +134,7 @@ async function rHome(){const list=(await rMetaAll().catch(()=>[])).sort((a,b)=>(
       if(mk)m.mk=mk;m.opened=Date.now();await mFilePut({id,buf});await mMetaPut(m);sh.close();mOpen(id)}
     catch(x){err.textContent=x&&x.name==='QuotaExceededError'?'This browser is out of room. Remove a book or manga and try again.':(x.message||'That file could not be opened.')}};
   sh.el.querySelector('#mFile').onchange=mPick;sh.el.querySelector('#mDir').onchange=mPick}
-if($('libRead'))$('libRead').onclick=rHome;if($('lnowOpen'))$('lnowOpen').onclick=rHome;
+
 window.addEventListener('pagehide',()=>{if(rd){rCommit(true);rPosWrite(true);rMetaPut(rd.meta).catch(()=>{})}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(rd){rsNote(rd);rPosWrite(true)}if(mg){rsNote(mg);mPosWrite(true)}}});
 window.posPulled=()=>{rPosCheck();if(mg)mPosCheck();readDraw()};

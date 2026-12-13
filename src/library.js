@@ -19,9 +19,9 @@ const LV=false;
 const serOf=(t,m)=>(m&&m.s)||String(t).replace(/[\s　]*[「【［\[][^」】］\]]*[」】］\]]\s*$/,'').replace(/[\s　]*[(（]?\s*\d+\s*[)）]?\s*(巻|<完>|＜完＞)?\s*$/,'').trim()||t;
 // Edition words dropped when looking up a series cover: DRAGON BALL 完全版 is still DRAGON BALL.
 const edBase=s=>String(s).replace(/[\s　]*(完全版|新装版|愛蔵版|文庫版|ワイド版|カラー版|デラックス版|豪華版)[\s　]*/g,' ').trim();
-let libView='shelf',libFilt='all',libGroup=true,libYear=String(today().getFullYear());
-try{const o=JSON.parse(localStorage.getItem(STORE+'-lib')||'{}');if(o.v)libView=o.v;if(o.g===false)libGroup=false}catch(e){}
-const libSave=()=>{try{localStorage.setItem(STORE+'-lib',JSON.stringify({v:libView,g:libGroup}))}catch(e){}};
+let libView='shelf',libMode='now',libFilt='all',libGroup=true,libYear=String(today().getFullYear());
+try{const o=JSON.parse(localStorage.getItem(STORE+'-lib')||'{}');if(o.v)libView=o.v;if(o.m==='fin')libMode='fin';if(o.g===false)libGroup=false}catch(e){}
+const libSave=()=>{try{localStorage.setItem(STORE+'-lib',JSON.stringify({v:libView,m:libMode,g:libGroup}))}catch(e){}};
 function hue(s){let h=0;for(const c of String(s))h=(h*31+c.codePointAt(0))%360;return h}
 // Book covers: Amazon by ISBN-10 (sharper, and it has most Japanese editions). Google Books sends a gray 128x184 "no image" picture instead of an error, so that one is hidden.
 function isbn10(i){i=String(i||'').replace(/[^0-9X]/gi,'').toUpperCase();if(i.length===10)return i;if(i.length!==13||!i.startsWith('978'))return null;const b=i.slice(3,12);let s=0;for(let k=0;k<9;k++)s+=(10-k)*+b[k];const c=(11-s%11)%11;return b+(c===10?'X':String(c))}
@@ -82,22 +82,21 @@ function bookclub(){ttlFill();const now=st.bc.map((b,i)=>[b,i]).filter(([b])=>!b
 // Titles in Reading now that have a book or manga saved in this browser get a Read button that opens it in the reader.
 // Anything else saved in this browser is listed under them with its own Read button.
 // Titles compared loosely: case, spaces and marks ignored, and Volume 4, Vol. 4 and v04 all read the same.
-const lnowKey=t=>String(t).toLowerCase().replace(/\.(cbz|zip|epub)$/,'').replace(/(volume|vol\.?|第|v)\s*0*(\d+)/g,'v$2').replace(/[^0-9a-z\u3040-\u30ff\u3400-\u9fff]/g,'');
+const lnowKey=t=>String(t).toLowerCase().replace(/\.(cbz|zip|epub)$/,'').replace(/(?:volume|vol\.?|第|v|#)?\s*0*(\d+)\s*巻?/g,'v$1').replace(/[^0-9a-z\u3040-\u30ff\u3400-\u9fff]/g,'');
 async function lnowRead(){let bk=[],mn=[];try{bk=await rMetaAll()}catch(e){}try{mn=await mMetaAll()}catch(e){}
   const all=bk.map(m=>({m,k:'b'})).concat(mn.map(m=>({m,k:'m'}))).sort((p,q)=>(q.m.opened||0)-(p.m.opened||0));
   const used=new Set();$('lnow').querySelectorAll('.lni[data-li]').forEach(el=>{const x=st.bc[+el.dataset.li];if(!x)return;const had=el.querySelector('[data-rd]');if(had){used.add(had.dataset.rd);return}
     const kt=lnowKey(x.t),hit=all.find(({m})=>m.link===x.t)||all.find(({m})=>{if(m.link)return false;const km=lnowKey(m.title||m.name||'');return km.length>2&&kt.length>2&&(km===kt||km.includes(kt)||kt.includes(km))});if(!hit)return;
     const b=document.createElement('button');b.type='button';b.className='prim lread';b.dataset.rd=hit.k+':'+hit.m.id;b.textContent='Read';b.title='Open '+(hit.m.title||hit.m.name)+' in the reader';
     const s=el.querySelector('.lstep');if(s)s.prepend(b);used.add(hit.k+':'+hit.m.id)});
-  // Books and manga saved in this browser that aren't tied to a title above still show here, each with its own Read button.
-  const box=$('lnow');box.querySelectorAll('.lsaved').forEach(x=>x.remove());const rest=all.filter(({m,k})=>!used.has(k+':'+m.id));if(!rest.length)return;
-  const pct=({m,k})=>k==='m'?(m.pages?Math.min(100,Math.round(((m.page||0)+1)/m.pages*100)):0):(m.total?Math.min(100,Math.floor((m.pos||0)/m.total*100)):0);
-  const d=document.createElement('div');d.className='lsaved';d.innerHTML=`<div class="small mute">Saved in this browser</div>`+rest.map(x=>`<div class="lprow"><span>${esc(x.m.title||x.m.name)} <span class="small mute">· ${x.k==='m'?'manga':'book'} · ${pct(x)}% read${x.m.sec?' · '+hm(x.m.sec/60)+' in the reader':''}</span></span><button type="button" class="prim lread" data-rd="${x.k}:${esc(x.m.id)}">Read</button></div>`).join('');
-  const p=box.querySelector('.lpaused');p?box.insertBefore(d,p):box.append(d)}
+  // Titles with no file on this device can still match a volume in the Drive list; Read downloads it in the Read tab.
+  const dl=(typeof drvList==='function'?drvList():[]);$('lnow').querySelectorAll('.lni[data-li]').forEach(el=>{if(el.querySelector('[data-rd]'))return;const x=st.bc[+el.dataset.li];if(!x)return;
+    const kt=lnowKey(x.t),e=dl.find(e=>{const kd=lnowKey(e.n);return kd.length>2&&kt.length>2&&(kd===kt||kd.includes(kt)||kt.includes(kd))});if(!e)return;
+    const b=document.createElement('button');b.type='button';b.className='prim lread';b.dataset.rd='d:'+e.i;b.textContent='Read';b.title='Open '+e.n+' in the Read tab';const s=el.querySelector('.lstep');if(s)s.prepend(b)})}
 function libFinish(i,d,pre){const snap=pre||libSnap(),x=st.bc.splice(i,1)[0],m={};if(x.c)m.c=x.c;if(x.min)m.min=x.min;if(x.lv)m.lv=x.lv;if(x.s)m.s=x.s;if(uOf(x)==='pages')m.p=x.v;
   st.finished.push([d||key(today()),x.y,x.t,...(Object.keys(m).length?[m]:[])]);st.finished.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);refresh();undoBar(`Finished ${x.t}. It's on your shelf.`,snap);setTimeout(()=>confetti(center(),140,1.6),30)}
 $('lnow').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.rd){const k=b.dataset.rd.slice(0,1),id=b.dataset.rd.slice(2);(async()=>{const list=await(k==='m'?mMetaAll():rMetaAll()).catch(()=>[]),m=list.find(x=>x.id===id);if(m){m.opened=Date.now();await(k==='m'?mMetaPut(m):rMetaPut(m)).catch(()=>{})}k==='m'?mOpen(id):rOpen(id)})();return}
+  if(b.dataset.rd){show('read');rdOpen(b.dataset.rd,null);return}
   if(b.dataset.a){const i=+b.dataset.i,x=st.bc[i],rc=b.getBoundingClientRect(),pre=libSnap(),before=x.r;x.r=Math.max(0,x.v?Math.min(x.v,x.r+ +b.dataset.a):x.r+ +b.dataset.a);const step=x.r-before,rt=rtOf(x);
     if(step&&rt){addToday(1,step*rt);x.min=Math.max(0,(x.min||0)+step*rt)}
     if(x.v&&x.r>=x.v)return libFinish(i,null,pre);if(step>0){floatAt(rc,rt?'+'+hm(rt):'+1','#7c9cff');confetti(rc,12,.8)}}
@@ -260,8 +259,9 @@ function drawLYear(){const ys=anyYears();if(!ys.length){$('lv-year').innerHTML='
   const txt=[`My ${libYear} in Japanese`,T?`⏱️ ${H(T).toLocaleString()} hours${vs}: listening ${H(L)}, reading ${H(R)}, SRS and grammar ${H(S)}`:'',T?`📅 ${dn} ${dn===1?'day':'days'} with study, longest streak ${sk} ${sk===1?'day':'days'}`:'',f.length?`📚 ${f.length} titles finished (${ktxt})`:'',top&&top[1].length>1?`Most read: ${top[0]}, ${top[1].length} volumes`:''].filter(Boolean).join('\n');
   $('lv-year').innerHTML=chips+(T||f.length?timeCard+titles+`<button class="prim" id="lyshare" style="margin-top:8px">Copy for Discord</button><pre class="small mute" style="white-space:pre-wrap;margin:12px 0 0;font-family:inherit">${esc(txt)}</pre>`:'<p class="mute small">Nothing logged this year yet.</p>');
   const sb=$('lyshare');if(sb)sb.onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>banner('Copied. Paste it in Discord.'),()=>banner('Copy the text below the button.',true))}}
-function libDraw(){['shelf','stats','year'].forEach(v=>{$('lv-'+v).hidden=v!==libView});document.querySelectorAll('#lseg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===libView));({shelf:drawShelf,stats:drawLStats,year:drawLYear})[libView]()}
+function libDraw(){$('lm-now').hidden=libMode!=='now';$('lm-fin').hidden=libMode!=='fin';document.querySelectorAll('#lmode button').forEach(b=>b.setAttribute('aria-selected',b.dataset.mode===libMode));['shelf','stats','year'].forEach(v=>{$('lv-'+v).hidden=v!==libView});document.querySelectorAll('#lseg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===libView));({shelf:drawShelf,stats:drawLStats,year:drawLYear})[libView]()}
 document.querySelectorAll('#lseg button').forEach(b=>b.onclick=()=>{libView=b.dataset.v;libSave();libDraw()});
+document.querySelectorAll('#lmode button').forEach(b=>b.onclick=()=>{libMode=b.dataset.mode;libSave();libDraw()});
 ['lv-stats','lv-year'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){libYear=b.dataset.y;libDraw()}}));
 // ---------- search ----------
 async function alSearch(q,type){const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({query:'query($q:String,$t:MediaType){Page(perPage:8){media(search:$q,type:$t,sort:SEARCH_MATCH){type format episodes volumes countryOfOrigin title{native romaji english} synonyms coverImage{large}}}}',variables:{q,t:type||null}})});
@@ -333,7 +333,7 @@ function addPick(h){let stt='now',scope=h.one?'one':'series';const isSeriesManga
     s.querySelector('#aw').innerHTML=(one?`<label>Which volume?<input id="avn" inputmode="numeric" value="1"></label>`:'')+(stt==='done'?`<label>Finished on<input type="date" id="ad" value="${key(today())}"></label>${u==='pages'?`<label>Pages (optional)<input id="ap" inputmode="numeric" value="${len}"></label>`:''}`
       :`<label>Track progress by<select id="au">${(o=>(o.includes(u)?o:[u,...o]))(unitsFor(y,u!=='vols')).map(k=>`<option value="${k}"${k===u?' selected':''}>${ULAB(k)}</option>`).join('')}</select></label><label id="avl"${u==='none'?' hidden':''}>${y==='YouTube'||y==='Podcast'?'Total (optional)':`How many ${W[u]}?`}<input id="av" inputmode="numeric" value="${y==='YouTube'||y==='Podcast'?'':len}"></label>`);
     const au=s.querySelector('#au');if(au)au.onchange=()=>{s.querySelector('#avl').hidden=au.value==='none';if(!(y==='YouTube'||y==='Podcast')&&au.value!=='none')s.querySelector('#av').previousSibling.textContent='How many '+W[au.value]+'?'};
-    s.querySelector('#ago').textContent=stt==='done'?'Add to my shelf':'Add to Reading now'};
+    s.querySelector('#ago').textContent=stt==='done'?'Add a title':'Add to Reading now'};
   sh.el.querySelector('#ay').onchange=upd;upd()}
 
 // Practice tests: scores typed as "got / out of" per section. Real JLPT scores are scaled, so the estimate converts each
