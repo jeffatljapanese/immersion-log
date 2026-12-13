@@ -112,7 +112,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 .pace{font-size:14px;background:#161616;border:1px solid #2a2a2a;border-radius:10px;padding:10px 14px;margin:10px 0 0}
 .figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:620px){.figs{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.rstitles{margin-top:12px}.rsrow{padding:8px 0;border-top:1px solid var(--line)}.rsrow b{display:block;font-weight:600;overflow-wrap:anywhere}
+.rstitles{margin-top:12px}.rshide{border:0;padding:0 0 0 6px;background:none;color:var(--pur);font-size:13px;min-height:32px}.rsrow{padding:8px 0;border-top:1px solid var(--line)}.rsrow b{display:block;font-weight:600;overflow-wrap:anywhere}
 .fig1{background:var(--card2);border-radius:10px;padding:12px 14px}.fig1 b{display:block;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}.fig1 span{font-size:13px;color:var(--mute)}
 /* badges */
 .bgrp+.bgrp{margin-top:16px}.bgrp h4{margin:0 0 8px;font-size:14px;font-weight:500;display:flex;gap:8px;align-items:baseline}.bgrp h4 em{font-style:normal;color:var(--mute);font-size:12px;font-weight:400}
@@ -427,7 +427,7 @@ input.bad{border-color:var(--red)}
       <h2>Reading speed <span class="jp">読書速度</span></h2>
       <div class="figs" id="rsFigs"></div>
       <div id="rsTitles" class="rstitles"></div>
-      <p class="mute small" style="margin:10px 0 0">Counted by the book and manga readers in this app. Speed is characters per minute of logged time, so breaks the reader paused for don't count. Manga counts toward speed when most pages have text. Book pages are screens of text.</p>
+      <p class="mute small" style="margin:10px 0 0">Counted by the book and manga readers in this app. Speed is characters per minute of logged time, so breaks the reader paused for don't count. Speed leaves out sessions under 5 minutes, manga where most pages had no text, and speeds over 600 characters per minute for manga or 1,000 for books, which come from skimming or jumping ahead. Those still count toward characters. Book pages are screens of text.</p>
     </section>
     <section class="card" id="stageCard">
       <h2><span id="stH">Stage</span> <span class="jp">段階</span></h2>
@@ -629,7 +629,7 @@ input.bad{border-color:var(--red)}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 100</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 101</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -1953,12 +1953,16 @@ function records(){const s=series();if(!s.length||!st.days.length){$('recs').inn
 // Each time you read in the app's reader is one row in st.rs: [id, date, title, 'b' book or 'm' manga, seconds logging, characters, pages, pages with text].
 // Rows sync to the Reading tab of the sheet. Speed is characters per minute of logged time, so breaks the reader paused for don't count.
 const RS_MIN=60,RSKIP=3000,RS_COL={b:'#7c9cff',m:'#c3cfff'};
+// Speed only uses sessions of 5 minutes or more, and leaves out speeds no one reads at (skimming, or a volume marked read in one jump).
+// Those sessions still count toward characters and time. Titles you leave out by hand are in st.rsHide.
+const RS_SPD=300,RS_CAP={b:1000,m:600},rsHid=t=>(st.rsHide||[]).includes(t||'Untitled');
 // Save the reader's running totals into this session's row. Rows start once a session has a minute of reading and some characters or pages.
 function rsNote(o){if(!o||!o.sid||!o.meta)return;const rows=st.rs=st.rs||[],sec=Math.round(o.sec||0),ch=Math.round(o.chs!=null?o.chs:(o.ch||0)),pg=o.viewed?o.viewed.size:Math.round(o.pgA||0),tp=o.viewed?(o.tp||0):0;
   let r=rows.find(x=>x[0]===o.sid);if(!r){if(sec<RS_MIN||!(ch||pg))return;r=[o.sid,o.d0||key(today()),'',o.sid[0],0,0,0,0];rows.push(r)}
   const nv=[o.sid,r[1],String(o.meta.link||o.meta.title||o.meta.name||'').slice(0,120),r[3],sec,ch,pg,tp];if(JSON.stringify(nv)===JSON.stringify(r))return;r.splice(0,8,...nv);save()}
 // A session counts toward speed if it ran a minute and has characters. Manga needs text on most pages, or pages that weren't scanned would drag it down.
-const rsOk=r=>(+r[4]||0)>=RS_MIN&&(+r[5]||0)>0&&(r[3]!=='m'||!r[6]||r[7]/r[6]>=.6);
+const rsFast=r=>(+r[4]||0)>0&&(+r[5]||0)/((+r[4])/60)>(RS_CAP[r[3]]||RS_CAP.b);
+const rsOk=r=>(+r[4]||0)>=RS_SPD&&(+r[5]||0)>0&&!rsFast(r)&&(r[3]!=='m'||!r[6]||r[7]/r[6]>=.6)&&!rsHid(r[2]);
 const rsCpm=a=>{const s=a.reduce((p,r)=>p+(+r[4]||0),0);return s>=RS_MIN?Math.round(a.reduce((p,r)=>p+(+r[5]||0),0)/(s/60)):0};
 const rsSum=(a,i)=>a.reduce((p,r)=>p+(+r[i]||0),0);
 const rsSince=n=>{const d=today();d.setDate(d.getDate()-n+1);return key(d)};
@@ -1968,9 +1972,11 @@ function speedCard(){const c=$('rsCard');if(!c)return;const all=st.rs||[];c.hidd
   $('rsFigs').innerHTML=[[n(sp),'Characters per minute, last 30 days'],[n(rsSum(r30,5)),'Characters read, last 30 days'],[n(rsSum(r30,6)),'Pages read, last 30 days'],[n(spAll),'Characters per minute, all time']]
     .map(([b,s])=>`<div class="fig1"><b>${b}</b><span>${s}</span></div>`).join('');
   const by=new Map();all.forEach(r=>{const t=r[2]||'Untitled';if(!by.has(t))by.set(t,[]);by.get(t).push(r)});
-  const ts=[...by.entries()].sort((a,b)=>{const la=a[1].reduce((p,r)=>r[1]>p?r[1]:p,''),lb=b[1].reduce((p,r)=>r[1]>p?r[1]:p,'');return la<lb?1:la>lb?-1:0}).slice(0,8);
+  const srt=[...by.entries()].sort((a,b)=>{const la=a[1].reduce((p,r)=>r[1]>p?r[1]:p,''),lb=b[1].reduce((p,r)=>r[1]>p?r[1]:p,'');return la<lb?1:la>lb?-1:0}),ts=srt.slice(0,8).concat(srt.slice(8).filter(([t])=>rsHid(t)));
   $('rsTitles').innerHTML=ts.map(([t,a])=>{const s=rsCpm(a.filter(rsOk)),pg=rsSum(a,6);
-    return `<div class="rsrow"><b>${esc(t)}</b><span class="mute small">${s?s.toLocaleString()+' per minute · ':''}${rsSum(a,5).toLocaleString()} characters${pg?' · '+pg.toLocaleString()+' pages':''} · ${hm(rsSum(a,4)/60)}</span></div>`}).join('')}
+    const h=rsHid(t);return `<div class="rsrow"><b>${esc(t)}</b><span class="mute small">${h?'Left out of speed · ':s?s.toLocaleString()+' per minute · ':''}${rsSum(a,5).toLocaleString()} characters${pg?' · '+pg.toLocaleString()+' pages':''} · ${hm(rsSum(a,4)/60)}</span> <button type="button" class="rshide" data-rshide="${esc(t)}">${h?'Count in speed':'Leave out of speed'}</button></div>`}).join('')}
+// Leave a title out of reading speed, or count it again. Synced with the sheet's Profile tab.
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rshide]');if(!b)return;const t=b.dataset.rshide,h=new Set(st.rsHide||[]);h.has(t)?h.delete(t):h.add(t);st.rsHide=[...h];save();refresh()});
 // Filter for the two reading charts: everything, books, manga, or one title.
 function rsSelFill(){const s=$('rsSel');if(!s)return;const keep=s.value,by=new Map();(st.rs||[]).forEach(r=>{const t=r[2]||'Untitled';if(!by.has(t)||by.get(t)<r[1])by.set(t,r[1])});
   const opts=[['','All reading'],['b','Books'],['m','Manga'],...[...by.entries()].sort((a,b)=>a[1]<b[1]?1:-1).map(([t])=>['t:'+t,t])];
@@ -1995,8 +2001,7 @@ function drawSpeed(sv,W,H){const narrow=W<520,L=narrow?34:44,R=8,T=10,B=26,iw=W-
     k=[[RS_COL.b,'Book session'],[RS_COL.m,'Manga session'],['#fff','30-day average']];
     const a=rsCpm(ok.filter(r=>r[1]>=rsSince(30))),b=rsCpm(ok.filter(r=>r[1]<rsSince(30)&&r[1]>=rsSince(60))),all=rsCpm(ok);
     cap=(a?`Last 30 days: ${a.toLocaleString()} characters per minute`+(b?(a>b?`, up from ${b.toLocaleString()}`:a<b?`, down from ${b.toLocaleString()}`:', same as')+' the 30 days before':'')+'. ':'')+`All time: ${all.toLocaleString()} per minute over ${ok.length} session${ok.length===1?'':'s'}.`;
-    const low=rows.filter(r=>!rsOk(r)&&r[3]==='m'&&(+r[4]||0)>=RS_MIN&&(+r[5]||0)>0).length,short=rows.length-ok.length-low;
-    if(short)cap+=` ${short} session${short===1?'':'s'} under a minute or with no text ${short===1?'is':'are'} left out.`;if(low)cap+=` ${low} manga session${low===1?'':'s'} where most pages had no text yet ${low===1?'is':'are'} left out.`;return done()}
+    const out=rows.length-ok.length;if(out)cap+=` ${out.toLocaleString()} session${out===1?' is':'s are'} left out of speed: under 5 minutes, no text, faster than ${RS_CAP.m} per minute for manga or ${RS_CAP.b} for books, or a title you left out. Their characters still count.`;return done()}
   // Characters by month, books and manga stacked. Every session counts here, even short ones.
   if(!rows.length){cap='Read a book or manga in the app’s reader, and the characters you read each month show up here.';return done()}
   const by=new Map(),s0=parse(rows[0][1]),t=today();for(let d=new Date(s0.getFullYear(),s0.getMonth(),1);d<=t;d.setMonth(d.getMonth()+1))by.set(d.getFullYear()+'-'+d.getMonth(),{d:new Date(d),b:0,m:0,pg:0});
@@ -2750,7 +2755,7 @@ async function ensureSheet(){let id=ls.get(K.sid);freshSheet=false;
     await api(`https://www.googleapis.com/drive/v3/files/${id}`,{method:'PATCH',body:JSON.stringify({appProperties:{tsumiageApp:'1'}})})}
   ls.set(K.sid,id);sheetChecked=true;return id}
 
-const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH','noPath','mock','dc','tl','pos','drv','pre'];
+const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH','noPath','mock','dc','tl','pos','drv','pre','rsHide'];
 function proj(s){const days={};s.days.forEach(r=>{if(r[1]||r[2]||r[3])days[r[0]]=[+r[1]||0,+r[2]||0,+r[3]||0]});
   const prof={};PROF.forEach(k=>prof[k]=JSON.stringify(s[k]===undefined?null:s[k]));
   return{days,lib:JSON.stringify({bc:s.bc||[],fin:s.finished||[]}),prof,rs:JSON.stringify(rsNorm(s.rs))}}
