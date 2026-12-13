@@ -50,7 +50,7 @@ async function ensureSheet(){let id=ls.get(K.sid);freshSheet=false;
     await api(`https://www.googleapis.com/drive/v3/files/${id}`,{method:'PATCH',body:JSON.stringify({appProperties:{tsumiageApp:'1'}})})}
   ls.set(K.sid,id);sheetChecked=true;return id}
 
-const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH','noPath','mock','dc','tl'];
+const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH','noPath','mock','dc','tl','pos'];
 function proj(s){const days={};s.days.forEach(r=>{if(r[1]||r[2]||r[3])days[r[0]]=[+r[1]||0,+r[2]||0,+r[3]||0]});
   const prof={};PROF.forEach(k=>prof[k]=JSON.stringify(s[k]===undefined?null:s[k]));
   return{days,lib:JSON.stringify({bc:s.bc||[],fin:s.finished||[]}),prof}}
@@ -76,8 +76,20 @@ function merge(R){const L=proj(st),B=baseProj();
     if(JSON.stringify(l)===JSON.stringify(b))return;
     const v=[0,1,2].map(i=>l[i]!==b[i]?l[i]:r[i]);if(v[0]||v[1]||v[2])days[k]=v;else delete days[k]});
   st.days=Object.keys(days).sort().map(k=>[k,...days[k],0,0]);
-  if(L.lib===B.lib&&!R.empty){st.bc=R.bc;st.finished=R.fin}
-  PROF.forEach(k=>{if(L.prof[k]===B.prof[k]&&R.prof[k]!==undefined){try{st[k]=JSON.parse(R.prof[k])}catch(e){}}})}
+  if(!R.empty){const lb=JSON.parse(L.lib),bb=JSON.parse(B.lib);st.bc=mergeList(lb.bc,bb.bc,R.bc,b=>b.t);st.finished=mergeList(lb.fin,bb.fin,R.fin,f=>f[0]+'|'+f[1]+'|'+f[2])}
+  PROF.forEach(k=>{if(k!=='pos'&&L.prof[k]===B.prof[k]&&R.prof[k]!==undefined){try{st[k]=JSON.parse(R.prof[k])}catch(e){}}});
+  let rp={};try{rp=JSON.parse(R.prof.pos||'null')||{}}catch(e){}st.pos=mergePos(st.pos,rp)}
+// Three-way merge of a list, one title at a time: a title changed on this device keeps this device's version,
+// anything else takes the sheet's version, so changes made on two devices both survive. Same keys are told apart by count.
+function mergeList(L,B,R,key){const ix=a=>{const m=new Map(),seen={};(a||[]).forEach(x=>{let k=key(x);seen[k]=(seen[k]||0)+1;m.set(k+'#'+seen[k],x)});return m};
+  const l=ix(L),b=ix(B),r=ix(R),J=x=>JSON.stringify(x===undefined?null:x),out=new Map();
+  // New titles from the sheet go first (new titles are added at the top), then this device's order.
+  for(const [k,x] of r)if(!l.has(k)&&!b.has(k))out.set(k,x);
+  for(const [k,x] of l){const same=J(x)===J(b.get(k));if(!same)out.set(k,x);else if(r.has(k))out.set(k,r.get(k))}
+  return[...out.values()]}
+// Reading places in uploaded books and manga, by file fingerprint: the newer one wins. Keeps the 150 most recent.
+function mergePos(a,b){const o=Object.assign({},a||{});for(const [k,v] of Object.entries(b||{}))if(v&&(!o[k]||(+v.t||0)>(+o[k].t||0)))o[k]=v;
+  const ks=Object.keys(o).sort((x,y)=>(o[y].t||0)-(o[x].t||0));ks.slice(150).forEach(k=>delete o[k]);return o}
 
 async function push(id){const days=st.days.filter(r=>r[1]||r[2]||r[3]).map(r=>[r[0],r[1],r[2],r[3]]);
   const lib=[...st.bc.map(b=>[b.t,b.y,b.v,b.r,'',b.u||'',b.st||'',b.lv||'','',b.s||'',b.c||'',b.min||'',b.rt!=null?b.rt:'']),...st.finished.map(f=>{const m=f[3]||{};return[f[2],f[1],'','',f[0],'','',m.lv||'',m.p||'',m.s||'',m.c||(m.nc?'-':''),m.min||'','']})];
@@ -94,7 +106,7 @@ async function sync(){if(!everSigned()){setSync('local');return}
   if(!navigator.onLine){setSync('warn','Offline');return}
   if(syncing){again=true;return}syncing=true;setSync('busy','Saving…');
   try{const id=await ensureSheet();const R=freshSheet?null:await pull(id);
-    if(R){inSync=true;merge(R);quiet=true;refresh();quiet=false;inSync=false}
+    if(R){inSync=true;merge(R);quiet=true;refresh();quiet=false;inSync=false;if(window.posPulled)posPulled()}
     const L=proj(st);
     const same=R&&JSON.stringify(L.days)===JSON.stringify(R.days)&&L.lib===JSON.stringify({bc:R.bc,fin:R.fin})&&PROF.every(k=>R.prof[k]===L.prof[k]);
     if(!same)await push(id);
@@ -166,6 +178,9 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(
   let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;location.reload()})}
 // ---------- start ----------
 addEventListener('online',()=>sync());
+// When Google sign-in has run out, the first tap anywhere in the app reconnects, so other devices' changes come in.
+let tapTry=0;document.addEventListener('click',e=>{if(!everSigned()||tokenOk()||tcWait||Date.now()-tapTry<60e3)return;if(e.target.closest('#sync,#aSync,#aSign,#rebar'))return;tapTry=Date.now();connect(false)},true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&everSigned()&&tokenOk()&&localChanged()&&!syncing){clearTimeout(syncTimer);sync()}});
 addEventListener('focus',()=>{if(everSigned()&&!syncing)sync()});
 setInterval(()=>{if(document.visibilityState==='visible'&&everSigned()&&tokenOk()&&!syncing)sync()},120000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&everSigned())sync()});

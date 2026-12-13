@@ -171,6 +171,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 .imp h4.ih{font-size:14px;margin:0 0 6px;font-weight:700}
 .ltop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}.ltop h2{margin:0}.lnowh{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin:0 0 14px}.lnowh h2{margin:0}.lnowh button{min-height:36px;padding:0 12px}
 .lnow{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.posjump{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);z-index:96;max-width:90vw;padding:10px 16px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:14px}.posjump[hidden]{display:none}
 .lsaved{display:flex;flex-direction:column;gap:6px;margin-top:10px}.lsaved .lprow .lread{min-height:36px}
 .lni{display:flex;gap:14px;background:var(--card2);border-radius:12px;padding:12px}.lni .lcv{width:74px}
 .lnb{flex:1;min-width:0}.lnh{display:flex;justify-content:space-between;gap:6px;align-items:flex-start}.lnh .x,.lprow .x{border:0;min-height:36px;min-width:36px;padding:0;font-size:20px;color:var(--mute);background:none}.lnh b{line-height:1.3}
@@ -1220,6 +1221,13 @@ if($('dcBtn'))$('dcBtn').onclick=async()=>{const c=st.dc||{},b=$('dcBtn'),m=$('s
 const RDB='tsumiage-books',RIDLE=300,RHOLD=180,CJ=/[0-9A-Z○◯々-〇〻ぁ-ゖゝ-ゞァ-ヺー０-９Ａ-Ｚｦ-ﾝ\p{Radical}\p{Unified_Ideograph}]/gu;
 function rIdb(){return new Promise((ok,no)=>{const r=indexedDB.open(RDB,2);r.onupgradeneeded=()=>{const d=r.result;['meta','file','mmeta','mfile'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 async function rStore(s,mode,fn){const db=await rIdb();return new Promise((ok,no)=>{const t=db.transaction(s,mode),q=fn(t.objectStore(s));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})}
+// Reading places sync through the sheet by a fingerprint of the file's contents, so the same file on two devices shares one place. The files themselves stay in each browser.
+function fpHash(s){let a=0x811c9dc5,b=0x9e3779b9;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b^c,2246822507)^(b>>>13)}return(a>>>0).toString(36)+(b>>>0).toString(36)}
+async function posFresh(){try{if(window.__syncReady&&everSigned()&&tokenOk()&&navigator.onLine&&!syncing)await Promise.race([sync(),new Promise(r=>setTimeout(r,2500))])}catch(e){}}
+function posPut(m,p,k){if(!m||!m.fp)return false;const o=(st.pos=st.pos||{})[m.fp];if(o&&o.p===p)return false;const t=Date.now();st.pos[m.fp]={p,t,n:String(m.title||m.name||'').slice(0,60),k};m.pt=t;save();return true}
+function posNewer(m,cur){const P=m&&m.fp&&(st.pos||{})[m.fp];return P&&(+P.t||0)>(m.pt||0)&&P.p!==cur?P:null}
+function posPush(){try{if(window.__syncReady&&everSigned()&&tokenOk()&&!syncing){clearTimeout(syncTimer);sync()}}catch(e){}}
+function posTip(id,txt,go){const b=document.getElementById(id);if(!b)return;b.textContent=txt;b.hidden=false;b.onclick=go?()=>{b.hidden=true;go()}:()=>{b.hidden=true};clearTimeout(b._t);b._t=go?null:setTimeout(()=>{b.hidden=true;b._t=null},5000)}
 const rMetaAll=()=>rStore('meta','readonly',o=>o.getAll()),rMetaPut=m=>rStore('meta','readwrite',o=>o.put(m)),rFileGet=id=>rStore('file','readonly',o=>o.get(id)),
   rFilePut=f=>rStore('file','readwrite',o=>o.put(f)),rDel=async id=>{await rStore('meta','readwrite',o=>o.delete(id));await rStore('file','readwrite',o=>o.delete(id))};
 // A small zip reader, so no library is needed. EPUB files are zip files; entries are stored or deflated.
@@ -1268,23 +1276,27 @@ function rStatus(){if(!rd)return;const ch=Math.max(0,rd.pos-rd.p0),pct=rd.meta.t
   $('rSt').textContent=(rd.idle?'Logging paused after 5 minutes with no scrolling or mouse movement, and those last 3 minutes were taken off. Press Resume or scroll to go on. · ':'Time here goes to Reading on your Today page, a minute at a time. · ')+`${ch.toLocaleString()} characters this session`+(sp?` · ${sp.toLocaleString()} per hour`:'')+` · ${pct}% of the book`}
 function rPos(){if(!rd)return;const sc=$('rScr'),R=sc.getBoundingClientRect();let best=null;
   for(const el of rd.leaves){const b=el.getBoundingClientRect();const vis=rd.pref.v?(b.left<R.right&&b.right>R.left):(b.bottom>R.top&&b.top<R.bottom);if(vis){best=el;break}}
-  if(best){rd.pos=+best.dataset.c;rd.meta.pos=rd.pos;clearTimeout(rd.ps);rd.ps=setTimeout(()=>rMetaPut(rd&&rd.meta).catch(()=>{}),1500)}rStatus()}
-async function rClose(){if(!rd)return;clearInterval(rd.tick);rCommit(true);const m=rd.meta,s=rd.sec,ch=Math.max(0,rd.pos-rd.p0);
+  if(best){rd.pos=+best.dataset.c;rd.meta.pos=rd.pos;clearTimeout(rd.ps);rd.ps=setTimeout(()=>rMetaPut(rd&&rd.meta).catch(()=>{}),1500);clearTimeout(rd.pn);rd.pn=setTimeout(()=>rPosWrite(),6000)}rStatus()}
+function rPosWrite(now){if(!rd)return;clearTimeout(rd.pn);if(posPut(rd.meta,rd.pos,'b')){rMetaPut(rd.meta).catch(()=>{});const j=$('rJump');if(j&&!j._t)j.hidden=true;if(now)posPush()}}
+function rPosCheck(){if(!rd||!rd.leaves.length)return;const P=posNewer(rd.meta,rd.pos);if(!P)return;
+  posTip('rJump','Your other device is further along. Go there',()=>{rd.pos=rd.meta.pos=P.p;rd.meta.pt=P.t;const at=[...rd.leaves].reverse().find(el=>+el.dataset.c<=P.p);if(at)at.scrollIntoView({block:'start',inline:'start'});rMetaPut(rd.meta).catch(()=>{})})}
+async function rClose(){if(!rd)return;clearInterval(rd.tick);rCommit(true);rPosWrite(true);const m=rd.meta,s=rd.sec,ch=Math.max(0,rd.pos-rd.p0);
   m.sec=(m.sec||0)+s;m.ch=(m.ch||0)+ch;if(s>=60)(m.ses=m.ses||[]).push([key(today()),Math.round(s),ch]);if(m.ses&&m.ses.length>200)m.ses=m.ses.slice(-200);
   await rMetaPut(m).catch(()=>{});rd.urls.forEach(u=>URL.revokeObjectURL(u));['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.removeEventListener(ev,rd.act));$('rdr').remove();rd=null}
 function rLinkOpts(m){const now=st.bc.filter(b=>!b.st);const has=now.some(b=>b.t===m.link);
   return `<option value="">Don't count toward a title</option>`+now.map(b=>`<option value="${esc(b.t)}"${b.t===m.link?' selected':''}>${esc(b.t)}</option>`).join('')+(m.title&&!now.some(b=>b.t===m.title)?`<option value="+add">Add “${esc(m.title)}” to Library</option>`:'')+(m.link&&!has?`<option value="${esc(m.link)}" selected>${esc(m.link)}</option>`:'')}
-async function rOpen(id){const m=(await rMetaAll()).find(x=>x.id===id),f=await rFileGet(id);if(!m||!f){banner('That book is no longer saved in this browser. Open the file again.');return}
+async function rOpen(id){await posFresh();const m=(await rMetaAll()).find(x=>x.id===id),f=await rFileGet(id);if(!m||!f){banner('That book is no longer saved in this browser. Open the file again.');return}
   const pref=rPref(),wrap=document.createElement('div');wrap.id='rdr';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Book reader');
   wrap.innerHTML=`<div class="rbar"><button type="button" id="rX" aria-label="Close the book">×</button><button type="button" class="rrec" id="rRec"></button><b class="rttl">${esc(m.title||m.name)}</b>
     <select id="rLink" aria-label="Count reading time toward">${rLinkOpts(m)}</select>
     <span class="rtools"><button type="button" id="rSm" aria-label="Smaller text">A−</button><button type="button" id="rLg" aria-label="Larger text">A+</button><button type="button" id="rDir">${pref.v?'横書き':'縦書き'}</button></span></div>
-    <div class="rscr${pref.v?' v':''}" id="rScr" tabindex="0"><div class="rtxt" id="rTxt" style="--rf:${pref.fs}px"><p class="mute">Opening…</p></div></div><div class="rst" id="rSt" role="status"></div>`;
+    <div class="rscr${pref.v?' v':''}" id="rScr" tabindex="0"><div class="rtxt" id="rTxt" style="--rf:${pref.fs}px"><p class="mute">Opening…</p></div></div><div class="rst" id="rSt" role="status"></div><button type="button" class="posjump" id="rJump" hidden></button>`;
   document.body.append(wrap);rd={meta:m,pref,urls:[],leaves:[],sec:0,done:0,pos:m.pos||0,p0:m.pos||0,idle:false,held:false,last:Date.now()};
   if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('rLink').innerHTML=rLinkOpts(m)}}
   try{const bk=await rEpub(f.buf),tx=$('rTxt');tx.innerHTML='';for(const it of bk.spine){if(!/html|xml/.test(it.t))continue;const s=await rChapter(bk,it,rd.urls);if(s)tx.append(s)}
     let c=0;rd.leaves=[...tx.querySelectorAll(RBLK)].filter(el=>!el.querySelector(RBLK)&&(el.textContent.trim()||el.querySelector('img')));
-    for(const el of rd.leaves){el.dataset.c=c;c+=rCount(el)}m.total=c;await rMetaPut(m).catch(()=>{});
+    for(const el of rd.leaves){el.dataset.c=c;c+=rCount(el)}m.total=c;if(!m.fp)m.fp='b'+fpHash((bk.title||'')+'|'+c+'|'+rd.leaves.length);
+    const P=posNewer(m,rd.pos);if(P&&P.p<=c){rd.pos=rd.p0=m.pos=P.p;m.pt=P.t;posTip('rJump','Picked up where you stopped on your other device.')}await rMetaPut(m).catch(()=>{});
     const at=[...rd.leaves].reverse().find(el=>+el.dataset.c<=rd.pos);if(at&&rd.pos>0)at.scrollIntoView({block:'start',inline:'start'});}
   catch(e){$('rTxt').innerHTML=`<p>${esc(e.message||'This book could not be opened.')}</p>`}
   const sc=$('rScr');sc.focus();let st0;sc.addEventListener('scroll',()=>{clearTimeout(st0);st0=setTimeout(rPos,250)});
@@ -1338,7 +1350,9 @@ async function rHome(){const list=(await rMetaAll().catch(()=>[])).sort((a,b)=>(
     catch(x){err.textContent=x&&x.name==='QuotaExceededError'?'This browser is out of room. Remove a book or manga and try again.':(x.message||'That file could not be opened.')}};
   sh.el.querySelector('#mFile').onchange=mPick;sh.el.querySelector('#mDir').onchange=mPick}
 if($('libRead'))$('libRead').onclick=rHome;if($('lnowOpen'))$('lnowOpen').onclick=rHome;
-window.addEventListener('pagehide',()=>{if(rd){rCommit(true);rMetaPut(rd.meta).catch(()=>{})}});
+window.addEventListener('pagehide',()=>{if(rd){rCommit(true);rPosWrite(true);rMetaPut(rd.meta).catch(()=>{})}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(rd)rPosWrite(true);if(mg)mPosWrite(true)}});
+window.posPulled=()=>{rPosCheck();if(mg)mPosCheck()};
 // Manga reader: CBZ or ZIP page images, kept in this browser. Text comes from a .mokuro file if you have one,
 // or from reading a speech bubble you drag a box around (manga-ocr running in the browser, downloaded once).
 const mMetaAll=()=>rStore('mmeta','readonly',o=>o.getAll()),mMetaPut=m=>rStore('mmeta','readwrite',o=>o.put(m)),mFileGet=id=>rStore('mfile','readonly',o=>o.get(id)),
@@ -1451,7 +1465,11 @@ function mScrollBuild(){const v=$('mView');v.innerHTML='';v.classList.add('scrol
     let best=-1,br=0;ratio.forEach((r2,i)=>{if(r2>br){br=r2;best=i}});if(best>=0&&best!==mg.meta.page){mg.meta.page=best;mScrollAt(best)}},{root:v,threshold:[0,.25,.5,.75,1]});
   mg.obs=[load,watch];for(let i=0;i<mg.names.length;i++){const w=mPage(i,null);v.append(w);load.observe(w);watch.observe(w)}
   const start=mg.meta.page||0;requestAnimationFrame(()=>mScrollTo(start,false));mScrollAt(start)}
-function mScrollAt(i){if(mg.pref.auto&&!mHasMk(i))mQueue([i].concat(mNextIdx([i])));clearTimeout(mg.ps);mg.ps=setTimeout(()=>mMetaPut(mg&&mg.meta).catch(()=>{}),1000);mStatus()}
+function mScrollAt(i){if(mg.pref.auto&&!mHasMk(i))mQueue([i].concat(mNextIdx([i])));clearTimeout(mg.ps);mg.ps=setTimeout(()=>mMetaPut(mg&&mg.meta).catch(()=>{}),1000);mPosNote();mStatus()}
+function mPosNote(){clearTimeout(mg.pn);mg.pn=setTimeout(()=>mPosWrite(),6000)}
+function mPosWrite(now){if(!mg)return;clearTimeout(mg.pn);if(posPut(mg.meta,mg.meta.page||0,'m')){mMetaPut(mg.meta).catch(()=>{});const j=$('mJump');if(j&&!j._t)j.hidden=true;if(now)posPush()}}
+function mPosCheck(){if(!mg)return;const P=posNewer(mg.meta,mg.meta.page||0);if(!P||P.p>=mg.names.length)return;
+  posTip('mJump','Your other device is on page '+(P.p+1)+'. Go there',()=>{mg.meta.page=P.p;mg.meta.pt=P.t;mMetaPut(mg.meta).catch(()=>{});if(mg.pref.scroll){mScrollTo(P.p,false);mScrollAt(P.p)}else mShow()})}
 function mScrollOff(){if(mg.obs)mg.obs.forEach(o=>o.disconnect());mg.obs=null;$('mView').classList.remove('scroll','rtl')}
 // Bring page i to the reading edge: the right edge when reading right to left, the left edge otherwise.
 function mScrollTo(i,smooth){const v=$('mView'),w=v.querySelector(`.mpg[data-i="${i}"]`);if(!w)return;const R=v.getBoundingClientRect(),P=w.getBoundingClientRect(),dx=mg.pref.rtl?P.right-R.right:P.left-R.left;v.scrollBy({left:dx,behavior:smooth?'smooth':'auto'})}
@@ -1460,7 +1478,7 @@ async function mShow(){if(mg.pref.scroll){mScrollBuild();return}mScrollOff();con
   for(const {i,u} of order)v.append(mPage(i,u));
   for(const i of idx)mSee(i);
   if(mg.pref.auto&&!mHasMk(idx[0]))mQueue(idx.concat(mNextIdx(idx)));
-  mg.meta.page=idx[0];clearTimeout(mg.ps);mg.ps=setTimeout(()=>mMetaPut(mg&&mg.meta).catch(()=>{}),1000);mStatus();
+  mg.meta.page=idx[0];clearTimeout(mg.ps);mg.ps=setTimeout(()=>mMetaPut(mg&&mg.meta).catch(()=>{}),1000);mPosNote();mStatus();
   [idx[idx.length-1]+1,idx[idx.length-1]+2].forEach(j=>{if(j<mg.names.length)mUrl(j)})}
 function mCount(i){if(!mg||!mg.viewed.has(i))return;const n=mBlocks(i).reduce((a,b)=>a+(b.t.match(CJ)||[]).length,0),prev=mg.counted.get(i)||0;if(n>prev){mg.ch+=n-prev;mg.counted.set(i,n);mStatus()}}
 function mHasMk(i){const m=mg.meta;if(!m.mk||!m.mk.pages)return false;const base=mg.names[i].split('/').pop();return m.mk.pages.some(p=>p.img_path&&p.img_path.split('/').pop()===base)||m.mk.pages.length===mg.names.length}
@@ -1479,7 +1497,7 @@ function mStatus(){if(!mg)return;const sp=mg.sec>=60&&mg.ch?Math.round(mg.ch/(mg
 function mCommit(final){if(!mg)return;const left=mg.sec-mg.done-(final?0:RHOLD),m=Math.floor(left/60)+(final&&left%60>=30?1:0);if(m<1)return;mg.done+=m*60;
   const d=key(today());let r=st.days.find(x=>x[0]===d);if(!r){r=[d,0,0,0,0,0];st.days.push(r)}r[3]=(r[3]||0)+m;
   const x=mg.meta.link&&st.bc.find(b=>b.t===mg.meta.link&&!b.st);if(x){x.min=(x.min||0)+m;tlAdd(d,x.t,m)}refresh()}
-async function mClose(){if(!mg)return;clearInterval(mg.tick);mCommit(true);const m=mg.meta;m.sec=(m.sec||0)+mg.sec;m.ch=(m.ch||0)+mg.ch;await mMetaPut(m).catch(()=>{});
+async function mClose(){if(!mg)return;clearInterval(mg.tick);mCommit(true);mPosWrite(true);const m=mg.meta;m.sec=(m.sec||0)+mg.sec;m.ch=(m.ch||0)+mg.ch;await mMetaPut(m).catch(()=>{});
   mg.urls.forEach(u=>u&&URL.revokeObjectURL(u));if(mg.obs)mg.obs.forEach(o=>o.disconnect());if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.removeEventListener(ev,mg.act));$('mgr').remove();mg=null}
 // Reading a bubble: crop the box from the full-size page and run manga-ocr (the model mokuro uses) in the browser.
 // All model work runs in a background worker, so the page never freezes (Chrome closes tabs that stop responding).
@@ -1532,14 +1550,16 @@ async function mOcr(w,r){const i=+w.dataset.i,im=w.querySelector('img'),nm=mg.na
     if(!mg)return;mg.ocrMsg=t?'':'No text found in that box.';if(t){const b={x:r.x/im.clientWidth,y:r.y/im.clientHeight,w:r.w/im.clientWidth,h:r.h/im.clientHeight,v:r.w<=r.h*1.6,t};
       (mg.meta.ocr=mg.meta.ocr||{})[nm]=((mg.meta.ocr[nm])||[]).concat(b);mMetaPut(mg.meta).catch(()=>{});mRedraw(i);mCount(i)}}
   catch(e){if(mg)mg.ocrMsg="Couldn't load the text reader. It needs an internet connection the first time.";}mStatus()}
-async function mOpen(id){const m=(await mMetaAll()).find(x=>x.id===id),f=await mFileGet(id);if(!m||!f){banner('That manga is no longer saved in this browser. Open the file again.');return}
+async function mOpen(id){await posFresh();const m=(await mMetaAll()).find(x=>x.id===id),f=await mFileGet(id);if(!m||!f){banner('That manga is no longer saved in this browser. Open the file again.');return}
   const pref=mPref(),wrap=document.createElement('div');wrap.id='mgr';wrap.className='rdrlike';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Manga reader');
   wrap.innerHTML=`<div class="rbar"><button type="button" id="mX" aria-label="Close">×</button><button type="button" class="rrec" id="mRec"></button><b class="rttl">${esc(m.title||m.name)}</b>
     <select id="mLink" aria-label="Count reading time toward">${rLinkOpts(m)}</select>
     <span class="rtools"><button type="button" id="mAuto" aria-pressed="${pref.auto?'true':'false'}" title="Find and read every speech bubble on each page">Scan all pages</button><button type="button" id="mOcrB" aria-pressed="false" title="Drag a box around a speech bubble to read its text">Scan a box</button><button type="button" id="mQ8" aria-pressed="${pref.q8?'true':'false'}" title="Read text with the smaller 8-bit model: faster, but it may miss some rare kanji. Switching rescans the page on screen so you can compare.">8-bit</button><button type="button" id="mScr" title="Switch between turning pages and scrolling sideways through them">${pref.scroll?'Page flip':'Scroll'}</button><button type="button" id="mTwo"${pref.scroll?' hidden':''}>${pref.two?'One page':'Two pages'}</button><button type="button" id="mDir">${pref.rtl?'Left to right':'Right to left'}</button><button type="button" id="mFull" aria-pressed="false" title="Fill the screen and hide the bars. Move the mouse to the top or bottom edge to see them again (F)">Full screen</button></span></div>
-    <div class="mview" id="mView" tabindex="0"></div><div class="rst" id="mSt" role="status"></div>`;
+    <div class="mview" id="mView" tabindex="0"></div><div class="rst" id="mSt" role="status"></div><button type="button" class="posjump" id="mJump" hidden></button>`;
   document.body.append(wrap);const z=await rUnzip(f.buf);mg={meta:m,pref,z,names:mNames(z),urls:[],seen:new Set(),sec:0,done:0,ch:0,idle:false,held:false,last:Date.now(),seq:0,ocrMode:false,viewed:new Set(),counted:new Map(),q:[],qRun:false};
   if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('mLink').innerHTML=rLinkOpts(m)}}
+  if(!m.fp){try{const n=mg.names,a=await z.get(n[0]),b=await z.get(n[n.length-1]),L=x=>x?(x.byteLength||x.length||0):0;m.fp='m'+fpHash(n.length+'|'+n.map(x=>x.split('/').pop()).join('/')+'|'+L(a)+'|'+L(b));mMetaPut(m).catch(()=>{})}catch(e){}}
+  {const P=posNewer(m,m.page||0);if(P&&P.p<mg.names.length){m.page=P.p;m.pt=P.t;posTip('mJump','Picked up on page '+(P.p+1)+', where you stopped on your other device.')}}
   if((m.page||0)>=mg.names.length)m.page=0;mShow();const v=$('mView');v.focus();
   let drag=null,box=null;
   v.addEventListener('pointerdown',e=>{const w=e.target.closest('.mpg');if(!w)return;if(mg.ocrMode){e.preventDefault();const R=w.getBoundingClientRect();drag={w,R,x:e.clientX-R.left,y:e.clientY-R.top};box=document.createElement('div');box.className='mbox';w.append(box);v.setPointerCapture(e.pointerId);return}});
@@ -1570,7 +1590,7 @@ async function mOpen(id){const m=(await mMetaAll()).find(x=>x.id===id),f=await m
   $('mLink').onchange=e=>{let val=e.target.value;if(val==='+add'){st.bc.unshift({t:m.title,y:'Manga',v:0,r:0});val=m.title;refresh();banner(`Added ${m.title} to Reading now.`)}m.link=val||null;mMetaPut(m).catch(()=>{});$('mLink').innerHTML=rLinkOpts(m)};
   window.addEventListener('resize',()=>{if(!mg)return;if(mg.pref.scroll){const p=mg.meta.page||0;document.querySelectorAll('#mView .mpg').forEach(w=>w._draw&&w._draw());mScrollTo(p,false)}else mShow()});
   document.addEventListener('fullscreenchange',()=>{if(mg&&!document.fullscreenElement&&wrap.classList.contains('focus')&&mg.fsOn)mFocus(false)});mStatus()}
-window.addEventListener('pagehide',()=>{if(mg){mCommit(true);mMetaPut(mg.meta).catch(()=>{})}});
+window.addEventListener('pagehide',()=>{if(mg){mCommit(true);mPosWrite(true);mMetaPut(mg.meta).catch(()=>{})}});
 
 // Scan all pages: a small bubble and lettering finder (ascon-bubble, YOLOX-tiny, Apache-2.0, about 6 MB) finds the text,
 // then manga-ocr reads each piece. Pages are cut into overlapping 448-pixel tiles at twice the size so small lettering is found.
@@ -2245,7 +2265,7 @@ async function ensureSheet(){let id=ls.get(K.sid);freshSheet=false;
     await api(`https://www.googleapis.com/drive/v3/files/${id}`,{method:'PATCH',body:JSON.stringify({appProperties:{tsumiageApp:'1'}})})}
   ls.set(K.sid,id);sheetChecked=true;return id}
 
-const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH','noPath','mock','dc','tl'];
+const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH','noPath','mock','dc','tl','pos'];
 function proj(s){const days={};s.days.forEach(r=>{if(r[1]||r[2]||r[3])days[r[0]]=[+r[1]||0,+r[2]||0,+r[3]||0]});
   const prof={};PROF.forEach(k=>prof[k]=JSON.stringify(s[k]===undefined?null:s[k]));
   return{days,lib:JSON.stringify({bc:s.bc||[],fin:s.finished||[]}),prof}}
@@ -2271,8 +2291,20 @@ function merge(R){const L=proj(st),B=baseProj();
     if(JSON.stringify(l)===JSON.stringify(b))return;
     const v=[0,1,2].map(i=>l[i]!==b[i]?l[i]:r[i]);if(v[0]||v[1]||v[2])days[k]=v;else delete days[k]});
   st.days=Object.keys(days).sort().map(k=>[k,...days[k],0,0]);
-  if(L.lib===B.lib&&!R.empty){st.bc=R.bc;st.finished=R.fin}
-  PROF.forEach(k=>{if(L.prof[k]===B.prof[k]&&R.prof[k]!==undefined){try{st[k]=JSON.parse(R.prof[k])}catch(e){}}})}
+  if(!R.empty){const lb=JSON.parse(L.lib),bb=JSON.parse(B.lib);st.bc=mergeList(lb.bc,bb.bc,R.bc,b=>b.t);st.finished=mergeList(lb.fin,bb.fin,R.fin,f=>f[0]+'|'+f[1]+'|'+f[2])}
+  PROF.forEach(k=>{if(k!=='pos'&&L.prof[k]===B.prof[k]&&R.prof[k]!==undefined){try{st[k]=JSON.parse(R.prof[k])}catch(e){}}});
+  let rp={};try{rp=JSON.parse(R.prof.pos||'null')||{}}catch(e){}st.pos=mergePos(st.pos,rp)}
+// Three-way merge of a list, one title at a time: a title changed on this device keeps this device's version,
+// anything else takes the sheet's version, so changes made on two devices both survive. Same keys are told apart by count.
+function mergeList(L,B,R,key){const ix=a=>{const m=new Map(),seen={};(a||[]).forEach(x=>{let k=key(x);seen[k]=(seen[k]||0)+1;m.set(k+'#'+seen[k],x)});return m};
+  const l=ix(L),b=ix(B),r=ix(R),J=x=>JSON.stringify(x===undefined?null:x),out=new Map();
+  // New titles from the sheet go first (new titles are added at the top), then this device's order.
+  for(const [k,x] of r)if(!l.has(k)&&!b.has(k))out.set(k,x);
+  for(const [k,x] of l){const same=J(x)===J(b.get(k));if(!same)out.set(k,x);else if(r.has(k))out.set(k,r.get(k))}
+  return[...out.values()]}
+// Reading places in uploaded books and manga, by file fingerprint: the newer one wins. Keeps the 150 most recent.
+function mergePos(a,b){const o=Object.assign({},a||{});for(const [k,v] of Object.entries(b||{}))if(v&&(!o[k]||(+v.t||0)>(+o[k].t||0)))o[k]=v;
+  const ks=Object.keys(o).sort((x,y)=>(o[y].t||0)-(o[x].t||0));ks.slice(150).forEach(k=>delete o[k]);return o}
 
 async function push(id){const days=st.days.filter(r=>r[1]||r[2]||r[3]).map(r=>[r[0],r[1],r[2],r[3]]);
   const lib=[...st.bc.map(b=>[b.t,b.y,b.v,b.r,'',b.u||'',b.st||'',b.lv||'','',b.s||'',b.c||'',b.min||'',b.rt!=null?b.rt:'']),...st.finished.map(f=>{const m=f[3]||{};return[f[2],f[1],'','',f[0],'','',m.lv||'',m.p||'',m.s||'',m.c||(m.nc?'-':''),m.min||'','']})];
@@ -2289,7 +2321,7 @@ async function sync(){if(!everSigned()){setSync('local');return}
   if(!navigator.onLine){setSync('warn','Offline');return}
   if(syncing){again=true;return}syncing=true;setSync('busy','Saving…');
   try{const id=await ensureSheet();const R=freshSheet?null:await pull(id);
-    if(R){inSync=true;merge(R);quiet=true;refresh();quiet=false;inSync=false}
+    if(R){inSync=true;merge(R);quiet=true;refresh();quiet=false;inSync=false;if(window.posPulled)posPulled()}
     const L=proj(st);
     const same=R&&JSON.stringify(L.days)===JSON.stringify(R.days)&&L.lib===JSON.stringify({bc:R.bc,fin:R.fin})&&PROF.every(k=>R.prof[k]===L.prof[k]);
     if(!same)await push(id);
@@ -2361,6 +2393,9 @@ if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(
   let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded)return;reloaded=true;location.reload()})}
 // ---------- start ----------
 addEventListener('online',()=>sync());
+// When Google sign-in has run out, the first tap anywhere in the app reconnects, so other devices' changes come in.
+let tapTry=0;document.addEventListener('click',e=>{if(!everSigned()||tokenOk()||tcWait||Date.now()-tapTry<60e3)return;if(e.target.closest('#sync,#aSync,#aSign,#rebar'))return;tapTry=Date.now();connect(false)},true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&everSigned()&&tokenOk()&&localChanged()&&!syncing){clearTimeout(syncTimer);sync()}});
 addEventListener('focus',()=>{if(everSigned()&&!syncing)sync()});
 setInterval(()=>{if(document.visibilityState==='visible'&&everSigned()&&tokenOk()&&!syncing)sync()},120000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&everSigned())sync()});
