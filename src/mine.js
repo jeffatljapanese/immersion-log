@@ -6,7 +6,7 @@
 // The readers count each word as its sentence comes on screen (a sentence counts once, even if you read it again), and
 // underline the words that are ready to add. Counts live in this browser. Ranks: dict/freq.json, built by tools/freq.py.
 const MNDB='tsumiage-mine',MNCUT=[1000,3000,6000,10000],MNKEEP=25000;
-const MN={w:new Map(),snt:new Set(),ready:null,fq:null,fqP:null,wasei:new Set(),kw:null,hl:null,marks:[],memo:new Map(),q:Promise.resolve()};
+const MN={els:new Set(),redo:false,w:new Map(),snt:new Set(),ready:null,fq:null,fqP:null,wasei:new Set(),kw:null,hl:null,marks:[],memo:new Map(),q:Promise.resolve()};
 const mnPref=()=>Object.assign({on:1,cut:'auto'},st.mine||{});
 let mnDbP=null;
 function mnDb(){return mnDbP||(mnDbP=new Promise((ok,no)=>{const r=indexedDB.open(MNDB,1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('w',{keyPath:'id'});d.createObjectStore('snt');d.createObjectStore('meta')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
@@ -27,7 +27,7 @@ const mnTop=r=>{const b=mnBand(r);return !b?'rare':b>10000?'past the top 10k':'t
 // What kind of word an entry is, for the guide's skip and Master rules.
 const MNG=new Set(['prt','aux','aux-v','aux-adj','cop','conj']),MNAF=new Set(['pref','suf','n-suf','n-pref']),MNOLD=['arch','obs','obsc','rare','dated'];
 function mnClass(e,w){const ss=e[3]||[],pos=s=>s[0].split(','),misc=s=>s[1].split(',');if(!ss.length)return 'n';
-  if(ss.every(s=>pos(s).every(p=>MNG.has(p)||p==='exp'&&ss.length>1)))return 'g';
+  if(pos(ss[0]).every(p=>MNG.has(p)))return 'g';
   if(ss.every(s=>misc(s).some(m=>MNOLD.includes(m))))return 'o';
   const all=new Set(ss.flatMap(pos)),mm=new Set(ss.flatMap(misc));
   if(all.has('exp')&&ss.every(s=>pos(s).includes('exp'))&&!['id','proverb','yoji'].some(x=>mm.has(x)))return 'p';
@@ -61,7 +61,8 @@ function mnText(el){const map=[];let t='';const w=document.createTreeWalker(el,N
   while(w.nextNode()){const n=w.currentNode;for(let i=0;i<n.nodeValue.length;i++){map.push([n,i]);t+=n.nodeValue[i]}}return{t,map}}
 function mnSentences(t){const out=[];const re=/[^。！？!?\n]+[。！？!?」』）)]*/g;let m;while((m=re.exec(t)))if(dJa.test(m[0]))out.push([m.index,m[0]]);return out}
 // Read an element: count its sentences (when count is true and the sentence is new) and underline words ready to add.
-function mnScan(el,count,src){if(!el||!mnPref().on)return;MN.q=MN.q.then(()=>mnScan1(el,count,src)).catch(()=>{})}
+// When a word reaches its 3rd meeting, text already on screen is checked again so it gets its underline there too.
+function mnScan(el,count,src){if(!el||!mnPref().on)return;MN.els.add(el);MN.q=MN.q.then(async()=>{await mnScan1(el,count,src);if(MN.redo){MN.redo=false;for(const x of [...MN.els]){if(!x.isConnected){MN.els.delete(x);continue}if(x!==el)await mnScan1(x,false,src)}}}).catch(()=>{})}
 async function mnScan1(el,count,src){if(!el.isConnected)return;await mnLoad();await SR.ready;try{await mnFreq()}catch(e){}
   if(MN.hl)MN.marks=MN.marks.filter(([r])=>{const n=r.startContainer;if(!n.isConnected||el.contains(n)){MN.hl.delete(r);return false}return true});
   const {t,map}=mnText(el),put=[],snt=[],cut=mnCut();
@@ -69,7 +70,7 @@ async function mnScan1(el,count,src){if(!el.isConnected)return;await mnLoad();aw
     if(fresh){MN.snt.add(h);snt.push(h);const once=new Set();
       for(const [p,len,it] of toks){const e=it.e;if(once.has(e[0]))continue;once.add(e[0]);let rec=MN.w.get(e[0]);
         if(!rec){const v=dView(it),cl=mnClass(e,v.w);if(cl==='g')continue;rec={id:e[0],n:0,w:v.w,r:v.r,m:dMeaning(v).slice(0,160),cl,fs:mnForms(e),t0:Date.now()};MN.w.set(e[0],rec)}
-        rec.n++;rec.t=Date.now();if(s.length<=120||!rec.s){rec.s=s.slice(0,200);rec.f=s0.substr(p,len)}
+        rec.n++;rec.t=Date.now();if(rec.n===3)MN.redo=true;if(s.length<=120||!rec.s){rec.s=s.slice(0,200);rec.f=s0.substr(p,len)}
         rec.src=src||rec.src||'';put.push(rec)}}
     for(const [p,len,it] of toks){const rec=MN.w.get(it.e[0]);if(rec&&mnGood(rec,cut))mnMark(map,at+p,len,rec.id)}}
   if(put.length)mnIdb('w','readwrite',o=>{put.forEach(r=>o.put(r))}).catch(()=>{});
@@ -78,7 +79,7 @@ async function mnScan1(el,count,src){if(!el.isConnected)return;await mnLoad();aw
 function mnMark(map,i,len,id){try{if(!window.CSS||!CSS.highlights||!window.Highlight||!map[i]||!map[i+len-1])return;if(!MN.hl){MN.hl=new Highlight();CSS.highlights.set('tsmine',MN.hl)}
   const r=document.createRange(),a=map[i],b=map[i+len-1];r.setStart(a[0],a[1]);r.setEnd(b[0],b[1]+1);MN.hl.add(r);MN.marks.push([r,id])}catch(e){}}
 function mnUnmark(id){if(!MN.hl)return;MN.marks=MN.marks.filter(([r,x])=>{if(id==null||x===id||!r.startContainer.isConnected){MN.hl.delete(r);return false}return true})}
-const mnClear=()=>mnUnmark(null);
+const mnClear=()=>{mnUnmark(null);MN.els.clear()};
 // After cards change: the known-word list is rebuilt and words now known lose their underline.
 function mnKnownChanged(){MN.kw=null;if(!MN.marks.length)return;const gone=new Set();for(const [,id] of MN.marks){const rec=MN.w.get(id);if(rec&&!mnGood(rec))gone.add(id)}gone.forEach(mnUnmark);try{if(!$('p-words').hidden)mnDraw()}catch(e){}}
 // Book reader: the paragraphs on screen. Manga: the text boxes on a page. Subtitles: the line showing.
