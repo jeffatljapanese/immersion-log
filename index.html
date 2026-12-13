@@ -112,6 +112,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 .pace{font-size:14px;background:#161616;border:1px solid #2a2a2a;border-radius:10px;padding:10px 14px;margin:10px 0 0}
 .figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:620px){.figs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.rstitles{margin-top:12px}.rsrow{padding:8px 0;border-top:1px solid var(--line)}.rsrow b{display:block;font-weight:600;overflow-wrap:anywhere}
 .fig1{background:var(--card2);border-radius:10px;padding:12px 14px}.fig1 b{display:block;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}.fig1 span{font-size:13px;color:var(--mute)}
 /* badges */
 .bgrp+.bgrp{margin-top:16px}.bgrp h4{margin:0 0 8px;font-size:14px;font-weight:500;display:flex;gap:8px;align-items:baseline}.bgrp h4 em{font-style:normal;color:var(--mute);font-size:12px;font-weight:400}
@@ -416,6 +417,12 @@ input.bad{border-color:var(--red)}
       <h2>Personal records <span class="jp">ベスト</span></h2>
       <div class="figs recs" id="recs"></div>
     </section>
+    <section class="card wide" id="rsCard" hidden>
+      <h2>Reading speed <span class="jp">読書速度</span></h2>
+      <div class="figs" id="rsFigs"></div>
+      <div id="rsTitles" class="rstitles"></div>
+      <p class="mute small" style="margin:10px 0 0">Counted by the book and manga readers in this app. Speed is characters per minute of logged time, so breaks the reader paused for don't count. Manga counts toward speed when most pages have text. Book pages are screens of text.</p>
+    </section>
     <section class="card" id="stageCard">
       <h2><span id="stH">Stage</span> <span class="jp">段階</span></h2>
       <p class="mute small pathnote" style="margin:-6px 0 10px">The ATLJapanese learning path. You can turn it off in Settings.</p>
@@ -480,7 +487,7 @@ input.bad{border-color:var(--red)}
       <p class="mute small" id="heatCap" style="margin:8px 0 0"></p>
     </section>
     <section class="card">
-      <div class="tabs"><button data-c="recent" aria-pressed="true">Last 90 days</button><button data-c="hours" aria-pressed="false">Hours by month</button><button data-c="days" aria-pressed="false">Days by month</button><button data-c="weekday" aria-pressed="false">By weekday</button><button data-c="mix" aria-pressed="false">Mix by month</button><button data-c="words" aria-pressed="false">Words by month</button><button data-c="year" aria-pressed="false">By year</button><select id="yr" aria-label="Year" hidden style="width:auto;margin-left:auto"></select></div>
+      <div class="tabs"><button data-c="recent" aria-pressed="true">Last 90 days</button><button data-c="hours" aria-pressed="false">Hours by month</button><button data-c="days" aria-pressed="false">Days by month</button><button data-c="weekday" aria-pressed="false">By weekday</button><button data-c="mix" aria-pressed="false">Mix by month</button><button data-c="words" aria-pressed="false">Words by month</button><button data-c="year" aria-pressed="false">By year</button><button data-c="speed" aria-pressed="false">Reading speed</button><button data-c="chars" aria-pressed="false">Characters by month</button><select id="yr" aria-label="Year" hidden style="width:auto;margin-left:auto"></select><select id="rsSel" aria-label="Which reading" hidden style="width:auto;margin-left:auto;max-width:14em"></select></div>
       <div class="fig"><svg id="svg" role="img" aria-label="Chart"></svg></div>
       <div class="key" id="key"></div>
       <p class="mute small" id="cap" style="margin:8px 0 0"></p>
@@ -714,7 +721,7 @@ const blank=()=>({days:[],goal:30,wgoal:2.5,words:0,kanji:0,kana:false,finished:
 function save(){try{localStorage.setItem(STORE,JSON.stringify(st))}catch(e){}if(window.__syncReady)afterSave()}
 // New students see a simpler app: Charts shows up after 14 days with study, records after 7.
 function trim(){const n=st.days.filter(r=>r[1]||r[2]||r[3]).length,cb=document.querySelector('.nav [data-tab=charts]');if(cb){cb.hidden=n<14;if(n<14&&!$('p-charts').hidden)show('today')}const rc=$('recCard');if(rc)rc.hidden=n<7}
-function refresh(){st.days.sort((a,b)=>a[0]<b[0]?-1:1);map=new Map(st.days.map(r=>[r[0],r.slice(1)]));log.finished=st.finished;years();fill();stats();goal();stage();bookclub();badges();recap();share();mockDraw();dcShow();records();heatmap();save();draw();drawAll();trim()}
+function refresh(){st.days.sort((a,b)=>a[0]<b[0]?-1:1);map=new Map(st.days.map(r=>[r[0],r.slice(1)]));log.finished=st.finished;years();fill();stats();goal();stage();bookclub();badges();recap();share();mockDraw();dcShow();records();speedCard();heatmap();save();draw();drawAll();trim()}
 
 function toMin(s){s=String(s??'').trim().toLowerCase();if(!s)return 0;let m;
   if(m=s.match(/^(\d+):(\d{1,2})$/))return +m[1]*60+ +m[2];
@@ -1274,23 +1281,26 @@ let rd=null;
 const rPref=()=>{let p={};try{p=JSON.parse(localStorage.getItem(STORE+'-rdr')||'{}')}catch(e){}return{fs:p.fs||22,v:p.v!==false}},rPrefSet=p=>{try{localStorage.setItem(STORE+'-rdr',JSON.stringify(p))}catch(e){}};
 const rClock=s=>{s=Math.floor(s);return Math.floor(s/3600)?Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60):Math.floor(s/60)+':'+pad(s%60)};
 // Reading time goes to today's Reading total and, if linked, to the title. Whole minutes are added as they build up; leftovers of 30 seconds or more round up when you close.
-function rCommit(final){if(!rd)return;const left=rd.sec-rd.done-(final?0:RHOLD),m=Math.floor(left/60)+(final&&left%60>=30?1:0);if(m<1)return;rd.done+=m*60;
+function rCommit(final){if(!rd)return;rsNote(rd);const left=rd.sec-rd.done-(final?0:RHOLD),m=Math.floor(left/60)+(final&&left%60>=30?1:0);if(m<1)return;rd.done+=m*60;
   const d=key(today());let r=st.days.find(x=>x[0]===d);if(!r){r=[d,0,0,0,0,0];st.days.push(r)}r[3]=(r[3]||0)+m;
   const x=rd.meta.link&&st.bc.find(b=>b.t===rd.meta.link&&!b.st);if(x){x.min=(x.min||0)+m;tlAdd(d,x.t,m)}refresh()}
 function rRecPill(o,el){const off=o.held||o.idle;el.classList.toggle('off',off);
   el.innerHTML=`<i class="dot"></i><span>${off?(o.held?'Paused':'Paused, you seemed away'):'Logging reading time'}</span><b>${rClock(o.sec)}</b><span class="rrk">${off?'Resume':'Pause'}</span>`;
   el.setAttribute('aria-label',off?'Logging is paused. Resume logging':'Logging reading time. Pause logging')}
-function rStatus(){if(!rd)return;const ch=Math.max(0,rd.pos-rd.p0),pct=rd.meta.total?Math.min(100,Math.floor(rd.pos/rd.meta.total*100)):0,sp=rd.sec>=60?Math.round(ch/(rd.sec/3600)):0;
+function rStatus(){if(!rd)return;const ch=rd.chs,pg=Math.round(rd.pgA),pct=rd.meta.total?Math.min(100,Math.floor(rd.pos/rd.meta.total*100)):0,sp=rd.sec>=60?Math.round(ch/(rd.sec/60)):0;
   rRecPill(rd,$('rRec'));
-  $('rSt').textContent=(rd.idle?'Logging paused after 5 minutes with no scrolling or mouse movement, and those last 3 minutes were taken off. Press Resume or scroll to go on. · ':'Time here goes to Reading on your Today page, a minute at a time. · ')+`${ch.toLocaleString()} characters this session`+(sp?` · ${sp.toLocaleString()} per hour`:'')+` · ${pct}% of the book`}
+  $('rSt').textContent=(rd.idle?'Logging paused after 5 minutes with no scrolling or mouse movement, and those last 3 minutes were taken off. Press Resume or scroll to go on. · ':'Time here goes to Reading on your Today page, a minute at a time. · ')+`${ch.toLocaleString()} characters and ${pg} page${pg===1?'':'s'} this session`+(sp?` · ${sp.toLocaleString()} per minute`:'')+` · ${pct}% of the book`}
 function rPos(){if(!rd)return;const sc=$('rScr'),R=sc.getBoundingClientRect();let best=null;
   for(const el of rd.leaves){const b=el.getBoundingClientRect();const vis=rd.pref.v?(b.left<R.right&&b.right>R.left):(b.bottom>R.top&&b.top<R.bottom);if(vis){best=el;break}}
-  if(best){rd.pos=+best.dataset.c;rd.meta.pos=rd.pos;clearTimeout(rd.ps);rd.ps=setTimeout(()=>rMetaPut(rd&&rd.meta).catch(()=>{}),1500);clearTimeout(rd.pn);rd.pn=setTimeout(()=>rPosWrite(),6000)}rStatus()}
+  if(best){rd.pos=+best.dataset.c;if(rd.pos>rd.hi){const d=rd.pos-rd.hi;if(d<=RSKIP&&!rd.held&&!rd.idle)rd.chs+=d;rd.hi=rd.pos}rd.meta.pos=rd.pos;clearTimeout(rd.ps);rd.ps=setTimeout(()=>rMetaPut(rd&&rd.meta).catch(()=>{}),1500);clearTimeout(rd.pn);rd.pn=setTimeout(()=>rPosWrite(),6000)}
+  // Pages are screens of text moved forward through while logging. A jump of more than a few screens is a skip, not reading.
+  const off=rd.pref.v?Math.abs(sc.scrollLeft):sc.scrollTop,pgs=rd.pref.v?sc.clientWidth:sc.clientHeight;if(rd.dHi==null||rd.reb){rd.dHi=off;rd.reb=false}else if(off>rd.dHi){if(off-rd.dHi<=pgs*4&&!rd.held&&!rd.idle)rd.pgA+=(off-rd.dHi)/pgs;rd.dHi=off}
+  rStatus()}
 function rPosWrite(now){if(!rd)return;clearTimeout(rd.pn);if(posPut(rd.meta,rd.pos,'b')){rMetaPut(rd.meta).catch(()=>{});const j=$('rJump');if(j&&!j._t)j.hidden=true;if(now)posPush()}}
 function rPosCheck(){if(!rd||!rd.leaves.length)return;const P=posNewer(rd.meta,rd.pos);if(!P)return;
-  posTip('rJump','Your other device is further along. Go there',()=>{rd.pos=rd.meta.pos=P.p;rd.meta.pt=P.t;const at=[...rd.leaves].reverse().find(el=>+el.dataset.c<=P.p);if(at)at.scrollIntoView({block:'start',inline:'start'});rMetaPut(rd.meta).catch(()=>{})})}
-async function rClose(){if(!rd)return;clearInterval(rd.tick);rCommit(true);rPosWrite(true);const m=rd.meta,s=rd.sec,ch=Math.max(0,rd.pos-rd.p0);
-  m.sec=(m.sec||0)+s;m.ch=(m.ch||0)+ch;if(s>=60)(m.ses=m.ses||[]).push([key(today()),Math.round(s),ch]);if(m.ses&&m.ses.length>200)m.ses=m.ses.slice(-200);
+  posTip('rJump','Your other device is further along. Go there',()=>{rd.pos=rd.hi=rd.meta.pos=P.p;rd.reb=true;rd.meta.pt=P.t;const at=[...rd.leaves].reverse().find(el=>+el.dataset.c<=P.p);if(at)at.scrollIntoView({block:'start',inline:'start'});rMetaPut(rd.meta).catch(()=>{})})}
+async function rClose(){if(!rd)return;clearInterval(rd.tick);rCommit(true);rPosWrite(true);const m=rd.meta,s=rd.sec;
+  m.sec=(m.sec||0)+s;m.ch=(m.ch||0)+rd.chs;rsNote(rd);
   await rMetaPut(m).catch(()=>{});rd.urls.forEach(u=>URL.revokeObjectURL(u));['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.removeEventListener(ev,rd.act));$('rdr').remove();rd=null}
 function rLinkOpts(m){const now=st.bc.filter(b=>!b.st);const has=now.some(b=>b.t===m.link);
   return `<option value="">Don't count toward a title</option>`+now.map(b=>`<option value="${esc(b.t)}"${b.t===m.link?' selected':''}>${esc(b.t)}</option>`).join('')+(m.title&&!now.some(b=>b.t===m.title)?`<option value="+add">Add “${esc(m.title)}” to Library</option>`:'')+(m.link&&!has?`<option value="${esc(m.link)}" selected>${esc(m.link)}</option>`:'')}
@@ -1300,12 +1310,12 @@ async function rOpen(id){await posFresh();const m=(await rMetaAll()).find(x=>x.i
     <select id="rLink" aria-label="Count reading time toward">${rLinkOpts(m)}</select>
     <span class="rtools"><button type="button" id="rSm" aria-label="Smaller text">A−</button><button type="button" id="rLg" aria-label="Larger text">A+</button><button type="button" id="rDir">${pref.v?'横書き':'縦書き'}</button></span></div>
     <div class="rscr${pref.v?' v':''}" id="rScr" tabindex="0"><div class="rtxt" id="rTxt" style="--rf:${pref.fs}px"><p class="mute">Opening…</p></div></div><div class="rst" id="rSt" role="status"></div><button type="button" class="posjump" id="rJump" hidden></button>`;
-  document.body.append(wrap);rd={meta:m,pref,urls:[],leaves:[],sec:0,done:0,pos:m.pos||0,p0:m.pos||0,idle:false,held:false,last:Date.now()};
+  document.body.append(wrap);rd={meta:m,pref,urls:[],leaves:[],sec:0,done:0,pos:m.pos||0,p0:m.pos||0,idle:false,held:false,last:Date.now(),sid:'b'+Date.now(),d0:key(today()),chs:0,hi:m.pos||0,pgA:0,dHi:null};
   if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('rLink').innerHTML=rLinkOpts(m)}}
   try{const bk=await rEpub(f.buf),tx=$('rTxt');tx.innerHTML='';for(const it of bk.spine){if(!/html|xml/.test(it.t))continue;const s=await rChapter(bk,it,rd.urls);if(s)tx.append(s)}
     let c=0;rd.leaves=[...tx.querySelectorAll(RBLK)].filter(el=>!el.querySelector(RBLK)&&(el.textContent.trim()||el.querySelector('img')));
     for(const el of rd.leaves){el.dataset.c=c;c+=rCount(el)}m.total=c;if(!m.fp)m.fp='b'+fpHash((bk.title||'')+'|'+c+'|'+rd.leaves.length);drvNote(m);
-    const P=posNewer(m,rd.pos);if(P&&P.p<=c){rd.pos=rd.p0=m.pos=P.p;m.pt=P.t;posTip('rJump','Picked up where you stopped on your other device.')}await rMetaPut(m).catch(()=>{});
+    const P=posNewer(m,rd.pos);if(P&&P.p<=c){rd.pos=rd.p0=rd.hi=m.pos=P.p;m.pt=P.t;posTip('rJump','Picked up where you stopped on your other device.')}await rMetaPut(m).catch(()=>{});
     const at=[...rd.leaves].reverse().find(el=>+el.dataset.c<=rd.pos);if(at&&rd.pos>0)at.scrollIntoView({block:'start',inline:'start'});}
   catch(e){$('rTxt').innerHTML=`<p>${esc(e.message||'This book could not be opened.')}</p>`}
   const sc=$('rScr');sc.focus();let st0;sc.addEventListener('scroll',()=>{clearTimeout(st0);st0=setTimeout(rPos,250)});
@@ -1317,13 +1327,13 @@ async function rOpen(id){await posFresh();const m=(await rMetaAll()).find(x=>x.i
   rd.tick=setInterval(()=>{if(!rd)return;const live=document.visibilityState==='visible'&&!rd.held;if(live&&Date.now()-rd.last>RIDLE*1000){if(!rd.idle){rd.idle=true;rd.sec=Math.max(rd.done,rd.sec-RHOLD);rStatus()}return}
     if(live){rd.sec++;if(rd.sec-rd.done>=60+RHOLD)rCommit(false);rStatus()}},1000);
   $('rX').onclick=rClose;$('rRec').onclick=()=>{if(rd.idle){rd.idle=false;rd.last=Date.now()}else rd.held=!rd.held;rStatus()};
-  const fs=d=>{rd.pref.fs=Math.max(14,Math.min(40,rd.pref.fs+d));$('rTxt').style.setProperty('--rf',rd.pref.fs+'px');rPrefSet(rd.pref)};$('rSm').onclick=()=>fs(-2);$('rLg').onclick=()=>fs(2);
-  $('rDir').onclick=()=>{const at=rd.leaves.find(el=>+el.dataset.c>=rd.pos);rd.pref.v=!rd.pref.v;rPrefSet(rd.pref);sc.classList.toggle('v',rd.pref.v);$('rDir').textContent=rd.pref.v?'横書き':'縦書き';if(at)at.scrollIntoView({block:'start',inline:'start'})};
+  const fs=d=>{rd.pref.fs=Math.max(14,Math.min(40,rd.pref.fs+d));rd.reb=true;$('rTxt').style.setProperty('--rf',rd.pref.fs+'px');rPrefSet(rd.pref)};$('rSm').onclick=()=>fs(-2);$('rLg').onclick=()=>fs(2);
+  $('rDir').onclick=()=>{const at=rd.leaves.find(el=>+el.dataset.c>=rd.pos);rd.pref.v=!rd.pref.v;rd.reb=true;rPrefSet(rd.pref);sc.classList.toggle('v',rd.pref.v);$('rDir').textContent=rd.pref.v?'横書き':'縦書き';if(at)at.scrollIntoView({block:'start',inline:'start'})};
   $('rLink').onchange=e=>{let v=e.target.value;if(v==='+add'){st.bc.unshift({t:m.title,y:'Novel',v:0,r:0});v=m.title;refresh();banner(`Added ${m.title} to Reading now.`)}m.link=v||null;rMetaPut(m).catch(()=>{});$('rLink').innerHTML=rLinkOpts(m)};
   rStatus()}
 async function rHome(){const list=(await rMetaAll().catch(()=>[])).sort((a,b)=>(b.opened||0)-(a.opened||0)),mlist=(await mMetaAll().catch(()=>[])).sort((a,b)=>(b.opened||0)-(a.opened||0));
-  const row=m=>{const pct=m.total?Math.min(100,Math.floor((m.pos||0)/m.total*100)):0,sp=m.sec>=600?Math.round(m.ch/(m.sec/3600)):0;
-    return `<div class="rbk"><div><b>${esc(m.title||m.name)}</b><br><span class="mute small">${pct}% read${m.sec?' · '+hm(m.sec/60)+' in the reader':''}${sp?' · about '+sp.toLocaleString()+' characters per hour':''}</span></div><span><button type="button" data-ro="${esc(m.id)}">Read</button><button type="button" class="x" data-rdel="${esc(m.id)}" aria-label="Remove from this browser">×</button></span></div>`};
+  const row=m=>{const pct=m.total?Math.min(100,Math.floor((m.pos||0)/m.total*100)):0,sp=m.sec>=600?Math.round(m.ch/(m.sec/60)):0;
+    return `<div class="rbk"><div><b>${esc(m.title||m.name)}</b><br><span class="mute small">${pct}% read${m.sec?' · '+hm(m.sec/60)+' in the reader':''}${sp?' · about '+sp.toLocaleString()+' characters per minute':''}</span></div><span><button type="button" data-ro="${esc(m.id)}">Read</button><button type="button" class="x" data-rdel="${esc(m.id)}" aria-label="Remove from this browser">×</button></span></div>`};
   const sh=lsheet(`<h3>Read a book<button class="x" data-close aria-label="Close">×</button></h3>
     <p class="mute small" style="margin:0 0 10px">Open an EPUB file. It stays in this browser and isn't uploaded anywhere. Reading time logs while you read. After 5 minutes with no scrolling or mouse movement it pauses and takes off the last 3 minutes, in case you stepped away. For word lookups, use the Yomitan extension in a desktop browser.</p>
     <details style="margin:0 0 12px"><summary>Using Jiten Reader? Set it up once</summary>
@@ -1360,7 +1370,7 @@ async function rHome(){const list=(await rMetaAll().catch(()=>[])).sort((a,b)=>(
   sh.el.querySelector('#mFile').onchange=mPick;sh.el.querySelector('#mDir').onchange=mPick}
 if($('libRead'))$('libRead').onclick=rHome;if($('lnowOpen'))$('lnowOpen').onclick=rHome;
 window.addEventListener('pagehide',()=>{if(rd){rCommit(true);rPosWrite(true);rMetaPut(rd.meta).catch(()=>{})}});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(rd)rPosWrite(true);if(mg)mPosWrite(true)}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(rd){rsNote(rd);rPosWrite(true)}if(mg){rsNote(mg);mPosWrite(true)}}});
 window.posPulled=()=>{rPosCheck();if(mg)mPosCheck();readDraw()};
 // Manga reader: CBZ or ZIP page images, kept in this browser. Text comes from a .mokuro file if you have one,
 // or from reading a speech bubble you drag a box around (manga-ocr running in the browser, downloaded once).
@@ -1466,7 +1476,7 @@ function mPage(i,u){const w=document.createElement('div');w.className='mpg';w.da
   im.onload=()=>{if(mg&&!mg.ar){mg.ar=im.naturalHeight/im.naturalWidth;$('mView').style.setProperty('--ar',mg.ar)}w.classList.add('in');w._draw()};if(u)im.src=u;w._img=im;return w}
 function mRedraw(i){const w=document.querySelector(`#mView .mpg[data-i="${i}"]`);if(w&&w._draw)w._draw()}
 // Pages you have had on screen for 4 seconds count as read.
-function mSee(i){if(mg.seen.has(i))return;mg.seen.add(i);setTimeout(()=>{if(mg&&(mg.pref.scroll?mg.vis.has(i):mSpread().includes(i))){mg.viewed.add(i);mCount(i)}},4000)}
+function mSee(i){if(mg.seen.has(i))return;mg.seen.add(i);setTimeout(()=>{if(mg&&!mg.held&&!mg.idle&&(mg.pref.scroll?mg.vis.has(i):mSpread().includes(i))){mg.viewed.add(i);mCount(i)}else if(mg)mg.seen.delete(i)},4000)}
 // Scroll mode: every page in one row, read sideways like a printed volume (right to left unless the reader is set left to right). Images load as they come near the screen.
 function mScrollBuild(){const v=$('mView');v.innerHTML='';v.classList.add('scroll');v.classList.toggle('rtl',mg.pref.rtl);mg.vis=new Set();
   const load=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const w=e.target;load.unobserve(w);mUrl(+w.dataset.i).then(u=>{if(mg&&u)w._img.src=u})}},{root:v,rootMargin:'0px 150%'});
@@ -1489,7 +1499,7 @@ async function mShow(){if(mg.pref.scroll){mScrollBuild();return}mScrollOff();con
   if(mg.pref.auto&&!mHasMk(idx[0]))mQueue(idx.concat(mNextIdx(idx)));
   mg.meta.page=idx[0];clearTimeout(mg.ps);mg.ps=setTimeout(()=>mMetaPut(mg&&mg.meta).catch(()=>{}),1000);mPosNote();mStatus();
   [idx[idx.length-1]+1,idx[idx.length-1]+2].forEach(j=>{if(j<mg.names.length)mUrl(j)})}
-function mCount(i){if(!mg||!mg.viewed.has(i))return;const n=mBlocks(i).reduce((a,b)=>a+(b.t.match(CJ)||[]).length,0),prev=mg.counted.get(i)||0;if(n>prev){mg.ch+=n-prev;mg.counted.set(i,n);mStatus()}}
+function mCount(i){if(!mg||!mg.viewed.has(i))return;const n=mBlocks(i).reduce((a,b)=>a+(b.t.match(CJ)||[]).length,0),prev=mg.counted.get(i)||0;if(n>prev){if(!prev)mg.tp=(mg.tp||0)+1;mg.ch+=n-prev;mg.counted.set(i,n);mStatus()}}
 function mHasMk(i){const m=mg.meta;if(!m.mk||!m.mk.pages)return false;const base=mg.names[i].split('/').pop();return m.mk.pages.some(p=>p.img_path&&p.img_path.split('/').pop()===base)||m.mk.pages.length===mg.names.length}
 function mNextIdx(idx){const a=[],l=idx[idx.length-1];for(let j=l+1;j<=l+2&&j<mg.names.length;j++)a.push(j);return a}
 function mGo(d){if(mg.pref.scroll){const v=$('mView');v.scrollBy({left:(mg.pref.rtl?-d:d)*v.clientWidth*.9,behavior:'smooth'});return}const p=mg.pref,i=mg.meta.page||0,step=p.two&&i!==0?2:1;let n=d>0?i+(p.two&&i===0?1:step):i-(p.two?2:1);if(p.two&&d<0&&n===0-1)n=0;
@@ -1500,13 +1510,13 @@ function mEdge(e){const p=e.touches?e.touches[0]:e;if(!p)return false;return p.c
 function mFocus(on){const w=$('mgr');if(!w)return;on=on===undefined?!w.classList.contains('focus'):on;w.classList.toggle('focus',on);w.classList.remove('peek');$('mFull').setAttribute('aria-pressed',on);
   if(on){mg.fsOn=false;if(w.requestFullscreen&&!document.fullscreenElement)w.requestFullscreen().then(()=>{if(mg)mg.fsOn=true}).catch(()=>{})}else{mg.fsOn=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
   setTimeout(()=>{if(!mg)return;if(mg.pref.scroll){const p=mg.meta.page||0;document.querySelectorAll('#mView .mpg').forEach(x=>x._draw&&x._draw());mScrollTo(p,false)}else mShow()},150);$('mView').focus()}
-function mStatus(){if(!mg)return;const sp=mg.sec>=60&&mg.ch?Math.round(mg.ch/(mg.sec/3600)):0,last=mSpread().slice(-1)[0];
+function mStatus(){if(!mg)return;const sp=mg.sec>=60&&mg.ch?Math.round(mg.ch/(mg.sec/60)):0,last=mSpread().slice(-1)[0],pv=mg.viewed.size;
   rRecPill(mg,$('mRec'));$('mSt').textContent=(mg.idle?'Logging paused after 5 minutes with no activity, and those last 3 minutes were taken off. Press Resume to go on. · ':'')+(mg.ocrMsg?mg.ocrMsg+' · ':(!mg.pref.auto&&!mg.meta.mk&&!mg.hinted?(mg.hinted=1,'No .mokuro file, so turn on Scan all pages or drag boxes with Scan a box. · '):''))+
-    `Page ${last+1} of ${mg.names.length}`+(mg.ch?` · ${mg.ch.toLocaleString()} characters`:'')+(sp?` · ${sp.toLocaleString()} per hour`:'')}
-function mCommit(final){if(!mg)return;const left=mg.sec-mg.done-(final?0:RHOLD),m=Math.floor(left/60)+(final&&left%60>=30?1:0);if(m<1)return;mg.done+=m*60;
+    `Page ${last+1} of ${mg.names.length}`+(pv?` · ${pv} page${pv===1?'':'s'} and ${mg.ch.toLocaleString()} characters this session`:'')+(sp?` · ${sp.toLocaleString()} per minute`:'')}
+function mCommit(final){if(!mg)return;rsNote(mg);const left=mg.sec-mg.done-(final?0:RHOLD),m=Math.floor(left/60)+(final&&left%60>=30?1:0);if(m<1)return;mg.done+=m*60;
   const d=key(today());let r=st.days.find(x=>x[0]===d);if(!r){r=[d,0,0,0,0,0];st.days.push(r)}r[3]=(r[3]||0)+m;
   const x=mg.meta.link&&st.bc.find(b=>b.t===mg.meta.link&&!b.st);if(x){x.min=(x.min||0)+m;tlAdd(d,x.t,m)}refresh()}
-async function mClose(){if(!mg)return;clearInterval(mg.tick);mCommit(true);mPosWrite(true);const m=mg.meta;m.sec=(m.sec||0)+mg.sec;m.ch=(m.ch||0)+mg.ch;await mMetaPut(m).catch(()=>{});
+async function mClose(){if(!mg)return;clearInterval(mg.tick);mCommit(true);mPosWrite(true);const m=mg.meta;m.sec=(m.sec||0)+mg.sec;m.ch=(m.ch||0)+mg.ch;rsNote(mg);await mMetaPut(m).catch(()=>{});
   mg.urls.forEach(u=>u&&URL.revokeObjectURL(u));if(mg.obs)mg.obs.forEach(o=>o.disconnect());if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.removeEventListener(ev,mg.act));$('mgr').remove();mg=null}
 // Reading a bubble: crop the box from the full-size page and run manga-ocr (the model mokuro uses) in the browser.
 // All model work runs in a background worker, so the page never freezes (Chrome closes tabs that stop responding).
@@ -1565,7 +1575,7 @@ async function mOpen(id){await posFresh();const m=(await mMetaAll()).find(x=>x.i
     <select id="mLink" aria-label="Count reading time toward">${rLinkOpts(m)}</select>
     <span class="rtools"><button type="button" id="mAuto" aria-pressed="${pref.auto?'true':'false'}" title="Find and read every speech bubble on each page">Scan all pages</button><button type="button" id="mOcrB" aria-pressed="false" title="Drag a box around a speech bubble to read its text">Scan a box</button><button type="button" id="mQ8" aria-pressed="${pref.q8?'true':'false'}" title="Read text with the smaller 8-bit model: faster, but it may miss some rare kanji. Switching rescans the page on screen so you can compare.">8-bit</button><button type="button" id="mScr" title="Switch between turning pages and scrolling sideways through them">${pref.scroll?'Page flip':'Scroll'}</button><button type="button" id="mTwo"${pref.scroll?' hidden':''}>${pref.two?'One page':'Two pages'}</button><button type="button" id="mDir">${pref.rtl?'Left to right':'Right to left'}</button><button type="button" id="mFull" aria-pressed="false" title="Fill the screen and hide the bars. Move the mouse to the top or bottom edge to see them again (F)">Full screen</button></span></div>
     <div class="mview" id="mView" tabindex="0"></div><div class="rst" id="mSt" role="status"></div><button type="button" class="posjump" id="mJump" hidden></button>`;
-  document.body.append(wrap);const z=await rUnzip(f.buf);mg={meta:m,pref,z,names:mNames(z),urls:[],seen:new Set(),sec:0,done:0,ch:0,idle:false,held:false,last:Date.now(),seq:0,ocrMode:false,viewed:new Set(),counted:new Map(),q:[],qRun:false};
+  document.body.append(wrap);const z=await rUnzip(f.buf);mg={meta:m,pref,z,names:mNames(z),urls:[],seen:new Set(),sec:0,done:0,ch:0,idle:false,held:false,last:Date.now(),seq:0,ocrMode:false,viewed:new Set(),counted:new Map(),q:[],qRun:false,sid:'m'+Date.now(),d0:key(today()),tp:0};
   if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('mLink').innerHTML=rLinkOpts(m)}}
   if(!m.fp){try{const n=mg.names,a=await z.get(n[0]),b=await z.get(n[n.length-1]),L=x=>x?(x.byteLength||x.length||0):0;m.fp='m'+fpHash(n.length+'|'+n.map(x=>x.split('/').pop()).join('/')+'|'+L(a)+'|'+L(b));mMetaPut(m).catch(()=>{})}catch(e){}}
   drvNote(m,mg.names.length);if(!m.cov)rdCover(z,mg.names[0]).then(c=>{if(c){m.cov=c;mMetaPut(m).catch(()=>{})}});
@@ -1749,7 +1759,7 @@ function months(){const s=series(),out=[];const by=new Map();
   s.forEach(x=>{const k=x.d.getFullYear()+'-'+x.d.getMonth();if(!by.has(k))by.set(k,{d:new Date(x.d.getFullYear(),x.d.getMonth(),1),imm:0,srs:0,days:0});const m=by.get(k);m.imm+=(x.lis+x.read)/60;m.srs+=x.srs/60;if(x.lis+x.read>0)m.days++});
   by.forEach(m=>out.push(m));return out}
 function niceStep(max){const r=max/4,p=Math.pow(10,Math.floor(Math.log10(r)));const n=r/p;return (n<1.5?1:n<3.5?2:n<7.5?5:10)*p}
-function draw(){const sv=$('svg'),W=sv.clientWidth,H=sv.clientHeight;if(!W)return;if(chart==='mix'||chart==='words'||chart==='weekday')return drawExtra(sv,W,H);const narrow=W<520,L=narrow?30:40,R=8,T=10,B=26,iw=W-L-R,ih=H-T-B;let g='',k=[],cap='';
+function draw(){const sv=$('svg'),W=sv.clientWidth,H=sv.clientHeight;if(!W)return;if(chart==='mix'||chart==='words'||chart==='weekday')return drawExtra(sv,W,H);if(chart==='speed'||chart==='chars')return drawSpeed(sv,W,H);const narrow=W<520,L=narrow?30:40,R=8,T=10,B=26,iw=W-L-R,ih=H-T-B;let g='',k=[],cap='';
   const axis=(max,fmt)=>{let o='';const st=niceStep(max);for(let v=0;v<=max+1e-9;v+=st){const y=T+ih-v/max*ih;o+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#404040"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#a3a3a3">${fmt(v)}</text>`}return o};
   const lab=(x,t)=>`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="11" fill="#a3a3a3">${t}</text>`;
   if(chart==='year'){const all=series(),s0=all[0].d,y=+$('yr').value||1;const isAll=$('yr').value==='all';const ys=isAll?new Date(s0):new Date(s0.getFullYear()+y-1,s0.getMonth(),s0.getDate()),ye=isAll?today():new Date(s0.getFullYear()+y,s0.getMonth(),s0.getDate()-1);
@@ -1842,6 +1852,70 @@ function records(){const s=series();if(!s.length||!st.days.length){$('recs').inn
   const bs=bEnd?new Date(bEnd.getTime()-(best-1)*864e5):null,f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
   const items=[['Best day',hm(tot(bd)),f(bd.d)],['Best week',hm(bw[1]),'Week of '+f(parse(bw[0]))],['Best month',Math.round(bm.v/60)+'h',bm.d.toLocaleDateString('en-US',{month:'long',year:'numeric'})],['Longest streak',best+(best===1?' day':' days'),bs?f(bs)+' to '+f(bEnd):'']];
   $('recs').innerHTML=items.map(([a,b,c])=>`<div class="fig1"><b>${b}</b><span>${a}</span><em>${esc(c)}</em></div>`).join('')}
+// ---------- reading speed: characters and pages from the book and manga readers ----------
+// Each time you read in the app's reader is one row in st.rs: [id, date, title, 'b' book or 'm' manga, seconds logging, characters, pages, pages with text].
+// Rows sync to the Reading tab of the sheet. Speed is characters per minute of logged time, so breaks the reader paused for don't count.
+const RS_MIN=60,RSKIP=3000,RS_COL={b:'#7c9cff',m:'#c3cfff'};
+// Save the reader's running totals into this session's row. Rows start once a session has a minute of reading and some characters or pages.
+function rsNote(o){if(!o||!o.sid||!o.meta)return;const rows=st.rs=st.rs||[],sec=Math.round(o.sec||0),ch=Math.round(o.chs!=null?o.chs:(o.ch||0)),pg=o.viewed?o.viewed.size:Math.round(o.pgA||0),tp=o.viewed?(o.tp||0):0;
+  let r=rows.find(x=>x[0]===o.sid);if(!r){if(sec<RS_MIN||!(ch||pg))return;r=[o.sid,o.d0||key(today()),'',o.sid[0],0,0,0,0];rows.push(r)}
+  const nv=[o.sid,r[1],String(o.meta.link||o.meta.title||o.meta.name||'').slice(0,120),r[3],sec,ch,pg,tp];if(JSON.stringify(nv)===JSON.stringify(r))return;r.splice(0,8,...nv);save()}
+// A session counts toward speed if it ran a minute and has characters. Manga needs text on most pages, or pages that weren't scanned would drag it down.
+const rsOk=r=>(+r[4]||0)>=RS_MIN&&(+r[5]||0)>0&&(r[3]!=='m'||!r[6]||r[7]/r[6]>=.6);
+const rsCpm=a=>{const s=a.reduce((p,r)=>p+(+r[4]||0),0);return s>=RS_MIN?Math.round(a.reduce((p,r)=>p+(+r[5]||0),0)/(s/60)):0};
+const rsSum=(a,i)=>a.reduce((p,r)=>p+(+r[i]||0),0);
+const rsSince=n=>{const d=today();d.setDate(d.getDate()-n+1);return key(d)};
+// Progress tab card. Hidden until you've read in the app's reader.
+function speedCard(){const c=$('rsCard');if(!c)return;const all=st.rs||[];c.hidden=!all.length;if(!all.length)return;
+  const r30=all.filter(r=>r[1]>=rsSince(30)),sp=rsCpm(r30.filter(rsOk)),spAll=rsCpm(all.filter(rsOk)),n=v=>v?Math.round(v).toLocaleString():'–';
+  $('rsFigs').innerHTML=[[n(sp),'Characters per minute, last 30 days'],[n(rsSum(r30,5)),'Characters read, last 30 days'],[n(rsSum(r30,6)),'Pages read, last 30 days'],[n(spAll),'Characters per minute, all time']]
+    .map(([b,s])=>`<div class="fig1"><b>${b}</b><span>${s}</span></div>`).join('');
+  const by=new Map();all.forEach(r=>{const t=r[2]||'Untitled';if(!by.has(t))by.set(t,[]);by.get(t).push(r)});
+  const ts=[...by.entries()].sort((a,b)=>{const la=a[1].reduce((p,r)=>r[1]>p?r[1]:p,''),lb=b[1].reduce((p,r)=>r[1]>p?r[1]:p,'');return la<lb?1:la>lb?-1:0}).slice(0,8);
+  $('rsTitles').innerHTML=ts.map(([t,a])=>{const s=rsCpm(a.filter(rsOk)),pg=rsSum(a,6);
+    return `<div class="rsrow"><b>${esc(t)}</b><span class="mute small">${s?s.toLocaleString()+' per minute · ':''}${rsSum(a,5).toLocaleString()} characters${pg?' · '+pg.toLocaleString()+' pages':''} · ${hm(rsSum(a,4)/60)}</span></div>`}).join('')}
+// Filter for the two reading charts: everything, books, manga, or one title.
+function rsSelFill(){const s=$('rsSel');if(!s)return;const keep=s.value,by=new Map();(st.rs||[]).forEach(r=>{const t=r[2]||'Untitled';if(!by.has(t)||by.get(t)<r[1])by.set(t,r[1])});
+  const opts=[['','All reading'],['b','Books'],['m','Manga'],...[...by.entries()].sort((a,b)=>a[1]<b[1]?1:-1).map(([t])=>['t:'+t,t])];
+  s.textContent='';for(const [v,t] of opts){const o=document.createElement('option');o.value=v;o.textContent=t;s.append(o)}s.value=opts.some(o=>o[0]===keep)?keep:''}
+function drawSpeed(sv,W,H){const narrow=W<520,L=narrow?34:44,R=8,T=10,B=26,iw=W-L-R,ih=H-T-B;let g='',k=[],cap='';
+  const axis=(max,fmt)=>{let o='';const s2=niceStep(max);for(let v=0;v<=max+1e-9;v+=s2){const y=T+ih-v/max*ih;o+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#404040"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#a3a3a3">${fmt(v)}</text>`}return o};
+  const lab=(x,t)=>`<text x="${x}" y="${H-8}" text-anchor="middle" font-size="11" fill="#a3a3a3">${t}</text>`,short=v=>v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e4?Math.round(v/1e3)+'k':Math.round(v).toLocaleString();
+  rsSelFill();const f=$('rsSel')?$('rsSel').value:'',pick=r=>!f||(f.startsWith('t:')?(r[2]||'Untitled')===f.slice(2):r[3]===f);
+  const rows=(st.rs||[]).filter(pick).sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0),done=()=>{sv.innerHTML=g;$('key').innerHTML=k.map(x=>`<span><i style="background:${x[0]}"></i>${x[1]}</span>`).join('');$('cap').textContent=cap};
+  const fd=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  if(chart==='speed'){const ok=rows.filter(rsOk);
+    if(!ok.length){cap='Read a book or manga in the app’s reader for a minute or more, and your characters per minute show up here.';return done()}
+    const d0=parse(ok[0][1]),t=today(),span=Math.max(7,Math.round((t-d0)/864e5)),X=d=>L+Math.min(1,Math.max(0,(d-d0)/864e5/span))*iw;
+    const cs=ok.map(r=>(+r[5])/((+r[4])/60)),max=Math.max(50,...cs)*1.12;g+=axis(max,v=>Math.round(v).toLocaleString());
+    // Months along the bottom, or weeks when there's under two months.
+    if(span<60){for(let i=0;i<=span;i+=Math.max(7,Math.ceil(span/(narrow?4:7)/7)*7)){const d=new Date(d0);d.setDate(d.getDate()+i);g+=lab(X(d),fd(d))}}
+    else{const nm=Math.ceil(span/30.4),stp=Math.max(1,Math.ceil(nm/(narrow?4:8)));for(let m=1;m<=nm;m+=stp){const d=new Date(d0.getFullYear(),d0.getMonth()+m,1);if(d<=t)g+=lab(X(d),d.toLocaleDateString('en-US',{month:'short',year:'2-digit'}))}}
+    // The line is the 30-day average up to each day you read: all characters over all logged minutes, so long sessions count more than short ones.
+    const days=[...new Set(ok.map(r=>r[1]))],line=days.map(dk=>{const d=parse(dk),from=new Date(d);from.setDate(from.getDate()-29);const a=ok.filter(r=>r[1]<=dk&&r[1]>=key(from));return[X(d),rsCpm(a)]});
+    if(line.length>1)g+=`<polyline fill="none" stroke="#fff" stroke-width="2.5" points="${line.map(([x,v])=>x.toFixed(1)+','+(T+ih-v/max*ih).toFixed(1)).join(' ')}"/>`;
+    ok.forEach((r,i)=>{const d=parse(r[1]);g+=`<circle cx="${X(d).toFixed(1)}" cy="${(T+ih-cs[i]/max*ih).toFixed(1)}" r="${narrow?3:4}" fill="${RS_COL[r[3]]||RS_COL.b}" opacity=".85"><title>${fd(d)} · ${esc(r[2]||'Untitled')}: ${Math.round(cs[i]).toLocaleString()} per minute, ${(+r[5]).toLocaleString()} characters in ${hm(r[4]/60)}</title></circle>`});
+    k=[[RS_COL.b,'Book session'],[RS_COL.m,'Manga session'],['#fff','30-day average']];
+    const a=rsCpm(ok.filter(r=>r[1]>=rsSince(30))),b=rsCpm(ok.filter(r=>r[1]<rsSince(30)&&r[1]>=rsSince(60))),all=rsCpm(ok);
+    cap=(a?`Last 30 days: ${a.toLocaleString()} characters per minute`+(b?(a>b?`, up from ${b.toLocaleString()}`:a<b?`, down from ${b.toLocaleString()}`:', same as')+' the 30 days before':'')+'. ':'')+`All time: ${all.toLocaleString()} per minute over ${ok.length} session${ok.length===1?'':'s'}.`;
+    const low=rows.filter(r=>!rsOk(r)&&r[3]==='m'&&(+r[4]||0)>=RS_MIN&&(+r[5]||0)>0).length,short=rows.length-ok.length-low;
+    if(short)cap+=` ${short} session${short===1?'':'s'} under a minute or with no text ${short===1?'is':'are'} left out.`;if(low)cap+=` ${low} manga session${low===1?'':'s'} where most pages had no text yet ${low===1?'is':'are'} left out.`;return done()}
+  // Characters by month, books and manga stacked. Every session counts here, even short ones.
+  if(!rows.length){cap='Read a book or manga in the app’s reader, and the characters you read each month show up here.';return done()}
+  const by=new Map(),s0=parse(rows[0][1]),t=today();for(let d=new Date(s0.getFullYear(),s0.getMonth(),1);d<=t;d.setMonth(d.getMonth()+1))by.set(d.getFullYear()+'-'+d.getMonth(),{d:new Date(d),b:0,m:0,pg:0});
+  rows.forEach(r=>{const d=parse(r[1]),x=by.get(d.getFullYear()+'-'+d.getMonth());if(x){x[r[3]==='m'?'m':'b']+=+r[5]||0;x.pg+=+r[6]||0}});
+  const ms=[...by.values()].slice(-24),n=ms.length,bw=iw/n,max=Math.max(1000,...ms.map(m=>m.b+m.m))*1.1,every=Math.ceil(n/(narrow?6:12));g+=axis(max,short);
+  ms.forEach((m,i)=>{const x=L+i*bw+bw*.15,w=Math.max(1,Math.min(60,bw*.7)),nm=m.d.toLocaleDateString('en-US',{month:'short',year:'numeric'});let y=T+ih;
+    [['b',m.b],['m',m.m]].forEach(([c,v])=>{const hh=v/max*ih;y-=hh;if(hh>0)g+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${RS_COL[c]}"><title>${nm}: ${v.toLocaleString()} characters in ${c==='m'?'manga':'books'}${m.pg?', '+m.pg.toLocaleString()+' pages in all':''}</title></rect>`});
+    if(i%every===0)g+=lab(x+w/2,m.d.toLocaleDateString('en-US',{month:'short'})+(m.d.getMonth()===0||i===0?" '"+String(m.d.getFullYear()).slice(2):''))});
+  const last=ms[n-1];k=[[RS_COL.b,'Books'],[RS_COL.m,'Manga']];
+  cap=`This month so far: ${(last.b+last.m).toLocaleString()} characters and ${last.pg.toLocaleString()} pages. Manga pages are pages you had on screen. Book pages are screens of text, so they change with text size.`;done()}
+// Book sessions saved in this browser before reading speed synced, added once.
+async function rsBackfill(){try{const ms=await rMetaAll();let n=0;for(const m of ms){if(m.rsMig)continue;(m.ses||[]).forEach((s,i)=>{const id='o'+fpHash(m.id)+'-'+i;
+      if(s&&s[1]>=RS_MIN&&!(st.rs||[]).some(r=>r[0]===id)){(st.rs=st.rs||[]).push([id,s[0],String(m.link||m.title||m.name||'').slice(0,120),'b',Math.round(s[1]),Math.max(0,s[2]||0),0,0]);n++}});
+    m.rsMig=1;await rMetaPut(m).catch(()=>{})}if(n)refresh()}catch(e){}}
+if($('rsSel'))$('rsSel').onchange=()=>draw();
+setTimeout(rsBackfill,2000);
 // ---------- Japanese labels (optional, per device) ----------
 // Swaps exact English labels for Japanese. Settings and import instructions stay in English so setup steps stay clear.
 // To change a word, edit JAL below. Keys are the English text exactly as shown.
@@ -1860,7 +1934,7 @@ const JAL={'day streak':'日連続','Not signed in':'未ログイン','Reconnect
  '+ Add a title':'＋作品を追加','Reading and watching now':'途中の作品','Finished':'完了','Mark finished':'完了にする','Shelf':'本棚','Stats':'統計','Year':'年間','Group manga by series':'漫画をシリーズでまとめる',
  'All':'すべて','Manga':'漫画','Books':'本','Anime':'アニメ','Live action':'実写','Games':'ゲーム','YouTube and podcasts':'YouTubeとポッドキャスト',
  'Time':'時間','Titles':'作品','Copy for Discord':'Discord用にコピー','Titles finished by month':'月別の完了作品','Pages finished by month':'月別のページ数',
- 'Past year':'過去1年','Last 90 days':'過去90日','Hours by month':'月別の時間','Days by month':'月別の日数','By weekday':'曜日別','Mix by month':'月別の内訳','Words by month':'月別の単語','By year':'年別','All time':'全期間','Total hours':'合計時間','Immersion':'イマージョン','SRS and Grammar ':'SRS・文法'};
+ 'Past year':'過去1年','Last 90 days':'過去90日','Hours by month':'月別の時間','Days by month':'月別の日数','By weekday':'曜日別','Mix by month':'月別の内訳','Words by month':'月別の単語','Reading speed':'読書速度','Characters by month':'月別の文字数','By year':'年別','All time':'全期間','Total hours':'合計時間','Immersion':'イマージョン','SRS and Grammar ':'SRS・文法'};
 const JA_RE=[[/^of (\S+) today$/,'目標 $1'],[/^(\S+) to go today$/,'今日あと $1'],[/^longest: (\d+) days?$/,'最長 $1日'],[/^This week · (\d+) of 7 days$/,'今週 · 7日中$1日'],[/^(\d+:\d\d) of (\d+:\d\d)$/,'$1 / $2']];
 const jaOrig=new WeakMap();let jaObs=null;
 const jaOn=()=>{try{return localStorage.getItem(STORE+'-ja')==='1'}catch(e){return false}};
@@ -2302,7 +2376,7 @@ $('form').onsubmit=e=>{e.preventDefault();const s=$('status'),v=[];s.classList.r
   refresh();if(tx&&tx.v&&tx.r>=tx.v)banner(`That's the end of ${tx.t}. Mark it finished with the Finished button in Library.`);s.textContent='Saved '+parse(d).toLocaleDateString('en-US',{month:'short',day:'numeric'})+' ✓';if(back.length)banner('Took '+back.map(([t,mm])=>hm(mm)+' back off '+t).join(' and ')+'.');
   const gb=$('go');pop(gb,'flash');if(now>was)floatAt(gb.getBoundingClientRect(),'+'+hm(now-was));pop($('streak').parentNode);
   if(d===key(today())){pop($('ring').closest('.ringwrap'));if(was<g&&now>=g){const rr=$('ring').getBoundingClientRect();setTimeout(()=>confetti(rr,90,1.4),150);banner('Daily goal met. 🎉')}else if(now>was)confetti(gb.getBoundingClientRect(),18,.7)}};
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{chart=b.dataset.c;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('yr').hidden=chart!=='year';draw()});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{chart=b.dataset.c;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('yr').hidden=chart!=='year';$('rsSel').hidden=chart!=='speed'&&chart!=='chars';draw()});
 $('yr').onchange=()=>draw();
 const tabs=[...document.querySelectorAll('.nav button')];function show(t){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{draw();drawAll();heatmap()});if(t==='library')libDraw();if(t==='read')setTimeout(()=>readDraw(),0);scrollTo(0,0)}
 tabs.forEach(b=>b.onclick=()=>show(b.dataset.tab));
@@ -2312,7 +2386,7 @@ quiet=true;refresh();quiet=false;tLoop();jaInit();
 // ---------- Google sign-in and sync ----------
 const CLIENT_ID='913414363085-ae9r9j5vkg98ajqen56l8uiifr7gufe8.apps.googleusercontent.com';
 const SCOPE='https://www.googleapis.com/auth/drive.file';
-const K={tok:STORE+'-tok',sid:STORE+'-sid',acct:STORE+'-acct',base:STORE+'-base',local:STORE+'-local',last:STORE+'-last'};
+const K={tok:STORE+'-tok',sid:STORE+'-sid',acct:STORE+'-acct',base:STORE+'-base',local:STORE+'-local',last:STORE+'-last',rtab:STORE+'-rtab'};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const SHEETS='https://sheets.googleapis.com/v4/spreadsheets';
 let tok=null,tc=null,tcWait=null,syncing=false,again=false,syncTimer=null,syncState='local',lastErr='';
@@ -2364,12 +2438,14 @@ async function ensureSheet(){let id=ls.get(K.sid);freshSheet=false;
 const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH','noPath','mock','dc','tl','pos','drv'];
 function proj(s){const days={};s.days.forEach(r=>{if(r[1]||r[2]||r[3])days[r[0]]=[+r[1]||0,+r[2]||0,+r[3]||0]});
   const prof={};PROF.forEach(k=>prof[k]=JSON.stringify(s[k]===undefined?null:s[k]));
-  return{days,lib:JSON.stringify({bc:s.bc||[],fin:s.finished||[]}),prof}}
-const baseProj=()=>{try{const b=JSON.parse(ls.get(K.base));if(b)return b}catch(e){}return Object.assign(proj(blank()),{days:{},lib:JSON.stringify({bc:[],fin:[]})})};
-function localChanged(){const L=proj(st),B=baseProj();if(JSON.stringify(L.days)!==JSON.stringify(B.days))return true;if(L.lib!==B.lib)return true;return PROF.some(k=>L.prof[k]!==B.prof[k])}
+  return{days,lib:JSON.stringify({bc:s.bc||[],fin:s.finished||[]}),prof,rs:JSON.stringify(rsNorm(s.rs))}}
+// Reading sessions from the book and manga readers (reading speed), one row each on the sheet's Reading tab.
+const rsNorm=a=>(a||[]).map(r=>[String(r[0]),String(r[1]||''),String(r[2]||''),r[3]==='m'?'m':'b',+r[4]||0,+r[5]||0,+r[6]||0,+r[7]||0]).sort((x,y)=>x[1]<y[1]?-1:x[1]>y[1]?1:x[0]<y[0]?-1:x[0]>y[0]?1:0);
+const baseProj=()=>{try{const b=JSON.parse(ls.get(K.base));if(b){if(b.rs==null)b.rs='[]';return b}}catch(e){}return Object.assign(proj(blank()),{days:{},lib:JSON.stringify({bc:[],fin:[]}),rs:'[]'})};
+function localChanged(){const L=proj(st),B=baseProj();if(JSON.stringify(L.days)!==JSON.stringify(B.days))return true;if(L.lib!==B.lib||L.rs!==B.rs)return true;return PROF.some(k=>L.prof[k]!==B.prof[k])}
 
-async function pull(id){const r=await api(`${SHEETS}/${id}/values:batchGet?ranges=Days!A2:D&ranges=Library!A2:M&ranges=Profile!A1:B&valueRenderOption=UNFORMATTED_VALUE`);
-  const [d,l,p]=r.valueRanges.map(v=>v.values||[]);
+async function pull(id){const r=await api(`${SHEETS}/${id}/values:batchGet?ranges=Days!A2:D&ranges=Library!A2:M&ranges=Profile!A1:B&ranges=Reading!A2:H&valueRenderOption=UNFORMATTED_VALUE`);
+  const [d,l,p,rd0]=r.valueRanges.map(v=>v.values||[]);
   // Dates may come back as text (2026-12-11) or, if someone edited the sheet by hand, as Sheets date numbers.
   const dk=v=>{if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);return d.toISOString().slice(0,10)}
     const t=String(v||'').trim(),m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0')}return t};
@@ -2378,7 +2454,8 @@ async function pull(id){const r=await api(`${SHEETS}/${id}/values:batchGet?range
     if(x[4]){if(Object.keys(m).length)fin[fin.length-1].push(m)}
     else{const b={t,y,v:String(x[2])==='0'?0:(+x[2]||1),r:+x[3]||0};const u=String(x[5]||'');if(/^(vols|pages|eps|vids|ch|none)$/.test(u))b.u=u;if(x[6]==='hold'||x[6]==='drop')b.st=String(x[6]);if(m.lv)b.lv=m.lv;if(m.s)b.s=m.s;if(m.c)b.c=m.c;if(m.min)b.min=m.min;if(x[12]!==''&&x[12]!=null&&!isNaN(+x[12]))b.rt=+x[12];bc.push(b)}});
   const prof={};p.forEach(x=>{if(PROF.includes(x[0]))prof[x[0]]=String(x[1]??'null')});
-  return{days,bc,fin,prof,empty:!d.length&&!l.length&&!p.length}}
+  const rs=rsNorm(rd0.filter(x=>x[0]).map(x=>[x[0],dk(x[1]),x[2],x[3]==='Manga'?'m':'b',Math.round((+x[4]||0)*60),x[5],x[6],x[7]]));
+  return{days,bc,fin,prof,rs,empty:!d.length&&!l.length&&!p.length}}
 
 function merge(R){const L=proj(st),B=baseProj();
   const days=Object.assign({},R.days);
@@ -2390,7 +2467,8 @@ function merge(R){const L=proj(st),B=baseProj();
   if(!R.empty){const lb=JSON.parse(L.lib),bb=JSON.parse(B.lib);st.bc=mergeList(lb.bc,bb.bc,R.bc,b=>b.t);st.finished=mergeList(lb.fin,bb.fin,R.fin,f=>f[0]+'|'+f[1]+'|'+f[2])}
   {const P=s=>{try{return JSON.parse(s||'null')||[]}catch(e){return[]}};if(R.prof.drv!==undefined||st.drv)st.drv=mergeList(P(L.prof.drv),P(B.prof.drv),P(R.prof.drv),x=>x.i)}
   PROF.forEach(k=>{if(k!=='pos'&&k!=='drv'&&L.prof[k]===B.prof[k]&&R.prof[k]!==undefined){try{st[k]=JSON.parse(R.prof[k])}catch(e){}}});
-  let rp={};try{rp=JSON.parse(R.prof.pos||'null')||{}}catch(e){}st.pos=mergePos(st.pos,rp)}
+  let rp={};try{rp=JSON.parse(R.prof.pos||'null')||{}}catch(e){}st.pos=mergePos(st.pos,rp);
+  if(R.rs)st.rs=rsNorm(mergeList(JSON.parse(L.rs),JSON.parse(B.rs),R.rs,x=>x[0]))}
 // Three-way merge of a list, one title at a time: a title changed on this device keeps this device's version,
 // anything else takes the sheet's version, so changes made on two devices both survive. Same keys are told apart by count.
 function mergeList(L,B,R,key){const ix=a=>{const m=new Map(),seen={};(a||[]).forEach(x=>{let k=key(x);seen[k]=(seen[k]||0)+1;m.set(k+'#'+seen[k],x)});return m};
@@ -2406,24 +2484,30 @@ function mergePos(a,b){const o=Object.assign({},a||{});for(const [k,v] of Object
 async function push(id){const days=st.days.filter(r=>r[1]||r[2]||r[3]).map(r=>[r[0],r[1],r[2],r[3]]);
   const lib=[...st.bc.map(b=>[b.t,b.y,b.v,b.r,'',b.u||'',b.st||'',b.lv||'','',b.s||'',b.c||'',b.min||'',b.rt!=null?b.rt:'']),...st.finished.map(f=>{const m=f[3]||{};return[f[2],f[1],'','',f[0],'','',m.lv||'',m.p||'',m.s||'',m.c||(m.nc?'-':''),m.min||'','']})];
   const prof=PROF.map(k=>[k,JSON.stringify(st[k]===undefined?null:st[k])]);
+  const rs=rsNorm(st.rs).map(r=>[r[0],r[1],r[2],r[3]==='m'?'Manga':'Book',Math.round(r[4]/60*100)/100,r[5],r[6]||'',r[7]||'',r[4]>=60&&r[5]?Math.round(r[5]/(r[4]/60)):'']);
   await api(`${SHEETS}/${id}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'RAW',data:[
     {range:'Days!A1',values:[['Date','SRS and Grammar (min)','Listening (min)','Reading (min)'],...days]},
     {range:'Library!A1',values:[['Title','Type','Total','Progress','Finished on','Count by','Status','Level','Pages','Series','Cover','Minutes','Episode minutes'],...lib]},
-    {range:'Profile!A1',values:prof}]})});
-  await api(`${SHEETS}/${id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:[`Days!A${days.length+2}:D`,`Library!A${lib.length+2}:M`,`Profile!A${prof.length+1}:B`]})})}
+    {range:'Profile!A1',values:prof},
+    {range:'Reading!A1',values:[['Session','Date','Title','Type','Minutes','Characters','Pages','Pages with text','Characters per minute'],...rs]}]})});
+  await api(`${SHEETS}/${id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:[`Days!A${days.length+2}:D`,`Library!A${lib.length+2}:M`,`Profile!A${prof.length+1}:B`,`Reading!A${rs.length+2}:I`]})})}
 
+// Sheets made before reading speed have no Reading tab, so it's added the first time this device syncs with them.
+async function ensureReadTab(id){if(ls.get(K.rtab)===id)return;const r=await api(`${SHEETS}/${id}?fields=sheets.properties.title`);
+  if(!((r&&r.sheets)||[]).some(s=>s.properties&&s.properties.title==='Reading'))await api(`${SHEETS}/${id}:batchUpdate`,{method:'POST',body:JSON.stringify({requests:[{addSheet:{properties:{title:'Reading',gridProperties:{frozenRowCount:1}}}}]})});
+  ls.set(K.rtab,id)}
 let inSync=false;
 async function sync(){if(!everSigned()){setSync('local');return}
   if(!tokenOk()){setSync('warn','Tap to reconnect');return}
   if(!navigator.onLine){setSync('warn','Offline');return}
   if(syncing){again=true;return}syncing=true;setSync('busy','Saving…');
-  try{const id=await ensureSheet();const R=freshSheet?null:await pull(id);
+  try{const id=await ensureSheet();await ensureReadTab(id);const R=freshSheet?null:await pull(id);
     if(R){inSync=true;merge(R);quiet=true;refresh();quiet=false;inSync=false;if(window.posPulled)posPulled()}
     const L=proj(st);
-    const same=R&&JSON.stringify(L.days)===JSON.stringify(R.days)&&L.lib===JSON.stringify({bc:R.bc,fin:R.fin})&&PROF.every(k=>R.prof[k]===L.prof[k]);
+    const same=R&&JSON.stringify(L.days)===JSON.stringify(R.days)&&L.rs===JSON.stringify(R.rs)&&L.lib===JSON.stringify({bc:R.bc,fin:R.fin})&&PROF.every(k=>R.prof[k]===L.prof[k]);
     if(!same)await push(id);
     ls.set(K.base,JSON.stringify(L));ls.set(K.last,String(Date.now()));setSync('ok','Saved');acct()}
-  catch(e){inSync=false;if(e&&e.auth)setSync('warn','Tap to reconnect');else if(!navigator.onLine)setSync('warn','Offline');else{lastErr=String(e&&e.message||e);setSync('bad','Sync problem')}}
+  catch(e){inSync=false;if(/Reading/.test(String(e&&e.message)))ls.del(K.rtab);if(e&&e.auth)setSync('warn','Tap to reconnect');else if(!navigator.onLine)setSync('warn','Offline');else{lastErr=String(e&&e.message||e);setSync('bad','Sync problem')}}
   syncing=false;if(again){again=false;sync()}}
 
 function afterSave(){if(inSync||!everSigned())return;if(!localChanged())return;
