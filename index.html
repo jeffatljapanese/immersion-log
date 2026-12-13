@@ -629,7 +629,7 @@ input.bad{border-color:var(--red)}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 99</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 100</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -2620,12 +2620,14 @@ function mkPlan(){const add=mk.add,addO=mk.add&&mk.addO,vs=new Set(mk.rows.map(x
   return{rs:keep.concat(nu),delta,other,mins:[...delta.values()].reduce((p,v)=>p+v,0)}}
 function mkShow(){const box=$('mkBox');if(!mk){box.innerHTML='';return}const n=v=>Math.round(v).toLocaleString(),R=mk.rows,daily=R.filter(x=>!x.o),lump=R.filter(x=>x.o),ds=daily.map(x=>x.d).sort();
   const vols=new Set(R.map(x=>x.v)).size,hrs=a=>(a.reduce((p,x)=>p+x.sec,0)/3600).toFixed(1),moved=[...new Set(R.map(x=>x.v))].map(v=>[mk.raw.get(v),mk.map.get(v)]).filter(([a,b])=>a&&b&&a!==b);
-  box.innerHTML=`<p class="small" style="margin:10px 0 4px"><b>${vols} ${vols===1?'volume':'volumes'}</b>${daily.length?`, ${new Set(ds).size} ${new Set(ds).size===1?'day':'days'} of reading from ${fmtD(ds[0])} to ${fmtD(ds[ds.length-1])}, ${hrs(daily)} hours, ${n(daily.reduce((p,x)=>p+x.ch,0))} characters`:''}.</p>
-    ${lump.length?`<p class="mute small" style="margin:0 0 6px">${hrs(lump)} more hours and ${n(lump.reduce((p,x)=>p+x.ch,0))} characters on ${lump.length} ${lump.length===1?'volume':'volumes'} are from before mokuro kept a daily history. Each goes on the day that volume was finished or last read.</p>`:''}
+  const all=daily.concat(lump);
+  box.innerHTML=`<p class="small" style="margin:10px 0 4px"><b>${vols} ${vols===1?'volume':'volumes'}, ${hrs(all)} hours and ${n(all.reduce((p,x)=>p+x.ch,0))} characters in all.</b></p>
+    ${daily.length?`<p class="mute small" style="margin:0 0 4px">Daily history: ${hrs(daily)} hours and ${n(daily.reduce((p,x)=>p+x.ch,0))} characters on ${new Set(ds).size} ${new Set(ds).size===1?'day':'days'}, ${fmtD(ds[0])} to ${fmtD(ds[ds.length-1])}.</p>`:''}
+    ${lump.length?`<p class="mute small" style="margin:0 0 6px">From before mokuro kept a daily history: ${hrs(lump)} hours and ${n(lump.reduce((p,x)=>p+x.ch,0))} characters on ${lump.length} ${lump.length===1?'volume':'volumes'}. Each goes on the day that volume was finished or last read.</p>`:''}
     ${!mk.vd?`<p class="mute small">volume-data.json isn't here yet, so titles and reading from before mokuro's daily history are missing. Pick it too. It's in the mokuro-reader folder.</p>`:''}${!mk.segs?`<p class="mute small">No history files yet, so this only has what volume-data.json holds. Pick the files that end in .events too. They are in the history folder inside mokuro-reader.</p>`:''}
     ${moved.length?`<p class="mute small">Matched to titles you already have: ${moved.slice(0,6).map(([a,b])=>`${esc(a)} → ${esc(b)}`).join(', ')}${moved.length>6?`, and ${moved.length-6} more`:''}.</p>`:''}
     <label class="chk"><input type="checkbox" id="mkTime" ${mk.add?'checked':''}><span>Add this reading time to my log. Characters and reading speed come in either way.</span></label>
-    ${lump.length?`<label class="chk" id="mkOL"><input type="checkbox" id="mkOld" ${mk.addO?'checked':''}><span>Include the reading from before mokuro's daily history</span></label>`:''}
+    ${lump.length?`<label class="chk" id="mkOL"><input type="checkbox" id="mkOld" ${mk.addO?'checked':''}><span>Also add the time from before mokuro's daily history to my log</span></label>`:''}
     <p id="mkNet" class="mute small"></p>
     <div class="row"><button type="button" id="mkGo">Import</button><span id="mkSt" class="mute small"></span></div>`;
   $('mkTime').onchange=()=>{mk.add=$('mkTime').checked;mkNet()};if($('mkOld'))$('mkOld').onchange=()=>{mk.addO=$('mkOld').checked;mkNet()};$('mkGo').onclick=mkGo;mkNet()}
@@ -2637,7 +2639,7 @@ function mkNet(){if($('mkOL'))$('mkOL').hidden=!mk.add;const p=mkPlan(),h=Math.a
 function mkGo(){if(!mk)return;const p=mkPlan(),dm=new Map(st.days.map(r=>[r[0],r]));
   p.delta.forEach((v,d)=>{let r=dm.get(d);if(!r){if(v<=0)return;r=[d,0,0,0,0,0];st.days.push(r);dm.set(d,r)}r[3]=Math.max(0,(+r[3]||0)+v)});
   st.rs=p.rs;refresh();const vols=new Set(mk.rows.map(x=>x.v)).size;
-  say('mkSt',`Done. ${vols} mokuro ${vols===1?'volume is':'volumes are'} in Reading speed on the Progress tab`+(p.delta.size?`, and ${(Math.abs(p.mins)/60).toFixed(1)} hours were ${p.mins>=0?'added to':'taken off'} your log.`:'.'));$('mkGo').disabled=true;mkHeld.clear();mkHeldSave();mkHeldNote()}
+  say('mkSt',`Done. ${vols} mokuro ${vols===1?'volume':'volumes'} with ${mk.rows.reduce((q,x)=>q+x.ch,0).toLocaleString()} characters ${vols===1?'is':'are'} in Reading speed on the Progress tab`+(p.delta.size?`, and ${(Math.abs(p.mins)/60).toFixed(1)} hours were ${p.mins>=0?'added to':'taken off'} your log.`:'.'));$('mkGo').disabled=true;mkHeld.clear();mkHeldSave();mkHeldNote()}
 // Files picked so far, so volume-data.json and the history files can be picked one folder at a time and read together.
 const mkHeld=new Map();
 const MK_HK='tsumiage-mkheld',b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)},ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
