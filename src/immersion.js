@@ -36,8 +36,9 @@ function imRow(x,saved){const by=x.a?` <span class="mute small">${esc(x.a)}</spa
   if(x.k==='tat')return `<div class="podshow"><button type="button" class="podh" data-tat="${esc(x.id)}" aria-expanded="false"><span class="rdb"><b>${esc(x.t)}</b>${imSub(x)}</span><span class="podar" aria-hidden="true">›</span></button><div class="podeps" id="ta-${esc(x.id)}" hidden></div></div>`;
   if(x.k==='title'){const on=onList(x.t);return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<div class="rdb"><b>${esc(x.t)} <span class="mute small">${esc(x.y)}</span></b>${imSub(x)}</div>
     <span class="rdbtn">${on?'<span class="mute small">On your list</span>':`<button type="button" data-imadd="${esc(x.t)}" data-y="${esc(x.y)}">Add to Titles</button>`}</span></div>`}
-  if(x.k==='yt')return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<div class="rdb"><b>${esc(x.t)}</b>${imSub(x)}</div>
-    <span class="rdbtn">${x.ch?`<button type="button" class="prim" data-yt="${esc(x.id)}">Watch here</button>`:''}<button type="button" data-ytgo="${esc(x.id)}">YouTube</button></span></div>`;
+  if(x.k==='yt'){if(!x.ch&&!x.pl)return `<div class="rdrow imrow"><div class="rdb"><b>${esc(x.t)}</b>${imSub(x)}</div>
+    <span class="rdbtn"><button type="button" data-ytgo="${esc(x.id)}">YouTube</button></span></div>`;
+    const open=imPref().ytch===x.id;return `<div class="podshow"><button type="button" class="podh" data-ytch="${esc(x.id)}" aria-expanded="${open}"><span class="rdb"><b>${esc(x.t)}</b>${imSub(x)}</span><span class="podar" aria-hidden="true">›</span></button><div class="podeps ytvs" id="yv-${esc(x.id)}"${open?'':' hidden'}></div></div>`}
   if(x.k==='pod'){const open=imPref().pod===x.id;return `<div class="podshow${imCls(x)}"><div class="podrow">${imCk(x)}<button type="button" class="podh" data-podt="${esc(x.id)}" aria-expanded="${open}"><span class="rdb"><b>${esc(x.t)}</b>${imSub(x)}</span><span class="podar" aria-hidden="true">›</span></button></div><div class="podeps" id="pe-${esc(x.id)}"${open?'':' hidden'}></div></div>`}
   return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<div class="rdb"><b>${esc(x.t)}${by}</b>${imSub(x)}</div><span class="rdbtn"><button type="button" data-imgo="${esc(x.id)}">Open</button></span></div>`}
 const WPBOX=`<div class="imwp"><b>Japanese Wikipedia</b><div class="mute small">Search for any topic. The article opens in the book reader, so time and characters count like a book.</div>
@@ -59,13 +60,15 @@ async function imLevels(sec){const box=$('im-'+sec+'-lv');if(!box)return;const l
   box.querySelectorAll('details.imgrp').forEach(d=>d.ontoggle=()=>{const g=new Set(imPref().grp||[]);d.open?g.add(d.dataset.g):g.delete(d.dataset.g);imPrefSet({grp:[...g]})});
   if($('wpQ')){if(wq)$('wpQ').value=wq;$('wpGo').onclick=()=>wpSearch($('wpQ').value);$('wpQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();wpSearch($('wpQ').value)}};$('wpRand').onclick=wpRandom}
   box.querySelectorAll('details.imlvl').forEach(d=>d.ontoggle=()=>{const o=[...box.querySelectorAll('details.imlvl')].filter(z=>z.open).map(z=>+z.dataset.lv);imPrefSet({['open-'+sec]:o})});
-  const pod=imPref().pod;if(sec==='listen'&&pod&&$('pe-'+pod))podEps(pod);}
+  const pod=imPref().pod;if(sec==='listen'&&pod&&$('pe-'+pod))podEps(pod);
+  const yc=imPref().ytch;if(sec==='watch'&&yc&&$('yv-'+yc))ytVids(yc);}
 
 // Each list's heading counts the finished marks inside it.
 function imCounts(box){box.querySelectorAll('details.imlvl,details.imgrp').forEach(d=>{const el=d.querySelector(':scope>summary .imcnt');if(!el)return;const n=d.querySelectorAll('.imck.on').length;el.textContent=el.dataset.pre+(n?` · ${n} done`:'')})}
-function imDoneTap(b){const on=b.getAttribute('aria-pressed')!=='true';imDoneSet(b.dataset.done,on);
-  document.querySelectorAll(`.imck[data-done="${CSS.escape(b.dataset.done)}"]`).forEach(c=>{c.classList.toggle('on',on);c.setAttribute('aria-pressed',on);c.title=on?'Finished':'Mark as finished';c.setAttribute('aria-label',on?'Finished. Tap to take the mark off':'Mark as finished');const r=c.closest('.imrow,.podshow');if(r)r.classList.toggle('isdone',on)});
-  const box=b.closest('[id$="-lv"]');if(box)imCounts(box)}
+function imDoneTap(b){const on=b.getAttribute('aria-pressed')!=='true';imDoneSet(b.dataset.done,on);imDoneUi(b.dataset.done,on)}
+function imDoneUi(k,on){
+  document.querySelectorAll(`.imck[data-done="${CSS.escape(k)}"]`).forEach(c=>{c.classList.toggle('on',on);c.setAttribute('aria-pressed',on);c.title=on?'Finished':'Mark as finished';c.setAttribute('aria-label',on?'Finished. Tap to take the mark off':'Mark as finished');const r=c.closest('.imrow,.podshow');if(r)r.classList.toggle('isdone',on)});
+  document.querySelectorAll('[id^="im-"][id$="-lv"]').forEach(imCounts)}
 
 // ---- Drawing ----
 function imDraw(){if(!$('p-read')||$('p-read').hidden)return;const sec=imPref().sec||'read';
@@ -75,6 +78,34 @@ function imDraw(){if(!$('p-read')||$('p-read').hidden)return;const sec=imPref().
 const imDrawListen=()=>imLevels('listen');
 const imFind=id=>IMM.read.concat(IMM.watch,IMM.listen).find(x=>x.id===id);
 const lbxFor=azid=>IMM.listen.find(x=>x.az===azid);
+
+// ---- YouTube: each channel or playlist opens a list of its videos with thumbnails and a finished check on each ----
+// The video list comes from YouTube's own player (a hidden player loads the channel's uploads or the playlist and
+// returns its video IDs, newest first for a channel). Titles come from YouTube's oEmbed answer. Both are kept for a day.
+const ytLists=()=>{try{return JSON.parse(localStorage.getItem(STORE+'-ytl')||'{}')}catch(e){return{}}};
+const ytTitles=()=>{try{return JSON.parse(localStorage.getItem(STORE+'-ytt')||'{}')}catch(e){return{}}};
+function ytTitleSet(id,t){const o=ytTitles();o[id]=t;const k=Object.keys(o);if(k.length>3000)k.slice(0,500).forEach(z=>delete o[z]);try{localStorage.setItem(STORE+'-ytt',JSON.stringify(o))}catch(e){}}
+const ytListOf=x=>x.pl||('UU'+x.ch.slice(2));
+const ytShown={};
+async function ytIds(list){const c=ytLists()[list];if(c&&Date.now()-c.t<864e5&&c.v.length)return c.v;
+  const YT=await ytLoad();const host=document.createElement('div');host.style.cssText='position:fixed;left:-9999px;top:0;width:200px;height:120px';const inner=document.createElement('div');host.append(inner);document.body.append(host);
+  try{const v=await new Promise((ok,no)=>{let p,n=0;const tm=setTimeout(()=>no(new Error('time')),15000);
+      const poll=()=>{let a=null;try{a=p.getPlaylist()}catch(e){}if(a&&a.length){clearTimeout(tm);ok(a)}else if(++n<40)setTimeout(poll,350);else{clearTimeout(tm);no(new Error('empty'))}};
+      p=new YT.Player(inner,{width:200,height:120,playerVars:{listType:'playlist',list,rel:0},events:{onReady:()=>{try{p.cuePlaylist({listType:'playlist',list})}catch(e){}poll()},onError:()=>{}}});host._p=p});
+    const o=ytLists();o[list]={t:Date.now(),v};try{localStorage.setItem(STORE+'-ytl',JSON.stringify(o))}catch(e){}return v}
+  finally{try{host._p&&host._p.destroy()}catch(e){}host.remove()}}
+async function ytTitle(id){const T=ytTitles();if(T[id])return T[id];const u='https://www.youtube.com/watch?v='+id;
+  for(const api of ['https://www.youtube.com/oembed?format=json&url=','https://noembed.com/embed?url=']){try{const r=await fetch(api+encodeURIComponent(u));if(r.ok){const j=await r.json();if(j&&j.title){ytTitleSet(id,j.title);return j.title}}}catch(e){}}
+  return ''}
+const ytvRow=(id,x)=>{const t=ytTitles()[id]||'',v={id:'ytv:'+id};return `<div class="rdrow imrow ytvrow${imCls(v)}" data-vid="${id}">${imCk(v)}<img class="ytth" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy"><div class="rdb"><b class="ytvt">${t?esc(t):'<span class="mute">Loading the title…</span>'}</b></div>
+  <span class="rdbtn"><button type="button" class="prim" data-ytv="${id}" data-ytn="${esc(x.id)}">Watch</button></span></div>`};
+async function ytVids(xid,more){const x=imFind(xid),box=$('yv-'+xid);if(!x||!box)return;const list=ytListOf(x);
+  if(!more){ytShown[xid]=ytShown[xid]||20;if(!box.innerHTML)box.innerHTML='<p class="mute small">Loading the videos…</p>'}else ytShown[xid]+=20;
+  let ids;try{ids=await ytIds(list)}catch(e){box.innerHTML=`<p class="mute small">The video list didn't load from YouTube. Check your connection, or <button type="button" class="linkb" data-ytgo="${esc(x.id)}">open it on YouTube</button>.</p>`;return}
+  const n=Math.min(ids.length,ytShown[xid]),shown=ids.slice(0,n),done=ids.filter(v=>imIsDone({id:'ytv:'+v})).length;
+  box.innerHTML=`<p class="mute small">${ids.length} videos${done?` · ${done} done`:''} · <button type="button" class="linkb" data-yt="${esc(x.id)}">Play all here</button> · <button type="button" class="linkb" data-ytgo="${esc(x.id)}">YouTube</button></p>`+shown.map(v=>ytvRow(v,x)).join('')+(n<ids.length?`<button type="button" class="linkb" data-ytmore="${esc(x.id)}">Show ${Math.min(20,ids.length-n)} more</button>`:'');
+  const need=shown.filter(v=>!ytTitles()[v]);let i=0;const work=async()=>{while(i<need.length){const v=need[i++],t=await ytTitle(v);box.querySelectorAll(`.ytvrow[data-vid="${v}"] .ytvt`).forEach(b=>b.textContent=t||'Untitled video')}};
+  await Promise.all([work(),work(),work(),work()])}
 
 // ---- Link-outs: open in a new tab and start the timer ----
 function imTimerBar(){const bar=$('imTimer');if(!bar)return;const t=st.timer;bar.hidden=!(t&&(t.start||t.acc));if(bar.hidden)return;
@@ -178,7 +209,7 @@ async function ytOpen(o,name,addName){ytClose();const lg=lgNew(name,(st.bc.find(
   document.body.append(w);yt={lg,w,o,t:setInterval(()=>{lgTick(lg);ytSay()},1000),sub:setInterval(subSync,250)};
   $('ytX').onclick=ytClose;subBind();$('ytLink').onchange=e=>lgPick(lg,e.target,addName,'YouTube');
   try{const YT=await ytLoad();if(!yt||yt.w!==w)return;const pv={rel:0,playsinline:1,hl:'ja',cc_lang_pref:'ja',cc_load_policy:1};if(o.list&&!o.v){pv.listType='playlist';pv.list=o.list}else if(o.list)pv.list=o.list;
-    yt.p=new YT.Player('ytP',{width:'100%',height:'100%',videoId:o.v||undefined,playerVars:pv,events:{onReady:()=>ytSay(),onStateChange:e=>{lg.on=e.data===1;if(e.data===0||e.data===2)lgCommit(lg,false);ytSay()},onError:()=>{$('ytSt').textContent="YouTube can't play this here. The owner may have turned off playing on other sites. Use the YouTube button to watch it there."}}})}
+    yt.p=new YT.Player('ytP',{width:'100%',height:'100%',videoId:o.v||undefined,playerVars:pv,events:{onReady:()=>ytSay(),onStateChange:e=>{lg.on=e.data===1;if(e.data===0||e.data===2)lgCommit(lg,false);if(e.data===0){try{const v=yt.p.getVideoData().video_id;if(v){imDoneSet('ytv:'+v,true);imDoneUi('ytv:'+v,true)}}catch(_){}}ytSay()},onError:()=>{$('ytSt').textContent="YouTube can't play this here. The owner may have turned off playing on other sites. Use the YouTube button to watch it there."}}})}
   catch(e){$('ytSt').textContent="The YouTube player didn't load. Check your connection and try again."}}
 function ytSay(){if(!yt)return;const el=$('ytSt');if(!el||/can't|didn't/.test(el.textContent)&&!yt.lg.on)return;el.textContent=(yt.lg.on?'Counting toward Listening while it plays':'Paused. Time counts only while a video plays')+` · ${lgClock(yt.lg.sec)} this session`}
 function ytClose(){if(!yt)return;clearInterval(yt.t);clearInterval(yt.sub);lgCommit(yt.lg,true);try{yt.p&&yt.p.destroy()}catch(e){}yt.w.remove();yt=null}
@@ -383,9 +414,12 @@ if($('p-read')){
   $('p-read').addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
     if(d.done!==undefined)imDoneTap(t);else if(d.azo)azOpen(d.azo,t);else if(d.wp)wpOpen(d.wp);else if(d.imadd)imAddTitle(d.imadd,d.y);
     else if(d.imgo){const x=imFind(d.imgo);if(x)imOpenOut(x.u,x.c,x.t)}
-    else if(d.yt){const x=imFind(d.yt);if(x)ytOpen({list:'UU'+x.ch.slice(2)},x.t,x.t)}
+    else if(d.yt){const x=imFind(d.yt);if(x)ytOpen({list:ytListOf(x)},x.t,x.t)}
+    else if(d.ytch){const open=imPref().ytch===d.ytch?'':d.ytch;imPrefSet({ytch:open});document.querySelectorAll('[data-ytch]').forEach(b=>b.setAttribute('aria-expanded',b.dataset.ytch===open));document.querySelectorAll('.ytvs').forEach(b=>b.hidden=b.id!=='yv-'+open);if(open)ytVids(open)}
+    else if(d.ytmore)ytVids(d.ytmore,true);
+    else if(d.ytv){const x=imFind(d.ytn),row=t.closest('.ytvrow'),tt=row&&row.querySelector('.ytvt').textContent;ytOpen({v:d.ytv},tt&&!/Loading/.test(tt)?tt:(x?x.t:'YouTube video'),x?x.t:undefined)}
     else if(d.ytgo){const x=imFind(d.ytgo);if(x)imOpenOut(x.u||'https://www.youtube.com/channel/'+x.ch,1,x.t)}
-    else if(d.podt){const open=imPref().pod===d.podt?'':d.podt;imPrefSet({pod:open});document.querySelectorAll('.podh').forEach(b=>b.setAttribute('aria-expanded',b.dataset.podt===open));document.querySelectorAll('.podeps').forEach(b=>b.hidden=b.id!=='pe-'+open);if(open)podEps(open)}
+    else if(d.podt){const open=imPref().pod===d.podt?'':d.podt;imPrefSet({pod:open});document.querySelectorAll('[data-podt]').forEach(b=>b.setAttribute('aria-expanded',b.dataset.podt===open));document.querySelectorAll('.podeps:not(.ytvs)').forEach(b=>b.hidden=b.id!=='pe-'+open);if(open)podEps(open)}
     else if(d.podr)podEps(d.podr,true);
     else if(d.tdkm)tdkManga(d.tdkm,t);else if(d.tdk)tdkOpen(d.tdk);else if(d.azl)azListen(d.azl,t);
     else if(d.tat){const box=$('ta-'+d.tat);if(!box)return;if(d.more){tatShow(d.tat);return}const open=box.hidden;box.hidden=!open;t.setAttribute('aria-expanded',open);if(open&&!box.innerHTML)tatShow(d.tat)}

@@ -2648,31 +2648,24 @@
   {
    "id": "cij5",
    "k": "yt",
-   "t": "Comprehensible Japanese: Complete Beginner",
+   "t": "Natural Japanese: Complete Beginner",
    "lv": 5,
    "j": 1,
    "ch": "UCXo8kuCtqLjL1EH6m4FJJNA",
-   "u": "https://www.youtube.com/results?search_query=Comprehensible%20Japanese%20complete%20beginner%20playlist",
-   "n": "High context, with pictures. Start with the Complete Beginner playlist."
-  },
-  {
-   "id": "natural",
-   "k": "yt",
-   "t": "Natural Japanese",
-   "lv": 5,
-   "j": 1,
-   "u": "https://www.youtube.com/results?search_query=Natural%20Japanese%20comprehensible%20input",
-   "n": "Easy Japanese for beginners."
+   "u": "https://www.youtube.com/playlist?list=PLPdNX2arS9Mb1iiA0xHkxj3KVwssHQxYP",
+   "n": "High context, with pictures. Formerly called Comprehensible Japanese.",
+   "pl": "PLPdNX2arS9Mb1iiA0xHkxj3KVwssHQxYP"
   },
   {
    "id": "cij4",
    "k": "yt",
-   "t": "Comprehensible Japanese",
+   "t": "Natural Japanese: Beginner",
    "lv": 4,
    "j": 1,
    "ch": "UCXo8kuCtqLjL1EH6m4FJJNA",
-   "u": "https://www.youtube.com/results?search_query=Comprehensible%20Japanese%20beginner%20playlist",
-   "n": "Keep going with the Beginner playlists."
+   "u": "https://www.youtube.com/playlist?list=PLPdNX2arS9MZ70r0Vi6d6dUazHb_3z2sd",
+   "n": "Formerly called Comprehensible Japanese.",
+   "pl": "PLPdNX2arS9MZ70r0Vi6d6dUazHb_3z2sd"
   },
   {
    "id": "nlearn4",
@@ -2680,8 +2673,9 @@
    "t": "Nihongo Learning",
    "lv": 4,
    "j": 1,
-   "u": "https://www.youtube.com/results?search_query=Nihongo%20Learning%20Japanese%20monologue",
-   "n": "Short monologues on different subjects."
+   "u": "https://www.youtube.com/channel/UC6Xtu6v_op552SsOr5_jWrg",
+   "n": "Short monologues on different subjects.",
+   "ch": "UC6Xtu6v_op552SsOr5_jWrg"
   },
   {
    "id": "akane4",
@@ -2707,8 +2701,9 @@
    "t": "Iroirona Nihongo",
    "lv": 4,
    "j": 1,
-   "u": "https://www.youtube.com/results?search_query=Iroirona%20Nihongo%20comprehensible%20input",
-   "n": "Mostly reads manga aloud, and has a comprehensible input playlist."
+   "u": "https://www.youtube.com/channel/UCgG7oz-Oq-7Etn0_bz0WimQ",
+   "n": "Mostly reads manga aloud, and has a comprehensible input playlist.",
+   "ch": "UCgG7oz-Oq-7Etn0_bz0WimQ"
   },
   {
    "id": "supernative",
@@ -2735,12 +2730,13 @@
   {
    "id": "cij3",
    "k": "yt",
-   "t": "Comprehensible Japanese: Intermediate",
+   "t": "Natural Japanese: Intermediate",
    "lv": 3,
    "j": 1,
    "ch": "UCXo8kuCtqLjL1EH6m4FJJNA",
-   "u": "https://www.youtube.com/results?search_query=Comprehensible%20Japanese%20intermediate%20playlist",
-   "n": "The Intermediate playlist."
+   "u": "https://www.youtube.com/playlist?list=PLPdNX2arS9MYUGoIp0qogtHZ3fXu46GQt",
+   "n": "The Intermediate playlist. Formerly called Comprehensible Japanese.",
+   "pl": "PLPdNX2arS9MYUGoIp0qogtHZ3fXu46GQt"
   },
   {
    "id": "akane3",
@@ -2766,8 +2762,9 @@
    "t": "Interviewing Japan",
    "lv": 3,
    "j": 1,
-   "u": "https://www.youtube.com/results?search_query=Interviewing%20Japan%20street%20interviews",
-   "n": "Street interviews."
+   "u": "https://www.youtube.com/channel/UCmjzC93AhDkSNj3oWK0vxdg",
+   "n": "Street interviews.",
+   "ch": "UCmjzC93AhDkSNj3oWK0vxdg"
   },
   {
    "id": "nlearn3",
@@ -2775,18 +2772,20 @@
    "t": "Nihongo Learning: intermediate",
    "lv": 3,
    "j": 1,
-   "u": "https://www.youtube.com/results?search_query=Nihongo%20Learning%20intermediate%20Japanese",
-   "n": "Short monologues, intermediate."
+   "u": "https://www.youtube.com/channel/UC6Xtu6v_op552SsOr5_jWrg",
+   "n": "Short monologues, intermediate.",
+   "ch": "UC6Xtu6v_op552SsOr5_jWrg"
   },
   {
    "id": "cij2",
    "k": "yt",
-   "t": "Comprehensible Japanese: Advanced",
+   "t": "Natural Japanese: Advanced",
    "lv": 2,
    "j": 1,
    "ch": "UCXo8kuCtqLjL1EH6m4FJJNA",
-   "u": "https://www.youtube.com/results?search_query=Comprehensible%20Japanese%20Advanced%20Japanese%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E4%B8%8A%E7%B4%9A",
-   "n": "The Advanced Japanese 日本語上級 playlist."
+   "u": "https://www.youtube.com/playlist?list=PLPdNX2arS9MZR0hs4qV9fSZu7FSjj9vPE",
+   "n": "The Advanced Japanese 日本語上級 playlist. Formerly called Comprehensible Japanese.",
+   "pl": "PLPdNX2arS9MZR0hs4qV9fSZu7FSjj9vPE"
   },
   {
    "id": "living",
@@ -2821,11 +2820,12 @@
   {
    "id": "asami",
    "t": "Japanese Immersion with Asami",
-   "u": "https://www.youtube.com/@japaneseimmersionwithasami4249",
+   "u": "https://www.youtube.com/channel/UCIciBLpZ6BP2XNYTFXb6eRQ",
    "n": "Slow, clear Japanese made for beginners.",
    "src": "Tofugu",
    "k": "yt",
-   "lv": 5
+   "lv": 5,
+   "ch": "UCIciBLpZ6BP2XNYTFXb6eRQ"
   },
   {
    "id": "peppa",
@@ -2880,11 +2880,12 @@
   {
    "id": "maruko",
    "t": "ちびまる子ちゃんねる",
-   "u": "https://www.youtube.com/c/ChibiMarukoChannel",
+   "u": "https://www.youtube.com/channel/UCBqA04GYbwNh_oP6tJEvYuw",
    "n": "Official Chibi Maruko-chan clips. Kids' anime, everyday speech.",
    "src": "ciciswann list",
    "k": "yt",
-   "lv": 4
+   "lv": 4,
+   "ch": "UCBqA04GYbwNh_oP6tJEvYuw"
   },
   {
    "id": "mikuyt",
