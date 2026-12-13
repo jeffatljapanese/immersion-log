@@ -7,7 +7,7 @@ function mNames(z){return z.names.filter(n=>MIMG.test(n)&&!/(^|\/)(__MACOSX|\.)/
 function mRow(m){const pct=m.pages?Math.min(100,Math.round(((m.page||0)+1)/m.pages*100)):0;
   return `<div class="rbk"><div><b>${esc(m.title||m.name)}</b><br><span class="mute small">Page ${(m.page||0)+1} of ${m.pages} · ${pct}%${m.sec?' · '+hm(m.sec/60)+' in the reader':''}${m.mk?' · has text':''}</span></div><span><button type="button" data-mo="${esc(m.id)}">Read</button><button type="button" class="x" data-mdel2="${esc(m.id)}" aria-label="Remove from this browser">×</button></span></div>`}
 let mg=null,mOcrP=null;
-const mPref=()=>{let p={};try{p=JSON.parse(localStorage.getItem(STORE+'-mgr')||'{}')}catch(e){}return{two:p.two!==false,rtl:p.rtl!==false,auto:!!p.auto,scroll:!!p.scroll}},mPrefSet=p=>{try{localStorage.setItem(STORE+'-mgr',JSON.stringify(p))}catch(e){}};
+const mPref=()=>{let p={};try{p=JSON.parse(localStorage.getItem(STORE+'-mgr')||'{}')}catch(e){}return{two:p.two!==false,rtl:p.rtl!==false,auto:!!p.auto,scroll:!!p.scroll,q8:!!p.q8}},mPrefSet=p=>{try{localStorage.setItem(STORE+'-mgr',JSON.stringify(p))}catch(e){}};
 // mokuro blocks for page i, matched by file name; plus any bubbles read in the app.
 function mBlocks(i){const m=mg.meta,out=[],nm=mg.names[i],base=nm.split('/').pop();
   if(m.mk&&m.mk.pages){const pg=m.mk.pages.find(p=>p.img_path&&p.img_path.split('/').pop()===base)||(m.mk.pages.length===mg.names.length?m.mk.pages[i]:null);
@@ -142,33 +142,46 @@ async function mClose(){if(!mg)return;clearInterval(mg.tick);mCommit(true);const
   mg.urls.forEach(u=>u&&URL.revokeObjectURL(u));if(mg.obs)mg.obs.forEach(o=>o.disconnect());if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.removeEventListener(ev,mg.act));$('mgr').remove();mg=null}
 // Reading a bubble: crop the box from the full-size page and run manga-ocr (the model mokuro uses) in the browser.
 // All model work runs in a background worker, so the page never freezes (Chrome closes tabs that stop responding).
-const MWORK=`importScripts('ORTBASEort.webgpu.min.js');ort.env.wasm.wasmPaths='ORTBASE';ort.env.wasm.numThreads=1;let det,enc,dec;const o={executionProviders:['wasm']};
+const MWORK=`importScripts('ORTBASEort.webgpu.min.js');ort.env.wasm.wasmPaths='ORTBASE';ort.env.wasm.numThreads=1;let det,enc,dec,runs=0;const o={executionProviders:['wasm']};
 onmessage=async e=>{const d=e.data;try{let res=true,tr=[];
   if(d.cmd==='loadDet')det=await ort.InferenceSession.create(d.buf,o);
-  else if(d.cmd==='loadEnc'||d.cmd==='loadDec'){let s,gpu=false;if(self.navigator&&navigator.gpu){try{s=await ort.InferenceSession.create(d.buf.slice(0),{executionProviders:['webgpu']});gpu=true}catch(e){}}
-    if(!s)s=await ort.InferenceSession.create(d.buf,o);if(d.cmd==='loadEnc')enc=s;else dec=s;res=gpu}
+  else if(d.cmd==='loadEnc'||d.cmd==='loadDec'){let s,gpu=false;if(!d.cpu&&self.navigator&&navigator.gpu){try{s=await ort.InferenceSession.create(d.buf.slice(0),{executionProviders:['webgpu']});gpu=true}catch(e){}}
+    if(!s)s=await ort.InferenceSession.create(d.buf,o);const prev=d.cmd==='loadEnc'?enc:dec;if(d.cmd==='loadEnc')enc=s;else dec=s;if(prev&&prev!==s&&!runs)try{await prev.release()}catch(e){}res=gpu}
   else if(d.cmd==='det'){const out=(await det.run({[det.inputNames[0]]:new ort.Tensor('float32',d.a,[1,3,448,448])}))[det.outputNames[0]];res={data:out.data,dims:out.dims};}
-  else if(d.cmd==='ocr'){const eo=(await enc.run({[enc.inputNames[0]]:new ort.Tensor('float32',d.px,[1,3,224,224])}))[enc.outputNames[0]],L=eo.dims[1],ids=[2];
-    for(let s=0;s<150;s++){const f={};for(const nm of dec.inputNames){if(/input_ids/.test(nm))f[nm]=new ort.Tensor('int64',BigInt64Array.from(ids.map(BigInt)),[1,ids.length]);
-        else if(/encoder_hidden_states/.test(nm))f[nm]=eo;else if(/encoder_attention_mask/.test(nm))f[nm]=new ort.Tensor('int64',new BigInt64Array(L).fill(1n),[1,L]);
-        else if(/attention_mask/.test(nm))f[nm]=new ort.Tensor('int64',new BigInt64Array(ids.length).fill(1n),[1,ids.length]);}
-      const lo=(await dec.run(f))[dec.outputNames[0]],V=lo.dims[2],base=(ids.length-1)*V;let best=0,bv=-Infinity;for(let v=0;v<V;v++){const x=lo.data[base+v];if(x>bv){bv=x;best=v}}
-      if(best===3)break;ids.push(best)}res=ids;}
+  else if(d.cmd==='ocr'){const E=enc,Dc=dec;runs++;try{const eo=(await E.run({[E.inputNames[0]]:new ort.Tensor('float32',d.px,[1,3,224,224])}))[E.outputNames[0]],L=eo.dims[1],ids=[2],pk=Dc.inputNames.filter(n=>/^past_key_values/.test(n)),one=n=>new ort.Tensor('int64',new BigInt64Array(n).fill(1n),[1,n]);
+    // A decoder with past keys keeps what it worked out for earlier characters, so each new character costs one step instead of rereading the whole line.
+    let past=null;if(pk.length){past={};const D=eo.dims[2]/12;for(const n of pk)past[n]=new ort.Tensor('float32',new Float32Array(0),[1,12,0,D])}
+    const lg=Dc.outputNames.find(n=>/logits/.test(n))||Dc.outputNames[0];
+    for(let s=0;s<150;s++){const f={},cur=past&&s>0?[ids[ids.length-1]]:ids;for(const nm of Dc.inputNames){if(/input_ids/.test(nm))f[nm]=new ort.Tensor('int64',BigInt64Array.from(cur.map(BigInt)),[1,cur.length]);
+        else if(/encoder_hidden_states/.test(nm))f[nm]=eo;else if(/encoder_attention_mask/.test(nm))f[nm]=one(L);
+        else if(/attention_mask/.test(nm))f[nm]=one(ids.length);else if(/use_cache_branch/.test(nm))f[nm]=new ort.Tensor('bool',[!!(past&&s>0)],[1]);else if(past&&past[nm])f[nm]=past[nm]}
+      const out=await Dc.run(f),lo=out[lg],V=lo.dims[2],base=(lo.dims[1]-1)*V;let best=0,bv=-Infinity;for(let v=0;v<V;v++){const x=lo.data[base+v];if(x>bv){bv=x;best=v}}
+      if(past)for(const n of Dc.outputNames){if(!/^present/.test(n))continue;const pn=n.replace(/^present/,'past_key_values'),t=out[n];if(/encoder/.test(n)&&s>0&&t.dims[2]===0)continue;past[pn]=t}
+      if(best===3)break;ids.push(best)}res=ids}finally{runs--}}
   postMessage({id:d.id,res},tr)}catch(err){postMessage({id:d.id,err:String((err&&err.message)||err)})}};`;
 let mW=null,mWid=0,mOcrGpu=false;const mWcb=new Map();
 function mWork(cmd,data={},tr=[]){if(!mW){mW=new Worker(URL.createObjectURL(new Blob([MWORK.replaceAll('ORTBASE',MORT)],{type:'text/javascript'})));
     mW.onmessage=e=>{const c=mWcb.get(e.data.id);if(!c)return;mWcb.delete(e.data.id);e.data.err?c[1](new Error(e.data.err)):c[0](e.data.res)};
     mW.onerror=e=>{const m=new Error('The model worker stopped: '+(e.message||'unknown error'));mWcb.forEach(c=>c[1](m));mWcb.clear();mW=null;mDetP=null;mOcrP=null}}
   return new Promise((ok,no)=>{const id=++mWid;mWcb.set(id,[ok,no]);mW.postMessage({id,cmd,...data},tr)})}
-// manga-ocr (kha-white/manga-ocr-base, the model mokuro uses) as ONNX, 4-bit files (the 8-bit ones need operations the browser engine lacks).
+// manga-ocr (kha-white/manga-ocr-base, the model mokuro uses) as ONNX. Standard: the 4-bit files. 8-bit scan (a reader setting): the 8-bit files,
+// which run on the processor and were about twice as fast in testing. Both use the decoder that keeps past keys where it loads, and fall back step by step
+// (8-bit to standard, then the plain 4-bit decoder) if a file won't download, load or run in this browser.
 // From the model's config: decoder starts at token 2 and stops at 3; images grayscale, 224x224, scaled to -1..1.
 const MOCR='https://huggingface.co/onnx-community/manga-ocr-base-ONNX/resolve/main/onnx/',MVOC='https://huggingface.co/kha-white/manga-ocr-base/resolve/main/vocab.txt';
-async function mOcrLoad(){if(!mOcrP)mOcrP=(async()=>{mg&&(mg.step='downloading manga-ocr (about 93 MB the first time)');
-    const [eb,db,vt]=await Promise.all([mCached(MOCR+'encoder_model_q4.onnx'),mCached(MOCR+'decoder_model_q4.onnx'),mCached(MVOC)]);const voc=new TextDecoder().decode(vt).split(/\r?\n/);
-    mg&&(mg.step='starting manga-ocr');const g1=await mWork('loadEnc',{buf:eb},[eb.buffer]),g2=await mWork('loadDec',{buf:db},[db.buffer]);mOcrGpu=g1&&g2;console.log('Tsumiage manga-ocr on',g1?'graphics card':'processor');
-    return async c=>{const S=224,t=document.createElement('canvas');t.width=t.height=S;const g=t.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,S,S);
-      const d=g.getImageData(0,0,S,S).data,n=S*S,px=new Float32Array(3*n);for(let k=0;k<n;k++){const y=(0.299*d[k*4]+0.587*d[k*4+1]+0.114*d[k*4+2])/255*2-1;px[k]=px[n+k]=px[2*n+k]=y}
-      const ids=await mWork('ocr',{px},[px.buffer]);return[{generated_text:ids.slice(1).filter(i=>i>4).map(i=>voc[i]||'').join('')}]}})();
+const MSETS={q8:{e:'encoder_model_quantized.onnx',d:'decoder_model_merged_quantized.onnx',cpu:true,nm:'8-bit'},std:{e:'encoder_model_q4.onnx',d:'decoder_model_merged_q4.onnx',nm:'standard'},old:{e:'encoder_model_q4.onnx',d:'decoder_model_q4.onnx',nm:'standard'}};
+let mOcrSet='';
+async function mOcrTry(k){const S=MSETS[k];mg&&(mg.step='downloading manga-ocr ('+S.nm+', about 100 MB the first time)');
+  const [eb,db,vt]=await Promise.all([mCached(MOCR+S.e),mCached(MOCR+S.d),mCached(MVOC)]);const voc=new TextDecoder().decode(vt).split(/\r?\n/);
+  mg&&(mg.step='starting manga-ocr');const g1=await mWork('loadEnc',{buf:eb,cpu:!!S.cpu},[eb.buffer]),g2=await mWork('loadDec',{buf:db,cpu:!!S.cpu},[db.buffer]);mOcrGpu=g1&&g2;
+  const run=async c=>{const N=224,t=document.createElement('canvas');t.width=t.height=N;const g=t.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,N,N);
+    const d=g.getImageData(0,0,N,N).data,n=N*N,px=new Float32Array(3*n);for(let k2=0;k2<n;k2++){const y=(0.299*d[k2*4]+0.587*d[k2*4+1]+0.114*d[k2*4+2])/255*2-1;px[k2]=px[n+k2]=px[2*n+k2]=y}
+    const ids=await mWork('ocr',{px},[px.buffer]);return[{generated_text:ids.slice(1).filter(i=>i>4).map(i=>voc[i]||'').join('')}]};
+  // One test read on a blank square, so a file that loads but can't run is found now and not halfway through a page.
+  const z=document.createElement('canvas');z.width=z.height=32;const zg=z.getContext('2d');zg.fillStyle='#fff';zg.fillRect(0,0,32,32);await run(z);
+  console.log('Tsumiage manga-ocr',S.nm,k==='old'?'(plain decoder)':'(decoder with past keys)','on',g1?'graphics card':'processor');mOcrSet=k;return run}
+async function mOcrLoad(){if(!mOcrP)mOcrP=(async()=>{const want=mPref().q8?'q8':'std',order=want==='q8'?['q8','std','old']:['std','old'];let err;
+    for(const k of order){try{const r=await mOcrTry(k);if(k!==want&&want==='q8'&&mg){mg.q8fail=true}return r}catch(e){err=e;console.warn('Tsumiage manga-ocr',MSETS[k].nm,MSETS[k].d,'failed:',e)}}throw err})();
   try{return await mOcrP}catch(e){mOcrP=null;throw e}}
 async function mOcr(w,r){const i=+w.dataset.i,im=w.querySelector('img'),nm=mg.names[i],W=im.naturalWidth,H=im.naturalHeight,sx=W/im.clientWidth,sy=H/im.clientHeight;
   const c=document.createElement('canvas');c.width=Math.max(1,Math.round(r.w*sx));c.height=Math.max(1,Math.round(r.h*sy));c.getContext('2d').drawImage(im,r.x*sx,r.y*sy,c.width,c.height,0,0,c.width,c.height);
@@ -182,7 +195,7 @@ async function mOpen(id){const m=(await mMetaAll()).find(x=>x.id===id),f=await m
   const pref=mPref(),wrap=document.createElement('div');wrap.id='mgr';wrap.className='rdrlike';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Manga reader');
   wrap.innerHTML=`<div class="rbar"><button type="button" id="mX" aria-label="Close">×</button><button type="button" class="rrec" id="mRec"></button><b class="rttl">${esc(m.title||m.name)}</b>
     <select id="mLink" aria-label="Count reading time toward">${rLinkOpts(m)}</select>
-    <span class="rtools"><button type="button" id="mAuto" aria-pressed="${pref.auto?'true':'false'}" title="Find and read every speech bubble on each page">Scan all pages</button><button type="button" id="mOcrB" aria-pressed="false" title="Drag a box around a speech bubble to read its text">Scan a box</button><button type="button" id="mScr" title="Switch between turning pages and scrolling sideways through them">${pref.scroll?'Page flip':'Scroll'}</button><button type="button" id="mTwo"${pref.scroll?' hidden':''}>${pref.two?'One page':'Two pages'}</button><button type="button" id="mDir">${pref.rtl?'Left to right':'Right to left'}</button><button type="button" id="mFull" aria-pressed="false" title="Fill the screen and hide the bars. Move the mouse to the top or bottom edge to see them again (F)">Full screen</button></span></div>
+    <span class="rtools"><button type="button" id="mAuto" aria-pressed="${pref.auto?'true':'false'}" title="Find and read every speech bubble on each page">Scan all pages</button><button type="button" id="mOcrB" aria-pressed="false" title="Drag a box around a speech bubble to read its text">Scan a box</button><button type="button" id="mQ8" aria-pressed="${pref.q8?'true':'false'}" title="Read text with the smaller 8-bit model: faster, but it may miss some rare kanji. Switching rescans the page on screen so you can compare.">8-bit</button><button type="button" id="mScr" title="Switch between turning pages and scrolling sideways through them">${pref.scroll?'Page flip':'Scroll'}</button><button type="button" id="mTwo"${pref.scroll?' hidden':''}>${pref.two?'One page':'Two pages'}</button><button type="button" id="mDir">${pref.rtl?'Left to right':'Right to left'}</button><button type="button" id="mFull" aria-pressed="false" title="Fill the screen and hide the bars. Move the mouse to the top or bottom edge to see them again (F)">Full screen</button></span></div>
     <div class="mview" id="mView" tabindex="0"></div><div class="rst" id="mSt" role="status"></div>`;
   document.body.append(wrap);const z=await rUnzip(f.buf);mg={meta:m,pref,z,names:mNames(z),urls:[],seen:new Set(),sec:0,done:0,ch:0,idle:false,held:false,last:Date.now(),seq:0,ocrMode:false,viewed:new Set(),counted:new Map(),q:[],qRun:false};
   if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('mLink').innerHTML=rLinkOpts(m)}}
@@ -204,6 +217,11 @@ async function mOpen(id){const m=(await mMetaAll()).find(x=>x.id===id),f=await m
   $('mX').onclick=mClose;$('mRec').onclick=()=>{if(mg.idle){mg.idle=false;mg.last=Date.now()}else mg.held=!mg.held;mStatus()};
   $('mOcrB').onclick=()=>{mg.ocrMode=!mg.ocrMode;$('mOcrB').setAttribute('aria-pressed',mg.ocrMode);wrap.classList.toggle('ocr',mg.ocrMode);mg.ocrMsg=mg.ocrMode?'Drag a box around a speech bubble.':'';mStatus()};
   $('mAuto').onclick=()=>{mg.pref.auto=!mg.pref.auto;mPrefSet(mg.pref);$('mAuto').setAttribute('aria-pressed',mg.pref.auto);if(mg.pref.auto){mg.ocrMsg=mDetP?'':'Getting ready to read pages. The first time this downloads about 130 MB, then it is saved in this browser.';mShow()}else{mg.q=[];mg.ocrMsg='';mStatus()}};
+  // 8-bit switch: the next read loads the other model, and the page on screen is read again so the two can be compared.
+  $('mQ8').onclick=()=>{mg.pref.q8=!mg.pref.q8;mPrefSet(mg.pref);$('mQ8').setAttribute('aria-pressed',mg.pref.q8);mOcrP=null;mg.q8fail=false;
+    const idx=mg.pref.scroll?[mg.meta.page||0]:mSpread();for(const i of idx){const nm=mg.names[i];if(mg.meta.auto)delete mg.meta.auto[nm];if(mg.meta.ocr&&mg.meta.ocr[nm])mg.meta.ocr[nm]=mg.meta.ocr[nm].filter(x=>!x.a)}
+    if(mg.pref.auto){mg.q=mg.q.filter(i=>!idx.includes(i));mg.q.unshift(...idx);mg.ocrMsg=`Reading this page again with the ${mg.pref.q8?'8-bit':'standard'} model…`;if(!mg.qRun)mRunQ();idx.forEach(mRedraw)}
+    else mg.ocrMsg=`Now using the ${mg.pref.q8?'8-bit':'standard'} model. Turn on Scan all pages or use Scan a box to read with it.`;mStatus()};
   $('mScr').onclick=()=>{mg.pref.scroll=!mg.pref.scroll;mPrefSet(mg.pref);$('mScr').textContent=mg.pref.scroll?'Page flip':'Scroll';$('mTwo').hidden=mg.pref.scroll;mShow();v.focus()};
   $('mFull').onclick=()=>mFocus();
   $('mTwo').onclick=()=>{mg.pref.two=!mg.pref.two;mPrefSet(mg.pref);$('mTwo').textContent=mg.pref.two?'One page':'Two pages';mShow()};
@@ -237,15 +255,16 @@ async function mDetect(img){const ses=await mDetLoad();mg&&(mg.step='finding tex
 function mQueue(list){for(const i of list){const nm=mg.names[i];if(mg.meta.auto&&mg.meta.auto[nm])continue;if(!mg.q.includes(i))mg.q.push(i)}if(!mg.qRun)mRunQ()}
 async function mRunQ(){if(!mg)return;mg.qRun=true;const me=mg;
   try{while(me===mg&&mg.q.length&&mg.pref.auto){const i=mg.q.shift(),nm=mg.names[i];if(mg.meta.auto&&mg.meta.auto[nm])continue;
-      const img=new Image();img.src=await mUrl(i);await img.decode();mg.ocrMsg=`Finding text on page ${i+1}…`;mStatus();const boxes=await mDetect(img);if(me!==mg)return;
+      const t0=performance.now(),img=new Image();img.src=await mUrl(i);await img.decode();mg.ocrMsg=`Finding text on page ${i+1}…`;mStatus();const boxes=await mDetect(img);if(me!==mg)return;
       mg.step='loading manga-ocr';const pipe=await mOcrLoad(),res=[];let k=0;mg.step='reading bubbles';
       for(const b of boxes){if(me!==mg||!mg.pref.auto)return;mg.ocrMsg=`Reading page ${i+1}: ${++k} of ${boxes.length} bubbles`;mStatus();
         const c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.w));c.height=Math.max(1,Math.round(b.h));c.getContext('2d').drawImage(img,b.x,b.y,b.w,b.h,0,0,c.width,c.height);
         const out=await pipe(c);const t=mClean((out&&out[0]&&out[0].generated_text)||'');
         if(t)res.push({x:b.x/img.naturalWidth,y:b.y/img.naturalHeight,w:b.w/img.naturalWidth,h:b.h/img.naturalHeight,v:b.w<=b.h*1.6,t,a:1})}
       if(me!==mg)return;mg.meta.ocr=mg.meta.ocr||{};mg.meta.ocr[nm]=((mg.meta.ocr[nm])||[]).filter(x=>!x.a).concat(res);(mg.meta.auto=mg.meta.auto||{})[nm]=1;
-      mMetaPut(mg.meta).catch(()=>{});mRedraw(i);mCount(i)}
-    if(me===mg){mg.ocrMsg='';mStatus()}}
+      mMetaPut(mg.meta).catch(()=>{});mRedraw(i);mCount(i);
+      mg.ocrMsg=`Read page ${i+1} (${boxes.length} bubbles) in ${Math.round((performance.now()-t0)/1000)} s with the ${mOcrSet==='q8'?'8-bit':'standard'} model`+(mg.q8fail?'. The 8-bit files didn\'t work in this browser, so the standard model was used':'');mStatus()}
+    if(me===mg)mStatus()}
   catch(e){console.error('Tsumiage page reading failed while '+(me.step||'starting'),e);if(me===mg){mg.ocrMsg=`Couldn't read the pages. It failed while ${mg.step||'starting'}: ${String((e&&e.message)||e).slice(0,160)}`;mStatus()}}
   finally{if(me===mg)mg.qRun=false}}
 const mClean=t=>t.replace(/\s+/g,'').replace(/…/g,'...').replace(/[・.]{2,}/g,m=>'.'.repeat(m.length)).replace(/[!-~]/g,ch=>String.fromCharCode(ch.charCodeAt(0)+0xFEE0));

@@ -80,12 +80,20 @@ function bookclub(){ttlFill();const now=st.bc.map((b,i)=>[b,i]).filter(([b])=>!b
   +(paused.length?`<details class="lpaused"><summary class="small mute">On hold and dropped (${paused.length})</summary>${paused.map(([x,i])=>`<div class="lprow"><span>${esc(x.t)} <span class="small mute">· ${x.st==='hold'?'on hold':'dropped'}${uOf(x)==='none'?'':` at ${x.r} of ${x.v} ${W[uOf(x)]}`}</span></span><button data-res="${i}">Pick back up</button><button class="x" data-rm="${i}" aria-label="Remove ${esc(x.t)}">×</button></div>`).join('')}</details>`:'');
   libDraw();lnowRead()}
 // Titles in Reading now that have a book or manga saved in this browser get a Read button that opens it in the reader.
+// Anything else saved in this browser is listed under them with its own Read button.
+// Titles compared loosely: case, spaces and marks ignored, and Volume 4, Vol. 4 and v04 all read the same.
+const lnowKey=t=>String(t).toLowerCase().replace(/\.(cbz|zip|epub)$/,'').replace(/(volume|vol\.?|第|v)\s*0*(\d+)/g,'v$2').replace(/[^0-9a-z\u3040-\u30ff\u3400-\u9fff]/g,'');
 async function lnowRead(){let bk=[],mn=[];try{bk=await rMetaAll()}catch(e){}try{mn=await mMetaAll()}catch(e){}
   const all=bk.map(m=>({m,k:'b'})).concat(mn.map(m=>({m,k:'m'}))).sort((p,q)=>(q.m.opened||0)-(p.m.opened||0));
-  $('lnow').querySelectorAll('.lni[data-li]').forEach(el=>{const x=st.bc[+el.dataset.li];if(!x||el.querySelector('[data-rd]'))return;
-    const hit=all.find(({m})=>m.link===x.t)||all.find(({m})=>!m.link&&m.title&&(x.t===m.title||x.t.includes(m.title)||m.title.includes(x.t)));if(!hit)return;
+  const used=new Set();$('lnow').querySelectorAll('.lni[data-li]').forEach(el=>{const x=st.bc[+el.dataset.li];if(!x)return;const had=el.querySelector('[data-rd]');if(had){used.add(had.dataset.rd);return}
+    const kt=lnowKey(x.t),hit=all.find(({m})=>m.link===x.t)||all.find(({m})=>{if(m.link)return false;const km=lnowKey(m.title||m.name||'');return km.length>2&&kt.length>2&&(km===kt||km.includes(kt)||kt.includes(km))});if(!hit)return;
     const b=document.createElement('button');b.type='button';b.className='prim lread';b.dataset.rd=hit.k+':'+hit.m.id;b.textContent='Read';b.title='Open '+(hit.m.title||hit.m.name)+' in the reader';
-    const s=el.querySelector('.lstep');if(s)s.prepend(b)})}
+    const s=el.querySelector('.lstep');if(s)s.prepend(b);used.add(hit.k+':'+hit.m.id)});
+  // Books and manga saved in this browser that aren't tied to a title above still show here, each with its own Read button.
+  const box=$('lnow');box.querySelectorAll('.lsaved').forEach(x=>x.remove());const rest=all.filter(({m,k})=>!used.has(k+':'+m.id));if(!rest.length)return;
+  const pct=({m,k})=>k==='m'?(m.pages?Math.min(100,Math.round(((m.page||0)+1)/m.pages*100)):0):(m.total?Math.min(100,Math.floor((m.pos||0)/m.total*100)):0);
+  const d=document.createElement('div');d.className='lsaved';d.innerHTML=`<div class="small mute">Saved in this browser</div>`+rest.map(x=>`<div class="lprow"><span>${esc(x.m.title||x.m.name)} <span class="small mute">· ${x.k==='m'?'manga':'book'} · ${pct(x)}% read${x.m.sec?' · '+hm(x.m.sec/60)+' in the reader':''}</span></span><button type="button" class="prim lread" data-rd="${x.k}:${esc(x.m.id)}">Read</button></div>`).join('');
+  const p=box.querySelector('.lpaused');p?box.insertBefore(d,p):box.append(d)}
 function libFinish(i,d,pre){const snap=pre||libSnap(),x=st.bc.splice(i,1)[0],m={};if(x.c)m.c=x.c;if(x.min)m.min=x.min;if(x.lv)m.lv=x.lv;if(x.s)m.s=x.s;if(uOf(x)==='pages')m.p=x.v;
   st.finished.push([d||key(today()),x.y,x.t,...(Object.keys(m).length?[m]:[])]);st.finished.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);refresh();undoBar(`Finished ${x.t}. It's on your shelf.`,snap);setTimeout(()=>confetti(center(),140,1.6),30)}
 $('lnow').onclick=e=>{const b=e.target.closest('button');if(!b)return;
