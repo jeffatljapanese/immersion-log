@@ -210,8 +210,17 @@ async function srsMeanings(list,say){let done=0,batch=[];const one=async c=>{try
   for(let i=0;i<list.length;i+=8){await Promise.all(list.slice(i,i+8).map(one));
     if(batch.length>=100||i+8>=list.length){const b=batch;batch=[];await sPutCards(b);if(say)say(`Adding meanings: ${done.toLocaleString()} of ${list.length.toLocaleString()} words.`)}}
   if(say)say(`Meanings added for ${done.toLocaleString()} words.`);srsChanged()}
+// Brings kanji cards in line with the current kanji data: anchor words only where a common word exists, and no card of its own
+// for a part that isn't jōyō, unless it was studied already, came from Jiten, or is a kanji in one of your words.
+async function srsKanjiFix(){const ks=sLive().filter(c=>c.t==='k');if(!ks.length)return;try{await kjLoad()}catch(e){return}
+  const inWords=new Set(sLive().filter(c=>c.t!=='k').flatMap(c=>[...c.w])),put=[],now=Date.now();
+  for(const c of ks){const x=KJD[c.w];if(!x)continue;const an=x[9]?x[9].join('|'):'';let ch=false;
+    if(c.src!=='Jiten'&&c.q.st===0&&!c.q.reps&&!kjTeach(c.w)&&!inWords.has(c.w)){c.x=1;ch=true}
+    else{if(c.an!==an){c.an=an;ch=true}const p=kjParts(c.w).join('');if(c.p!==p){c.p=p;ch=true}}
+    if(ch){c.u=now;put.push(c)}}
+  if(put.length){await sPutCards(put);srsChanged()}}
 let sJfill=0;
-function srsJitenWire(){if(!sJfill){sJfill=1;SR.ready.then(()=>{const need=sLive().filter(c=>c.t!=='k'&&!c.m&&c.src==='Jiten');if(need.length)srsMeanings(need).catch(()=>{})})}const f=$('srsJf');if(!f)return;const out=$('srsJs'),say=t=>{out.classList.remove('err');out.textContent=t};
+function srsJitenWire(){if(!sJfill){sJfill=1;SR.ready.then(()=>{srsKanjiFix().catch(()=>{});const need=sLive().filter(c=>c.t!=='k'&&!c.m&&c.src==='Jiten');if(need.length)srsMeanings(need).catch(()=>{})})}const f=$('srsJf');if(!f)return;const out=$('srsJs'),say=t=>{out.classList.remove('err');out.textContent=t};
   f.onchange=async()=>{const file=f.files[0];if(!file)return;say('Reading the backup…');
     try{const j=JSON.parse(await file.text()),r=await srsJiten(j,say);
       const parts=[r.add&&`${r.add.toLocaleString()} new word cards`,r.upd&&`${r.upd.toLocaleString()} word cards updated`,r.kan&&`${r.kan.toLocaleString()} kanji cards`,r.sent&&`${r.sent.toLocaleString()} of your sentences`,r.notes&&`${r.notes.toLocaleString()} notes`].filter(Boolean);

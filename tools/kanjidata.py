@@ -22,13 +22,18 @@ with gzip.open(krad, 'rt', encoding='utf-8') as f:
         if line.startswith('#') or ' : ' not in line: continue
         k, rest = line.rstrip('\n').split(' : ', 1)
         comps[k.strip()] = ''.join(rest.split())
-# Anchor words: a common word that uses each kanji, picked by JMdict's frequency marks, preferring the kanji on its own,
-# short words, and words whose other kanji are common too.
+# Anchor words: a common word that uses each kanji. Common means JMdict marks the written form as common
+# (news1, ichi1, spec1, spec2 or gai1, the marks behind JMdict's "common" label); kanji with no such word get no anchor.
+# Among those, prefer higher frequency (nf rank), the kanji on its own, short words, and words whose other kanji are common too.
 freq = {v['k']: v['f'] for v in K.values()}
-pri = {}
+tags = {}
 for kid, t in c.execute('select kid,text from KJP'):
-    r = int(t[2:]) if t.startswith('nf') else 25 if t in ('news1', 'ichi1', 'spec1', 'gai1') else 40 if t in ('news2', 'ichi2', 'spec2') else None
-    if r is not None: pri[kid] = min(pri.get(kid, 99), r)
+    tags.setdefault(kid, set()).add(t)
+pri = {}
+for kid, ts in tags.items():
+    if not ts & {'news1', 'ichi1', 'spec1', 'spec2', 'gai1'}: continue
+    nf = [int(t[2:]) for t in ts if t.startswith('nf')]
+    pri[kid] = min(nf) if nf else 25
 first_read, first_gloss = {}, {}
 for idseq, text in c.execute('select idseq,text from Kana order by ID'):
     first_read.setdefault(idseq, text)

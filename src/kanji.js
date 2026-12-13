@@ -3,15 +3,15 @@
 // Stroke order diagrams are KanjiVG (Ulrich Apel, CC BY-SA 3.0), loaded from the KanjiVG project's GitHub when a kanji is opened.
 // Example sentences are from Tatoeba (CC BY 2.0 FR), loaded from Tatoeba's public API; each recording has its own licence and speaker.
 const KRAD='一丨丶丿乙亅二亠人儿入八冂冖冫几凵刀力勹匕匚匸十卜卩厂厶又口囗土士夂夊夕大女子宀寸小尢尸屮山巛工己巾干幺广廴廾弋弓彐彡彳心戈戶手支攴文斗斤方无日曰月木欠止歹殳毋比毛氏气水火爪父爻爿片牙牛犬玄玉瓜瓦甘生用田疋疒癶白皮皿目矛矢石示禸禾穴立竹米糸缶网羊羽老而耒耳聿肉臣自至臼舌舛舟艮色艸虍虫血行衣襾見角言谷豆豕豸貝赤走足身車辛辰辵邑酉釆里金長門阜隶隹雨青非面革韋韭音頁風飛食首香馬骨高髟鬥鬯鬲鬼魚鳥鹵鹿麥麻黃黍黑黹黽鼎鼓鼠鼻齊齒龍龜龠';
-let KJD=null,kjP=null;const KJV='k1',kjSvg=new Map();
+let KJD=null,kjP=null;const KJV='k2',kjSvg=new Map();
 function kjLoad(){if(KJD)return Promise.resolve(KJD);return kjP||(kjP=(async()=>{let d=null;try{const v=await dIdb('readonly',o=>o.get('kanji'));if(v&&v.v===KJV)d=v.d}catch(e){}
   if(!d){const r=await fetch('dict/kanji.json');if(!r.ok)throw new Error('kanji '+r.status);d=(await r.json()).k;dIdb('readwrite',o=>o.put({v:KJV,d},'kanji')).catch(()=>{})}
   KJD=d;return d})().catch(e=>{kjP=null;throw e}))}
 const kjIs=ch=>!!(KJD&&KJD[ch]&&ch!=='々'),kjAny=s=>/[㐀-䶿一-鿿]/.test(s||'');
-// A part worth its own card: a kanji with 2+ strokes that is taught in school or used often.
-const kjTeach=p=>{const x=KJD&&KJD[p];return !!x&&x[0]>=2&&(x[1]>0||x[3]>0)};
+// A part gets its own card only if it is a jōyō kanji (KANJIDIC grades 1 to 8) with 2+ strokes, so 一 and 乙 don't. Other parts still show in the kanji panel.
+const kjTeach=p=>{const x=KJD&&KJD[p];return !!x&&x[0]>=2&&x[1]>=1&&x[1]<=8};
 // The parts a kanji is built from, one level down: 晴 → 青 and 日 (not 月, which is already inside 青).
-function kjParts(k){const x=KJD&&KJD[k];if(!x)return[];const P=[...new Set([...x[8]])].filter(p=>p!==k&&kjTeach(p));
+function kjParts(k,all){const x=KJD&&KJD[k];if(!x)return[];const P=[...new Set([...x[8]])].filter(p=>p!==k&&(all?kjIs(p):kjTeach(p)));
   return P.filter(p=>!P.some(q=>q!==p&&(KJD[q][8]||'').includes(p)))}
 // Everything to learn before a word, parts before the kanji built from them: 日本 → 日, 木, 本.
 function kjOrder(w){const out=[],seen=new Set(),go=k=>{if(seen.has(k))return;seen.add(k);kjParts(k).forEach(go);out.push(k)};
@@ -47,7 +47,7 @@ const kjTop=svg=>{const top=svg.querySelector('[id^="kvg:StrokePaths"] > g');if(
 async function kjOpen(k){try{await kjLoad()}catch(e){banner("The kanji list couldn't load. Check your connection and try again.",true);return}
   dClose();const sh=lsheet('<div id="kjBody"></div>'),box=sh.el.querySelector('#kjBody'),hist=[];
   const draw=k=>{const x=KJD[k]||[0,0,0,0,0,'','','',''],card=sFindK(k),grade=x[1]?(x[1]<=6?'school grade '+x[1]:x[1]===8?'jōyō, secondary school':'name kanji'):'',
-      rad=x[4]?KRAD[x[4]-1]:'',ui=kjUsedIn(k),like=kjLike(k),mine=sLive().filter(c=>c.t!=='k'&&c.w.includes(k)).slice(0,12),parts=kjParts(k);
+      rad=x[4]?KRAD[x[4]-1]:'',ui=kjUsedIn(k),like=kjLike(k),mine=sLive().filter(c=>c.t!=='k'&&c.w.includes(k)).slice(0,12),parts=kjParts(k,1);
     box.innerHTML=`<h3><span>${hist.length?'<button type="button" class="kjback" aria-label="Back">‹</button> ':''}Kanji</span><button class="x" data-close aria-label="Close">×</button></h3>
       <div class="kjtop"><div class="kjbig" lang="ja">${esc(k)}</div><div class="kjsvgw" id="kjSvg"><span class="mute small">Loading stroke order…</span></div></div>
       <div class="kjm">${esc(x[7]||'')}</div>
