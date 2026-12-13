@@ -289,10 +289,11 @@
           <div id="ttBox"></div>
         </div>
         <div class="ipan" data-src="mokuro" hidden>
-          <ol><li>In mokuro reader, open Cloud (the cloud button at the top), choose Google Drive and sign in. Do this on each device you read on.</li><li>Tap the sync button at the top (the circle of arrows) on each device. mokuro saves your stats from all your devices in a mokuro-reader folder in your Drive.</li><li>Tap From Google Drive below and pick that mokuro-reader folder. Or, on a computer, open the folder in Google Drive, select volume-data.json and the history folder, download them, and upload the .zip here.</li></ol>
+          <ol><li>In mokuro reader, open Cloud (the cloud button at the top), choose Google Drive and sign in. Do this on each device you read on.</li><li>Tap the sync button at the top (the circle of arrows) on each device. mokuro saves your stats from all your devices in a mokuro-reader folder in your Drive.</li><li>Tap From Google Drive below, open the mokuro-reader folder and select volume-data.json.</li><li>Tap From Google Drive again, open history, then the folder inside it, and select all the files there. Each device you read on has its own folder in history, so do this for each one.</li><li>On a computer you can instead download volume-data.json and the history folder from Google Drive and upload the .zip here.</li></ol>
           <div class="row"><button type="button" id="mkPick">From Google Drive</button><span class="mute small">or</span><label class="btnlink" for="mkFile" style="cursor:pointer">Upload files</label></div>
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
+          <p id="mkHeld" class="mute small" hidden></p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
