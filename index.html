@@ -545,7 +545,8 @@ input.bad{border-color:var(--red)}
 .grpth{font-size:22px}
 .grsent{font-size:22px;line-height:2.1;margin:4px 0 6px}.grsent rt,.grch rt,.grpth rt,.grnote rt,.grpt rt,.knnext rt{font-size:.55em;color:var(--mute)}
 .grblank{display:inline-block;min-width:3em;border-bottom:2px solid var(--pur);color:transparent}
-.grfill{color:var(--grn);font-weight:700;border-bottom:2px solid var(--grn)}
+.grfill{color:var(--grn);font-weight:700;border-bottom:2px solid var(--grn);white-space:nowrap}
+.grsent ruby,.grch ruby,.grword ruby{ruby-align:center}
 .grch{display:grid;gap:8px;margin:14px 0 4px}
 .grch button{display:flex;align-items:center;gap:12px;min-height:54px;font-size:19px;text-align:left;padding:4px 14px}
 .grch button small{font-size:12px;color:var(--mute);width:1em}
@@ -954,7 +955,7 @@ input.bad{border-color:var(--red)}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 126</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 127</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
