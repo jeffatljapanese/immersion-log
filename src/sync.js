@@ -50,7 +50,7 @@ async function ensureSheet(){let id=ls.get(K.sid);freshSheet=false;
     await api(`https://www.googleapis.com/drive/v3/files/${id}`,{method:'PATCH',body:JSON.stringify({appProperties:{tsumiageApp:'1'}})})}
   ls.set(K.sid,id);sheetChecked=true;return id}
 
-const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH','noPath','mock','dc','tl','pos','drv'];
+const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH','noPath','mock','dc','tl','pos','drv','pre'];
 function proj(s){const days={};s.days.forEach(r=>{if(r[1]||r[2]||r[3])days[r[0]]=[+r[1]||0,+r[2]||0,+r[3]||0]});
   const prof={};PROF.forEach(k=>prof[k]=JSON.stringify(s[k]===undefined?null:s[k]));
   return{days,lib:JSON.stringify({bc:s.bc||[],fin:s.finished||[]}),prof,rs:JSON.stringify(rsNorm(s.rs))}}
@@ -154,7 +154,7 @@ function closeSettings(){$('settings').hidden=true}
 $('sync').onclick=()=>{if(!everSigned())openSettings();else if(!tokenOk())connect(false);else{setSync('busy','Saving…');sync()}};
 $('gear').onclick=openSettings;$('setClose').onclick=closeSettings;
 $('settings').onclick=e=>{if(e.target===$('settings'))closeSettings()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('settings').hidden)closeSettings()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('settings').hidden){e.stopImmediatePropagation();closeSettings()}});
 $('wSign').onclick=()=>connect(true);
 $('wLocal').onclick=()=>{ls.set(K.local,'1');$('welcome').hidden=true;maybeSetup()};
 $('aSign').onclick=()=>connect(!everSigned());

@@ -29,7 +29,7 @@ const amz=i=>{const t=isbn10(i);return t?`https://m.media-amazon.com/images/P/${
 function fixC(c){const m=String(c||'').match(/books\.google\.com\/books\/content\?vid=ISBN([0-9X]{10,13})/i);return m&&amz(m[1])||c}
 function coverHTML(t,c,lv,extra){c=fixC(c);return `<div class="lcv"><div class="lgen" style="background:hsl(${hue(t)} 36% 30%)"><span>${esc(t)}</span></div>${c?`<img src="${esc(c)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="window.__lcf&amp;&amp;__lcf(this.src);this.remove()" onload="if(this.naturalWidth<10||(this.naturalWidth===128&amp;&amp;this.naturalHeight===184&amp;&amp;this.src.includes('books.google'))){window.__lcf&amp;&amp;__lcf(this.src);this.remove()}">`:''}${LV&&lv?`<span class="llv">Lv ${lv}</span>`:''}${extra||''}</div>`}
 function lsheet(html,onclick){const s=document.createElement('div');s.className='lscrim';s.innerHTML=`<div class="lsheet" role="dialog" aria-modal="true">${html}</div>`;
-  const close=()=>{s.remove();document.removeEventListener('keydown',esck)},esck=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esck);
+  const close=()=>{s.remove();document.removeEventListener('keydown',esck)},esck=e=>{if(e.key!=='Escape')return;const v=[...document.querySelectorAll('.lscrim:not([hidden])')];if(v[v.length-1]===s)close()};document.addEventListener('keydown',esck);
   s.onclick=e=>{if(e.target===s||e.target.closest('[data-close]'))return close();onclick&&onclick(e,close)};document.body.append(s);const f=s.querySelector('input,button.prim');if(f&&f.tagName==='INPUT')setTimeout(()=>f.focus(),30);return{el:s,close}}
 const lt=m=>{banner(m)};
 // ---------- now ----------
@@ -54,24 +54,55 @@ function tlBack(d,amt,dry){const out=[];let left=amt;for(let i=(st.tl||[]).lengt
   if(!dry)st.tl=(st.tl||[]).filter(e=>e[2]>0);const by={};out.forEach(([t,m])=>by[t]=(by[t]||0)+m);return Object.entries(by)}
 function ttlApply(delta){const sel=$('fT');if(!sel||!sel.value)return null;const x=st.bc[+sel.value];if(!x)return null;
   if(delta>0){x.min=(x.min||0)+delta;tlAdd($('date').value,x.t,delta)}const pv=parseInt($('fTr').value,10);if(pv>=0)x.r=x.v?Math.min(x.v,pv):pv;$('fTr').value='';sel.value='';ttlShow();return x}
-// First-run setup: kana, rough word and kanji counts, daily goal. Shown once to a brand-new student, after the welcome screen.
+// First-run setup for a brand-new student, after the welcome screen. One sheet, three steps:
+// 1. bring in history from apps they already use (opens the Import panel in Settings on that app's tab), or a rough total of hours;
+// 2. kana, known words and kanji (skipped when an import already filled them), daily goal; 3. what they're reading or watching now.
 function maybeSetup(){try{if(localStorage.getItem(STORE+'-setup'))return}catch(e){}if(st.days.length||st.words||st.kana||st.finished.length||st.bc.length)return;
-  let kana=null,goal=st.goal||30;
-  const sh=lsheet(`<h3>A few quick questions<button class="x" data-close aria-label="Close">×</button></h3>
-   <p class="mute small" style="margin:0 0 12px">These set your stage and daily goal. You can change them anytime on the Progress tab.</p>
-   <b>Can you read hiragana and katakana?</b><div class="lopt" id="suK" style="margin:6px 0 14px"><button data-kana="1" aria-pressed="false">Yes</button><button data-kana="0" aria-pressed="false">Not yet</button></div>
-   <b>About how many words and kanji do you know?</b><p class="mute small" style="margin:2px 0 6px">Your Jiten profile shows both. Not sure? Leave them blank.</p>
-   <div class="lform2"><label>Known words<input id="suW" inputmode="numeric" placeholder="0"></label><label>Known kanji<input id="suJ" inputmode="numeric" placeholder="0"></label></div>
-   <b style="display:block;margin-top:14px">Daily goal</b><p class="mute small" style="margin:2px 0 6px">20 to 30 minutes a day is a good start.</p>
-   <div class="lopt" id="suG">${[15,20,30,45,60].map(n=>`<button data-g="${n}" aria-pressed="${n===goal}">${n} min</button>`).join('')}</div>
-   <button class="prim" id="suGo" style="width:100%;margin-top:16px">Done</button>`,
-  (e,close)=>{const s=sh.el,k=e.target.closest('[data-kana]'),g=e.target.closest('[data-g]');
-    if(k){kana=k.dataset.kana==='1';s.querySelectorAll('[data-kana]').forEach(b=>b.setAttribute('aria-pressed',b===k))}
-    if(g){goal=+g.dataset.g;s.querySelectorAll('[data-g]').forEach(b=>b.setAttribute('aria-pressed',b===g))}
-    if(e.target.id==='suGo'){const n=id=>Math.max(0,parseInt(s.querySelector(id).value.replace(/,/g,''),10)||0),w=n('#suW'),j=n('#suJ');
-      if(kana!==null)st.kana=kana;if(w){st.words=w;st.wH=snap(st.wH,w)}if(j){st.kanji=j;st.kH=snap(st.kH,j)}st.goal=goal;
-      try{localStorage.setItem(STORE+'-setup','1')}catch(e){}close();refresh();banner('All set. Log your first study time below.')}});
-  try{localStorage.setItem(STORE+'-setup','1')}catch(e){}}
+  try{localStorage.setItem(STORE+'-setup','1')}catch(e){}
+  const start={d:st.days.length,t:st.bc.length+st.finished.length},OBM=[['toggl','Toggl'],['anilist','AniList'],['mal','MyAnimeList'],['nat','Natively'],['gr','Goodreads'],['wk','WaniKani'],['jpdb','JPDB'],['anki','Anki']];
+  let step=1,kana=null,goal=st.goal||30,more=false,hrs=false,inSet=false,ask=null;
+  const sh=lsheet('<div id="ob"></div>',(e,close)=>{const s=sh.el,b=e.target.closest('button');if(!b)return;
+    if(b.dataset.imp)return obImp(b.dataset.imp);
+    if(b.dataset.ob==='more'){more=!more;return draw()}if(b.dataset.ob==='hrs'){hrs=!hrs;draw();const i=s.querySelector('#obH');return i&&i.focus()}
+    if(b.dataset.kana){kana=b.dataset.kana==='1';s.querySelectorAll('[data-kana]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+    if(b.dataset.g){goal=+b.dataset.g;s.querySelectorAll('[data-g]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+    if(b.id==='obAdd')return $('libAdd').onclick();
+    if(b.id==='obBack'){keep();step--;return draw()}
+    if(b.id==='obNext'){keep();if(step===1)ask={k:!st.kana&&!(st.words>0),w:!st.words&&!st.kanji};if(step<3){step++;return draw()}close();refresh();banner(st.bc.some(x=>!x.st)?'All set. Log your first study time below.':'All set. Add what you\'re reading or watching on the Titles tab anytime.')}});
+  const num=id=>{const i=sh.el.querySelector(id);return i?Math.max(0,parseInt(i.value.replace(/,/g,''),10)||0):null};
+  // Save what's typed on the current step before moving on.
+  function keep(){if(step===1){const h=num('#obH');if(h!==null){st.pre=h;refresh()}}
+    if(step===2){const w=num('#suW'),j=num('#suJ');if(kana!==null)st.kana=kana;if(w){st.words=w;st.wH=snap(st.wH,w)}if(j){st.kanji=j;st.kH=snap(st.kH,j)}st.goal=goal;if(!st.kana&&kana===null&&st.words>0)st.kana=true;refresh()}}
+  function got(){const p=[],d=st.days.length-start.d,t=st.bc.length+st.finished.length-start.t;
+    if(st.words)p.push(st.words.toLocaleString()+' words');if(st.kanji)p.push(st.kanji.toLocaleString()+' kanji');if(d>0)p.push(d+(d===1?' day':' days')+' of study time');if(t>0)p.push(t+(t===1?' title':' titles'));if(st.pre)p.push(st.pre.toLocaleString()+' hours from before');return p}
+  function draw(){const el=sh.el.querySelector('#ob'),hd=t=>`<h3>${t}<button class="x" data-close aria-label="Close">×</button></h3><p class="mute small" style="margin:-6px 0 10px">Step ${step} of 3</p>`,
+      nav=(lbl)=>`<div class="obnav">${step>1?'<button id="obBack">Back</button>':''}<button class="prim" id="obNext">${lbl}</button></div>`;
+    if(step===1){const g=got();el.innerHTML=hd('Already tracking somewhere?')+`<p class="mute small" style="margin:0 0 4px">Bring in what you logged in other apps. You can skip this and do it later in Settings → Import.</p>
+      <div class="lopt"><button data-imp="jiten">Jiten<small>Known words and kanji, plus past review time</small></button><button data-imp="csv">Spreadsheet<small>An old study log from Google Sheets or Excel</small></button>
+      <button data-ob="hrs" aria-expanded="${hrs}">Rough total<small>Just the hours you've studied so far</small></button>${hrs?`<label class="obh">Hours so far<input id="obH" inputmode="numeric" placeholder="0" value="${st.pre||''}"></label><p class="mute small" style="margin:-2px 0 4px">A guess is fine. It counts toward all-time hours and Hours badges.</p>`:''}
+      <button data-ob="more" aria-expanded="${more}">More apps<small>${OBM.map(x=>x[1]).join(', ')}</small></button></div>
+      ${more?`<div class="srcs">${OBM.map(([k,l])=>`<button data-imp="${k}">${l}</button>`).join('')}</div>`:''}
+      ${g.length?`<p class="small" style="margin:6px 0 0">Brought in: ${esc(g.join(', '))}.</p>`:''}`+nav(g.length||st.pre?'Next':'Skip')}
+    if(step===2){const askK=ask.k,askW=ask.w;el.innerHTML=hd('A few quick questions')+`<p class="mute small" style="margin:0 0 12px">These set your stage and daily goal. You can change them anytime on the Progress tab.</p>
+      ${askK?`<b>Can you read hiragana and katakana?</b><div class="lopt" id="suK" style="margin:6px 0 14px"><button data-kana="1" aria-pressed="${kana===true}">Yes</button><button data-kana="0" aria-pressed="${kana===false}">Not yet</button></div>`:''}
+      ${askW?`<b>About how many words and kanji do you know?</b><p class="mute small" style="margin:2px 0 6px">Your Jiten profile shows both. Not sure? Leave them blank.</p>
+      <div class="lform2" style="margin-bottom:14px"><label>Known words<input id="suW" inputmode="numeric" placeholder="0" value="${st.words||''}"></label><label>Known kanji<input id="suJ" inputmode="numeric" placeholder="0" value="${st.kanji||''}"></label></div>`:''}
+      <b style="display:block">Daily goal</b><p class="mute small" style="margin:2px 0 6px">20 to 30 minutes a day is a good start.</p>
+      <div class="lopt" id="suG">${[15,20,30,45,60].map(n=>`<button data-g="${n}" aria-pressed="${n===goal}">${n} min</button>`).join('')}</div>`+nav('Next')}
+    if(step===3){const now=st.bc.filter(x=>!x.st);el.innerHTML=hd('What are you reading or watching now?')+`<p class="mute small" style="margin:0 0 10px">Add one to three titles so you can log time to them.</p>
+      ${now.length?`<ul class="oblist">${now.slice(0,8).map(x=>`<li>${esc(x.t)} <span class="mute small">· ${esc(x.y)}</span></li>`).join('')}${now.length>8?`<li class="mute small">and ${now.length-8} more</li>`:''}</ul>`:''}
+      <button id="obAdd" style="width:100%">${now.length?'Add another':'Add a title'}</button>`+nav(now.length?'Done':'Skip for now')}
+    const h=el.querySelector('#obH');if(h)h.oninput=()=>{st.pre=num('#obH');el.querySelector('#obNext').textContent=h.value.trim()||got().length?'Next':'Skip'}}
+  // Import: hide this sheet, open Settings on that app's tab, and come back here when Settings closes.
+  function obImp(src){keep();const t=document.querySelector(`.srcs button[data-src="${src}"]`);if(t)t.click();$('impDet').open=true;$('obRet').hidden=false;sh.el.hidden=true;inSet=true;openSettings();
+    setTimeout(()=>$('impSec').scrollIntoView({block:'start'}),60)}
+  new MutationObserver(()=>{if(inSet&&$('settings').hidden&&document.body.contains(sh.el)){inSet=false;$('obRet').hidden=true;sh.el.hidden=false;draw()}}).observe($('settings'),{attributes:true,attributeFilter:['hidden']});
+  // Titles added from step 3 (or by an import) redraw the list.
+  new MutationObserver(()=>{if(step===3&&!sh.el.hidden&&document.body.contains(sh.el))draw()}).observe($('lnow'),{childList:true});
+  draw()}
+$('obRetB').onclick=()=>closeSettings();
+// Rough hours from before Tsumiage (Settings → Import). Counts toward all-time hours and Hours badges only.
+$('preH').onchange=()=>{st.pre=Math.max(0,parseInt($('preH').value.replace(/,/g,''),10)||0);$('preH').value=st.pre||'';refresh()};
 $('fT').onchange=()=>{$('fTr').value='';ttlShow()};['f0','f1','f2','date'].forEach(id=>$(id).addEventListener('input',ttlPrev));
 function bookclub(){ttlFill();const now=st.bc.map((b,i)=>[b,i]).filter(([b])=>!b.st),paused=st.bc.map((b,i)=>[b,i]).filter(([b])=>b.st);
   $('lnow').innerHTML=(now.length?now.map(([x,i])=>{const u=uOf(x);return `<div class="lni" data-li="${i}">${coverHTML(x.t,x.c,x.lv)}<div class="lnb"><div class="lnh"><b>${esc(x.t)}</b><button class="x" data-m="${i}" aria-label="More options for ${esc(x.t)}">⋯</button></div>
