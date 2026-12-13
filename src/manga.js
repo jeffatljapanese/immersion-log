@@ -39,24 +39,34 @@ function mCommit(final){if(!mg)return;const left=mg.sec-mg.done-(final?0:RHOLD),
 async function mClose(){if(!mg)return;clearInterval(mg.tick);mCommit(true);const m=mg.meta;m.sec=(m.sec||0)+mg.sec;m.ch=(m.ch||0)+mg.ch;await mMetaPut(m).catch(()=>{});
   mg.urls.forEach(u=>u&&URL.revokeObjectURL(u));['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.removeEventListener(ev,mg.act));$('mgr').remove();mg=null}
 // Reading a bubble: crop the box from the full-size page and run manga-ocr (the model mokuro uses) in the browser.
-// manga-ocr (kha-white/manga-ocr-base, the model mokuro uses) as ONNX: a 224x224 image encoder and a text decoder, run greedily.
-// Settings from the model's config: decoder starts at token 2, stops at 3; images grayscale, scaled to 0..1, then (x-0.5)/0.5.
+// All model work runs in a background worker, so the page never freezes (Chrome closes tabs that stop responding).
+const MWORK=`importScripts('ORTBASEort.min.js');ort.env.wasm.wasmPaths='ORTBASE';ort.env.wasm.numThreads=1;let det,enc,dec;const o={executionProviders:['wasm']};
+onmessage=async e=>{const d=e.data;try{let res=true,tr=[];
+  if(d.cmd==='loadDet')det=await ort.InferenceSession.create(d.buf,o);
+  else if(d.cmd==='loadEnc')enc=await ort.InferenceSession.create(d.buf,o);
+  else if(d.cmd==='loadDec')dec=await ort.InferenceSession.create(d.buf,o);
+  else if(d.cmd==='det'){const out=(await det.run({[det.inputNames[0]]:new ort.Tensor('float32',d.a,[1,3,448,448])}))[det.outputNames[0]];res={data:out.data,dims:out.dims};}
+  else if(d.cmd==='ocr'){const eo=(await enc.run({[enc.inputNames[0]]:new ort.Tensor('float32',d.px,[1,3,224,224])}))[enc.outputNames[0]],L=eo.dims[1],ids=[2];
+    for(let s=0;s<150;s++){const f={};for(const nm of dec.inputNames){if(/input_ids/.test(nm))f[nm]=new ort.Tensor('int64',BigInt64Array.from(ids.map(BigInt)),[1,ids.length]);
+        else if(/encoder_hidden_states/.test(nm))f[nm]=eo;else if(/encoder_attention_mask/.test(nm))f[nm]=new ort.Tensor('int64',new BigInt64Array(L).fill(1n),[1,L]);
+        else if(/attention_mask/.test(nm))f[nm]=new ort.Tensor('int64',new BigInt64Array(ids.length).fill(1n),[1,ids.length]);}
+      const lo=(await dec.run(f))[dec.outputNames[0]],V=lo.dims[2],base=(ids.length-1)*V;let best=0,bv=-Infinity;for(let v=0;v<V;v++){const x=lo.data[base+v];if(x>bv){bv=x;best=v}}
+      if(best===3)break;ids.push(best)}res=ids;}
+  postMessage({id:d.id,res},tr)}catch(err){postMessage({id:d.id,err:String((err&&err.message)||err)})}};`;
+let mW=null,mWid=0;const mWcb=new Map();
+function mWork(cmd,data={},tr=[]){if(!mW){mW=new Worker(URL.createObjectURL(new Blob([MWORK.replaceAll('ORTBASE',MORT)],{type:'text/javascript'})));
+    mW.onmessage=e=>{const c=mWcb.get(e.data.id);if(!c)return;mWcb.delete(e.data.id);e.data.err?c[1](new Error(e.data.err)):c[0](e.data.res)};
+    mW.onerror=e=>{const m=new Error('The model worker stopped: '+(e.message||'unknown error'));mWcb.forEach(c=>c[1](m));mWcb.clear();mW=null;mDetP=null;mOcrP=null}}
+  return new Promise((ok,no)=>{const id=++mWid;mWcb.set(id,[ok,no]);mW.postMessage({id,cmd,...data},tr)})}
+// manga-ocr (kha-white/manga-ocr-base, the model mokuro uses) as ONNX, 4-bit files (the 8-bit ones need operations the browser engine lacks).
+// From the model's config: decoder starts at token 2 and stops at 3; images grayscale, 224x224, scaled to -1..1.
 const MOCR='https://huggingface.co/onnx-community/manga-ocr-base-ONNX/resolve/main/onnx/',MVOC='https://huggingface.co/kha-white/manga-ocr-base/resolve/main/vocab.txt';
-async function mOcrLoad(){if(!mOcrP)mOcrP=(async()=>{await mScript(MORT+'ort.min.js');ort.env.wasm.wasmPaths=MORT;
-    // Try the smaller 4-bit files first; the 8-bit ones use operations the browser engine lacks (ConvInteger). Full size is the last resort.
-    const o={executionProviders:['wasm']},open=async(part,kinds)=>{let err;for(const k of kinds){try{mg&&(mg.step=`downloading manga-ocr ${part} (${k||'full size'})`);
-      const b=await mCached(MOCR+part+'_model'+(k?'_'+k:'')+'.onnx');mg&&(mg.step=`starting manga-ocr ${part} (${k||'full size'})`);return await ort.InferenceSession.create(b,o)}catch(e){err=e;console.warn('Tsumiage manga-ocr',part,k,e)}}throw err};
-    const vt=await mCached(MVOC),enc=await open('encoder',['q4']),dec=await open('decoder',['q4']),voc=new TextDecoder().decode(vt).split(/\r?\n/);
-    console.log('Tsumiage manga-ocr',enc.inputNames,enc.outputNames,dec.inputNames,dec.outputNames);
+async function mOcrLoad(){if(!mOcrP)mOcrP=(async()=>{mg&&(mg.step='downloading manga-ocr (about 93 MB the first time)');
+    const [eb,db,vt]=await Promise.all([mCached(MOCR+'encoder_model_q4.onnx'),mCached(MOCR+'decoder_model_q4.onnx'),mCached(MVOC)]);const voc=new TextDecoder().decode(vt).split(/\r?\n/);
+    mg&&(mg.step='starting manga-ocr');await mWork('loadEnc',{buf:eb},[eb.buffer]);await mWork('loadDec',{buf:db},[db.buffer]);
     return async c=>{const S=224,t=document.createElement('canvas');t.width=t.height=S;const g=t.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,S,S);
       const d=g.getImageData(0,0,S,S).data,n=S*S,px=new Float32Array(3*n);for(let k=0;k<n;k++){const y=(0.299*d[k*4]+0.587*d[k*4+1]+0.114*d[k*4+2])/255*2-1;px[k]=px[n+k]=px[2*n+k]=y}
-      const eo=await enc.run({[enc.inputNames[0]]:new ort.Tensor('float32',px,[1,3,S,S])}),hid=eo[enc.outputNames[0]],L=hid.dims[1];const ids=[2];
-      for(let step=0;step<150;step++){const f={};for(const nm of dec.inputNames){if(/input_ids/.test(nm))f[nm]=new ort.Tensor('int64',BigInt64Array.from(ids.map(BigInt)),[1,ids.length]);
-          else if(/encoder_hidden_states/.test(nm))f[nm]=hid;else if(/encoder_attention_mask/.test(nm))f[nm]=new ort.Tensor('int64',new BigInt64Array(L).fill(1n),[1,L]);
-          else if(/attention_mask/.test(nm))f[nm]=new ort.Tensor('int64',new BigInt64Array(ids.length).fill(1n),[1,ids.length])}
-        const lo=(await dec.run(f))[dec.outputNames[0]],V=lo.dims[2],base=(ids.length-1)*V;let best=0,bv=-Infinity;for(let v=0;v<V;v++){const x=lo.data[base+v];if(x>bv){bv=x;best=v}}
-        if(best===3)break;ids.push(best);if(step%4===3)await new Promise(z=>setTimeout(z))}
-      return[{generated_text:ids.slice(1).filter(i=>i>4).map(i=>voc[i]||'').join('')}]}})();
+      const ids=await mWork('ocr',{px},[px.buffer]);return[{generated_text:ids.slice(1).filter(i=>i>4).map(i=>voc[i]||'').join('')}]}})();
   try{return await mOcrP}catch(e){mOcrP=null;throw e}}
 async function mOcr(w,r){const i=+w.dataset.i,im=w.querySelector('img'),nm=mg.names[i],W=im.naturalWidth,H=im.naturalHeight,sx=W/im.clientWidth,sy=H/im.clientHeight;
   const c=document.createElement('canvas');c.width=Math.max(1,Math.round(r.w*sx));c.height=Math.max(1,Math.round(r.h*sy));c.getContext('2d').drawImage(im,r.x*sx,r.y*sy,c.width,c.height,0,0,c.width,c.height);
@@ -103,16 +113,16 @@ const MORT='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/',MDET='htt
 function mScript(u){return new Promise((ok,no)=>{if(window.ort)return ok();const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('script'));document.head.append(s)})}
 async function mCached(u){let c=null;try{c=await caches.open('tsumiage-models');const hit=await c.match(u);if(hit)return new Uint8Array(await hit.arrayBuffer())}catch(e){}
   const r=await fetch(u);if(!r.ok)throw new Error('model '+r.status);if(c)try{await c.put(u,r.clone())}catch(e){}return new Uint8Array(await r.arrayBuffer())}
-async function mDetLoad(){if(!mDetP)mDetP=(async()=>{mg&&(mg.step='loading the model code from jsDelivr');await mScript(MORT+'ort.min.js');ort.env.wasm.wasmPaths=MORT;mg&&(mg.step='downloading the bubble finder');const buf=await mCached(MDET);mg&&(mg.step='starting the bubble finder');return ort.InferenceSession.create(buf,{executionProviders:['wasm']})})();
+async function mDetLoad(){if(!mDetP)mDetP=(async()=>{mg&&(mg.step='downloading the bubble finder');const buf=await mCached(MDET);mg&&(mg.step='starting the bubble finder');await mWork('loadDet',{buf},[buf.buffer]);return{run:a=>mWork('det',{a},[a.buffer])}})();
   try{return await mDetP}catch(e){mDetP=null;throw e}}
 const mSig=x=>x>=0&&x<=1?x:1/(1+Math.exp(-x)),mIoU=(a,b)=>{const ix=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)),iy=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)),I=ix*iy;return{iou:I/(a.w*a.h+b.w*b.h-I),inB:I/(a.w*a.h)}};
-async function mDetect(img){const ses=await mDetLoad();mg&&(mg.step='finding text');console.log('Tsumiage bubble finder',ses.inputNames,ses.outputNames);const W=img.naturalWidth,H=img.naturalHeight,S=896/W,sw=896,sh=Math.max(1,Math.round(H*S)),T=448,step=336;
+async function mDetect(img){const ses=await mDetLoad();mg&&(mg.step='finding text');const W=img.naturalWidth,H=img.naturalHeight,S=896/W,sw=896,sh=Math.max(1,Math.round(H*S)),T=448,step=336;
   const full=document.createElement('canvas');full.width=sw;full.height=sh;full.getContext('2d').drawImage(img,0,0,sw,sh);
   const at=len=>{const a=[];if(len<=T)return[0];for(let p=0;;p+=step){if(p+T>=len){a.push(len-T);break}a.push(p)}return[...new Set(a)]};
   const tc=document.createElement('canvas');tc.width=tc.height=T;const g=tc.getContext('2d',{willReadFrequently:true}),found=[];
   for(const y of at(sh))for(const x of at(sw)){g.fillStyle='rgb(114,114,114)';g.fillRect(0,0,T,T);const cw=Math.min(T,sw-x),ch=Math.min(T,sh-y);g.drawImage(full,x,y,cw,ch,0,0,cw,ch);
     const d=g.getImageData(0,0,T,T).data,n=T*T,a=new Float32Array(3*n);for(let k=0;k<n;k++){a[k]=d[k*4+2];a[n+k]=d[k*4+1];a[2*n+k]=d[k*4]}
-    await new Promise(z=>setTimeout(z));const out=await ses.run({[ses.inputNames[0]]:new ort.Tensor('float32',a,[1,3,T,T])}),o=out[ses.outputNames[0]],v=o.data,R=o.dims[1],C=o.dims[2];
+    const o=await ses.run(a),v=o.data,R=o.dims[1],C=o.dims[2];
     for(let r=0;r<R;r++){const b=r*C,ob=mSig(v[b+4]),c1=mSig(v[b+6]),c2=mSig(v[b+7]),sc=ob*Math.max(c1,c2);if(sc<0.35||ob*mSig(v[b+5])>sc)continue;
       const w=v[b+2],h=v[b+3],x0=v[b]-w/2,y0=v[b+1]-h/2;if(w<4||h<4||x0>cw||y0>ch)continue;found.push({x:(x+x0)/S,y:(y+y0)/S,w:w/S,h:h/S,s:sc})}}
   found.sort((p,q)=>q.s-p.s);const keep=[];for(const b of found){if(keep.some(k=>{const o=mIoU(b,k);return o.iou>0.45||o.inB>0.7}))continue;keep.push(b)}
