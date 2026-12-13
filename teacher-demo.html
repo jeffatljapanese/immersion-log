@@ -18,7 +18,7 @@
 (function(){
 const now=Date.now(),D=n=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const S='tsumiage-v1';
-if(!localStorage.getItem(S+'-demo')){localStorage.clear();localStorage.setItem(S+'-demo','1');
+if(!localStorage.getItem(S+'-demo3')){localStorage.clear();localStorage.setItem(S+'-demo3','1');
  const days=[];for(let i=40;i>=0;i--){if(i%6===3)continue;days.push([D(i),15+(i*7)%20,30+(i*13)%50,20+(i*11)%40,0,0])}
  localStorage.setItem(S,JSON.stringify({days,goal:60,wgoal:2.5,words:3420,kanji:910,kana:true,finished:[['2026-11-30','Manga','よつばと! 1']],bc:[{t:'よつばと! 2',y:'Manga',v:220,r:134,u:'pages'},{t:'Flying Witch',y:'Anime',v:12,r:5,u:'eps'}],wH:[],kH:[],pace:false,
   shc:{id:'card1',n:'Jeff'},sw:[{i:'s1',n:'Aiko'},{i:'s2',n:'Marcus'},{i:'s3',n:'Priya'},{i:'s4',n:'Dan'},{i:'s5',n:'Sofia'},{i:'s6',n:'Ken'}]}));
