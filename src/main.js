@@ -81,7 +81,7 @@ function pace(i){const el=$('pace');$('paceOn').checked=!!st.pace;el.hidden=!st.
   el.textContent=(d<1?`You're there.`:`About ${mo} month${mo===1?'':'s'} to ${label} (around ${when}),`)+(d<1?'':` at your recent pace of ${Math.round(wr*30.4)} words`+(kr?` and ${Math.round(kr*30.4)} kanji`:'')+' a month.')+note}
 $('paceOn').onchange=()=>{st.pace=$('paceOn').checked;refresh()};
 // ---------- recap ----------
-function recap(){const s=series(),t=today(),mk=(y,mo)=>{const a=s.filter(x=>x.d.getFullYear()===y&&x.d.getMonth()===mo);const f=st.finished.filter(r=>{const d=parse(r[0]);return d.getFullYear()===y&&d.getMonth()===mo}).length;
+function recap(){const s=series(),t=today(),mk=(y,mo)=>{const a=s.filter(x=>x.d.getFullYear()===y&&x.d.getMonth()===mo);const f=st.finished.filter(r=>r[0].slice(0,7)===y+'-'+String(mo+1).padStart(2,'0')).length;
     return{mins:a.reduce((p,x)=>p+tot(x),0),days:a.filter(x=>tot(x)>0).length,lis:a.reduce((p,x)=>p+x.lis,0),read:a.reduce((p,x)=>p+x.read,0),srs:a.reduce((p,x)=>p+x.srs,0),f}};
   const p1=new Date(t.getFullYear(),t.getMonth()-1,1),p2=new Date(t.getFullYear(),t.getMonth()-2,1),A=mk(p1.getFullYear(),p1.getMonth()),B=mk(p2.getFullYear(),p2.getMonth()),C=mk(t.getFullYear(),t.getMonth());
   const nm=d=>d.toLocaleDateString('en-US',{month:'long'}),hr=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r?`${h}h ${r}m`:`${h}h`):`${r}m`},dd=n=>n+(n===1?' day':' days');

@@ -124,7 +124,7 @@ function titleList(box,src,items,note){const have=new Set([...st.finished.map(f=
   // Titles already in the log get any missing level, pages, series or cover from the import right away (nothing is overwritten).
   {let n=0;upd.forEach(([x,f])=>{const m=f[3]||{};let ch=false;Object.entries(x.m).forEach(([k,v])=>{if(v&&!m[k]){m[k]=v;ch=true}});if(m.c)delete m.nc;if(ch){f[3]=m;n++}});if(n){refresh();box.querySelector('[data-k=updmsg]').textContent=`Added levels, pages and covers to ${n} ${n===1?'title':'titles'} already in your log.`}}
   box.querySelector('[data-k=go]').onclick=e=>{const pick=boxes.filter(c=>c.checked&&!c.disabled).map(c=>all[+c.dataset.i]);if(!pick.length){box.querySelector('[data-k=st]').textContent='Nothing checked.';return}
-    let nf_=0,nc=0;pick.flatMap(x=>x.vols?x.vols.filter(v=>!v.dup):[x]).forEach(x=>{if(x.st==='done'){const m=x.m||{};st.finished.push([x.d||key(today()),x.y,x.t,...(Object.keys(m).length?[m]:[])]);nf_++}else{const m=x.m||{},b={t:x.t,y:x.y,v:x.v,r:Math.min(x.r,x.v)};if(x.u&&x.u!==defU(x.y))b.u=x.u;if(m.c)b.c=m.c;if(m.lv)b.lv=m.lv;if(m.s)b.s=m.s;st.bc.push(b);nc++}x.dup=true});
+    let nf_=0,nc=0;pick.flatMap(x=>x.vols?x.vols.filter(v=>!v.dup):[x]).forEach(x=>{if(x.st==='done'){const m=x.m||{};st.finished.push([x.d||'',x.y,x.t,...(Object.keys(m).length?[m]:[])]);nf_++}else{const m=x.m||{},b={t:x.t,y:x.y,v:x.v,r:Math.min(x.r,x.v)};if(x.u&&x.u!==defU(x.y))b.u=x.u;if(m.c)b.c=m.c;if(m.lv)b.lv=m.lv;if(m.s)b.s=m.s;st.bc.push(b);nc++}x.dup=true});
     pick.forEach(x=>x.dup=true);st.finished.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);refresh();
     boxes.forEach(c=>{const x=all[+c.dataset.i];if(x.dup){c.checked=false;c.disabled=true}});
     box.querySelector('[data-k=st]').textContent=`Added ${nf_} finished${nc?` and ${nc} in progress`:''}. They're in 作品.`;confetti(e.target.getBoundingClientRect(),50,1.2)}}
@@ -299,7 +299,7 @@ $('exJson').onclick=()=>{const o=JSON.parse(JSON.stringify(st));delete o.timer;O
   dl(`tsumiage-backup-${stamp()}.json`,JSON.stringify({app:'Tsumiage',version:1,saved:new Date().toISOString(),data:o},null,1),'application/json');say('exSt','Backup downloaded.')};
 $('exDays').onclick=()=>{const rows=st.days.filter(r=>r[1]||r[2]||r[3]).sort((a,b)=>a[0]<b[0]?-1:1).map(r=>[r[0],r[2]||0,r[3]||0,r[1]||0,(r[1]||0)+(r[2]||0)+(r[3]||0)]);
   dl(`tsumiage-days-${stamp()}.csv`,csvOut([['Date','Listening (min)','Reading (min)','SRS and Grammar (min)','Total (min)'],...rows]),'text/csv');say('exSt','Days downloaded.')};
-$('exLib').onclick=()=>{const rows=[...st.bc.map(b=>[b.t,b.y,b.st==='hold'?'On hold':b.st==='drop'?'Dropped':'In progress','',b.r,b.v||'',uOf(b)==='none'?'':W[uOf(b)],b.min||'',b.c||'']),...st.finished.map(f=>{const m=f[3]||{};return[f[2],f[1],'Finished',f[0],'','',m.p?'pages':'',m.min||'',m.c||'']})];
+$('exLib').onclick=()=>{const rows=[...st.bc.map(b=>[b.t,b.y,b.st==='hold'?'On hold':b.st==='drop'?'Dropped':'In progress','',b.r,b.v||'',uOf(b)==='none'?'':W[uOf(b)],b.min||'',b.c||'']),...st.finished.map(f=>{const m=f[3]||{};return[f[2],f[1],'Finished',f[0]||'Date unknown','','',m.p?'pages':'',m.min||'',m.c||'']})];
   dl(`tsumiage-titles-${stamp()}.csv`,csvOut([['Title','Type','Status','Finished on','Progress','Total','Tracked by','Minutes logged','Cover'],...rows]),'text/csv');say('exSt','Titles downloaded.')};
 $('imJson').onchange=async()=>{const f=$('imJson').files[0];$('imJson').value='';if(!f)return;
   try{const j=JSON.parse(await f.text()),d=j&&j.data;if(!d||!Array.isArray(d.days))throw 0;
