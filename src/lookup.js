@@ -129,7 +129,7 @@ let dPop=null,dLast=null;
 function dMark(p,len){try{if(window.CSS&&CSS.highlights&&window.Highlight){const r=document.createRange(),e=p.map[Math.min(len,p.map.length)-1];r.setStart(p.map[0][0],p.map[0][1]);r.setEnd(e[0],e[1]+1);CSS.highlights.set('tslook',new Highlight(r))}}catch(e){}}
 function dClose(){if(dPop){dPop.remove();dPop=null}try{CSS.highlights&&CSS.highlights.delete('tslook')}catch(e){}}
 const dSay=t=>{try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
-function dSrc(){try{if(rd)return rd.meta.title||rd.meta.name;if(mg)return mg.meta.title||mg.meta.name;if(yt)return yt.title||'YouTube'}catch(e){}return ''}
+function dSrc(){try{if(rd)return rd.meta.title||rd.meta.name;if(mg)return mg.meta.title||mg.meta.name;if(yt)return yt.title||'YouTube';if(sc)return sc.title}catch(e){}return ''}
 // The popup. ctx: {x,y,sentence,src} or null for a search from the Words page.
 function dShow(res,ctx,host){dClose();const el=document.createElement('div');el.className='dlk';el.setAttribute('role','dialog');el.setAttribute('aria-label','Dictionary');el.lang='ja';
   const views=res.items.map(it=>Object.assign(dView(it),{why:it.why,sv:it.sv}));
@@ -153,6 +153,7 @@ async function dAt(x,y,ev){const p=dPoint(x,y);if(!p||!dJa.test(p.txt[0]||''))re
   dLast={n:key0[0],o:key0[1]};let res=null;try{res=await dLookup(p.txt)}catch(e){banner("The dictionary couldn't load. Check your connection and try again.",true);return true}
   if(!res){dClose();return true}dMark(p,res.len);
   if(yt&&yt.p&&p.blk.closest('#ytSub')){try{yt.p.pauseVideo();yt.hp=false}catch(e){}}
+  if(sc&&p.blk.closest('#scSub'))scPause();
   dShow(res,{x,y,sentence:dSentence(p,res.len),src:dSrc(),f:p.txt.slice(0,res.len)});return true}
 // Taps: capture first, so the manga reader's page turn doesn't also happen. A tap off a word closes the popup.
 document.addEventListener('click',e=>{if(dPop&&!dPop.contains(e.target)){const z=e.target.closest&&e.target.closest(DZONE);dClose();dLast=null;if((!z||!dOn())&&!(e.target.closest&&e.target.closest('#srv .srvbar,#srv .srvf,.lscrim'))){e.stopPropagation();e.preventDefault();return}}

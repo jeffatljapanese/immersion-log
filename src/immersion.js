@@ -203,12 +203,12 @@ async function ytOpen(o,name,addName){ytClose();const lg=lgNew(name,(st.bc.find(
   w.innerHTML=`<div class="rbar"><button type="button" id="ytX" aria-label="Close the player">×</button><b class="rttl">${esc(name)}</b><select id="ytLink" aria-label="Count listening time toward">${lgOpts(lg,addName,'YouTube')}</select></div>
     <div class="ytbox"><div class="ytfr"><div id="ytP"></div></div><p class="mute small" id="ytSt" role="status">Loading the player…</p>
     <div id="ytSub" class="ytsub" lang="ja"></div>
-    <div class="ytsubf"><button type="button" id="ytSubPrev" hidden aria-label="Back one line">‹ Line</button><button type="button" id="ytSubRe" hidden>Replay line</button><button type="button" id="ytSubNext" hidden aria-label="Next line">Line ›</button>
+    <div class="ytsubf"><button type="button" id="ytScene" title="Work through a short scene step by step">Scene</button><button type="button" id="ytSubPrev" hidden aria-label="Back one line">‹ Line</button><button type="button" id="ytSubRe" hidden>Replay line</button><button type="button" id="ytSubNext" hidden aria-label="Next line">Line ›</button>
       <label class="btnl" id="ytSubAdd">Add subtitles<input type="file" id="ytSubF" accept=".srt,.vtt,.ass,.ssa" hidden></label><button type="button" id="ytSubX" hidden>Remove subtitles</button>
       <label class="mute small ythov"><input type="checkbox" id="ytHov" checked> Pause while I point at the line</label></div>
     <p class="mute small" id="ytSubNote">Japanese captions show in the player when the video has them. To read each line as text and tap words to look them up, add a subtitle file for this video (.srt, .vtt or .ass).</p></div>`;
-  document.body.append(w);yt={lg,w,o,t:setInterval(()=>{lgTick(lg);ytSay()},1000),sub:setInterval(subSync,250)};
-  $('ytX').onclick=ytClose;subBind();$('ytLink').onchange=e=>lgPick(lg,e.target,addName,'YouTube');
+  document.body.append(w);yt={lg,w,o,name,add:addName,t:setInterval(()=>{lgTick(lg);ytSay()},1000),sub:setInterval(subSync,250)};
+  $('ytX').onclick=ytClose;$('ytScene').onclick=scFromYt;subBind();$('ytLink').onchange=e=>lgPick(lg,e.target,addName,'YouTube');
   try{const YT=await ytLoad();if(!yt||yt.w!==w)return;const pv={rel:0,playsinline:1,hl:'ja',cc_lang_pref:'ja',cc_load_policy:1};if(o.list&&!o.v){pv.listType='playlist';pv.list=o.list}else if(o.list)pv.list=o.list;
     yt.p=new YT.Player('ytP',{width:'100%',height:'100%',videoId:o.v||undefined,playerVars:pv,events:{onReady:()=>ytSay(),onStateChange:e=>{lg.on=e.data===1;if(e.data===0||e.data===2)lgCommit(lg,false);if(e.data===0){try{const v=yt.p.getVideoData().video_id;if(v){imDoneSet('ytv:'+v,true);imDoneUi('ytv:'+v,true)}}catch(_){}}ytSay()},onError:()=>{$('ytSt').textContent="YouTube can't play this here. The owner may have turned off playing on other sites. Use the YouTube button to watch it there."}}})}
   catch(e){$('ytSt').textContent="The YouTube player didn't load. Check your connection and try again."}}

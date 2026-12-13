@@ -222,6 +222,15 @@ details.imgrp.sub{margin-left:12px;border-top:1px dashed var(--line)}details.img
 .linkb{border:0;padding:0;min-height:0;color:var(--pur);text-decoration:underline}
 #ytw{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column}#ytw .rbar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--card)}
 #ytw .rbar button{min-height:36px;padding:0 12px}#ytw .rttl{flex:1;min-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ytw select{max-width:18em;min-height:36px;width:auto}
+#scw{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column}#scw .rbar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--card)}
+#scw .rbar button{min-height:36px;padding:0 12px}#scw .rttl{flex:1;min-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#scw select{max-width:18em;min-height:36px;width:auto}
+.ytfr video{position:absolute;inset:0;width:100%;height:100%;background:#000}.scbox{max-width:820px}#scC{margin-top:14px}#scC p{margin:0 0 10px}
+.schd{display:flex;align-items:center;gap:10px;margin-bottom:6px}.scdots{display:flex;gap:5px}.scdots i{width:22px;height:5px;border-radius:3px;background:var(--line2);opacity:.5}.scdots i.did{background:var(--pur);opacity:1}.scdots i.now{background:var(--ver);opacity:1}#scSub{min-height:2.6em}#scSub[hidden]{display:none}#scSub:empty{display:block}
+.sch{font-size:18px;margin:0 0 8px}.sch .jp{font-size:13px;font-weight:500;color:var(--pur)}
+.scrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px}.scrow .prim{min-width:130px}.scline button:not(.prim){min-width:52px;font-size:20px}
+.scrow button:disabled,.scnav button:disabled{opacity:.4;cursor:default}.sclen{margin:4px 0 12px;max-width:300px}.sclen button{min-height:34px}
+.scsubl{display:inline-flex;min-height:32px;margin-left:4px}.scsync summary{cursor:pointer;margin-bottom:8px}#scOff{min-width:4em;text-align:center}
+.scnav{display:flex;gap:8px;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;margin-top:6px}.scnav .prim{min-width:110px;margin-left:auto}
 .ytbox{flex:1;overflow:auto;padding:12px;max-width:960px;width:100%;margin:0 auto;box-sizing:border-box}.ytfr{position:relative;width:100%;aspect-ratio:16/9;min-height:200px;background:#000}.ytfr iframe,.ytfr #ytP{position:absolute;inset:0;width:100%;height:100%}
 #tdw{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column}#tdw .rbar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--card)}
 #tdw .rbar button{min-height:36px;padding:0 12px}#tdw .rttl{flex:1;min-width:6em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tdw select{max-width:16em;min-height:36px;width:auto}
@@ -376,7 +385,7 @@ input.bad{border-color:var(--red)}
 .mnlist{display:flex;flex-direction:column;gap:8px;margin:8px 0}.mnr{border:1px solid var(--line2);border-radius:10px;padding:8px 10px}
 .mnw b{font-size:20px}.mnn{font-size:12px;color:var(--mute);margin-left:4px}.mnkk{font-size:11px;border:1px solid var(--grn);color:var(--grn);border-radius:999px;padding:0 6px;margin-left:6px}
 .mnm{margin-top:2px}.mns{margin-top:2px}.mns b{color:var(--ink)}.mnb{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.mnb button{min-height:32px;font-size:14px;padding:0 12px}
-.dlk{position:fixed;z-index:70;background:var(--card);border:1px solid var(--line2);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:12px 14px 8px;max-height:min(70vh,520px);overflow:auto;color:var(--ink);font-size:15px;line-height:1.45;text-align:left;writing-mode:horizontal-tb}
+.dlk{position:fixed;z-index:97;background:var(--card);border:1px solid var(--line2);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:12px 14px 8px;max-height:min(70vh,520px);overflow:auto;color:var(--ink);font-size:15px;line-height:1.45;text-align:left;writing-mode:horizontal-tb}
 .dlk.sheet{left:0;right:0;bottom:0;top:auto;border-radius:16px 16px 0 0;max-height:60vh;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 .dlk.inline{position:static;box-shadow:none;max-height:none;margin-top:12px;background:var(--card2)}.dlk.inline .dlkx{display:none}
 .dlkx{position:absolute;top:4px;right:4px;border:0;background:none;min-height:32px;width:32px;padding:0;font-size:20px;color:var(--mute)}
@@ -727,6 +736,8 @@ input.bad{border-color:var(--red)}
   <div id="im-watch" hidden>
     <div class="card imwp"><b>Watch a YouTube video here</b><div class="mute small">Paste a video or playlist link. Time counts toward Listening while it plays.</div>
       <div class="imwpf"><input id="ytQ" type="url" placeholder="https://www.youtube.com/watch?v=…" aria-label="YouTube link"><button type="button" class="prim" id="ytGo">Play</button></div></div>
+    <div class="card imwp"><b>Scene method <span class="jp">場面</span></b><div class="mute small">Work through a 2-minute scene one step at a time: no subtitles, Japanese subtitles, line by line, then no subtitles again. For a YouTube video, play it above and tap Scene under the player.</div>
+      <div class="imwpf"><label class="btnl prim">Video file<input type="file" id="scF" accept="video/*,.mkv,.mp4,.m4v,.webm,.mov" hidden></label></div></div>
     <h3 class="imh">By level</h3>
     <p class="mute small">Tap a channel to see its videos, newest first. Each video plays here in YouTube's own player and gets a check when it ends, or tap the box yourself. Other sites open in a new tab with the timer running for Listening. Japanese captions are on when a video has them. You can also add a subtitle file to show each line as text under the video.</p>
     <div id="im-watch-lv"></div>
@@ -955,7 +966,7 @@ input.bad{border-color:var(--red)}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 127</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 128</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -2377,12 +2388,12 @@ async function ytOpen(o,name,addName){ytClose();const lg=lgNew(name,(st.bc.find(
   w.innerHTML=`<div class="rbar"><button type="button" id="ytX" aria-label="Close the player">×</button><b class="rttl">${esc(name)}</b><select id="ytLink" aria-label="Count listening time toward">${lgOpts(lg,addName,'YouTube')}</select></div>
     <div class="ytbox"><div class="ytfr"><div id="ytP"></div></div><p class="mute small" id="ytSt" role="status">Loading the player…</p>
     <div id="ytSub" class="ytsub" lang="ja"></div>
-    <div class="ytsubf"><button type="button" id="ytSubPrev" hidden aria-label="Back one line">‹ Line</button><button type="button" id="ytSubRe" hidden>Replay line</button><button type="button" id="ytSubNext" hidden aria-label="Next line">Line ›</button>
+    <div class="ytsubf"><button type="button" id="ytScene" title="Work through a short scene step by step">Scene</button><button type="button" id="ytSubPrev" hidden aria-label="Back one line">‹ Line</button><button type="button" id="ytSubRe" hidden>Replay line</button><button type="button" id="ytSubNext" hidden aria-label="Next line">Line ›</button>
       <label class="btnl" id="ytSubAdd">Add subtitles<input type="file" id="ytSubF" accept=".srt,.vtt,.ass,.ssa" hidden></label><button type="button" id="ytSubX" hidden>Remove subtitles</button>
       <label class="mute small ythov"><input type="checkbox" id="ytHov" checked> Pause while I point at the line</label></div>
     <p class="mute small" id="ytSubNote">Japanese captions show in the player when the video has them. To read each line as text and tap words to look them up, add a subtitle file for this video (.srt, .vtt or .ass).</p></div>`;
-  document.body.append(w);yt={lg,w,o,t:setInterval(()=>{lgTick(lg);ytSay()},1000),sub:setInterval(subSync,250)};
-  $('ytX').onclick=ytClose;subBind();$('ytLink').onchange=e=>lgPick(lg,e.target,addName,'YouTube');
+  document.body.append(w);yt={lg,w,o,name,add:addName,t:setInterval(()=>{lgTick(lg);ytSay()},1000),sub:setInterval(subSync,250)};
+  $('ytX').onclick=ytClose;$('ytScene').onclick=scFromYt;subBind();$('ytLink').onchange=e=>lgPick(lg,e.target,addName,'YouTube');
   try{const YT=await ytLoad();if(!yt||yt.w!==w)return;const pv={rel:0,playsinline:1,hl:'ja',cc_lang_pref:'ja',cc_load_policy:1};if(o.list&&!o.v){pv.listType='playlist';pv.list=o.list}else if(o.list)pv.list=o.list;
     yt.p=new YT.Player('ytP',{width:'100%',height:'100%',videoId:o.v||undefined,playerVars:pv,events:{onReady:()=>ytSay(),onStateChange:e=>{lg.on=e.data===1;if(e.data===0||e.data===2)lgCommit(lg,false);if(e.data===0){try{const v=yt.p.getVideoData().video_id;if(v){imDoneSet('ytv:'+v,true);imDoneUi('ytv:'+v,true)}}catch(_){}}ytSay()},onError:()=>{$('ytSt').textContent="YouTube can't play this here. The owner may have turned off playing on other sites. Use the YouTube button to watch it there."}}})}
   catch(e){$('ytSt').textContent="The YouTube player didn't load. Check your connection and try again."}}
@@ -2733,7 +2744,7 @@ let dPop=null,dLast=null;
 function dMark(p,len){try{if(window.CSS&&CSS.highlights&&window.Highlight){const r=document.createRange(),e=p.map[Math.min(len,p.map.length)-1];r.setStart(p.map[0][0],p.map[0][1]);r.setEnd(e[0],e[1]+1);CSS.highlights.set('tslook',new Highlight(r))}}catch(e){}}
 function dClose(){if(dPop){dPop.remove();dPop=null}try{CSS.highlights&&CSS.highlights.delete('tslook')}catch(e){}}
 const dSay=t=>{try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
-function dSrc(){try{if(rd)return rd.meta.title||rd.meta.name;if(mg)return mg.meta.title||mg.meta.name;if(yt)return yt.title||'YouTube'}catch(e){}return ''}
+function dSrc(){try{if(rd)return rd.meta.title||rd.meta.name;if(mg)return mg.meta.title||mg.meta.name;if(yt)return yt.title||'YouTube';if(sc)return sc.title}catch(e){}return ''}
 // The popup. ctx: {x,y,sentence,src} or null for a search from the Words page.
 function dShow(res,ctx,host){dClose();const el=document.createElement('div');el.className='dlk';el.setAttribute('role','dialog');el.setAttribute('aria-label','Dictionary');el.lang='ja';
   const views=res.items.map(it=>Object.assign(dView(it),{why:it.why,sv:it.sv}));
@@ -2757,6 +2768,7 @@ async function dAt(x,y,ev){const p=dPoint(x,y);if(!p||!dJa.test(p.txt[0]||''))re
   dLast={n:key0[0],o:key0[1]};let res=null;try{res=await dLookup(p.txt)}catch(e){banner("The dictionary couldn't load. Check your connection and try again.",true);return true}
   if(!res){dClose();return true}dMark(p,res.len);
   if(yt&&yt.p&&p.blk.closest('#ytSub')){try{yt.p.pauseVideo();yt.hp=false}catch(e){}}
+  if(sc&&p.blk.closest('#scSub'))scPause();
   dShow(res,{x,y,sentence:dSentence(p,res.len),src:dSrc(),f:p.txt.slice(0,res.len)});return true}
 // Taps: capture first, so the manga reader's page turn doesn't also happen. A tap off a word closes the popup.
 document.addEventListener('click',e=>{if(dPop&&!dPop.contains(e.target)){const z=e.target.closest&&e.target.closest(DZONE);dClose();dLast=null;if((!z||!dOn())&&!(e.target.closest&&e.target.closest('#srv .srvbar,#srv .srvf,.lscrim'))){e.stopPropagation();e.preventDefault();return}}
@@ -4662,6 +4674,143 @@ function gCheck(){const S=gS;if(!S||S.done)return;const i=$('grIn');let v=gToKan
     if(gV.v==='conj'&&gS&&gS.done&&k==='Enter'){e.preventDefault();gNewItem();return}
     if(gV.v==='drill'&&gD&&gD.k>=0&&gD.k<gD.order.length){if(gD.pick===null&&/^[1-4]$/.test(k)&&gD.ch&&+k<=gD.ch.length){e.preventDefault();gChoose(+k-1)}
       else if(gD.pick!==null&&(k==='Enter'||k===' ')&&!(e.target.closest&&e.target.closest('button'))){e.preventDefault();gOn()}}})})();
+
+// ---- Scene method: one short scene of a YouTube video or a video file, worked through the listening guide's steps ----
+// Pick a scene (about 2 minutes), watch it with no subtitles, with Japanese subtitles, line by line saying each line aloud,
+// with no subtitles again, then the whole episode with no subtitles. Time counts toward Listening while it plays.
+const SCP=STORE+'-scene',SCLEN=[60,120,180];
+const SCST=[['Pick a scene','場面'],['No subtitles','字幕なし'],['Japanese subtitles','日本語字幕'],['Line by line','一文ずつ'],['No subtitles again','もう一度'],['Whole episode','全部']];
+const scAll=()=>{try{return JSON.parse(localStorage.getItem(SCP)||'{}')}catch(e){return{}}};
+function scStore(k,o){const a=scAll();a[k]=Object.assign(a[k]||{},o,{at:Date.now()});const ks=Object.keys(a).filter(z=>z!=='_');
+  if(ks.length>60)ks.sort((p,q)=>a[p].at-a[q].at).slice(0,ks.length-60).forEach(z=>delete a[z]);try{localStorage.setItem(SCP,JSON.stringify(a))}catch(e){}}
+const scClock=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+let sc=null;
+
+// Opening: from the YouTube player (at the point it was playing) or from a video file on this device.
+function scFromYt(){if(!yt)return;let t=0,v='';try{t=yt.p.getCurrentTime()||0;v=ytVid()}catch(e){}
+  if(!v){banner('Play a video first, then tap Scene.',true);return}const name=yt.name||'YouTube video',add=yt.add,link=yt.lg.link;ytClose();scOpen({kind:'y',v,t,name,add,link})}
+function scFile(f){if(!f)return;if(f.type&&!/^video\//.test(f.type)&&!/\.(mkv|mp4|m4v|webm|mov)$/i.test(f.name)){banner('Pick a video file, like an MP4, MKV or WebM.',true);return}
+  scOpen({kind:'f',file:f,name:f.name.replace(/\.[^.]+$/,'')})}
+function scOpen(o){if(sc)scClose();if(typeof ytClose==='function')ytClose();
+  const k=o.kind==='y'?'y:'+o.v:'f:'+o.file.name+'|'+o.file.size,saved=scAll()[k]||{},lg=lgNew(o.name,o.link||(st.bc.find(b=>!b.st&&o.add&&b.t===o.add)||{}).t);lg.vid=true;
+  const w=document.createElement('div');w.id='scw';w.setAttribute('role','dialog');w.setAttribute('aria-label','Scene method');
+  w.innerHTML=`<div class="rbar"><button type="button" id="scX" aria-label="Close">×</button><b class="rttl">${esc(o.name)}</b><select id="scLink" aria-label="Count listening time toward">${lgOpts(lg,o.add,'YouTube')}</select></div>
+    <div class="ytbox scbox"><div class="ytfr" id="scFr">${o.kind==='y'?'<div id="scP"></div>':'<video id="scV" playsinline controls preload="auto"></video>'}</div>
+    <div id="scSub" class="ytsub tslook" lang="ja" hidden></div><div id="scC"></div></div>`;
+  document.body.append(w);
+  const sub=o.kind==='y'?subAll()[o.v]:subAll()[k];
+  sc={o,k,w,lg,kind:o.kind,step:0,len:saved.len||120,off:saved.off||0,cues:sub?sub.cues:null,subName:sub?sub.name:'',done:saved.done||[],
+    s:null,e:null,mode:null,stopAt:null,li:0,shown:-1,ready:false,title:o.name};
+  // Pick up an unfinished scene, or start where the last finished one ended, or where the video was.
+  const cur=saved.cur;if(cur&&cur.s!=null){sc.s=cur.s;sc.e=cur.e;sc.resume=cur.step||0}if(o.t>1)sc.at=o.t;else if(!sc.resume&&sc.done.length)sc.at=sc.done[sc.done.length-1][1];
+  $('scX').onclick=scClose;$('scLink').onchange=e=>lgPick(lg,e.target,o.add,'YouTube');
+  sc.tick=setInterval(scPoll,100);sc.sec=setInterval(()=>{lgTick(lg)},1000);
+  sc.kd=e=>{if(!sc||document.querySelector('.lscrim')||/^(INPUT|SELECT|TEXTAREA)$/.test((e.target||{}).tagName||''))return;
+    if(e.key==='Escape'){e.preventDefault();scClose()}else if(e.key===' '&&e.target.tagName!=='BUTTON'){const b=w.querySelector('#scC .scmain');if(b){e.preventDefault();b.click()}}
+    else if(sc.step===3&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();scLine(e.key==='ArrowRight'?1:-1)}};
+  document.addEventListener('keydown',sc.kd);
+  if(o.kind==='f')scVideo();else scYt();
+  scDraw()}
+function scClose(){if(!sc)return;clearInterval(sc.tick);clearInterval(sc.sec);document.removeEventListener('keydown',sc.kd);lgCommit(sc.lg,true);
+  try{if(sc.kind==='y')sc.p&&sc.p.destroy();else{sc.p.pause();sc.p.removeAttribute('src');sc.p.load()}}catch(e){}if(sc.url)URL.revokeObjectURL(sc.url);
+  if(typeof dClose==='function')dClose();sc.w.remove();sc=null}
+
+// The two players behind one set of calls.
+function scVideo(){const v=$('scV');sc.p=v;sc.url=URL.createObjectURL(sc.o.file);v.src=sc.url;
+  v.onloadedmetadata=()=>{if(!sc)return;sc.ready=true;const a=sc.at||sc.s;if(a)v.currentTime=Math.min(a,v.duration||a);scDraw()};
+  v.onplay=()=>{sc.lg.on=true;scBtn()};v.onpause=()=>{sc.lg.on=false;lgCommit(sc.lg,false);scBtn()};v.onended=()=>{sc.lg.on=false;scBtn()};
+  v.onerror=()=>{const n=$('scMsg');if(n)n.textContent="This browser can't play that file. MP4 (H.264) plays almost everywhere. Some MKV files only play in Chrome or Edge."}}
+async function scYt(){try{const YT=await ytLoad();if(!sc||sc.kind!=='y')return;const w=sc.w;
+    sc.p=new YT.Player('scP',{width:'100%',height:'100%',videoId:sc.o.v,playerVars:{rel:0,playsinline:1,hl:'ja',cc_lang_pref:'ja',cc_load_policy:0,start:Math.floor(sc.at||sc.s||0)},
+      events:{onReady:()=>{if(!sc||sc.w!==w)return;sc.ready=true;scCaps(false);scDraw()},onStateChange:e=>{if(!sc||sc.w!==w)return;sc.lg.on=e.data===1;if(e.data===2||e.data===0)lgCommit(sc.lg,false);
+        if(e.data===1&&sc.capOn!==undefined)scCaps(sc.capOn);scBtn()},
+        onError:()=>{const n=$('scMsg');if(n)n.textContent="YouTube can't play this video here. The owner may have turned off playing on other sites."}}})}
+  catch(e){const n=$('scMsg');if(n)n.textContent="The YouTube player didn't load. Check your connection and try again."}}
+const scT=()=>{try{return sc.kind==='y'?sc.p.getCurrentTime()||0:sc.p.currentTime||0}catch(e){return 0}};
+const scDur=()=>{try{return sc.kind==='y'?sc.p.getDuration()||0:sc.p.duration||0}catch(e){return 0}};
+const scPlaying=()=>{try{return sc.kind==='y'?sc.p.getPlayerState()===1:!sc.p.paused&&!sc.p.ended}catch(e){return false}};
+function scSeek(t){try{if(sc.kind==='y')sc.p.seekTo(Math.max(0,t),true);else sc.p.currentTime=Math.max(0,t)}catch(e){}}
+function scPlay(){try{if(sc.kind==='y')sc.p.playVideo();else{const r=sc.p.play();r&&r.catch&&r.catch(()=>{})}}catch(e){}}
+function scPause(){try{if(sc.kind==='y')sc.p.pauseVideo();else sc.p.pause()}catch(e){}}
+// YouTube's own captions stand in for Japanese subtitles when there's no subtitle file.
+function scCaps(on){if(!sc||sc.kind!=='y'||!sc.p)return;sc.capOn=on&&!sc.cues;try{if(sc.capOn){sc.p.loadModule('captions');sc.p.setOption('captions','track',{languageCode:'ja'})}else sc.p.unloadModule('captions')}catch(e){}}
+
+// Subtitle lines, with the timing nudge applied.
+function scCue(t){const c=sc.cues;if(!c)return -1;let i=-1;for(let k=0;k<c.length;k++){if(c[k].s+sc.off>t)break;if(t<c[k].e+sc.off)i=k}return i}
+function scLines(){if(sc.s==null)return[];if(sc.cues){const L=sc.cues.filter(c=>c.e+sc.off>sc.s+.3&&c.s+sc.off<sc.e-.3).map(c=>({s:c.s+sc.off,e:c.e+sc.off,t:c.t}));if(L.length)return L}
+  const out=[];for(let t=sc.s;t<sc.e-.5;t+=5)out.push({s:t,e:Math.min(sc.e,t+5),t:''});return out}
+function scSetStart(t){const c=sc.cues;let s=t;if(c){const i=c.findIndex(x=>x.e+sc.off>t);if(i>=0&&c[i].s+sc.off<t+4)s=c[i].s+sc.off-.3}
+  s=Math.max(0,s);let e=s+sc.len;if(c){const j=c.findIndex(x=>x.s+sc.off<e&&x.e+sc.off>e);if(j>=0&&c[j].e+sc.off-e<15)e=c[j].e+sc.off+.3}
+  const d=scDur();if(d&&e>d)e=d;sc.s=s;sc.e=e;sc.resume=0;scStore(sc.k,{cur:{s,e,step:0}})}
+
+// Play the scene (it stops at the end and goes back to the start), one line, or the whole video.
+function scRun(mode){if(sc.s==null&&mode!=='free')return;if(scPlaying()&&sc.mode===mode&&mode!=='line'){scPause();return}
+  sc.mode=mode;if(mode==='scene'){const t=scT();if(t<sc.s-.5||t>=sc.e-.3)scSeek(sc.s);sc.stopAt=sc.e}
+  else if(mode==='line'){const L=scLines()[sc.li];if(!L)return;scSeek(L.s-.15);sc.stopAt=L.e+.25}
+  else if(mode==='free'){if(sc.step===5&&!sc.whole){sc.whole=1;scSeek(0)}sc.stopAt=null}
+  scPlay();scBtn()}
+function scPoll(){if(!sc||!sc.ready)return;const t=scT(),on=scPlaying();
+  if(on&&sc.stopAt!=null&&t>=sc.stopAt-.05){scPause();if(sc.mode==='scene')scSeek(sc.s);sc.stopAt=null;sc.mode=null;scBtn()}
+  // Subtitles show only in the steps that use them: the scene with subtitles, and line by line.
+  // Between lines the last one stays, dimmed, so it can still be tapped.
+  const el=$('scSub');if(!el)return;let txt='',old=false;const use=!!sc.cues&&(sc.step===2||sc.step===3);el.hidden=!use;
+  if(sc.step===2&&sc.cues){const i=scCue(t);if(i>=0){txt=sc.cues[i].t;sc.last=i}else{old=true;txt=sc.last!=null&&sc.cues[sc.last]?sc.cues[sc.last].t:''}}
+  else if(sc.step===3){const L=scLines()[sc.li];txt=L?L.t:''}
+  el.classList.toggle('old',old);
+  if(txt!==el.textContent){el.textContent=txt;if(txt&&typeof mnScan==='function'){MN.q=MN.q.then(()=>{mnClear()});mnScan(el,true,sc.title)}}
+  if(sc.step===0){const r=$('scNow');if(r)r.textContent=scClock(t)}}
+function scBtn(){if(!sc)return;const on=scPlaying();sc.w.querySelectorAll('[data-run]').forEach(b=>{const m=b.dataset.run,me=on&&(sc.mode===m||m==='free'&&!sc.mode);
+  b.textContent=me&&m!=='line'?'Pause':b.dataset.l})}
+
+// One step on screen at a time.
+function scGo(n){scPause();sc.mode=null;sc.stopAt=null;sc.step=n;sc.whole=0;sc.last=null;if(n===3)sc.li=Math.min(sc.li,Math.max(0,scLines().length-1));
+  if(n>=1&&n<=4){scSeek(sc.s);scStore(sc.k,{cur:{s:sc.s,e:sc.e,step:n}})}scCaps(n===2||n===3);$('scSub').textContent='';scDraw()}
+function scDraw(){if(!sc)return;const c=$('scC'),n=sc.step,[en,ja]=SCST[n],dots=SCST.slice(1).map((_,i)=>`<i class="${i+1<n?'did':i+1===n?'now':''}"></i>`).join('');
+  const head=n?`<div class="schd"><span class="scdots" aria-hidden="true">${dots}</span><span class="mute small">Step ${n} of 5</span></div>`:'';
+  const play=(l,m)=>`<button type="button" class="prim scmain" data-run="${m}" data-l="${l}">${l}</button>`;
+  const span=sc.s!=null?`${scClock(sc.s)} to ${scClock(sc.e)}`:'';let body='',nav='';
+  if(n===0){const subs=sc.cues?`${esc(sc.subName)} · ${sc.cues.length} lines`:sc.kind==='y'?"YouTube's Japanese captions, if the video has them":'None yet';
+    body=`<p>Play the video and tap <b>Start here</b> where you want the scene to begin.</p>
+      <div class="scrow"><button type="button" class="prim" id="scStart">Start here</button><span class="mute small">at <span id="scNow">${scClock(scT())}</span></span></div>
+      <div class="lseg sclen" role="tablist" aria-label="Scene length">${SCLEN.map(x=>`<button type="button" data-len="${x}" aria-selected="${sc.len===x}">${x/60} min</button>`).join('')}</div>
+      ${span?`<p class="scspan">Scene: <b>${span}</b> <button type="button" class="linkb" id="scSee">Watch from there</button></p>`:''}
+      <p class="mute small">Japanese subtitles: ${subs}. <label class="btnl scsubl">${sc.cues?'Change':'Add a file'}<input type="file" id="scSubF" accept=".srt,.vtt,.ass,.ssa" hidden></label></p>
+      ${sc.done.length?`<p class="mute small">Scenes done in this video: ${sc.done.length}</p>`:''}`;
+    nav=`<span></span>${sc.resume&&span?`<button type="button" id="scRes">Back to step ${sc.resume}</button>`:''}<button type="button" class="prim" id="scNext"${span?'':' disabled'}>Next</button>`}
+  else if(n===1)body=`<p>Watch the scene with no subtitles. Guess what's happening and what people are saying.</p><div class="scrow">${play('Play scene','scene')}</div>`;
+  else if(n===2)body=`<p>Watch it again with Japanese subtitles. Tap a word you don't know to look it up.</p><div class="scrow">${play('Play scene','scene')}</div>
+    ${sc.cues?`<details class="scsync"><summary class="mute small">Subtitles out of time?</summary><div class="scrow"><button type="button" data-off="-0.5">−0.5 s</button><span id="scOff">${(sc.off>0?'+':'')+sc.off.toFixed(1)} s</span><button type="button" data-off="0.5">+0.5 s</button></div></details>`:''}`;
+  else if(n===3){const L=scLines(),i=Math.min(sc.li,L.length-1),word=sc.cues&&L.length&&L[0].t?'Line':'Part';
+    body=`<p>Play one line at a time and say it out loud after it. If a line has one new word, tap the word and press + Add to save it with the line.</p>
+      ${word==='Part'?'<p class="mute small">With no subtitle file, the scene plays in 5-second parts.</p>':''}
+      <div class="scrow scline"><button type="button" id="scPrev" aria-label="Back one ${word.toLowerCase()}"${i<=0?' disabled':''}>‹</button>${play('Play '+word.toLowerCase(),'line')}<button type="button" id="scNxl" aria-label="Next ${word.toLowerCase()}"${i>=L.length-1?' disabled':''}>›</button></div>
+      <p class="mute small" id="scCount">${word} ${i+1} of ${L.length}</p>`}
+  else if(n===4)body=`<p>Watch it once more with no subtitles. Notice what you catch now that you missed the first time.</p><div class="scrow">${play('Play scene','scene')}</div>`;
+  else if(n===5)body=`<p>Now watch the whole episode with no subtitles. Tap Done when you finish, or any time you want to stop.</p><div class="scrow">${play('Play from the start','free')}</div>`;
+  if(n)nav=`<button type="button" id="scBack">Back</button><button type="button" class="prim" id="scNext">${n===5?'Done':'Next'}</button>`;
+  c.innerHTML=`${head}<h3 class="sch">${en} <span class="jp">${ja}</span></h3>${body}<p class="mute small" id="scMsg" role="status">${sc.ready?'':'Loading the video…'}</p><div class="scnav">${nav}</div>`;
+  scWire();scBtn()}
+function scWire(){const c=$('scC');
+  c.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+    if(b.dataset.run){if(b.dataset.run==='line'){sc.mode=null;scRun('line')}else scRun(b.dataset.run);return}
+    if(b.dataset.len){sc.len=+b.dataset.len;scStore(sc.k,{len:sc.len});if(sc.s!=null)scSetStart(sc.s);scDraw();return}
+    if(b.dataset.off){sc.off=Math.round((sc.off+ +b.dataset.off)*10)/10;scStore(sc.k,{off:sc.off});$('scOff').textContent=(sc.off>0?'+':'')+sc.off.toFixed(1)+' s';return}
+    switch(b.id){
+      case'scStart':if(!sc.ready)return;scSetStart(scT());scPause();scDraw();break;
+      case'scSee':scSeek(sc.s);scPlay();break;
+      case'scRes':scGo(sc.resume);break;
+      case'scNext':if(sc.step===5)scDone();else scGo(sc.step+1);break;
+      case'scBack':scGo(sc.step-1);break;
+      case'scPrev':scLine(-1);break;case'scNxl':scLine(1);break}};
+  const f=$('scSubF');if(f)f.onchange=async()=>{const file=f.files[0];f.value='';if(!file||!sc)return;let cues=[];try{cues=subParse(await file.text())}catch(e){}
+    if(!cues.length){banner("That file has no subtitle lines Tsumiage can read. Use an .srt, .vtt or .ass file.",true);return}
+    sc.cues=cues;sc.subName=file.name;subSave(sc.kind==='y'?sc.o.v:sc.k,{name:file.name,cues});if(sc.s!=null)scSetStart(sc.s);scCaps(false);scDraw()}}
+function scLine(d){const L=scLines(),i=Math.max(0,Math.min(L.length-1,sc.li+d));if(i===sc.li&&d)return;sc.li=i;scDraw();scRun('line')}
+function scDone(){scPause();const a=sc.done.concat([[Math.round(sc.s),Math.round(sc.e)]]).slice(-200);sc.done=a;const next=sc.e;
+  scStore(sc.k,{done:a,cur:null});const all=scAll();scStore('_',{n:((all._||{}).n||0)+1});lgCommit(sc.lg,false);
+  sc.step=0;sc.s=null;sc.e=null;sc.resume=0;sc.li=0;scCaps(false);$('scSub').textContent='';scSeek(next);scDraw();
+  const m=$('scMsg');if(m)m.textContent=`Scene done. The next one starts at ${scClock(next)}. Tap Start here, or close the player to stop.`}
+if($('scF'))$('scF').onchange=e=>{const f=e.target.files[0];e.target.value='';scFile(f)};
 
 $('wGoal').onchange=()=>{const v=parseFloat($('wGoal').value);if(v>0&&v<=100){st.wgoal=Math.round(v*4)/4;refresh()}else $('wGoal').value=st.wgoal};
 $('gMin').onchange=()=>{const v=parseInt($('gMin').value,10);if(v>0&&v<=600){st.goal=v;refresh()}else $('gMin').value=st.goal};
