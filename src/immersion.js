@@ -64,10 +64,10 @@ async function imLevels(sec){const box=$('im-'+sec+'-lv');if(!box)return;const l
   const yc=imPref().ytch;if(sec==='watch'&&yc&&$('yv-'+yc))ytVids(yc);}
 
 // Each list's heading counts the finished marks inside it.
-function imCounts(box){box.querySelectorAll('details.imlvl,details.imgrp').forEach(d=>{const el=d.querySelector(':scope>summary .imcnt');if(!el)return;const n=d.querySelectorAll('.imck.on').length;el.textContent=el.dataset.pre+(n?` · ${n} done`:'')})}
+function imCounts(box){box.querySelectorAll('details.imlvl,details.imgrp').forEach(d=>{const el=d.querySelector(':scope>summary .imcnt');if(!el)return;const n=[...d.querySelectorAll('.imck.on')].filter(c=>!c.closest('.ytvs')).length;el.textContent=el.dataset.pre+(n?` · ${n} done`:'')})}
 function imDoneTap(b){const on=b.getAttribute('aria-pressed')!=='true';imDoneSet(b.dataset.done,on);imDoneUi(b.dataset.done,on)}
 function imDoneUi(k,on){
-  document.querySelectorAll(`.imck[data-done="${CSS.escape(k)}"]`).forEach(c=>{c.classList.toggle('on',on);c.setAttribute('aria-pressed',on);c.title=on?'Finished':'Mark as finished';c.setAttribute('aria-label',on?'Finished. Tap to take the mark off':'Mark as finished');const r=c.closest('.imrow,.podshow');if(r)r.classList.toggle('isdone',on)});
+  document.querySelectorAll(`.imck[data-done="${CSS.escape(k)}"]`).forEach(c=>{c.classList.toggle('on',on);c.setAttribute('aria-pressed',on);c.title=on?'Finished':'Mark as finished';c.setAttribute('aria-label',on?'Finished. Tap to take the mark off':'Mark as finished');const r=c.closest('.imrow,.podshow');if(r)r.classList.toggle('isdone',on);const vb=c.closest('.ytvs');if(vb)ytCount(vb)});
   document.querySelectorAll('[id^="im-"][id$="-lv"]').forEach(imCounts)}
 
 // ---- Drawing ----
@@ -87,6 +87,7 @@ const ytTitles=()=>{try{return JSON.parse(localStorage.getItem(STORE+'-ytt')||'{
 function ytTitleSet(id,t){const o=ytTitles();o[id]=t;const k=Object.keys(o);if(k.length>3000)k.slice(0,500).forEach(z=>delete o[z]);try{localStorage.setItem(STORE+'-ytt',JSON.stringify(o))}catch(e){}}
 const ytListOf=x=>x.pl||('UU'+x.ch.slice(2));
 const ytShown={};
+function ytCount(box){const x=imFind(box.id.slice(3)),c=x&&ytLists()[ytListOf(x)],el=box.querySelector('.ytcnt');if(!c||!el)return;const n=c.v.filter(v=>imIsDone({id:'ytv:'+v})).length;el.textContent=c.v.length+' videos'+(n?` · ${n} done`:'')}
 async function ytIds(list){const c=ytLists()[list];if(c&&Date.now()-c.t<864e5&&c.v.length)return c.v;
   const YT=await ytLoad();const host=document.createElement('div');host.style.cssText='position:fixed;left:-9999px;top:0;width:200px;height:120px';const inner=document.createElement('div');host.append(inner);document.body.append(host);
   try{const v=await new Promise((ok,no)=>{let p,n=0;const tm=setTimeout(()=>no(new Error('time')),15000);
@@ -103,7 +104,7 @@ async function ytVids(xid,more){const x=imFind(xid),box=$('yv-'+xid);if(!x||!box
   if(!more){ytShown[xid]=ytShown[xid]||20;if(!box.innerHTML)box.innerHTML='<p class="mute small">Loading the videos…</p>'}else ytShown[xid]+=20;
   let ids;try{ids=await ytIds(list)}catch(e){box.innerHTML=`<p class="mute small">The video list didn't load from YouTube. Check your connection, or <button type="button" class="linkb" data-ytgo="${esc(x.id)}">open it on YouTube</button>.</p>`;return}
   const n=Math.min(ids.length,ytShown[xid]),shown=ids.slice(0,n),done=ids.filter(v=>imIsDone({id:'ytv:'+v})).length;
-  box.innerHTML=`<p class="mute small">${ids.length} videos${done?` · ${done} done`:''} · <button type="button" class="linkb" data-yt="${esc(x.id)}">Play all here</button> · <button type="button" class="linkb" data-ytgo="${esc(x.id)}">YouTube</button></p>`+shown.map(v=>ytvRow(v,x)).join('')+(n<ids.length?`<button type="button" class="linkb" data-ytmore="${esc(x.id)}">Show ${Math.min(20,ids.length-n)} more</button>`:'');
+  box.innerHTML=`<p class="mute small"><span class="ytcnt">${ids.length} videos${done?` · ${done} done`:''}</span> · <button type="button" class="linkb" data-yt="${esc(x.id)}">Play all here</button> · <button type="button" class="linkb" data-ytgo="${esc(x.id)}">YouTube</button></p>`+shown.map(v=>ytvRow(v,x)).join('')+(n<ids.length?`<button type="button" class="linkb" data-ytmore="${esc(x.id)}">Show ${Math.min(20,ids.length-n)} more</button>`:'');
   const need=shown.filter(v=>!ytTitles()[v]);let i=0;const work=async()=>{while(i<need.length){const v=need[i++],t=await ytTitle(v);box.querySelectorAll(`.ytvrow[data-vid="${v}"] .ytvt`).forEach(b=>b.textContent=t||'Untitled video')}};
   await Promise.all([work(),work(),work(),work()])}
 
