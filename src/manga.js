@@ -7,7 +7,7 @@ function mNames(z){return z.names.filter(n=>MIMG.test(n)&&!/(^|\/)(__MACOSX|\.)/
 function mRow(m){const pct=m.pages?Math.min(100,Math.round(((m.page||0)+1)/m.pages*100)):0;
   return `<div class="rbk"><div><b>${esc(m.title||m.name)}</b><br><span class="mute small">Page ${(m.page||0)+1} of ${m.pages} · ${pct}%${m.sec?' · '+hm(m.sec/60)+' in the reader':''}${m.mk?' · has text':''}</span></div><span><button type="button" data-mo="${esc(m.id)}">Read</button><button type="button" class="x" data-mdel2="${esc(m.id)}" aria-label="Remove from this browser">×</button></span></div>`}
 let mg=null,mOcrP=null;
-const mPref=()=>{let p={};try{p=JSON.parse(localStorage.getItem(STORE+'-mgr')||'{}')}catch(e){}return{two:p.two!==false,rtl:p.rtl!==false}},mPrefSet=p=>{try{localStorage.setItem(STORE+'-mgr',JSON.stringify(p))}catch(e){}};
+const mPref=()=>{let p={};try{p=JSON.parse(localStorage.getItem(STORE+'-mgr')||'{}')}catch(e){}return{two:p.two!==false,rtl:p.rtl!==false,auto:!!p.auto}},mPrefSet=p=>{try{localStorage.setItem(STORE+'-mgr',JSON.stringify(p))}catch(e){}};
 // mokuro blocks for page i, matched by file name; plus any bubbles read in the app.
 function mBlocks(i){const m=mg.meta,out=[],nm=mg.names[i],base=nm.split('/').pop();
   if(m.mk&&m.mk.pages){const pg=m.mk.pages.find(p=>p.img_path&&p.img_path.split('/').pop()===base)||(m.mk.pages.length===mg.names.length?m.mk.pages[i]:null);
@@ -21,13 +21,17 @@ async function mShow(){const v=$('mView'),idx=mSpread(),my=++mg.seq;const pages=
     const draw=()=>{w.querySelectorAll('.mblk').forEach(e=>e.remove());const H=im.clientHeight;for(const b of mBlocks(i)){const d=document.createElement('div');d.className='mblk'+(b.v?' v':'');
       Object.assign(d.style,{left:b.x*100+'%',top:b.y*100+'%',width:b.w*100+'%',height:b.h*100+'%',fontSize:Math.max(10,(b.fs?b.fs*H:Math.min(b.w*im.clientWidth,b.h*H)/6))+'px'});d.textContent=b.t;w.append(d)}};
     im.onload=draw;if(im.complete)draw();v.append(w)}
-  for(const i of idx)if(!mg.seen.has(i)){mg.seen.add(i);setTimeout(()=>{if(mg&&mSpread().includes(i)){mg.ch+=mBlocks(i).reduce((a,b)=>a+(b.t.match(CJ)||[]).length,0);mStatus()}},4000)}
+  for(const i of idx)if(!mg.seen.has(i)){mg.seen.add(i);setTimeout(()=>{if(mg&&mSpread().includes(i)){mg.viewed.add(i);mCount(i)}},4000)}
+  if(mg.pref.auto&&!mHasMk(idx[0]))mQueue(idx.concat(mNextIdx(idx)));
   mg.meta.page=idx[0];clearTimeout(mg.ps);mg.ps=setTimeout(()=>mMetaPut(mg&&mg.meta).catch(()=>{}),1000);mStatus();
   [idx[idx.length-1]+1,idx[idx.length-1]+2].forEach(j=>{if(j<mg.names.length)mUrl(j)})}
+function mCount(i){if(!mg||!mg.viewed.has(i))return;const n=mBlocks(i).reduce((a,b)=>a+(b.t.match(CJ)||[]).length,0),prev=mg.counted.get(i)||0;if(n>prev){mg.ch+=n-prev;mg.counted.set(i,n);mStatus()}}
+function mHasMk(i){const m=mg.meta;if(!m.mk||!m.mk.pages)return false;const base=mg.names[i].split('/').pop();return m.mk.pages.some(p=>p.img_path&&p.img_path.split('/').pop()===base)||m.mk.pages.length===mg.names.length}
+function mNextIdx(idx){const a=[],l=idx[idx.length-1];for(let j=l+1;j<=l+2&&j<mg.names.length;j++)a.push(j);return a}
 function mGo(d){const p=mg.pref,i=mg.meta.page||0,step=p.two&&i!==0?2:1;let n=d>0?i+(p.two&&i===0?1:step):i-(p.two?2:1);if(p.two&&d<0&&n===0-1)n=0;
   n=Math.max(0,Math.min(mg.names.length-1,n));if(n!==i){mg.meta.page=n;mShow()}}
 function mStatus(){if(!mg)return;const sp=mg.sec>=60&&mg.ch?Math.round(mg.ch/(mg.sec/3600)):0,last=mSpread().slice(-1)[0];
-  $('mSt').textContent=(mg.idle?'Paused after 5 minutes with no activity, and the last 3 of those minutes were taken off. · ':'')+(mg.ocrMsg?mg.ocrMsg+' · ':'')+
+  $('mSt').textContent=(mg.idle?'Paused after 5 minutes with no activity, and the last 3 of those minutes were taken off. · ':'')+(mg.ocrMsg?mg.ocrMsg+' · ':(!mg.pref.auto&&!mg.meta.mk&&!mg.hinted?(mg.hinted=1,'No .mokuro file, so turn on Read every page or drag boxes with Read a bubble. · '):''))+
     `Page ${last+1} of ${mg.names.length} · This session ${rClock(mg.sec)}`+(mg.ch?` · ${mg.ch.toLocaleString()} characters`:'')+(sp?` · ${sp.toLocaleString()} per hour`:'')}
 function mCommit(final){if(!mg)return;const left=mg.sec-mg.done-(final?0:RHOLD),m=Math.floor(left/60)+(final&&left%60>=30?1:0);if(m<1)return;mg.done+=m*60;
   const d=key(today());let r=st.days.find(x=>x[0]===d);if(!r){r=[d,0,0,0,0,0];st.days.push(r)}r[2]=(r[2]||0)+m;
@@ -43,17 +47,17 @@ async function mOcr(w,r){const i=+w.dataset.i,im=w.querySelector('img'),nm=mg.na
   const c=document.createElement('canvas');c.width=Math.max(1,Math.round(r.w*sx));c.height=Math.max(1,Math.round(r.h*sy));c.getContext('2d').drawImage(im,r.x*sx,r.y*sy,c.width,c.height,0,0,c.width,c.height);
   mg.ocrMsg=mOcrP?'Reading the bubble…':'Getting the text reader ready. The first time it downloads about 120 MB, then it is saved in this browser.';mStatus();
   try{const pipe=await mOcrLoad();mg&&(mg.ocrMsg='Reading the bubble…');mStatus();const out=await pipe(c.toDataURL('image/png'));
-    let t=((out&&out[0]&&out[0].generated_text)||'').replace(/\s+/g,'').replace(/…/g,'...').replace(/[・.]{2,}/g,m=>'.'.repeat(m.length)).replace(/\.\.\./g,'…');
+    let t=mClean((out&&out[0]&&out[0].generated_text)||'');
     if(!mg)return;mg.ocrMsg=t?'':'No text found in that box.';if(t){const b={x:r.x/im.clientWidth,y:r.y/im.clientHeight,w:r.w/im.clientWidth,h:r.h/im.clientHeight,v:r.h>r.w,t};
-      (mg.meta.ocr=mg.meta.ocr||{})[nm]=((mg.meta.ocr[nm])||[]).concat(b);mg.ch+=(t.match(CJ)||[]).length;mMetaPut(mg.meta).catch(()=>{});mShow()}}
+      (mg.meta.ocr=mg.meta.ocr||{})[nm]=((mg.meta.ocr[nm])||[]).concat(b);mMetaPut(mg.meta).catch(()=>{});mShow();mCount(i)}}
   catch(e){if(mg)mg.ocrMsg="Couldn't load the text reader. It needs an internet connection the first time.";}mStatus()}
 async function mOpen(id){const m=(await mMetaAll()).find(x=>x.id===id),f=await mFileGet(id);if(!m||!f){banner('That manga is no longer saved in this browser. Open the file again.');return}
   const pref=mPref(),wrap=document.createElement('div');wrap.id='mgr';wrap.className='rdrlike';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Manga reader');
   wrap.innerHTML=`<div class="rbar"><button type="button" id="mX" aria-label="Close">×</button><b class="rttl">${esc(m.title||m.name)}</b>
     <select id="mLink" aria-label="Count reading time toward">${rLinkOpts(m)}</select>
-    <span class="rtools"><button type="button" id="mOcrB" aria-pressed="false" title="Drag a box around a speech bubble to read its text">Read a bubble</button><button type="button" id="mTwo">${pref.two?'One page':'Two pages'}</button><button type="button" id="mDir">${pref.rtl?'Left to right':'Right to left'}</button><button type="button" id="mPause">Pause</button></span></div>
+    <span class="rtools"><button type="button" id="mAuto" aria-pressed="${pref.auto?'true':'false'}" title="Find and read every speech bubble on each page">Read every page</button><button type="button" id="mOcrB" aria-pressed="false" title="Drag a box around a speech bubble to read its text">Read a bubble</button><button type="button" id="mTwo">${pref.two?'One page':'Two pages'}</button><button type="button" id="mDir">${pref.rtl?'Left to right':'Right to left'}</button><button type="button" id="mPause">Pause</button></span></div>
     <div class="mview" id="mView" tabindex="0"></div><div class="rst" id="mSt" role="status"></div>`;
-  document.body.append(wrap);const z=await rUnzip(f.buf);mg={meta:m,pref,z,names:mNames(z),urls:[],seen:new Set(),sec:0,done:0,ch:0,idle:false,held:false,last:Date.now(),seq:0,ocrMode:false};
+  document.body.append(wrap);const z=await rUnzip(f.buf);mg={meta:m,pref,z,names:mNames(z),urls:[],seen:new Set(),sec:0,done:0,ch:0,idle:false,held:false,last:Date.now(),seq:0,ocrMode:false,viewed:new Set(),counted:new Map(),q:[],qRun:false};
   if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('mLink').innerHTML=rLinkOpts(m)}}
   if((m.page||0)>=mg.names.length)m.page=0;mShow();const v=$('mView');v.focus();
   let drag=null,box=null;
@@ -71,8 +75,46 @@ async function mOpen(id){const m=(await mMetaAll()).find(x=>x.id===id),f=await m
     if(live){mg.sec++;if(mg.sec-mg.done>=60+RHOLD)mCommit(false);if(mg.sec%5===0)mStatus()}},1000);
   $('mX').onclick=mClose;$('mPause').onclick=()=>{mg.held=!mg.held;$('mPause').textContent=mg.held?'Resume':'Pause';mStatus()};
   $('mOcrB').onclick=()=>{mg.ocrMode=!mg.ocrMode;$('mOcrB').setAttribute('aria-pressed',mg.ocrMode);wrap.classList.toggle('ocr',mg.ocrMode);mg.ocrMsg=mg.ocrMode?'Drag a box around a speech bubble.':'';mStatus()};
+  $('mAuto').onclick=()=>{mg.pref.auto=!mg.pref.auto;mPrefSet(mg.pref);$('mAuto').setAttribute('aria-pressed',mg.pref.auto);if(mg.pref.auto){mg.ocrMsg=mDetP?'':'Getting ready to read pages. The first time this downloads about 130 MB, then it is saved in this browser.';mShow()}else{mg.q=[];mg.ocrMsg='';mStatus()}};
   $('mTwo').onclick=()=>{mg.pref.two=!mg.pref.two;mPrefSet(mg.pref);$('mTwo').textContent=mg.pref.two?'One page':'Two pages';mShow()};
   $('mDir').onclick=()=>{mg.pref.rtl=!mg.pref.rtl;mPrefSet(mg.pref);$('mDir').textContent=mg.pref.rtl?'Left to right':'Right to left';mShow()};
   $('mLink').onchange=e=>{let val=e.target.value;if(val==='+add'){st.bc.unshift({t:m.title,y:'Manga',v:0,r:0});val=m.title;refresh();banner(`Added ${m.title} to Reading now.`)}m.link=val||null;mMetaPut(m).catch(()=>{});$('mLink').innerHTML=rLinkOpts(m)};
   window.addEventListener('resize',()=>{if(mg)mShow()});mStatus()}
 window.addEventListener('pagehide',()=>{if(mg){mCommit(true);mMetaPut(mg.meta).catch(()=>{})}});
+
+// Read every page: a small bubble and lettering finder (ascon-bubble, YOLOX-tiny, Apache-2.0, about 6 MB) finds the text,
+// then manga-ocr reads each piece. Pages are cut into overlapping 448-pixel tiles at twice the size so small lettering is found.
+const MORT='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/',MDET='https://huggingface.co/drmzero/ascon-bubble/resolve/main/ascon-bubble-tiny-int8.onnx';let mDetP=null;
+function mScript(u){return new Promise((ok,no)=>{if(window.ort)return ok();const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('script'));document.head.append(s)})}
+async function mCached(u){let c=null;try{c=await caches.open('tsumiage-models');const hit=await c.match(u);if(hit)return new Uint8Array(await hit.arrayBuffer())}catch(e){}
+  const r=await fetch(u);if(!r.ok)throw new Error('model '+r.status);if(c)try{await c.put(u,r.clone())}catch(e){}return new Uint8Array(await r.arrayBuffer())}
+async function mDetLoad(){if(!mDetP)mDetP=(async()=>{await mScript(MORT+'ort.min.js');ort.env.wasm.wasmPaths=MORT;return ort.InferenceSession.create(await mCached(MDET),{executionProviders:['wasm']})})();
+  try{return await mDetP}catch(e){mDetP=null;throw e}}
+const mSig=x=>x>=0&&x<=1?x:1/(1+Math.exp(-x)),mIoU=(a,b)=>{const ix=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)),iy=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)),I=ix*iy;return{iou:I/(a.w*a.h+b.w*b.h-I),inB:I/(a.w*a.h)}};
+async function mDetect(img){const ses=await mDetLoad(),W=img.naturalWidth,H=img.naturalHeight,S=896/W,sw=896,sh=Math.max(1,Math.round(H*S)),T=448,step=336;
+  const full=document.createElement('canvas');full.width=sw;full.height=sh;full.getContext('2d').drawImage(img,0,0,sw,sh);
+  const at=len=>{const a=[];if(len<=T)return[0];for(let p=0;;p+=step){if(p+T>=len){a.push(len-T);break}a.push(p)}return[...new Set(a)]};
+  const tc=document.createElement('canvas');tc.width=tc.height=T;const g=tc.getContext('2d',{willReadFrequently:true}),found=[];
+  for(const y of at(sh))for(const x of at(sw)){g.fillStyle='rgb(114,114,114)';g.fillRect(0,0,T,T);const cw=Math.min(T,sw-x),ch=Math.min(T,sh-y);g.drawImage(full,x,y,cw,ch,0,0,cw,ch);
+    const d=g.getImageData(0,0,T,T).data,n=T*T,a=new Float32Array(3*n);for(let k=0;k<n;k++){a[k]=d[k*4+2];a[n+k]=d[k*4+1];a[2*n+k]=d[k*4]}
+    const out=await ses.run({[ses.inputNames[0]]:new ort.Tensor('float32',a,[1,3,T,T])}),o=out[ses.outputNames[0]],v=o.data,R=o.dims[1],C=o.dims[2];
+    for(let r=0;r<R;r++){const b=r*C,ob=mSig(v[b+4]),c1=mSig(v[b+6]),c2=mSig(v[b+7]),sc=ob*Math.max(c1,c2);if(sc<0.35||ob*mSig(v[b+5])>sc)continue;
+      const w=v[b+2],h=v[b+3],x0=v[b]-w/2,y0=v[b+1]-h/2;if(w<4||h<4||x0>cw||y0>ch)continue;found.push({x:(x+x0)/S,y:(y+y0)/S,w:w/S,h:h/S,s:sc})}}
+  found.sort((p,q)=>q.s-p.s);const keep=[];for(const b of found){if(keep.some(k=>{const o=mIoU(b,k);return o.iou>0.45||o.inB>0.7}))continue;keep.push(b)}
+  return keep.map(b=>{const px=b.w*.06,py=b.h*.06;return{x:Math.max(0,b.x-px),y:Math.max(0,b.y-py),w:Math.min(W,b.x+b.w+px)-Math.max(0,b.x-px),h:Math.min(H,b.y+b.h+py)-Math.max(0,b.y-py)}})
+    .sort((p,q)=>(q.x+q.w)-(p.x+p.w)||p.y-q.y)}
+function mQueue(list){for(const i of list){const nm=mg.names[i];if(mg.meta.auto&&mg.meta.auto[nm])continue;if(!mg.q.includes(i))mg.q.push(i)}if(!mg.qRun)mRunQ()}
+async function mRunQ(){if(!mg)return;mg.qRun=true;const me=mg;
+  try{while(me===mg&&mg.q.length&&mg.pref.auto){const i=mg.q.shift(),nm=mg.names[i];if(mg.meta.auto&&mg.meta.auto[nm])continue;
+      const img=new Image();img.src=await mUrl(i);await img.decode();mg.ocrMsg=`Finding text on page ${i+1}…`;mStatus();const boxes=await mDetect(img);if(me!==mg)return;
+      const pipe=await mOcrLoad(),res=[];let k=0;
+      for(const b of boxes){if(me!==mg||!mg.pref.auto)return;mg.ocrMsg=`Reading page ${i+1}: ${++k} of ${boxes.length} bubbles`;mStatus();
+        const c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.w));c.height=Math.max(1,Math.round(b.h));c.getContext('2d').drawImage(img,b.x,b.y,b.w,b.h,0,0,c.width,c.height);
+        const out=await pipe(c.toDataURL('image/png'));const t=mClean((out&&out[0]&&out[0].generated_text)||'');
+        if(t)res.push({x:b.x/img.naturalWidth,y:b.y/img.naturalHeight,w:b.w/img.naturalWidth,h:b.h/img.naturalHeight,v:b.h>b.w*1.1,t,a:1})}
+      if(me!==mg)return;mg.meta.ocr=mg.meta.ocr||{};mg.meta.ocr[nm]=((mg.meta.ocr[nm])||[]).filter(x=>!x.a).concat(res);(mg.meta.auto=mg.meta.auto||{})[nm]=1;
+      mMetaPut(mg.meta).catch(()=>{});if(mSpread().includes(i)){mShow();mCount(i)}}
+    if(me===mg){mg.ocrMsg='';mStatus()}}
+  catch(e){if(me===mg){mg.ocrMsg="Couldn't read the pages. The first time needs an internet connection; after that it works offline.";mStatus()}}
+  finally{if(me===mg)mg.qRun=false}}
+const mClean=t=>t.replace(/\s+/g,'').replace(/[・.]{2,}/g,m=>'.'.repeat(m.length)).replace(/\.\.\./g,'…');
