@@ -1,0 +1,8 @@
+Tsumiage for Netflix
+Made by ATLJapanese for Tsumiage (https://tsumiage.atljapanese.com).
+
+Dictionary: the word lookups use JMdict, the property of the Electronic Dictionary Research and Development Group
+(EDRDG), used in conformance with the Group's licence (https://www.edrdg.org/edrdg/licence.html). The dictionary data
+is licensed under Creative Commons Attribution-ShareAlike 4.0. The extension loads it from tsumiage.atljapanese.com.
+
+Netflix is a trademark of Netflix, Inc. This extension is not made by or connected with Netflix.

@@ -11,13 +11,15 @@ Open the app: https://tsumiage.atljapanese.com
 - Keep a log for your book club
 - See your 7-day, 30-day, and past-year averages
 - Installs to the home screen on phones and laptops, and works offline
+- Tsumiage for Netflix, a Chrome extension: tap Japanese subtitles to look words up, save them to your cards, and log watch time. See [extension/README.md](extension/README.md)
 
 Your log is saved to a sheet called "Tsumiage" in your own Google Drive (drive.file access only). There's no server, and nobody else can see your data unless you share the sheet. See the [privacy page](https://tsumiage.atljapanese.com/privacy.html).
 
 ## Making changes
 1. Edit the files in `src/`, then run `python3 src/build.py` to rebuild `index.html`.
 2. Bump `VERSION` in `sw.js` so installed apps pick up the update. Students see "A new version is ready" with a Refresh button.
-3. Commit and push to `main`. GitHub Pages publishes it in about a minute.
+3. If you changed `src/lookup.js` or anything in `extension/`, run `python3 extension/build.py` too.
+4. Commit and push to `main`. GitHub Pages publishes it in about a minute.
 
 ## Google sign-in
 Google Cloud project on jeffatljapanese@gmail.com. OAuth web client ID is in `src/sync.js`. Authorized JavaScript origins: https://tsumiage.atljapanese.com and https://jeffatljapanese.github.io. The book search API key allows the same two sites. The domain is a CNAME record in Squarespace DNS for atljapanese.com.
