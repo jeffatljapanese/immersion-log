@@ -433,6 +433,8 @@ input.bad{border-color:var(--red)}
 .knwatch{margin-top:14px;background:var(--card2);border-radius:10px;padding:10px 12px;font-size:14px}.knwatch .knlook{margin:6px 0 0}
 .knmore{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:4px}.knmore button{flex:1 1 40%;min-height:44px}
 .kncenter{text-align:center}.knmoreopts summary{padding:2px 0}
+.knbig{display:flex;justify-content:space-between;gap:6px;margin:4px 0 14px}.knbig span{flex:1;display:flex;flex-direction:column;align-items:center;background:var(--card2);border-radius:10px;padding:8px 0}.knbig b{font-size:46px;font-weight:500;line-height:1.15}.knbig small{font-size:14px;color:var(--mute);font-weight:600}
+.knplayall{width:100%;min-height:46px;margin:4px 0 10px;font-weight:600}
 .knol{margin:10px 0 0;padding-left:20px;line-height:1.55}.knol li+li{margin-top:6px}
 .knnext{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.knnext h3{font-size:20px;margin:2px 0}.knnext p{margin:0}.knnext .prim{flex:0 0 auto;min-width:110px}
 .kntiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin:10px 0}
@@ -845,7 +847,7 @@ input.bad{border-color:var(--red)}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 110</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 111</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -3148,9 +3150,9 @@ const kA=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 // ---------- Tab and drawing ----------
 // One thing at a time: the tab opens on the current column and its current step. Everything else waits behind "More".
 let kV={v:'home'},kKeep='';
-const KSTEPS=[['learn','Learn'],['drill','Drill'],['mix','Mix'],['words','Read']];
+const KSTEPS=[['listen','Listen'],['write','Write'],['drill','Drill'],['words','Read']];
 const kFirst=id=>KCOLS[0].id===id;
-function kStep(id){const c=kCol(id);if(c.w)return'done';if(c.d)return'words';if(c.a)return kFirst(id)?'words':'mix';if(c.l)return'drill';return'learn'}
+function kStep(id){const c=kCol(id);if(c.w)return'done';if(c.d)return'words';if(c.a)return kFirst(id)?'words':'drill';if(c.wr)return'drill';if(c.l)return'write';return'listen'}
 const kCur=()=>KCOLS.find(c=>kStep(c.id)!=='done');
 const kAll=()=>KCOLS.every(c=>kDone(c.id));
 const kOpenAll=()=>!!st.kana||!!kLr().open||kAll();
@@ -3174,7 +3176,7 @@ function knHome(){const L=kLr();
   const c=kCur();let top;
   if(!c)top=`<section class="card knhero"><h2>All 20 columns done</h2><p>You can read every basic hiragana and katakana. Next come the spelling rules: dakuten, small っ, combined sounds, long vowels and katakana for foreign sounds.</p>
    <button type="button" class="prim knwide" data-go="spell">Spelling rules</button></section>`;
-  else if(kStep(c.id)==='learn'&&kToday()>=2&&kKeep!==key(today()))top=`<section class="card knhero"><h2>That's 2 columns today</h2><p>Come back tomorrow for the <span lang="ja">${c.ks[0]}</span> column. If you have time today, run a practice drill.</p>
+  else if(kStep(c.id)==='listen'&&kToday()>=2&&kKeep!==key(today()))top=`<section class="card knhero"><h2>That's 2 columns today</h2><p>Come back tomorrow for the <span lang="ja">${c.ks[0]}</span> column. If you have time today, run a practice drill.</p>
    <div class="knbtns"><button type="button" class="prim" data-go="drill">Practice</button><button type="button" data-go="keep">Keep going</button></div></section>`;
   else top=knColView(c.id,kV.step||kStep(c.id),false);
   return top+knMore()}
@@ -3184,26 +3186,31 @@ function knMore(){const any=KCOLS.some(c=>kLearned(c.id)),all=kOpenAll();if(!any
 function knCols(){const cur=kCur();
   const tile=c=>`<button type="button" class="kntile${kDone(c.id)?' done':kLearned(c.id)?' half':''}${cur&&cur.id===c.id?' nx':''}" data-col="${c.id}" lang="ja"><b>${c.ks.join('')}</b><span>${kDone(c.id)?'✓ ':''}${c.s==='h'?'hiragana':'katakana'}</span></button>`;
   return kBack()+`<section class="card"><h3>All columns</h3><p class="mute small">${KCOLS.filter(c=>kDone(c.id)).length} of 20 done. Tap a column to go back over it.</p><div class="kntiles">${KCOLS.map(tile).join('')}</div></section>`}
-function knColView(id,step,review){const c=KCOL[id],R=c.R,i=KCOLS.indexOf(c),h=c.s==='h',first=kFirst(id),look=kLookAt(i),mn=kLr().mn||{};
-  if(!step||step==='done')step='learn';
-  const steps=KSTEPS.filter(([s])=>!(first&&s==='mix')),cur=kStep(id),ci=cur==='done'?99:steps.findIndex(([s])=>s===cur);
-  const dots=`<ol class="knsteps">${steps.map(([s,t],j)=>{const on=s===step,ok=j<ci;return `<li><button type="button" data-step="${s}"${j>ci?' disabled':''} class="${on?'on':ok?'ok':''}"${on?' aria-current="step"':''}>${ok?'✓ ':''}${t}</button></li>`}).join('')}</ol>`;
+function knColView(id,step,review){const c=KCOL[id],R=c.R,i=KCOLS.indexOf(c),h=c.s==='h',first=kFirst(id),look=kLookAt(i),mn=kLr().mn||{},cc=kCol(id);
+  if(!step||step==='done')step='listen';
+  const cur=kStep(id),ci=cur==='done'?99:KSTEPS.findIndex(([s])=>s===cur);
+  const dots=`<ol class="knsteps">${KSTEPS.map(([s,t],j)=>{const on=s===step,ok=j<ci;return `<li><button type="button" data-step="${s}"${j>ci?' disabled':''} class="${on?'on':ok?'ok':''}"${on?' aria-current="step"':''}>${ok?'✓ ':''}${j+1}. ${t}</button></li>`}).join('')}</ol>`;
   let body='';
-  if(step==='learn'){
+  if(step==='listen'){
     const rows=c.ks.map((k,j)=>`<div class="knrow"><b lang="ja">${k}</b><div><span class="knr">${esc(R.r[j])}</span><br><span class="mute small">${esc(R.snd[j]||'')}</span></div>${kPlay(k)}</div>`).join('');
     body=`${h?(R.note?`<p class="small">${esc(R.note)}</p>`:''):`<p class="small">Same sounds as the <span lang="ja">${R.h[0]}</span> column in hiragana.</p>`}
+     <p>Play each sound and say it right back, copying it as closely as you can. Go through all five a few times.</p>
+     ${'speechSynthesis' in window?`<button type="button" class="knplayall" data-sayall="${c.ks.join('')}">▶ Play all five</button>`:''}
      <div class="knrows">${rows}</div>
-     <p class="small">Play each one and say it back. Then write each one 5 to 10 times on paper, saying it out loud as you write.</p>
-     <details class="knhelp"><summary>Help with the shapes</summary>
-      <p class="small knlinks">${kA(h?KL_.hso:KL_.kso,'Stroke order')} · ${kA(h?KL_.hmn:KL_.kmn,'Mnemonic chart (Tofugu)')} · ${kA(h?KL_.hps:KL_.kps,'Practice sheet')}</p>
-      <p class="small">If a shape won't stick, write your own reminder. It shows on the back of the card when you drill.</p>
-      ${c.ks.map(k=>`<label class="knmnr"><b lang="ja">${k}</b><input class="knmn" data-k="${k}" value="${esc(mn[k]||'')}" placeholder="Your reminder" aria-label="Your reminder for ${k}"></label>`).join('')}</details>
-     <button type="button" class="prim knwide" data-step="drill" data-mark="l">Next: drill them</button>
+     <p class="small mute">The ${kA(KL_.ubc,'pronunciation guide')} has recordings of every sound.</p>
+     <button type="button" class="prim knwide" data-step="write" data-mark="l">Next: write them</button>
      ${kDone(id)?'':'<button type="button" class="knlink" data-know>I already know this column</button>'}`}
-  else if(step==='drill')body=`<p>Each card shows one kana. Say it out loud, then tap the card to check.</p><p class="small mute">Cards you read within 2 seconds are set aside. The rest come back until none are left.</p>
-     <button type="button" class="prim knwide" data-drill="col">Start (${c.ks.length} cards)</button>`;
-  else if(step==='mix'){const n=new Set([...kPileIds(),...c.ks]).size;body=`<p>Now mix these ${c.ks.length} in with everything you've learned so far.</p><p class="small mute">Same as before: say it, tap, check.</p>
-     <button type="button" class="prim knwide" data-drill="pile">Start (${n} cards)</button>`}
+  else if(step==='write')body=`<div class="knbig" lang="ja">${c.ks.map((k,j)=>`<span><b>${k}</b><small>${esc(R.r[j])}</small></span>`).join('')}</div>
+     <p>Write each one 5 to 10 times on paper in stroke order, saying it out loud each time you write it.</p>
+     <p class="small knlinks">${kA(h?KL_.hso:KL_.kso,'Stroke order chart')} · ${kA(h?KL_.hps:KL_.kps,'Practice sheet')}</p>
+     <details class="knhelp"><summary>Help with the shapes</summary>
+      <p class="small">If a shape won't stick, look at the ${kA(h?KL_.hmn:KL_.kmn,'mnemonic chart (Tofugu)')} or write your own reminder. Yours shows on the back of the card when you drill.</p>
+      ${c.ks.map(k=>`<label class="knmnr"><b lang="ja">${k}</b><input class="knmn" data-k="${k}" value="${esc(mn[k]||'')}" placeholder="Your reminder" aria-label="Your reminder for ${k}"></label>`).join('')}</details>
+     <button type="button" class="prim knwide" data-step="drill" data-mark="wr">Next: drill them</button>`;
+  else if(step==='drill'){const n=new Set([...kPileIds(),...c.ks]).size,mix=!first&&(cc.a||review);
+    body=(cc.a&&!review&&!first?`<p class="knok">✓ You drilled these ${c.ks.length}.</p>`:`<p>Each card shows one kana. Say it out loud, then tap the card to check.</p><p class="small mute">Cards you read within 2 seconds are set aside. The rest come back until none are left.</p>
+     <button type="button" class="prim knwide" data-drill="col">Drill these ${c.ks.length}</button>`)+
+     (mix?`<p${review?' class="knh"':''}>Now mix them in with everything you've learned so far.</p><button type="button" class="${cc.a&&!review?'prim ':''}knwide" data-drill="pile">Drill all ${n}</button>`:'')}
   else body=`<p>Every word here uses only kana you've learned. Read each one out loud, then tap it to check.</p>${knWords(KWROW[id]||[])}
      ${look.length?`<div class="knwatch"><b>Watch out for</b><ul class="knlook">${look.map(([g,t])=>`<li><b lang="ja">${esc(g)}</b>: ${esc(t)}</li>`).join('')}</ul></div>`:''}
      ${review?'':`<button type="button" class="prim knwide" data-fin>${KCOLS[i+1]?`Done. Next: <span lang="ja">${KCOLS[i+1].ks[0]}</span> column`:'Done'}</button>`}`;
@@ -3305,6 +3312,7 @@ function kClose(){$('knDrill').hidden=true;$('knDrill').innerHTML='';document.bo
   const after=(id,s)=>{if(kV.v==='col')kV.step=s;else kV.step=null};
   $('knBody').addEventListener('click',e=>{const t=e.target;
     const say=t.closest('[data-say]');if(say){kSay(say.dataset.say);return}
+    const sa=t.closest('[data-sayall]');if(sa){[...sa.dataset.sayall].forEach((k,j)=>setTimeout(()=>kSay(k),j*1600));return}
     const w=t.closest('.knw');if(w){w.classList.toggle('on');return}
     const g=t.closest('[data-go]');if(g){const v=g.dataset.go;
       if(v==='start'){const L=KL();L.go=key(today());save();go({v:'home'});return}
@@ -3312,15 +3320,15 @@ function kClose(){$('knDrill').hidden=true;$('knDrill').innerHTML='';document.bo
       if(v==='keep'){kKeep=key(today());go({v:'home'});return}
       go({v});return}
     const col=t.closest('[data-col]');if(col){const id=col.dataset.col,cur=kCur();
-      if(cur&&cur.id===id)go({v:'home'});else go({v:'col',id,step:kStep(id)==='done'?'learn':kStep(id)});return}
+      if(cur&&cur.id===id)go({v:'home'});else go({v:'col',id,step:kStep(id)==='done'?'listen':kStep(id)});return}
     const id=kV.v==='col'?kV.id:(kCur()||{}).id;
     const sp=t.closest('[data-step]');if(sp&&id){if(sp.dataset.mark){mark([id],[sp.dataset.mark]);save()}
       if(kV.v==='col')kV.step=sp.dataset.step;else kV.step=sp.dataset.mark?null:sp.dataset.step;knDraw();scrollTo(0,0);return}
     const dr=t.closest('[data-drill]');if(dr&&id){const c=KCOL[id];
-      if(dr.dataset.drill==='col')kDrill(c.ks,`${c.ks[0]} column`,()=>{mark([id],kFirst(id)?['l','a','d']:['l','a']);after(id,kFirst(id)?'words':'mix')});
-      else{const cols=KCOLS.filter(x=>x.id===id||kLearned(x.id));kDrill(cols.flatMap(x=>x.ks),'Mixed with what you know',()=>{mark(cols.map(x=>x.id),['d']);mark([id],['l','a']);after(id,'words')})}return}
-    if(t.closest('[data-fin]')&&id){mark([id],['l','a','d','w']);save();go({v:'home'});return}
-    if(t.closest('[data-know]')&&id){mark([id],['l','a','d','w']);save();banner(`Marked the ${KCOL[id].ks[0]} column as done.`);if(kV.v!=='col')kKeep=key(today());go(kV.v==='col'?{v:'cols'}:{v:'home'});return}
+      if(dr.dataset.drill==='col')kDrill(c.ks,`${c.ks[0]} column`,()=>{mark([id],kFirst(id)?['l','wr','a','d']:['l','wr','a']);after(id,kFirst(id)?'words':'drill')});
+      else{const cols=KCOLS.filter(x=>x.id===id||kLearned(x.id));kDrill(cols.flatMap(x=>x.ks),'Mixed with what you know',()=>{mark(cols.map(x=>x.id),['d']);mark([id],['l','wr','a']);after(id,'words')})}return}
+    if(t.closest('[data-fin]')&&id){mark([id],['l','wr','a','d','w']);save();go({v:'home'});return}
+    if(t.closest('[data-know]')&&id){mark([id],['l','wr','a','d','w']);save();banner(`Marked the ${KCOL[id].ks[0]} column as done.`);if(kV.v!=='col')kKeep=key(today());go(kV.v==='col'?{v:'cols'}:{v:'home'});return}
     const pk=t.closest('[data-pk]');if(pk){const k=pk.dataset.pk;kPick.has(k)?kPick.delete(k):kPick.add(k);knDraw();const d=$('knBody').querySelector('.knmoreopts');if(d)d.open=true;const q=$('knBody').querySelector('.knpick');if(q)q.open=true;return}
     const md=t.closest('[data-mode]');if(md){const L=KL();L.pr=Object.assign(kPrefs(),{mode:md.dataset.mode});save();knDraw();const d=$('knBody').querySelector('.knmoreopts');if(d)d.open=true;return}
     const pl=t.closest('[data-pile]');if(pl){const k=pl.dataset.pile,rule=/^dk/.test(k)?'dk':/^yo/.test(k)?'yo':k==='fx'?'fx':null;
