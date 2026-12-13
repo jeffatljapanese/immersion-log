@@ -125,10 +125,12 @@ function dShow(res,ctx,host){dClose();const el=document.createElement('div');el.
   el.innerHTML=`<button type="button" class="dlkx" aria-label="Close">×</button>`+views.map((v,i)=>{const c=srsFind(v.w,v.r);
     return `<div class="dle"><div class="dlh"><b class="dlw">${esc(v.w)}</b>${v.r!==v.w?`<span class="dlr">${esc(v.r)}</span>`:''}${v.com?'<span class="dlc">common</span>':''}
       <span class="dlb"><button type="button" class="dlsay" data-say="${esc(v.r)}" aria-label="Say it">▶</button><button type="button" class="${c?'':'prim '}dladd" data-add="${i}">${c?'In your cards':'+ Add'}</button></span></div>
+      <div class="dlmn" data-mni="${i}"></div>
       ${v.why&&v.why.length?`<div class="dlx">${esc(v.why.join(' · '))}${v.sv?' · with する':''}</div>`:v.sv?'<div class="dlx">with する</div>':''}
       <ol class="dls">${v.senses.slice(0,6).map(s=>{const pt=dPosTxt(s[0]),mt=s[1].split(',').map(x=>DMISC[x]).filter(Boolean).join(', ');return `<li>${pt?`<i>${esc(pt)}</i> `:''}${esc(s[2])}${mt?` <em class="dlm">${esc(mt)}</em>`:''}${s[5]?` <em class="dlm">${esc(s[5])}</em>`:''}</li>`}).join('')}</ol>
       ${v.alt.length?`<div class="dlx">Also ${esc(v.alt.join('、'))}</div>`:''}</div>`}).join('')+`<div class="dlf">JMdict, CC BY-SA 4.0</div>`;
   (host||document.fullscreenElement||document.body).append(el);dPop=el;
+  if(!(ctx&&ctx.noMine))el.querySelectorAll('[data-mni]').forEach(b=>{const i=+b.dataset.mni;mnHint(b,res.items[i],views[i],i===0,ctx).catch(()=>{})});
   if(ctx&&ctx.x!=null){const W=innerWidth,H=innerHeight;if(W<640){el.classList.add('sheet')}else{const w=Math.min(420,W-16);el.style.width=w+'px';const r=el.getBoundingClientRect();
     let L=ctx.x+12,Tp=ctx.y+16;if(L+w>W-8)L=Math.max(8,ctx.x-w-12);if(Tp+r.height>H-8)Tp=Math.max(8,ctx.y-r.height-16);el.style.left=L+'px';el.style.top=Tp+'px'}}
   el.onclick=e=>{e.stopPropagation();if(e.target.closest('.dlkx'))return dClose();const s=e.target.closest('[data-say]');if(s)return dSay(s.dataset.say);

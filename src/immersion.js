@@ -405,7 +405,7 @@ function subUi(){const on=!!(yt&&yt.cues);['ytSubPrev','ytSubRe','ytSubNext','yt
 function subSync(force){if(!yt||!yt.p||!yt.p.getCurrentTime)return;const v=ytVid();
   if(v&&v!==yt.vid){yt.vid=v;const s=subAll()[v];yt.cues=s?s.cues:null;yt.subName=s?s.name:'';yt.ci=-1;$('ytSub').textContent='';subUi()}
   if(!yt.cues)return;const t=yt.p.getCurrentTime(),c=yt.cues;let i=-1;for(let k=0;k<c.length;k++){if(c[k].s>t)break;if(t<c[k].e)i=k}
-  const el=$('ytSub');if(i<0){el.classList.add('old');return}el.classList.remove('old');if(i!==yt.ci||force){yt.ci=i;el.textContent=c[i].t}}
+  const el=$('ytSub');if(i<0){el.classList.add('old');return}el.classList.remove('old');if(i!==yt.ci||force){yt.ci=i;el.textContent=c[i].t;mnSub()}}
 
 // ---- Events ----
 if($('p-read')){
