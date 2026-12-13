@@ -196,17 +196,32 @@
     </section>
     <section class="card">
       <h2>Your cards <span class="jp">カード</span></h2>
-      <div class="lseg" id="srsSeg" role="tablist"><button type="button" data-f="all" aria-selected="true">All</button><button type="button" data-f="new" aria-selected="false">New</button><button type="button" data-f="lrn" aria-selected="false">Learning</button><button type="button" data-f="rev" aria-selected="false">Review</button><button type="button" data-f="sus" aria-selected="false">Suspended</button></div>
+      <div class="lseg" id="srsSeg" role="tablist"><button type="button" data-f="all" aria-selected="true">All</button><button type="button" data-f="new" aria-selected="false">New</button><button type="button" data-f="lrn" aria-selected="false">Learning</button><button type="button" data-f="rev" aria-selected="false">Review</button><button type="button" data-f="kan" aria-selected="false">Kanji</button><button type="button" data-f="sus" aria-selected="false">Suspended</button></div>
       <input id="srsFind" placeholder="Search your cards" autocomplete="off" aria-label="Search your cards">
       <div id="srsList" class="srslist"></div>
+    </section>
+    <section class="card">
+      <h2>Your Jiten cards <span class="jp">Jiten</span></h2>
+      <p class="mute small">Bring in your Jiten words and kanji with their schedules, so reviews carry on where Jiten left off.</p>
+      <ol class="small"><li>On jiten.moe, go to Settings, then Vocabulary.</li><li>Switch Mode to Export and choose Complete Backup.</li><li>Tick Include word readings. Without it the backup has only Jiten's word numbers, not the words.</li><li>Press Export Complete Vocabulary, then choose the .json it downloads here.</li></ol>
+      <input type="file" id="srsJf" accept=".json,application/json" aria-label="Jiten backup file">
+      <p class="small" id="srsJs" aria-live="polite"></p>
+      <p class="mute small">Cards you already have here keep whichever schedule was reviewed more recently. Mastered words come in as known and don't come up for review. Your own sentences and notes come too. Jiten's review history stays in Jiten.</p>
     </section>
     <section class="card">
       <h2>Settings <span class="jp">設定</span></h2>
       <label class="srsl">New cards a day<input id="srsNw" type="number" min="0" max="200" inputmode="numeric"></label>
       <label class="srsl">Target recall, in percent (90 is the usual choice; higher means more reviews)<input id="srsRet" type="number" min="70" max="97" inputmode="numeric"></label>
-      <label class="chkrow"><input type="checkbox" id="srsLook"><span>Tap words in books, manga and subtitles to look them up</span></label>
+      <label class="chkrow"><input type="checkbox" id="srsO-kf"><span>Learn kanji, and the kanji they're built from, before the words that use them</span></label>
+      <label class="chkrow"><input type="checkbox" id="srsO-an"><span>Show an anchor word on kanji cards</span></label>
+      <label class="chkrow"><input type="checkbox" id="srsO-tb"><span>Show a Tatoeba example sentence on word cards</span></label>
+      <label class="chkrow"><input type="checkbox" id="srsO-kp"><span>Show kanji buttons on word cards</span></label>
       <div class="srsrow"><button type="button" id="srsCsv">Download cards (CSV)</button></div>
-      <p class="mute small">Dictionary: <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a> by the Electronic Dictionary Research and Development Group, used under the <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">EDRDG licence</a> (CC BY-SA 4.0). Scheduling: FSRS, the open spaced repetition algorithm.</p>
+      <details class="srsmore"><summary>If another lookup tool is in the way</summary>
+        <label class="chkrow"><input type="checkbox" id="srsLook"><span>Tap words in books, manga and subtitles to look them up</span></label>
+        <p class="mute small">Leave this on. Turn it off only if Yomitan, Jiten Reader or another popup dictionary already answers your taps on this page, or if taps meant to turn manga pages open the dictionary instead.</p>
+      </details>
+      <p class="mute small">Dictionary: <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a>, and kanji from <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC2</a> and <a href="https://www.edrdg.org/krad/kradinf.html" target="_blank" rel="noopener">KRADFILE</a>, by the Electronic Dictionary Research and Development Group, used under the <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">EDRDG licence</a> (CC BY-SA 4.0). Stroke order: <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a> by Ulrich Apel (CC BY-SA 3.0). Example sentences: <a href="https://tatoeba.org/" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR; each recording has its own licence, shown with it). Scheduling: FSRS-7, the open spaced repetition algorithm.</p>
     </section>
   </div>
 </section>

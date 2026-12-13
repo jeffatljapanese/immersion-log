@@ -7,3 +7,8 @@ The data is licensed under Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA
 
 This copy was built with tools/jamdict.py from the jamdict-data 1.5 package (JMdict from about 2020).
 tools/jmdict.py builds the same files from the current JMdict_e.gz from EDRDG.
+
+kanji.json is built with tools/kanjidata.py from KANJIDIC2 (strokes, grade, frequency, radical, readings, meanings) and
+KRADFILE (the parts each kanji is drawn from), both also the property of the EDRDG and used under the same licence
+(CC BY-SA 4.0). Each kanji's anchor word is chosen from JMdict by how common the word is (a word that uses the kanji,
+is marked as common, and has few other rare kanji). kanji.json is shared under CC BY-SA 4.0 too.

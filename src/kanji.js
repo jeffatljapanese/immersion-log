@@ -1,0 +1,93 @@
+// ---------- kanji panel and example sentences ----------
+// Kanji facts come from KANJIDIC2 and their parts from KRADFILE (both EDRDG, CC BY-SA 4.0), built into dict/kanji.json by tools/kanjidata.py.
+// Stroke order diagrams are KanjiVG (Ulrich Apel, CC BY-SA 3.0), loaded from the KanjiVG project's GitHub when a kanji is opened.
+// Example sentences are from Tatoeba (CC BY 2.0 FR), loaded from Tatoeba's public API; each recording has its own licence and speaker.
+const KRAD='一丨丶丿乙亅二亠人儿入八冂冖冫几凵刀力勹匕匚匸十卜卩厂厶又口囗土士夂夊夕大女子宀寸小尢尸屮山巛工己巾干幺广廴廾弋弓彐彡彳心戈戶手支攴文斗斤方无日曰月木欠止歹殳毋比毛氏气水火爪父爻爿片牙牛犬玄玉瓜瓦甘生用田疋疒癶白皮皿目矛矢石示禸禾穴立竹米糸缶网羊羽老而耒耳聿肉臣自至臼舌舛舟艮色艸虍虫血行衣襾見角言谷豆豕豸貝赤走足身車辛辰辵邑酉釆里金長門阜隶隹雨青非面革韋韭音頁風飛食首香馬骨高髟鬥鬯鬲鬼魚鳥鹵鹿麥麻黃黍黑黹黽鼎鼓鼠鼻齊齒龍龜龠';
+let KJD=null,kjP=null;const KJV='k1',kjSvg=new Map();
+function kjLoad(){if(KJD)return Promise.resolve(KJD);return kjP||(kjP=(async()=>{let d=null;try{const v=await dIdb('readonly',o=>o.get('kanji'));if(v&&v.v===KJV)d=v.d}catch(e){}
+  if(!d){const r=await fetch('dict/kanji.json');if(!r.ok)throw new Error('kanji '+r.status);d=(await r.json()).k;dIdb('readwrite',o=>o.put({v:KJV,d},'kanji')).catch(()=>{})}
+  KJD=d;return d})().catch(e=>{kjP=null;throw e}))}
+const kjIs=ch=>!!(KJD&&KJD[ch]&&ch!=='々'),kjAny=s=>/[㐀-䶿一-鿿]/.test(s||'');
+// A part worth its own card: a kanji with 2+ strokes that is taught in school or used often.
+const kjTeach=p=>{const x=KJD&&KJD[p];return !!x&&x[0]>=2&&(x[1]>0||x[3]>0)};
+// The parts a kanji is built from, one level down: 晴 → 青 and 日 (not 月, which is already inside 青).
+function kjParts(k){const x=KJD&&KJD[k];if(!x)return[];const P=[...new Set([...x[8]])].filter(p=>p!==k&&kjTeach(p));
+  return P.filter(p=>!P.some(q=>q!==p&&(KJD[q][8]||'').includes(p)))}
+// Everything to learn before a word, parts before the kanji built from them: 日本 → 日, 木, 本.
+function kjOrder(w){const out=[],seen=new Set(),go=k=>{if(seen.has(k))return;seen.add(k);kjParts(k).forEach(go);out.push(k)};
+  [...w].filter(kjIs).forEach(go);return out}
+function kjUsedIn(k){if(!KJD||!KJD[k])return{label:'Used in',list:[]};const comps=new Set(KJD[k][8]),rank=x=>KJD[x][3]||9999+KJD[x][0];let list,label='Used in';
+  const all=Object.keys(KJD).filter(x=>x!==k&&(KJD[x][3]||KJD[x][1]));
+  if(comps.has(k)||KRAD.includes(k))list=all.filter(x=>KJD[x][8].includes(k));
+  else{label='Kanji with all its parts';const need=[...comps];list=need.length?all.filter(x=>need.every(p=>KJD[x][8].includes(p))&&KJD[x][0]>KJD[k][0]):[]}
+  return{label,list:list.sort((a,b)=>rank(a)-rank(b)).slice(0,30)}}
+function kjLike(k){if(!KJD||!KJD[k])return[];const A=new Set(KJD[k][8]);if(A.size<2)return[];const s0=KJD[k][0],used=new Set(kjUsedIn(k).list),out=[];
+  for(const x in KJD){if(x===k||used.has(x))continue;const v=KJD[x];if(!(v[3]||v[1])||Math.abs(v[0]-s0)>2)continue;const B=new Set(v[8]);let n=0;A.forEach(p=>{if(B.has(p))n++});
+    const j=n/(A.size+B.size-n);if(j>=.5)out.push([x,j,v[3]||9999])}
+  return out.sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,8).map(x=>x[0])}
+// KANJIDIC writes kun readings as く.う (okurigana after the dot) and -prefixes as -; shown here as く(う).
+const kjKun=v=>String(v||'').split(/\s+/).filter(Boolean).map(x=>x.replace(/-/g,'').replace(/\.(.+)$/,'($1)')).join(' ');
+const kjRead=k=>{const x=KJD&&KJD[k];return x?[x[5],kjKun(x[6])].filter(Boolean).join('、'):''};
+const kjChips=(list,cls='')=>list.map(k=>`<button type="button" class="kjc ${cls}" data-kj="${esc(k)}" lang="ja">${esc(k)}</button>`).join('');
+
+// Stroke order from KanjiVG, drawn in the app's colors, with stroke numbers.
+async function kjSvgFor(k){const cp=k.codePointAt(0).toString(16).padStart(5,'0');if(kjSvg.has(cp))return kjSvg.get(cp);
+  const r=await fetch(`https://raw.githubusercontent.com/KanjiVG/kanjivg/master/kanji/${cp}.svg`);if(!r.ok)throw new Error('kanjivg '+r.status);
+  const t=await r.text();kjSvg.set(cp,t);return t}
+function kjSvgEl(t){const doc=new DOMParser().parseFromString(t,'image/svg+xml'),s=doc.documentElement;if(!s||s.nodeName!=='svg')return null;
+  s.querySelectorAll('script,foreignObject,a,image,use').forEach(n=>n.remove());s.querySelectorAll('*').forEach(n=>[...n.attributes].forEach(a=>{if(/^on/i.test(a.name))n.removeAttribute(a.name)}));
+  const el=document.importNode(s,true);el.removeAttribute('width');el.removeAttribute('height');el.setAttribute('class','kjsvg');el.setAttribute('role','img');return el}
+function kjAnimate(svg){const ps=[...svg.querySelectorAll('[id^="kvg:StrokePaths"] path')];let d=0;
+  ps.forEach(p=>{let L=100;try{L=p.getTotalLength()}catch(e){}p.style.transition='none';p.style.strokeDasharray=L;p.style.strokeDashoffset=L});
+  svg.getBoundingClientRect();ps.forEach(p=>{const L=+p.style.strokeDasharray||100,t=Math.max(.25,L/120);p.style.transition=`stroke-dashoffset ${t}s linear ${d}s`;p.style.strokeDashoffset=0;d+=t+.08})}
+const kjTop=svg=>{const top=svg.querySelector('[id^="kvg:StrokePaths"] > g');if(!top)return[];
+  return [...top.children].filter(g=>g.nodeName==='g').map(g=>g.getAttribute('kvg:element')).filter(Boolean)};
+
+// The kanji panel: opens as a sheet over whatever is on screen. Tapping a kanji inside moves the panel to it.
+async function kjOpen(k){try{await kjLoad()}catch(e){banner("The kanji list couldn't load. Check your connection and try again.",true);return}
+  dClose();const sh=lsheet('<div id="kjBody"></div>'),box=sh.el.querySelector('#kjBody'),hist=[];
+  const draw=k=>{const x=KJD[k]||[0,0,0,0,0,'','','',''],card=sFindK(k),grade=x[1]?(x[1]<=6?'school grade '+x[1]:x[1]===8?'jōyō, secondary school':'name kanji'):'',
+      rad=x[4]?KRAD[x[4]-1]:'',ui=kjUsedIn(k),like=kjLike(k),mine=sLive().filter(c=>c.t!=='k'&&c.w.includes(k)).slice(0,12),parts=kjParts(k);
+    box.innerHTML=`<h3><span>${hist.length?'<button type="button" class="kjback" aria-label="Back">‹</button> ':''}Kanji</span><button class="x" data-close aria-label="Close">×</button></h3>
+      <div class="kjtop"><div class="kjbig" lang="ja">${esc(k)}</div><div class="kjsvgw" id="kjSvg"><span class="mute small">Loading stroke order…</span></div></div>
+      <div class="kjm">${esc(x[7]||'')}</div>
+      ${x[5]?`<div class="kjr"><span class="mute">On</span> <span lang="ja">${esc(x[5])}</span></div>`:''}${x[6]?`<div class="kjr"><span class="mute">Kun</span> <span lang="ja">${esc(kjKun(x[6]))}</span></div>`:''}
+      <div class="mute small">${[x[0]?x[0]+' strokes':'',rad?`radical ${rad} (${x[4]})`:'',grade,x[3]?'#'+x[3]+' most used':''].filter(Boolean).join(' · ')}</div>
+      <div class="kjsec" id="kjParts">${parts.length?`<b>Parts</b><div>${kjChips(parts)}</div>`:''}</div>
+      ${ui.list.length?`<div class="kjsec"><b>${ui.label}</b><div>${kjChips(ui.list)}</div></div>`:''}
+      ${like.length?`<div class="kjsec"><b>Looks like</b><div>${kjChips(like)}</div></div>`:''}
+      ${mine.length?`<div class="kjsec"><b>Your words</b><div class="kjw" lang="ja">${mine.map(c=>esc(c.w)).join('、')}</div></div>`:''}
+      <div class="srsrow">${card?`<button type="button" id="kjCard">Edit kanji card</button>`:`<button type="button" class="prim" id="kjAdd">+ Add as a card</button>`}<button type="button" id="kjAnim">Play strokes</button></div>
+      <p class="small kjlinks">Look it up: <a href="https://jisho.org/search/${encodeURIComponent(k)}%23kanji" target="_blank" rel="noopener">Jisho</a> · <a href="https://www.kanjidamage.com/kanji/search?utf8=%E2%9C%93&q=${encodeURIComponent(k)}" target="_blank" rel="noopener">Kanji Damage</a> · <a href="https://jiten.moe/kanji/${encodeURIComponent(k)}" target="_blank" rel="noopener">Jiten</a></p>
+      <p class="mute small">KANJIDIC2 and KRADFILE (EDRDG, CC BY-SA 4.0). Stroke order: KanjiVG by Ulrich Apel (CC BY-SA 3.0).</p>`;
+    const sv=box.querySelector('#kjSvg');kjSvgFor(k).then(t=>{if(!sv.isConnected)return;const el=kjSvgEl(t);if(!el){sv.innerHTML='';return}sv.innerHTML='';sv.append(el);
+      if(!parts.length){const tp=kjTop(el).filter(p=>p!==k);if(tp.length)box.querySelector('#kjParts').innerHTML=`<b>Parts</b><div>${kjChips(tp)}</div>`}})
+      .catch(()=>{if(sv.isConnected)sv.innerHTML='<span class="mute small">Stroke order couldn\'t load.</span>'});
+    const a=box.querySelector('#kjAnim');a.onclick=()=>{const s=box.querySelector('.kjsvg');if(s)kjAnimate(s)};
+    const ad=box.querySelector('#kjAdd');if(ad)ad.onclick=async()=>{await srsAddKanji([k],Date.now());draw(k)};
+    const ed=box.querySelector('#kjCard');if(ed)ed.onclick=()=>{sh.close();srsEdit(card.id,!!sv)};
+    const bk=box.querySelector('.kjback');if(bk)bk.onclick=()=>{draw(hist.pop())}};
+  box.addEventListener('click',e=>{const b=e.target.closest('[data-kj]');if(b){const cur=box.querySelector('.kjbig').textContent;if(b.dataset.kj!==cur){hist.push(cur);draw(b.dataset.kj);box.closest('.lsheet').scrollTop=0}}});
+  draw(k)}
+
+// Tatoeba: a random sentence with the word, its English translation (hidden until you point at it or tap it) and a recording when there is one.
+const tbMem=new Map();
+async function tbFetch(q){const u=`https://api.tatoeba.org/v1/sentences?lang=jpn&q=${encodeURIComponent(q)}&sort=random&limit=20&trans:lang=eng&include=audios`;
+  const r=await fetch(u);if(!r.ok)throw new Error('tatoeba '+r.status);const j=await r.json();
+  return (j.data||[]).map(s=>{const tr=[].concat(...(s.translations||[]).map(t=>Array.isArray(t)?t:[t])).find(t=>t&&t.lang==='eng'),au=(s.audios||[])[0];
+    return tr?{id:s.id,text:s.text,en:tr.text,audio:au&&au.download_url||'',by:au&&au.author||'',lic:au&&au.license||''}:null}).filter(Boolean).filter(s=>s.text.length<120)}
+async function tbGet(w){if(tbMem.has(w))return tbMem.get(w);let list=await tbFetch(w);
+  // Verbs and adjectives change their ending, so try the part that stays the same: 食べる → 食べ.
+  if(!list.length&&w.length>=2&&kjAny(w)&&/[ぁ-ん]$/.test(w))list=await tbFetch(w.replace(/[ぁ-ん]+$/,''));
+  list.sort((a,b)=>(b.audio?1:0)-(a.audio?1:0));tbMem.set(w,list);return list}
+function tbBox(host,c){const w=c.w;host.innerHTML='<div class="tbx"><div class="tbl">Tatoeba example</div><div class="mute small">Loading…</div></div>';let i=-1,list=[];
+  const one=()=>{const s=list[i%list.length],hi=[c.w,c.w.replace(/[ぁ-ん]+$/,''),c.r].find(x=>x&&s.text.includes(x));
+    const jp=hi?esc(s.text.slice(0,s.text.indexOf(hi)))+'<b>'+esc(hi)+'</b>'+esc(s.text.slice(s.text.indexOf(hi)+hi.length)):esc(s.text);
+    host.innerHTML=`<div class="tbx"><div class="tbl">Tatoeba example${list.length>1?' <button type="button" class="lnk" data-tb="next">Another</button>':''}</div>
+      <div class="tbj tslook" lang="ja">${jp}${s.audio?' <button type="button" class="dlsay" data-tb="play" aria-label="Play recording">▶</button>':''}</div>
+      <div class="tbe" tabindex="0" title="Point at it or tap to show the English">${esc(s.en)}</div>
+      <div class="tbm mute"><a href="https://tatoeba.org/en/sentences/show/${encodeURIComponent(s.id)}" target="_blank" rel="noopener">Tatoeba #${esc(String(s.id))}</a> · CC BY 2.0 FR${s.audio&&s.by?` · recording by ${esc(s.by)}${s.lic?' ('+esc(s.lic)+')':''}`:''}</div></div>`};
+  host.onclick=e=>{const b=e.target.closest('[data-tb]');if(b){e.stopPropagation();if(b.dataset.tb==='next'){i++;one()}else{const s=list[i%list.length];try{new Audio(s.audio).play()}catch(x){}}return}
+    const en=e.target.closest('.tbe');if(en)en.classList.toggle('on')};
+  tbGet(w).then(l=>{if(!host.isConnected)return;list=l;if(!list.length){host.innerHTML=`<div class="tbx"><div class="tbl">Tatoeba example</div><div class="mute small">Tatoeba has no sentence with ${esc(w)} and an English translation.</div></div>`;return}i=Math.floor(Math.random()*list.length);one()})
+    .catch(()=>{if(host.isConnected)host.innerHTML=`<div class="tbx"><div class="tbl">Tatoeba example</div><div class="mute small">Couldn't reach Tatoeba. <a href="https://tatoeba.org/en/sentences/search?from=jpn&to=eng&query=${encodeURIComponent(w)}" target="_blank" rel="noopener">Search Tatoeba</a></div></div>`})}
