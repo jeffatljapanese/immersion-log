@@ -214,8 +214,8 @@ $('form').onsubmit=e=>{e.preventDefault();const s=$('status'),v=[];s.classList.r
   for(const id of ['f0','f1','f2']){const m=toMin($(id).value);if(isNaN(m)){s.textContent='Could not read "'+$(id).value+'". Try 45, 1:30 or 1.5h.';s.classList.add('err');$(id).classList.add('bad');$(id).focus();return}v.push(m)}
   v.push(0,0);
   const d=$('date').value,r=st.days.find(x=>x[0]===d),sum=a=>a?a[1]+a[2]+a[3]:0,was=sum(r),g=st.goal||30;if(r)r.splice(1,5,...v);else st.days.push([d,...v]);const now=v[0]+v[1]+v[2];
-  const tx=ttlApply(now-was);
-  refresh();if(tx&&tx.v&&tx.r>=tx.v)banner(`That's the end of ${tx.t}. Mark it finished with the Finished button in Library.`);s.textContent='Saved '+parse(d).toLocaleDateString('en-US',{month:'short',day:'numeric'})+' ✓';
+  const tx=ttlApply(now-was),back=now<was?tlBack(d,was-now):[];
+  refresh();if(tx&&tx.v&&tx.r>=tx.v)banner(`That's the end of ${tx.t}. Mark it finished with the Finished button in Library.`);s.textContent='Saved '+parse(d).toLocaleDateString('en-US',{month:'short',day:'numeric'})+' ✓';if(back.length)banner('Took '+back.map(([t,mm])=>hm(mm)+' back off '+t).join(' and ')+'.');
   const gb=$('go');pop(gb,'flash');if(now>was)floatAt(gb.getBoundingClientRect(),'+'+hm(now-was));pop($('streak').parentNode);
   if(d===key(today())){pop($('ring').closest('.ringwrap'));if(was<g&&now>=g){const rr=$('ring').getBoundingClientRect();setTimeout(()=>confetti(rr,90,1.4),150);banner('Daily goal met. 🎉')}else if(now>was)confetti(gb.getBoundingClientRect(),18,.7)}};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{chart=b.dataset.c;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('yr').hidden=chart!=='year';draw()});

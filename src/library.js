@@ -39,14 +39,21 @@ function ttlFill(){const sel=$('fT');if(!sel)return;const now=st.bc.map((b,i)=>[
   let want=sel.value?((st.bc[+sel.value]||{}).t):null;
   sel.innerHTML='<option value="">No, just the time</option>'+now.map(([x,i])=>`<option value="${i}">${esc(x.t)}</option>`).join('');
   const hit=now.find(([x])=>x.t===want);sel.value=hit?String(hit[1]):'';ttlShow()}
-function ttlPrev(){const el=$('ttlPv');if(!el)return;const sel=$('fT'),x=sel&&sel.value?st.bc[+sel.value]:null;if(!x){el.textContent='';return}
+function ttlPrev(){const el=$('ttlPv');if(!el)return;const sel=$('fT'),x=sel&&sel.value?st.bc[+sel.value]:null;
+  if(!x){const r0=st.days.find(y=>y[0]===$('date').value),was0=r0?r0[1]+r0[2]+r0[3]:0,now0=['f0','f1','f2'].reduce((a,id)=>{const m=toMin($(id).value);return a+(isNaN(m)?0:m)},0),back=was0>now0?tlBack($('date').value,was0-now0,true):[];
+    el.textContent=back.length?'Saving takes '+back.map(([t,m])=>hm(m)+' back off '+t).join(' and ')+'.':'';return}
   const r=st.days.find(y=>y[0]===$('date').value),NM={f0:'SRS and Grammar',f1:'Listening',f2:'Reading'},parts=[];let d=0;
   ['f0','f1','f2'].forEach((id,i)=>{const m=toMin($(id).value),c=(isNaN(m)?0:m)-(r?r[i+1]:0);if(c>0){parts.push(hm(c)+' of '+NM[id]);d+=c}else if(c<0)d+=c});
   const before=r?r[1]+r[2]+r[3]:0;
   el.textContent=d>0?`Saving adds ${parts.join(' and ')} to ${x.t}.`+(before?` The ${hm(before)} you saved earlier today isn't added again.`:''):`Raise a time above first. Only what you add now goes on ${x.t}${before?`, not the ${hm(before)} already saved today`:''}.`}
 function ttlShow(){ttlPrev();const sel=$('fT'),x=sel.value?st.bc[+sel.value]:null;const u=x&&uOf(x);$('ttlP').hidden=!x||u==='none';if(!x||u==='none')return;$('fTr').placeholder=String(x.r);$('fTu').textContent=x.v?`of ${x.v} ${W[u]}`:W[u]}
+// Which titles got time on which day, so lowering a day's time can take it back off them. Kept for 90 days.
+function tlAdd(d,t,m){if(!(m>0)||!t)return;(st.tl=st.tl||[]).push([d,t,m]);const cut=key(new Date(today().getTime()-90*864e5));st.tl=st.tl.filter(e=>e[0]>=cut)}
+function tlBack(d,amt,dry){const out=[];let left=amt;for(let i=(st.tl||[]).length-1;i>=0&&left>0;i--){const e=st.tl[i];if(e[0]!==d)continue;const take=Math.min(left,e[2]);left-=take;out.push([e[1],take]);
+    if(!dry){e[2]-=take;const x=st.bc.find(b=>b.t===e[1]);if(x)x.min=Math.max(0,(x.min||0)-take)}}
+  if(!dry)st.tl=(st.tl||[]).filter(e=>e[2]>0);const by={};out.forEach(([t,m])=>by[t]=(by[t]||0)+m);return Object.entries(by)}
 function ttlApply(delta){const sel=$('fT');if(!sel||!sel.value)return null;const x=st.bc[+sel.value];if(!x)return null;
-  if(delta>0)x.min=(x.min||0)+delta;const pv=parseInt($('fTr').value,10);if(pv>=0)x.r=x.v?Math.min(x.v,pv):pv;$('fTr').value='';sel.value='';ttlShow();return x}
+  if(delta>0){x.min=(x.min||0)+delta;tlAdd($('date').value,x.t,delta)}const pv=parseInt($('fTr').value,10);if(pv>=0)x.r=x.v?Math.min(x.v,pv):pv;$('fTr').value='';sel.value='';ttlShow();return x}
 // First-run setup: kana, rough word and kanji counts, daily goal. Shown once to a brand-new student, after the welcome screen.
 function maybeSetup(){try{if(localStorage.getItem(STORE+'-setup'))return}catch(e){}if(st.days.length||st.words||st.kana||st.finished.length||st.bc.length)return;
   let kana=null,goal=st.goal||30;
