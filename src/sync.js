@@ -116,12 +116,12 @@ async function sync(){if(!everSigned()){setSync('local');return}
   if(!tokenOk()){setSync('warn','Tap to reconnect');return}
   if(!navigator.onLine){setSync('warn','Offline');return}
   if(syncing){again=true;return}syncing=true;setSync('busy','Saving…');
-  try{const id=await ensureSheet();await ensureReadTab(id);const R=freshSheet?null:await pull(id);
+  try{const id=await ensureSheet();await ensureReadTab(id);try{await srsTabs(id)}catch(e){ls.del(SK2.tab)}const R=freshSheet?null:await pull(id);
     if(R){inSync=true;merge(R);quiet=true;refresh();quiet=false;inSync=false;if(window.posPulled)posPulled()}
     const L=proj(st);
     const same=R&&JSON.stringify(L.days)===JSON.stringify(R.days)&&L.rs===JSON.stringify(R.rs)&&L.lib===JSON.stringify({bc:R.bc,fin:R.fin})&&PROF.every(k=>R.prof[k]===L.prof[k]);
     if(!same)await push(id);
-    ls.set(K.base,JSON.stringify(L));ls.set(K.last,String(Date.now()));setSync('ok','Saved');acct()}
+    ls.set(K.base,JSON.stringify(L));try{await srsSync(id)}catch(e){if(e&&e.auth)throw e;console.warn('cards sync',e)}ls.set(K.last,String(Date.now()));setSync('ok','Saved');acct()}
   catch(e){inSync=false;if(/Reading/.test(String(e&&e.message)))ls.del(K.rtab);if(e&&e.auth)setSync('warn','Tap to reconnect');else if(!navigator.onLine)setSync('warn','Offline');else{lastErr=String(e&&e.message||e);setSync('bad','Sync problem')}}
   syncing=false;if(again){again=false;sync()}}
 

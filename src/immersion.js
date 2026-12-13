@@ -150,7 +150,7 @@ async function ytOpen(o,name,addName){ytClose();const lg=lgNew(name,(st.bc.find(
     <div class="ytsubf"><button type="button" id="ytSubPrev" hidden aria-label="Back one line">‹ Line</button><button type="button" id="ytSubRe" hidden>Replay line</button><button type="button" id="ytSubNext" hidden aria-label="Next line">Line ›</button>
       <label class="btnl" id="ytSubAdd">Add subtitles<input type="file" id="ytSubF" accept=".srt,.vtt,.ass,.ssa" hidden></label><button type="button" id="ytSubX" hidden>Remove subtitles</button>
       <label class="mute small ythov"><input type="checkbox" id="ytHov" checked> Pause while I point at the line</label></div>
-    <p class="mute small" id="ytSubNote">Japanese captions show in the player when the video has them. To read each line as text you can look up with Jiten Reader or Yomitan, add a subtitle file for this video (.srt, .vtt or .ass).</p></div>`;
+    <p class="mute small" id="ytSubNote">Japanese captions show in the player when the video has them. To read each line as text and tap words to look them up, add a subtitle file for this video (.srt, .vtt or .ass).</p></div>`;
   document.body.append(w);yt={lg,w,o,t:setInterval(()=>{lgTick(lg);ytSay()},1000),sub:setInterval(subSync,250)};
   $('ytX').onclick=ytClose;subBind();$('ytLink').onchange=e=>lgPick(lg,e.target,addName,'YouTube');
   try{const YT=await ytLoad();if(!yt||yt.w!==w)return;const pv={rel:0,playsinline:1,hl:'ja',cc_lang_pref:'ja',cc_load_policy:1};if(o.list&&!o.v){pv.listType='playlist';pv.list=o.list}else if(o.list)pv.list=o.list;
@@ -290,7 +290,7 @@ function subBind(){const f=$('ytSubF');f.onchange=async()=>{const file=f.files[0
   $('ytSubPrev').onclick=()=>go(-1);$('ytSubRe').onclick=()=>go(0);$('ytSubNext').onclick=()=>go(1);
   const sub=$('ytSub');sub.onmouseenter=()=>{if($('ytHov').checked&&yt&&yt.p&&yt.lg.on){yt.p.pauseVideo();yt.hp=true}};sub.onmouseleave=()=>{if(yt&&yt.hp){yt.hp=false;yt.p.playVideo()}}}
 function subUi(){const on=!!(yt&&yt.cues);['ytSubPrev','ytSubRe','ytSubNext','ytSubX'].forEach(i=>$(i).hidden=!on);$('ytSubAdd').firstChild.textContent=on?'Change subtitles':'Add subtitles';
-  $('ytSubNote').textContent=on?`${yt.subName} · ${yt.cues.length} lines. Point at a line with Jiten Reader or Yomitan to look up words.`:'Japanese captions show in the player when the video has them. To read each line as text you can look up with Jiten Reader or Yomitan, add a subtitle file for this video (.srt, .vtt or .ass).'}
+  $('ytSubNote').textContent=on?`${yt.subName} · ${yt.cues.length} lines. Tap a word in the line to look it up.`:'Japanese captions show in the player when the video has them. To read each line as text and tap words to look them up, add a subtitle file for this video (.srt, .vtt or .ass).'}
 function subSync(force){if(!yt||!yt.p||!yt.p.getCurrentTime)return;const v=ytVid();
   if(v&&v!==yt.vid){yt.vid=v;const s=subAll()[v];yt.cues=s?s.cues:null;yt.subName=s?s.name:'';yt.ci=-1;$('ytSub').textContent='';subUi()}
   if(!yt.cues)return;const t=yt.p.getCurrentTime(),c=yt.cues;let i=-1;for(let k=0;k<c.length;k++){if(c[k].s>t)break;if(t<c[k].e)i=k}

@@ -361,6 +361,46 @@ input.bad{border-color:var(--red)}
 @media(max-width:759px){html[data-theme=pnight] .nav{background:#100e0c!important;border-top:1px solid var(--line2)!important}}html[data-theme=pnight] .lscrim,html[data-theme=pnight] .welcome{background:rgba(0,0,0,.6)!important}
 
 .dpick{margin:10px 0}.dpick .lchips{margin:6px 0}.dpin{display:flex;gap:8px;flex-wrap:wrap}.dpin [hidden]{display:none}.dpnote{margin:4px 0 0}
+
+/* Words: dictionary popup, reviews, Words page */
+::highlight(tslook){background:rgba(157,178,255,.35);color:inherit}
+.dlk{position:fixed;z-index:70;background:var(--card);border:1px solid var(--line2);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:12px 14px 8px;max-height:min(70vh,520px);overflow:auto;color:var(--ink);font-size:15px;line-height:1.45;text-align:left;writing-mode:horizontal-tb}
+.dlk.sheet{left:0;right:0;bottom:0;top:auto;border-radius:16px 16px 0 0;max-height:60vh;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.dlk.inline{position:static;box-shadow:none;max-height:none;margin-top:12px;background:var(--card2)}.dlk.inline .dlkx{display:none}
+.dlkx{position:absolute;top:4px;right:4px;border:0;background:none;min-height:32px;width:32px;padding:0;font-size:20px;color:var(--mute)}
+.dle+.dle{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+.dlh{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 10px;padding-right:28px}.dlw{font-size:22px}.dlr{color:var(--pur2);font-size:16px}
+.dlc{font-size:11px;border:1px solid var(--grn);color:var(--grn);border-radius:999px;padding:0 6px}
+.dlb{margin-left:auto;display:flex;gap:6px}.dlb button{min-height:34px;font-size:14px;padding:0 10px}
+.dlsay{min-height:34px;width:34px;padding:0!important;font-size:13px}
+.dlx{font-size:13px;color:var(--mute);margin-top:2px}.dls{margin:6px 0 0;padding-left:22px}.dls li{margin:2px 0}.dls i{color:var(--mute);font-size:12px;font-style:normal}
+.dlm{color:var(--amb);font-size:12px;font-style:normal}.dlf{font-size:11px;color:var(--mute);text-align:right;margin-top:6px}
+.srv{position:fixed;inset:0;z-index:55;background:var(--bg);display:flex;flex-direction:column}
+.srvbar{display:flex;align-items:center;gap:10px;padding:10px max(4vw,12px);border-bottom:1px solid var(--line)}.srvbar button{min-height:38px;font-size:14px}
+.srvx{width:40px;padding:0;font-size:22px}.srvn{flex:1;font-size:14px;color:var(--mute)}.srvn .b{color:var(--pur)}.srvn .r{color:var(--red)}.srvn .g{color:var(--grn)}.srvt{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
+.srvc{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px max(5vw,16px);text-align:center;gap:14px}
+.srvtag{font-size:12px;border-radius:999px;padding:1px 10px;border:1px solid}.srvtag.b{color:var(--pur);border-color:var(--pur)}.srvtag.r{color:var(--red);border-color:var(--red)}
+.srvw{font-size:clamp(40px,9vw,64px);font-weight:700;line-height:1.2}.srvs{font-size:clamp(18px,3.6vw,22px);max-width:720px;line-height:1.7}.srvs b{color:var(--pur)}
+.srvback{border-top:1px solid var(--line);padding-top:14px;width:min(720px,100%);display:flex;flex-direction:column;gap:8px;align-items:center}
+.srvr{font-size:22px;display:flex;align-items:center;gap:10px}.srvm{font-size:18px;max-width:640px}.srvnote{font-size:15px;color:var(--mute);white-space:pre-wrap}
+.lnk{border:0;background:none;color:var(--pur);min-height:0;padding:0;font-size:inherit;text-decoration:underline}
+.srvf{padding:12px max(4vw,12px) calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}.srvf .srvshow,.srvf #srvEnd{width:100%;min-height:54px;font-size:17px}
+.srvg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.srvg button{min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px}.srvg span{font-size:12px;color:var(--mute)}
+.srvg .g1 b{color:var(--red)}.srvg .g2 b{color:var(--amb)}.srvg .g3 b{color:var(--grn)}.srvg .g4 b{color:var(--pur)}
+.srvdone p{max-width:480px}
+@media(min-width:760px){.srvf{display:flex;justify-content:center}.srvf>*{width:min(640px,100%)}}
+.nav button{position:relative}.nbadge{position:absolute;top:6px;left:calc(50% + 12px);background:var(--red);color:#fff;border-radius:999px;font-size:11px;font-style:normal;font-weight:800;min-width:18px;height:18px;line-height:18px;padding:0 5px;text-align:center}.nbadge[hidden]{display:none}
+@media(min-width:760px){.nbadge{position:static;margin-left:2px}}
+@media(max-width:420px){.nav button b{font-size:14px}.nav button span{font-size:12px}}
+.srsnums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.srsnums div{background:var(--card2);border-radius:10px;padding:10px 6px;text-align:center}.srsnums b{display:block;font-size:24px}.srsnums span{font-size:12px;color:var(--mute)}
+@media(max-width:420px){.srsnums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.srsgo{width:100%;min-height:52px;font-size:17px}
+.srsl{display:block;font-size:14px;color:var(--mute);margin:10px 0}.srsl input,.srsl textarea{margin-top:4px;color:var(--ink)}
+.srsl textarea,#p-words textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line2);border-radius:8px;background:#0a0a0a;padding:8px 12px;resize:vertical}
+.srsrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.srsrow button{min-height:42px}.danger{color:var(--red)!important;border-color:var(--red)!important}
+.srslist{display:flex;flex-direction:column;margin-top:10px}.srsc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 2px;min-height:0;background:none}
+.srscw{font-size:17px}.srscm{grid-column:1;font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srscd{grid-row:1/3;grid-column:2;align-self:center}
+#srsFind{margin-top:10px}
 </style>
 </head>
 <body>
@@ -378,6 +418,7 @@ input.bad{border-color:var(--red)}
     <button role="tab" data-tab="progress" aria-selected="false"><b>成長</b><span>Progress</span></button>
     <button role="tab" data-tab="library" aria-selected="false"><b>作品</b><span>Titles</span></button>
     <button role="tab" data-tab="read" aria-selected="false"><b>多読多聴</b><span>Immersion</span></button>
+    <button role="tab" data-tab="words" aria-selected="false"><b>単語</b><span>Words</span><i class="nbadge" id="srsBadge" hidden></i></button>
     <button role="tab" data-tab="charts" aria-selected="false"><b>グラフ</b><span>Charts</span></button>
   </nav>
 </header>
@@ -537,6 +578,36 @@ input.bad{border-color:var(--red)}
     <div id="im-listen-lv"></div>
   </div>
 </section>
+<section class="panel" id="p-words" hidden>
+  <div class="stack">
+    <section class="card">
+      <h2>Words <span class="jp">単語</span></h2>
+      <div class="srsnums" id="srsNums"></div>
+      <button type="button" class="prim srsgo" id="srsGo">Review</button>
+      <p class="mute small" id="srsToday"></p>
+      <p class="mute small">Tap a word in a book, manga or subtitle line to look it up, then press + Add. The card keeps the sentence you found it in. Review time counts toward SRS and Grammar.</p>
+    </section>
+    <section class="card">
+      <h2>Look up a word <span class="jp">辞書</span></h2>
+      <input id="srsQ" lang="ja" placeholder="食べた, たべる" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Look up a word">
+      <div id="srsRes"></div>
+    </section>
+    <section class="card">
+      <h2>Your cards <span class="jp">カード</span></h2>
+      <div class="lseg" id="srsSeg" role="tablist"><button type="button" data-f="all" aria-selected="true">All</button><button type="button" data-f="new" aria-selected="false">New</button><button type="button" data-f="lrn" aria-selected="false">Learning</button><button type="button" data-f="rev" aria-selected="false">Review</button><button type="button" data-f="sus" aria-selected="false">Suspended</button></div>
+      <input id="srsFind" placeholder="Search your cards" autocomplete="off" aria-label="Search your cards">
+      <div id="srsList" class="srslist"></div>
+    </section>
+    <section class="card">
+      <h2>Settings <span class="jp">設定</span></h2>
+      <label class="srsl">New cards a day<input id="srsNw" type="number" min="0" max="200" inputmode="numeric"></label>
+      <label class="srsl">Target recall, in percent (90 is the usual choice; higher means more reviews)<input id="srsRet" type="number" min="70" max="97" inputmode="numeric"></label>
+      <label class="chkrow"><input type="checkbox" id="srsLook"><span>Tap words in books, manga and subtitles to look them up</span></label>
+      <div class="srsrow"><button type="button" id="srsCsv">Download cards (CSV)</button></div>
+      <p class="mute small">Dictionary: <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a> by the Electronic Dictionary Research and Development Group, used under the <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">EDRDG licence</a> (CC BY-SA 4.0). Scheduling: FSRS, the open spaced repetition algorithm.</p>
+    </section>
+  </div>
+</section>
 <section class="panel" id="p-charts" hidden>
   <div class="stack">
     <section class="card">
@@ -679,7 +750,7 @@ input.bad{border-color:var(--red)}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 104</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 105</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -1458,14 +1529,14 @@ async function rHome(){const list=(await rMetaAll().catch(()=>[])).sort((a,b)=>(
   const row=m=>{const pct=m.total?Math.min(100,Math.floor((m.pos||0)/m.total*100)):0,sp=m.sec>=600?Math.round(m.ch/(m.sec/60)):0;
     return `<div class="rbk"><div><b>${esc(m.title||m.name)}</b><br><span class="mute small">${pct}% read${m.sec?' · '+hm(m.sec/60)+' in the reader':''}${sp?' · about '+sp.toLocaleString()+' characters per minute':''}</span></div><span><button type="button" data-ro="${esc(m.id)}">Read</button><button type="button" class="x" data-rdel="${esc(m.id)}" aria-label="Remove from this browser">×</button></span></div>`};
   const sh=lsheet(`<h3>Read a book<button class="x" data-close aria-label="Close">×</button></h3>
-    <p class="mute small" style="margin:0 0 10px">Open an EPUB file. It stays in this browser and isn't uploaded anywhere. Reading time logs while you read. After 5 minutes with no scrolling or mouse movement it pauses and takes off the last 3 minutes, in case you stepped away. To look up words, add Yomitan or Jiten Reader to Chrome or Firefox on a computer. The installed desktop app works too. On Android, open this site in Firefox. On iPhone, open it in Safari and add Yomikiri.</p>
+    <p class="mute small" style="margin:0 0 10px">Open an EPUB file. It stays in this browser and isn't uploaded anywhere. Reading time logs while you read. After 5 minutes with no scrolling or mouse movement it pauses and takes off the last 3 minutes, in case you stepped away. Tap a word to look it up and add it to your cards. Yomitan and Jiten Reader still work here on a computer if you use them.</p>
     <details style="margin:0 0 12px"><summary>Using Jiten Reader? Set it up once</summary>
       <p class="small" style="margin:8px 0">So Jiten Reader colors and looks up words here without pressing Alt+P: open Jiten Reader's settings, find the <b>Extra Meta</b> box, paste this in, and save. If you added this site under Additional hosts, remove it from there.</p>
       <pre id="jrMeta" style="white-space:pre-wrap;word-break:break-all;font-size:12px;margin:0 0 8px">[{&quot;host&quot;:&quot;tsumiage.atljapanese.com&quot;,&quot;auto&quot;:true,&quot;allFrames&quot;:false,&quot;parseVisibleObserver&quot;:true,&quot;addedObserver&quot;:{&quot;notifyFor&quot;:&quot;#rTxt > .rch, .mblk&quot;,&quot;checkNested&quot;:&quot;.mpg&quot;}}]</pre><button type="button" id="jrCopy">Copy</button> <span id="jrMsg" class="mute small"></span></details>
     <label class="btnlink prim" style="display:inline-flex;align-items:center;cursor:pointer">Open an EPUB file<input type="file" id="rFile" accept=".epub,application/epub+zip" hidden></label>
     <p id="rErr" class="small" style="color:var(--red);margin:8px 0 0"></p><div id="rList" style="margin-top:10px">${list.map(row).join('')}</div>
     <h3 style="margin-top:18px">Manga</h3>
-    <p class="mute small" style="margin:0 0 10px">Open a CBZ or ZIP, pick the page images themselves (JPG, PNG or WebP), or open a whole folder of pages. If you have a .mokuro file, include it and every page gets text right away. Without one, use Scan all pages in the reader. To look up words once a page has text, add Yomitan or Jiten Reader to Chrome or Firefox on a computer. The installed desktop app works too. On Android, open this site in Firefox. On iPhone, open it in Safari and add Yomikiri.</p>
+    <p class="mute small" style="margin:0 0 10px">Open a CBZ or ZIP, pick the page images themselves (JPG, PNG or WebP), or open a whole folder of pages. If you have a .mokuro file, include it and every page gets text right away. Without one, use Scan all pages in the reader. Once a page has text, tap a word to look it up and add it to your cards. Yomitan and Jiten Reader still work here on a computer if you use them.</p>
     <span style="display:flex;gap:8px;flex-wrap:wrap"><label class="btnlink prim" style="display:inline-flex;align-items:center;cursor:pointer">Open files<input type="file" id="mFile" accept=".cbz,.zip,.mokuro,application/zip,image/jpeg,image/png,image/webp,image/gif,image/avif" multiple hidden></label>
     <label class="btnlink" style="display:inline-flex;align-items:center;cursor:pointer">Open a folder<input type="file" id="mDir" webkitdirectory multiple hidden></label></span>
     <p id="mErr" class="small" style="color:var(--red);margin:8px 0 0"></p><div id="mList" style="margin-top:10px">${mlist.map(mRow).join('')}</div>`,
@@ -2045,7 +2116,7 @@ async function ytOpen(o,name,addName){ytClose();const lg=lgNew(name,(st.bc.find(
     <div class="ytsubf"><button type="button" id="ytSubPrev" hidden aria-label="Back one line">‹ Line</button><button type="button" id="ytSubRe" hidden>Replay line</button><button type="button" id="ytSubNext" hidden aria-label="Next line">Line ›</button>
       <label class="btnl" id="ytSubAdd">Add subtitles<input type="file" id="ytSubF" accept=".srt,.vtt,.ass,.ssa" hidden></label><button type="button" id="ytSubX" hidden>Remove subtitles</button>
       <label class="mute small ythov"><input type="checkbox" id="ytHov" checked> Pause while I point at the line</label></div>
-    <p class="mute small" id="ytSubNote">Japanese captions show in the player when the video has them. To read each line as text you can look up with Jiten Reader or Yomitan, add a subtitle file for this video (.srt, .vtt or .ass).</p></div>`;
+    <p class="mute small" id="ytSubNote">Japanese captions show in the player when the video has them. To read each line as text and tap words to look them up, add a subtitle file for this video (.srt, .vtt or .ass).</p></div>`;
   document.body.append(w);yt={lg,w,o,t:setInterval(()=>{lgTick(lg);ytSay()},1000),sub:setInterval(subSync,250)};
   $('ytX').onclick=ytClose;subBind();$('ytLink').onchange=e=>lgPick(lg,e.target,addName,'YouTube');
   try{const YT=await ytLoad();if(!yt||yt.w!==w)return;const pv={rel:0,playsinline:1,hl:'ja',cc_lang_pref:'ja',cc_load_policy:1};if(o.list&&!o.v){pv.listType='playlist';pv.list=o.list}else if(o.list)pv.list=o.list;
@@ -2185,7 +2256,7 @@ function subBind(){const f=$('ytSubF');f.onchange=async()=>{const file=f.files[0
   $('ytSubPrev').onclick=()=>go(-1);$('ytSubRe').onclick=()=>go(0);$('ytSubNext').onclick=()=>go(1);
   const sub=$('ytSub');sub.onmouseenter=()=>{if($('ytHov').checked&&yt&&yt.p&&yt.lg.on){yt.p.pauseVideo();yt.hp=true}};sub.onmouseleave=()=>{if(yt&&yt.hp){yt.hp=false;yt.p.playVideo()}}}
 function subUi(){const on=!!(yt&&yt.cues);['ytSubPrev','ytSubRe','ytSubNext','ytSubX'].forEach(i=>$(i).hidden=!on);$('ytSubAdd').firstChild.textContent=on?'Change subtitles':'Add subtitles';
-  $('ytSubNote').textContent=on?`${yt.subName} · ${yt.cues.length} lines. Point at a line with Jiten Reader or Yomitan to look up words.`:'Japanese captions show in the player when the video has them. To read each line as text you can look up with Jiten Reader or Yomitan, add a subtitle file for this video (.srt, .vtt or .ass).'}
+  $('ytSubNote').textContent=on?`${yt.subName} · ${yt.cues.length} lines. Tap a word in the line to look it up.`:'Japanese captions show in the player when the video has them. To read each line as text and tap words to look them up, add a subtitle file for this video (.srt, .vtt or .ass).'}
 function subSync(force){if(!yt||!yt.p||!yt.p.getCurrentTime)return;const v=ytVid();
   if(v&&v!==yt.vid){yt.vid=v;const s=subAll()[v];yt.cues=s?s.cues:null;yt.subName=s?s.name:'';yt.ci=-1;$('ytSub').textContent='';subUi()}
   if(!yt.cues)return;const t=yt.p.getCurrentTime(),c=yt.cues;let i=-1;for(let k=0;k<c.length;k++){if(c[k].s>t)break;if(t<c[k].e)i=k}
@@ -2207,6 +2278,342 @@ if($('p-read')){
     else if(d.tat){const box=$('ta-'+d.tat);if(!box)return;if(d.more){tatShow(d.tat);return}const open=box.hidden;box.hidden=!open;t.setAttribute('aria-expanded',open);if(open&&!box.innerHTML)tatShow(d.tat)}
     else if(d.ep){const [id,i]=d.ep.split('|');podPlay(id,+i)}});
 }
+// ---------- word lookup ----------
+// Tap (or Shift + point, on a computer) at a word in the book reader, manga text, subtitle lines or anywhere marked .tslook,
+// and a popup shows the dictionary entry, with a button to add the word as a review card.
+// Dictionary: JMdict (EDRDG, Creative Commons Attribution-ShareAlike 4.0), built into dict/b/NNN.json by tools/jmdict.py.
+// The app downloads only the pieces it needs and keeps them in this browser.
+const DN=1024,DDB='tsumiage-dict',DVER='j1',DZONE='#rTxt,#mView .mblk,#ytSub,#srv .srvs,.tslook';
+const dHira=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+const dKey=s=>{s=dHira(s);return s.length>=2?s.slice(0,2):s};
+// FNV-1a over UTF-16 code units, the same rule as bucket() in tools/jmdict.py.
+function dBucket(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h%DN}
+let dDbP=null;const dMem=new Map(),dWait=new Map();
+function dDb(){return dDbP||(dDbP=new Promise((ok,no)=>{const r=indexedDB.open(DDB,1);r.onupgradeneeded=()=>r.result.createObjectStore('b');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
+async function dIdb(mode,fn){const db=await dDb();return new Promise((ok,no)=>{const t=db.transaction('b',mode),q=fn(t.objectStore('b'));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})}
+function dIndex(list){const m=new Map();for(const e of list){const fs=new Set([...e[1].map(k=>k[0]),...e[2].map(r=>r[0])]);for(const f of fs){const k=dHira(f);let a=m.get(k);if(!a)m.set(k,a=[]);if(!a.includes(e))a.push(e)}}return m}
+// One shard: from memory, then this browser's saved copy, then the site.
+function dShard(i){if(dMem.has(i))return Promise.resolve(dMem.get(i));if(dWait.has(i))return dWait.get(i);
+  const p=(async()=>{let list=null;try{const v=await dIdb('readonly',o=>o.get(i));if(v&&v.v===DVER)list=v.d}catch(e){}
+    if(!list){const r=await fetch('dict/b/'+String(i).padStart(3,'0')+'.json');if(!r.ok)throw new Error('dict '+r.status);list=await r.json();dIdb('readwrite',o=>o.put({v:DVER,d:list},i)).catch(()=>{})}
+    const m=dIndex(list);dMem.set(i,m);if(dMem.size>160)dMem.delete(dMem.keys().next().value);dWait.delete(i);return m})();
+  p.catch(()=>dWait.delete(i));dWait.set(i,p);return p}
+async function dGet(form){const m=await dShard(dBucket(dKey(form)));return m.get(dHira(form))||[]}
+
+// Deinflection: turns a conjugated form back into dictionary forms, each with the word class it must have.
+// Written for Tsumiage from the rules of Japanese conjugation. T = what the form is, so rules can chain (食べなかった → 食べない → 食べる).
+const T={V1:1,V5:2,VK:4,VS:8,ADJ:16,TE:32,MASU:64,TERM:128,ALL:255};
+const DR=(()=>{const R=[],add=(i,o,a,b,why)=>R.push([i,o,a,b,why]);
+  // Godan endings: a-row (negative), i-row (stem), e-row, o-row, te, ta.
+  const G={'う':['わ','い','え','お','って','った'],'く':['か','き','け','こ','いて','いた'],'ぐ':['が','ぎ','げ','ご','いで','いだ'],'す':['さ','し','せ','そ','して','した'],
+    'つ':['た','ち','て','と','って','った'],'ぬ':['な','に','ね','の','んで','んだ'],'ぶ':['ば','び','べ','ぼ','んで','んだ'],'む':['ま','み','め','も','んで','んだ'],'る':['ら','り','れ','ろ','って','った']};
+  const NEG=[['ない',T.ADJ,'negative'],['ず',T.TERM,'negative'],['ずに',T.TERM,'without'],['ぬ',T.TERM,'negative'],['ん',T.TERM,'negative'],['なきゃ',T.TERM,'must'],['なくちゃ',T.TERM,'must']],
+    STEM=[['ます',T.MASU,'polite'],['たい',T.ADJ,'want to'],['ながら',T.TERM,'while'],['そう',T.TERM,'looks like'],['すぎる',T.V1,'too much'],['なさい',T.TERM,'command'],['かた',T.TERM,'way of']];
+  for(const [end,[a,i,e,o,te,ta]] of Object.entries(G)){
+    NEG.forEach(([x,t,w])=>add(a+x,end,t,T.V5,w));add(a+'れる',end,T.V1,T.V5,'passive');add(a+'せる',end,T.V1,T.V5,'causative');add(a+'せられる',end,T.V1,T.V5,'causative passive');
+    if(end!=='す')add(a+'される',end,T.V1,T.V5,'causative passive');
+    STEM.forEach(([x,t,w])=>add(i+x,end,t,T.V5,w));
+    add(e+'る',end,T.V1,T.V5,'potential');add(e+'ば',end,T.TERM,T.V5,'if');add(e,end,T.TERM,T.V5,'command');add(o+'う',end,T.TERM,T.V5,"let's");
+    add(te,end,T.TE,T.V5,'te');add(ta,end,T.TERM,T.V5,'past')}
+  // 行く is the one godan verb with って/った for く.
+  for(const s of ['い','行','逝','往']){add(s+'って',s+'く',T.TE,T.V5,'te');add(s+'った',s+'く',T.TERM,T.V5,'past')}
+  // Ichidan: drop る.
+  NEG.forEach(([x,t,w])=>add(x,'る',t,T.V1,w));
+  [['られる',T.V1,'passive / can'],['れる',T.V1,'can'],['させる',T.V1,'causative'],['させられる',T.V1,'causative passive']].forEach(([x,t,w])=>add(x,'る',t,T.V1,w));
+  STEM.forEach(([x,t,w])=>add(x,'る',t,T.V1,w));
+  [['れば',T.TERM,'if'],['ろ',T.TERM,'command'],['よ',T.TERM,'command'],['よう',T.TERM,"let's"],['て',T.TE,'te'],['た',T.TERM,'past']].forEach(([x,t,w])=>add(x,'る',t,T.V1,w));
+  // する and 来る.
+  const irr=(base,t,forms)=>forms.forEach(([x,ty,w])=>add(x,base,ty,t,w));
+  const suru=[['しない',T.ADJ,'negative'],['せず',T.TERM,'negative'],['せずに',T.TERM,'without'],['しなきゃ',T.TERM,'must'],['される',T.V1,'passive'],['させる',T.V1,'causative'],['させられる',T.V1,'causative passive'],
+    ['して',T.TE,'te'],['した',T.TERM,'past'],['しよう',T.TERM,"let's"],['すれば',T.TERM,'if'],['しろ',T.TERM,'command'],['せよ',T.TERM,'command'],['せん',T.TERM,'negative'],...STEM.map(([x,t,w])=>['し'+x,t,w])];
+  irr('する',T.VS,suru);
+  for(const [k,c,i] of [['く','こ','き'],['来','来','来']])irr(k+'る',T.VK,[[c+'ない',T.ADJ,'negative'],[c+'ず',T.TERM,'negative'],[c+'なきゃ',T.TERM,'must'],[c+'られる',T.V1,'passive / can'],[c+'れる',T.V1,'can'],[c+'させる',T.V1,'causative'],
+    [i+'て',T.TE,'te'],[i+'た',T.TERM,'past'],[c+'よう',T.TERM,"let's"],[k+'れば',T.TERM,'if'],[c+'い',T.TERM,'command'],...STEM.map(([x,t,w])=>[i+x,t,w])]);
+  // Honorific verbs whose stem ends in い.
+  for(const s of ['くださ','なさ','いらっしゃ','おっしゃ','ござ','下さ','仰'])
+    {add(s+'います',s+'る',T.MASU,T.V5,'polite');add(s+'い',s+'る',T.TERM,T.V5,'command')}
+  // Polite ます forms.
+  [['ました','past'],['ません','negative'],['ませんでした','past negative'],['ましょう',"let's"],['ませ','command']].forEach(([x,w])=>add(x,'ます',T.TERM,T.MASU,w));add('まして','ます',T.TE,T.MASU,'te');
+  // After the past and te forms.
+  add('たら','た',T.TERM,T.TERM,'if');add('だら','だ',T.TERM,T.TERM,'if');add('たり','た',T.TERM,T.TERM,'-tari');add('だり','だ',T.TERM,T.TERM,'-tari');
+  add('ても','て',T.TERM,T.TE,'even if');add('でも','で',T.TERM,T.TE,'even if');add('ては','て',T.TERM,T.TE,'te wa');add('では','で',T.TERM,T.TE,'te wa');
+  [['いる',T.V1,'-ing'],['る',T.V1,'-ing'],['おく',T.V5,'in advance'],['しまう',T.V5,'completely'],['ある',T.V5,'done'],['みる',T.V1,'try'],['いく',T.V5,'going'],['くる',T.VK,'coming'],
+   ['くれる',T.V1,'for me'],['あげる',T.V1,'for someone'],['もらう',T.V5,'have done'],['ください',T.TERM,'please'],['ほしい',T.ADJ,'want done']].forEach(([x,t,w])=>{add('て'+x,'て',t,T.TE,w);add('で'+x,'で',t,T.TE,w)});
+  [['ちゃう','て'],['じゃう','で'],['ちまう','て'],['じまう','で']].forEach(([x,y])=>add(x,y,T.V5,T.TE,'completely'));add('とく','て',T.V5,T.TE,'in advance');add('どく','で',T.V5,T.TE,'in advance');
+  // い-adjectives.
+  [['くない',T.ADJ,'negative'],['かった',T.TERM,'past'],['くて',T.TE,'te'],['ければ',T.TERM,'if'],['く',T.TERM,'adverb'],['さ',T.TERM,'-ness'],['そう',T.TERM,'looks'],
+   ['すぎる',T.V1,'too'],['くありません',T.TERM,'negative'],['かろう',T.TERM,'probably'],['きゃ',T.TERM,'if']].forEach(([x,t,w])=>add(x,'い',t,T.ADJ,w));
+  return R})();
+function dDeinflect(s){const out=[{w:s,t:T.ALL,r:[]}],seen=new Set([s+'|'+T.ALL]);
+  for(let i=0;i<out.length&&out.length<400;i++){const c=out[i];if(c.r.length>=6)continue;
+    for(const [inS,outS,a,b,why] of DR){if(!(c.t&a)||!c.w.endsWith(inS))continue;const w=c.w.slice(0,c.w.length-inS.length)+outS;
+      if(!w||w===outS&&inS.length<2&&outS.length<2)continue;const k=w+'|'+b;if(seen.has(k))continue;seen.add(k);out.push({w,t:b,r:[why,...c.r]})}}
+  return out}
+const dPos=e=>new Set(e[3].flatMap(s=>s[0].split(',')));
+function dFits(e,t){const p=dPos(e),has=f=>[...p].some(f);
+  if(t&T.V1&&has(x=>x==='v1'||x==='v1-s'))return true;if(t&T.V5&&has(x=>/^v5/.test(x)))return true;if(t&T.VK&&p.has('vk'))return true;
+  if(t&T.VS&&has(x=>x==='vs-i'||x==='vs-s'))return true;if(t&T.ADJ&&has(x=>x==='adj-i'||x==='adj-ix'))return true;return false}
+const dJa=/[々-〇぀-ヿ㐀-鿿豈-﫿ｦ-ﾟー]/;
+// All entries for text starting at its first character, longest match first.
+async function dLookup(text){text=text.slice(0,14);const cut=text.search(/[^々-〇぀-ヿ㐀-鿿豈-﫿０-ｚー々〆ヶ0-9A-Za-z]/);if(cut>=0)text=text.slice(0,cut);
+  if(!text||!dJa.test(text[0]))return null;const out=[],have=new Set();
+  for(let L=text.length;L>=1;L--){const s=text.slice(0,L),cs=dDeinflect(s);
+    // Noun + する: 勉強した → 勉強する → 勉強 (a noun that takes suru).
+    cs.filter(c=>c.t===T.VS&&c.w.endsWith('する')&&c.w.length>2).forEach(c=>cs.push({w:c.w.slice(0,-2),t:-1,r:c.r,sv:1}));
+    const got=await Promise.all(cs.map(c=>dGet(c.w).catch(()=>[])));
+    cs.forEach((c,i)=>{for(const e of got[i]){if(c.t===-1?!dPos(e).has('vs'):c.r.length&&!dFits(e,c.t))continue;if(have.has(e[0]))continue;have.add(e[0]);out.push({e,form:c.w,len:L,why:c.r,sv:c.sv})}})}
+  if(!out.length)return null;
+  const com=e=>e[1].some(k=>k[1])||e[2].some(r=>r[1]);
+  out.sort((a,b)=>b.len-a.len||(com(b.e)-com(a.e))||a.why.length-b.why.length);return{len:out[0].len,items:out.slice(0,8)}}
+// What to show and save for one entry, given the spelling that matched.
+function dView(it){const e=it.e,f=dHira(it.form),byK=e[1].find(k=>dHira(k[0])===f),uk=e[3].length&&e[3][0][1].split(',').includes('uk');
+  let w=byK?byK[0]:null,reads=e[2].filter(r=>!r[3]&&(!w||!r[2]||r[2].includes(w))).map(r=>r[0]);
+  if(!w){const r=e[2].find(x=>dHira(x[0])===f)||e[2][0];reads=[r[0]];w=uk||!e[1].length?it.form:(e[1].find(k=>!r[2]||r[2].includes(k[0]))||e[1][0])[0]}
+  const ok=s=>(!s[3]||s[3].includes(w)||!byK&&!e[1].length)&&(!s[4]||s[4].includes(reads[0]));
+  const senses=e[3].filter(ok);return{w,r:reads[0]||w,reads,senses:senses.length?senses:e[3],alt:[...e[1].map(k=>k[0]),...e[2].map(r=>r[0])].filter(x=>x!==w&&x!==reads[0]).slice(0,4),com:e[1].some(k=>k[1])||e[2].some(r=>r[1]),seq:e[0]}}
+const DPOS={n:'noun',v1:'ru-verb',vk:'kuru verb','vs':'suru noun','vs-i':'suru verb','vs-s':'suru verb','adj-i':'i-adjective','adj-ix':'i-adjective','adj-na':'na-adjective','adj-no':'no-adjective',
+  'adj-pn':'pre-noun','adj-t':'taru adjective','adj-f':'prenominal',adv:'adverb','adv-to':'adverb (to)',exp:'expression',int:'interjection',prt:'particle',conj:'conjunction',pn:'pronoun',ctr:'counter',
+  pref:'prefix',suf:'suffix','n-suf':'suffix','n-pref':'prefix',num:'number',cop:'copula','aux-v':'auxiliary verb','aux-adj':'auxiliary adjective',aux:'auxiliary',vt:'transitive',vi:'intransitive'};
+const DMISC={uk:'usually kana',col:'colloquial',sl:'slang','net-sl':'internet slang','m-sl':'manga slang',hon:'honorific',hum:'humble',pol:'polite',arch:'archaic',obs:'obsolete',obsc:'obscure',
+  abbr:'abbreviation',id:'idiom',yoji:'four-kanji idiom',proverb:'proverb','on-mim':'onomatopoeia',vulg:'vulgar',derog:'derogatory',fem:'feminine',male:'masculine',chn:'children',joc:'joking',form:'formal',dated:'dated',rare:'rare',poet:'poetic',fam:'familiar'};
+const dPosTxt=p=>[...new Set(p.split(',').map(x=>/^v5/.test(x)?'u-verb':DPOS[x]).filter(Boolean))].join(', ');
+const dMeaning=v=>v.senses.slice(0,3).map((s,i)=>(v.senses.length>1?(i+1)+'. ':'')+s[2]).join(' ');
+
+// Text from the tapped character onward, skipping furigana, as a list of [node, offset] so the word can be marked.
+function dPoint(x,y){let n,o;if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);if(!p)return null;n=p.offsetNode;o=p.offset}
+  else if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);if(!r)return null;n=r.startContainer;o=r.startOffset}else return null;
+  if(!n||n.nodeType!==3||n.parentElement.closest('rt,rp'))return null;
+  // The caret lands between characters; use the character under the pointer.
+  if(o>=n.nodeValue.length)o=n.nodeValue.length-1;if(o<0)return null;
+  try{const r=document.createRange();r.setStart(n,o);r.setEnd(n,o+1);const b=r.getBoundingClientRect();if(b.width&&!(x>=b.left-2&&x<=b.right+2&&y>=b.top-2&&y<=b.bottom+2)){if(o>0){r.setStart(n,o-1);r.setEnd(n,o);const c=r.getBoundingClientRect();if(x>=c.left-2&&x<=c.right+2&&y>=c.top-2&&y<=c.bottom+2)o--;else return null}else return null}}catch(e){}
+  const zone=n.parentElement.closest(DZONE);if(!zone)return null;const blk=n.parentElement.closest('p,li,h1,h2,h3,h4,h5,h6,blockquote,td,th,.mblk,.ytsub,.srvs,.tslook')||zone;
+  const map=[];let txt='';const w=document.createTreeWalker(blk,NodeFilter.SHOW_TEXT,{acceptNode:t=>t.parentElement.closest('rt,rp')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  let before='',on=false;while(w.nextNode()){const t=w.currentNode;if(t===n){before+=t.nodeValue.slice(0,o);on=true;for(let i=o;i<t.nodeValue.length;i++){map.push([t,i]);txt+=t.nodeValue[i]}continue}
+    if(on){for(let i=0;i<t.nodeValue.length&&txt.length<40;i++){map.push([t,i]);txt+=t.nodeValue[i]}}else before+=t.nodeValue}
+  return{txt,map,before,blk}}
+// The sentence the word sits in, for its card.
+function dSentence(p,len){const b=p.before,a=p.txt,s=b.search(/[^。！？!?\n」』]*$/),head=b.slice(s<0?0:s).replace(/^[\s「『（(]+/,'');
+  const m=a.slice(len).match(/^[^。！？!?\n]*[。！？!?]?[」』]?/),tail=m?m[0]:'';return(head+a.slice(0,len)+tail).replace(/\s+/g,' ').trim().slice(0,200)}
+let dPop=null,dLast=null;
+function dMark(p,len){try{if(window.CSS&&CSS.highlights&&window.Highlight){const r=document.createRange(),e=p.map[Math.min(len,p.map.length)-1];r.setStart(p.map[0][0],p.map[0][1]);r.setEnd(e[0],e[1]+1);CSS.highlights.set('tslook',new Highlight(r))}}catch(e){}}
+function dClose(){if(dPop){dPop.remove();dPop=null}try{CSS.highlights&&CSS.highlights.delete('tslook')}catch(e){}}
+const dSay=t=>{try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+function dSrc(){try{if(rd)return rd.meta.title||rd.meta.name;if(mg)return mg.meta.title||mg.meta.name;if(yt)return yt.title||'YouTube'}catch(e){}return ''}
+// The popup. ctx: {x,y,sentence,src} or null for a search from the Words page.
+function dShow(res,ctx,host){dClose();const el=document.createElement('div');el.className='dlk';el.setAttribute('role','dialog');el.setAttribute('aria-label','Dictionary');el.lang='ja';
+  const views=res.items.map(it=>Object.assign(dView(it),{why:it.why,sv:it.sv}));
+  el.innerHTML=`<button type="button" class="dlkx" aria-label="Close">×</button>`+views.map((v,i)=>{const c=srsFind(v.w,v.r);
+    return `<div class="dle"><div class="dlh"><b class="dlw">${esc(v.w)}</b>${v.r!==v.w?`<span class="dlr">${esc(v.r)}</span>`:''}${v.com?'<span class="dlc">common</span>':''}
+      <span class="dlb"><button type="button" class="dlsay" data-say="${esc(v.r)}" aria-label="Say it">▶</button><button type="button" class="${c?'':'prim '}dladd" data-add="${i}">${c?'In your cards':'+ Add'}</button></span></div>
+      ${v.why&&v.why.length?`<div class="dlx">${esc(v.why.join(' · '))}${v.sv?' · with する':''}</div>`:v.sv?'<div class="dlx">with する</div>':''}
+      <ol class="dls">${v.senses.slice(0,6).map(s=>{const pt=dPosTxt(s[0]),mt=s[1].split(',').map(x=>DMISC[x]).filter(Boolean).join(', ');return `<li>${pt?`<i>${esc(pt)}</i> `:''}${esc(s[2])}${mt?` <em class="dlm">${esc(mt)}</em>`:''}${s[5]?` <em class="dlm">${esc(s[5])}</em>`:''}</li>`}).join('')}</ol>
+      ${v.alt.length?`<div class="dlx">Also ${esc(v.alt.join('、'))}</div>`:''}</div>`}).join('')+`<div class="dlf">JMdict, CC BY-SA 4.0</div>`;
+  (host||document.fullscreenElement||document.body).append(el);dPop=el;
+  if(ctx&&ctx.x!=null){const W=innerWidth,H=innerHeight;if(W<640){el.classList.add('sheet')}else{const w=Math.min(420,W-16);el.style.width=w+'px';const r=el.getBoundingClientRect();
+    let L=ctx.x+12,Tp=ctx.y+16;if(L+w>W-8)L=Math.max(8,ctx.x-w-12);if(Tp+r.height>H-8)Tp=Math.max(8,ctx.y-r.height-16);el.style.left=L+'px';el.style.top=Tp+'px'}}
+  el.onclick=e=>{e.stopPropagation();if(e.target.closest('.dlkx'))return dClose();const s=e.target.closest('[data-say]');if(s)return dSay(s.dataset.say);
+    const a=e.target.closest('[data-add]');if(a){const v=views[+a.dataset.add],c=srsFind(v.w,v.r);if(c){srsEdit(c.id);return}
+      srsAdd({w:v.w,r:v.r,m:dMeaning(v),s:ctx&&ctx.sentence||'',f:ctx&&ctx.f||'',src:ctx&&ctx.src||'',seq:v.seq});a.textContent='Added';a.classList.remove('prim');setTimeout(()=>{if(a.isConnected)a.textContent='In your cards'},900)}};
+  return el}
+function dOn(){try{return localStorage.getItem(STORE+'-look')!=='0'}catch(e){return true}}
+async function dAt(x,y,ev){const p=dPoint(x,y);if(!p||!dJa.test(p.txt[0]||''))return false;const key0=p.map[0];if(dLast&&dLast.n===key0[0]&&dLast.o===key0[1]&&dPop)return true;
+  dLast={n:key0[0],o:key0[1]};let res=null;try{res=await dLookup(p.txt)}catch(e){banner("The dictionary couldn't load. Check your connection and try again.",true);return true}
+  if(!res){dClose();return true}dMark(p,res.len);
+  if(yt&&yt.p&&p.blk.closest('#ytSub')){try{yt.p.pauseVideo();yt.hp=false}catch(e){}}
+  dShow(res,{x,y,sentence:dSentence(p,res.len),src:dSrc(),f:p.txt.slice(0,res.len)});return true}
+// Taps: capture first, so the manga reader's page turn doesn't also happen. A tap off a word closes the popup.
+document.addEventListener('click',e=>{if(dPop&&!dPop.contains(e.target)){const z=e.target.closest&&e.target.closest(DZONE);dClose();dLast=null;if((!z||!dOn())&&!(e.target.closest&&e.target.closest('#srv .srvbar,#srv .srvf,.lscrim'))){e.stopPropagation();e.preventDefault();return}}
+  if(!dOn()||e.button!==0||!e.target.closest||!e.target.closest(DZONE)||(getSelection()+'').length)return;
+  const p=dPoint(e.clientX,e.clientY);if(!p||!dJa.test(p.txt[0]||''))return;e.stopPropagation();e.preventDefault();dAt(e.clientX,e.clientY,e)},true);
+// On a computer, holding Shift while pointing looks words up without clicking.
+let dHov=0;document.addEventListener('mousemove',e=>{if(!e.shiftKey||!dOn()||!e.target.closest||!e.target.closest(DZONE))return;const now=Date.now();if(now-dHov<120)return;dHov=now;dAt(e.clientX,e.clientY,e)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dPop){dClose();e.stopPropagation()}},true);
+// ---------- SRS: word cards and reviews ----------
+// Cards come from the word lookup (with the sentence they were found in) or from the Words page.
+// Scheduling is FSRS-5 (Free Spaced Repetition Scheduler, open algorithm by Jarrett Ye and the open-spaced-repetition project),
+// written here from its published formulas with its default parameters. Cards and reviews live in this browser (IndexedDB)
+// and sync to the Words and Reviews tabs of the Tsumiage sheet.
+const SDB='tsumiage-srs',SDAY=864e5,SMIN=6e4;
+const FW=[0.40255,1.18385,3.173,15.69105,7.1949,0.5345,1.4604,0.0046,1.54575,0.1192,1.01925,1.9395,0.11,0.29605,2.2698,0.2315,2.9898,0.51655,0.6621],FDEC=-0.5,FFAC=19/81;
+const fClamp=d=>Math.min(10,Math.max(1,d)),fR=(t,S)=>Math.pow(1+FFAC*t/S,FDEC),fD0=g=>fClamp(FW[4]-Math.exp(FW[5]*(g-1))+1);
+const fND=(D,g)=>fClamp(FW[7]*fD0(4)+(1-FW[7])*(D+(-FW[6]*(g-3))*(10-D)/9));
+const fSR=(D,S,R,g)=>S*(1+Math.exp(FW[8])*(11-D)*Math.pow(S,-FW[9])*(Math.exp(FW[10]*(1-R))-1)*(g===2?FW[15]:1)*(g===4?FW[16]:1));
+const fSF=(D,S,R)=>Math.min(S,FW[11]*Math.pow(D,-FW[12])*(Math.pow(S+1,FW[13])-1)*Math.exp(FW[14]*(1-R)));
+const fSS=(S,g)=>Math.max(.01,S*Math.exp(FW[17]*(g-3+FW[18])));
+const SLS=[1,10],SRS_RL=[10];
+const sPref=()=>Object.assign({nw:10,ret:.9},st.srs||{});
+// Days until the next review at the chosen retention, with a little spread so cards added together don't stay together.
+function fIvl(S,fz){const r=sPref().ret,d=S/FFAC*(Math.pow(r,1/FDEC)-1);let n=Math.max(1,Math.round(d));if(fz&&n>=3){const f=Math.max(1,Math.round(n*.05));n+=Math.round((fz-.5)*2*f)}return Math.min(36500,Math.max(1,n))}
+const sMid=ms=>{const d=new Date(ms);d.setHours(0,0,0,0);return d.getTime()};
+const sDayDue=(now,n)=>{const d=new Date(sMid(now));d.setDate(d.getDate()+n);return d.getTime()};
+// The card's next state after a grade (1 Again, 2 Hard, 3 Good, 4 Easy). Pure: returns a new state and the wait as text.
+function fNext(q,g,now,fz){q=Object.assign({st:0,S:0,D:0,reps:0,lap:0,last:0,step:0,due:0},q);const o=Object.assign({},q);o.reps++;o.last=now;
+  const t=q.last?(now-q.last)/SDAY:0,grad=days=>{o.st=2;o.step=0;o.ivl=days;o.due=sDayDue(now,days)};
+  const ivls=()=>{const v=[2,3,4].map(x=>{let S;if(q.st===0)S=FW[x-1];else if(t<1)S=fSS(q.S,x);else S=fSR(q.D,q.S,fR(t,q.S),x);return fIvl(S,fz)});
+    v[0]=Math.min(v[0],v[1]);v[1]=Math.max(v[1],v[0]+(q.st===2?1:0));v[2]=Math.max(v[2],v[1]+1);return v};
+  if(q.st===0){o.S=FW[g-1];o.D=fD0(g);o.first=now;
+    if(g===1){o.st=1;o.step=0;o.due=now+SLS[0]*SMIN}else if(g===2){o.st=1;o.step=0;o.due=now+(SLS[0]+SLS[1])/2*SMIN}
+    else if(g===3){o.st=1;o.step=1;o.due=now+SLS[1]*SMIN}else grad(ivls()[2])}
+  else if(q.st===1||q.st===3){const steps=q.st===1?SLS:SRS_RL;o.S=t<1?fSS(q.S,g):g===1?fSF(q.D,q.S,fR(t,q.S)):fSR(q.D,q.S,fR(t,q.S),g);o.D=fND(q.D,g);
+    if(g===1){o.step=0;o.due=now+steps[0]*SMIN}else if(g===2){o.due=now+(q.step===0&&steps.length>1?(steps[0]+steps[1])/2:steps[q.step]||steps[0])*SMIN}
+    else if(g===3&&q.step+1<steps.length){o.step=q.step+1;o.due=now+steps[o.step]*SMIN}else{const v=ivls();grad(g===4?v[2]:Math.min(v[1],Math.max(1,fIvl(o.S,fz))))}}
+  else{const R=fR(t,q.S);o.D=fND(q.D,g);
+    if(g===1){o.S=t<1?fSS(q.S,1):fSF(q.D,q.S,R);o.lap++;o.st=3;o.step=0;o.due=now+SRS_RL[0]*SMIN}
+    else{o.S=t<1?fSS(q.S,g):fSR(q.D,q.S,R,g);grad(ivls()[g-2])}}
+  return o}
+const sWait=(o,now)=>{const m=Math.round((o.due-now)/SMIN);if(o.st!==2)return m<60?Math.max(1,m)+'m':Math.round(m/60)+'h';const d=o.ivl;return d<31?d+'d':d<365?Math.round(d/30.4*10)/10+'mo':Math.round(d/365*10)/10+'y'};
+
+// Storage.
+let sDbP=null;const SR={cards:new Map(),revs:new Map(),ready:null};
+function sDb(){return sDbP||(sDbP=new Promise((ok,no)=>{const r=indexedDB.open(SDB,1);r.onupgradeneeded=()=>{const d=r.result;['cards','revs'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
+async function sIdb(s,mode,fn){const db=await sDb();return new Promise((ok,no)=>{const t=db.transaction(s,mode),q=fn(t.objectStore(s));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})}
+const sPutCards=a=>a.length?sIdb('cards','readwrite',o=>{a.forEach(c=>o.put(c))}):Promise.resolve(),sPutRevs=a=>a.length?sIdb('revs','readwrite',o=>{a.forEach(r=>o.put(r))}):Promise.resolve();
+SR.ready=(async()=>{try{(await sIdb('cards','readonly',o=>o.getAll())||[]).forEach(c=>SR.cards.set(c.id,c));(await sIdb('revs','readonly',o=>o.getAll())||[]).forEach(r=>SR.revs.set(r.id,r))}catch(e){}setTimeout(()=>{try{srsBadge()}catch(e){}},0)})();
+const sId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const sLive=()=>[...SR.cards.values()].filter(c=>!c.x);
+function srsFind(w,r){for(const c of SR.cards.values())if(!c.x&&c.w===w&&(c.r===r||!r))return c;return null}
+let sSyncT=null;function srsChanged(){try{srsBadge();if(!$('p-words').hidden)srsDraw()}catch(e){}
+  try{if(window.__syncReady&&everSigned()&&tokenOk()){clearTimeout(sSyncT);sSyncT=setTimeout(()=>{if(!syncing)sync();else again=true},2000)}}catch(e){}}
+async function srsAdd(o){await SR.ready;const now=Date.now(),c={id:sId('c'),w:o.w,r:o.r||'',m:o.m||'',s:o.s||'',f:o.f||'',src:o.src||'',n:'',seq:o.seq||0,a:now,u:now,q:{st:0,S:0,D:0,reps:0,lap:0,last:0,step:0,due:0},sus:0,x:0};
+  SR.cards.set(c.id,c);await sPutCards([c]);banner(`Added ${c.w} to your cards.`);srsChanged();return c}
+async function srsSave(c){c.u=Date.now();SR.cards.set(c.id,c);await sPutCards([c]);srsChanged()}
+
+// Today's queue: cards in learning that are due, then reviews, then new cards up to the daily limit.
+function srsCounts(now=Date.now()){const cs=sLive().filter(c=>!c.sus),t0=sMid(now),tk=key(today());
+  const lrn=cs.filter(c=>(c.q.st===1||c.q.st===3)),rev=cs.filter(c=>c.q.st===2&&c.q.due<=now),nwToday=cs.filter(c=>c.q.first&&c.q.first>=t0).length,nw=cs.filter(c=>c.q.st===0);
+  const left=Math.max(0,sPref().nw-nwToday);return{lrnDue:lrn.filter(c=>c.q.due<=now).length,lrn:lrn.length,rev:rev.length,nw:Math.min(left,nw.length),nwAll:nw.length,nwToday,total:cs.length,
+    mature:cs.filter(c=>c.q.st===2&&(c.q.S||0)>=21).length,tk}}
+function srsNextCard(now=Date.now(),ahead=false){const cs=sLive().filter(c=>!c.sus);
+  const l=cs.filter(c=>(c.q.st===1||c.q.st===3)&&c.q.due<=now).sort((a,b)=>a.q.due-b.q.due);if(l.length)return l[0];
+  const r=cs.filter(c=>c.q.st===2&&c.q.due<=now).sort((a,b)=>a.q.due-b.q.due||a.a-b.a);if(r.length)return r[0];
+  const k=srsCounts(now);if(k.nw>0){const n=cs.filter(c=>c.q.st===0).sort((a,b)=>a.a-b.a);if(n.length)return n[0]}
+  if(ahead){const la=cs.filter(c=>(c.q.st===1||c.q.st===3)&&c.q.due<=now+20*SMIN).sort((a,b)=>a.q.due-b.q.due);if(la.length)return la[0]}
+  return null}
+function srsBadge(){const b=$('srsBadge');if(!b)return;const k=srsCounts(),n=k.lrnDue+k.rev+k.nw;b.textContent=n>99?'99+':n;b.hidden=!n}
+
+// Review screen.
+let sv=null;
+function sHl(s,f,w){const e=esc(s);for(const x of [f,w])if(x&&s.includes(x)){const i=s.indexOf(x);return esc(s.slice(0,i))+'<b>'+esc(x)+'</b>'+esc(s.slice(i+x.length))}return e}
+function srsCommit(final){if(!sv)return;const left=sv.ms-sv.done*SMIN,m=Math.floor(left/SMIN)+(final&&left%SMIN>=30e3?1:0);if(m<1)return;sv.done+=m;
+  const d=key(today());let r=st.days.find(x=>x[0]===d);if(!r){r=[d,0,0,0,0,0];st.days.push(r)}r[1]=(r[1]||0)+m;refresh()}
+function srsClose(){if(!sv)return;srsCommit(true);clearInterval(sv.tick);document.removeEventListener('keydown',sv.kd,true);sv.el.remove();sv=null;dClose();srsChanged()}
+function srsReview(){if(sv)return;const el=document.createElement('div');el.id='srv';el.className='srv';el.setAttribute('role','dialog');el.setAttribute('aria-label','Review');
+  el.innerHTML=`<div class="srvbar"><button type="button" class="srvx" aria-label="Close reviews">×</button><span class="srvn" id="srvN"></span><span class="srvt" id="srvT"></span><button type="button" id="srvU" disabled>Undo</button></div>
+    <div class="srvc" id="srvC"></div><div class="srvf" id="srvF"></div>`;document.body.append(el);
+  sv={el,card:null,show:false,ms:0,done:0,last:Date.now(),seen:Date.now(),undo:null,n:0};
+  sv.tick=setInterval(()=>{if(!sv)return;const now=Date.now();if(document.visibilityState==='visible'&&now-sv.last<90e3){sv.ms+=1000;if(sv.ms-sv.done*SMIN>=SMIN*2)srsCommit(false)}
+    const s=Math.floor(sv.ms/1000);$('srvT').textContent=Math.floor(s/60)+':'+pad(s%60)},1000);
+  const act=()=>{if(sv)sv.last=Date.now()};el.addEventListener('pointerdown',act);
+  sv.kd=e=>{if(!sv||document.querySelector('.lscrim'))return;act();if(e.target.closest&&e.target.closest('input,textarea,select'))return;
+    if(e.key==='Escape'){if(dPop)return;e.preventDefault();srsClose();return}
+    if(!sv.show&&(e.key===' '||e.key==='Enter')){e.preventDefault();sShow();return}
+    if(sv.show&&/^[1-4]$/.test(e.key)){e.preventDefault();sGrade(+e.key);return}if(sv.show&&(e.key===' '||e.key==='Enter')){e.preventDefault();sGrade(3);return}
+    if(e.key==='z'||e.key==='u')sUndo()};document.addEventListener('keydown',sv.kd,true);
+  el.querySelector('.srvx').onclick=srsClose;$('srvU').onclick=sUndo;sNext()}
+function sNext(){if(!sv)return;dClose();const now=Date.now(),c=srsNextCard(now,true),k=srsCounts(now);sv.card=c;sv.show=false;sv.seen=now;sv.fz=Math.random();
+  $('srvN').innerHTML=`<span class="b">${k.nw}</span> new · <span class="r">${k.lrnDue}</span> learning · <span class="g">${k.rev}</span> due`;
+  if(!c){const later=sLive().filter(x=>!x.sus&&(x.q.st===1||x.q.st===3)).sort((a,b)=>a.q.due-b.q.due)[0];
+    $('srvC').innerHTML=`<div class="srvdone"><b>${sv.n?'Done for now':'Nothing to review'}</b><p class="mute">${sv.n?`You reviewed ${sv.n} card${sv.n===1?'':'s'}.`:''}${later?` A card in learning comes back ${new Date(later.q.due).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}.`:k.nwAll&&!k.nw?' You have reached today\'s new cards. You can change the number on the Words page.':''}</p></div>`;
+    $('srvF').innerHTML=`<button type="button" class="prim" id="srvEnd">Close</button>`;$('srvEnd').onclick=srsClose;return}
+  const tag=c.q.st===0?'<span class="srvtag b">New</span>':c.q.st===2?'':'<span class="srvtag r">Learning</span>';
+  $('srvC').innerHTML=`${tag}<div class="srvw" lang="ja">${esc(c.w)}</div>${c.s?`<div class="srvs" lang="ja">${sHl(c.s,c.f,c.w)}</div>`:''}<div class="srvback" id="srvB" hidden></div>`;
+  $('srvF').innerHTML=`<button type="button" class="prim srvshow" id="srvS">Show answer</button>`;$('srvS').onclick=sShow}
+function sShow(){if(!sv||!sv.card||sv.show)return;sv.show=true;const c=sv.card,now=Date.now(),b=$('srvB');
+  b.hidden=false;b.innerHTML=`<div class="srvr" lang="ja">${esc(c.r&&c.r!==c.w?c.r:'')}<button type="button" class="dlsay" aria-label="Say it" id="srvSay">▶</button></div><div class="srvm">${esc(c.m)}</div>${c.n?`<div class="srvnote">${esc(c.n)}</div>`:''}
+    <div class="srvsrc mute small">${c.src?'From '+esc(c.src)+' · ':''}<button type="button" class="lnk" id="srvEd">Edit card</button></div>`;
+  $('srvSay').onclick=()=>dSay(c.r||c.w);$('srvEd').onclick=()=>srsEdit(c.id,true);
+  const L=['Again','Hard','Good','Easy'];$('srvF').innerHTML=`<div class="srvg">${L.map((t,i)=>`<button type="button" data-g="${i+1}" class="g${i+1}"><b>${t}</b><span>${sWait(fNext(c.q,i+1,now,sv.fz),now)}</span></button>`).join('')}</div>`;
+  $('srvF').onclick=e=>{const x=e.target.closest('[data-g]');if(x)sGrade(+x.dataset.g)}}
+async function sGrade(g){if(!sv||!sv.card||!sv.show)return;const c=sv.card,now=Date.now(),before=JSON.parse(JSON.stringify(c));
+  const r={id:sId('r'),c:c.id,w:c.w,t:now,g,st:c.q.st,d:Math.min(120,Math.round((now-sv.seen)/1000)),sent:0};
+  c.q=fNext(c.q,g,now,sv.fz);c.u=now;SR.revs.set(r.id,r);sv.undo={before,r};sv.n++;$('srvU').disabled=false;$('srvF').onclick=null;
+  await sPutCards([c]);await sPutRevs([r]);srsChanged();sNext()}
+async function sUndo(){if(!sv||!sv.undo)return;const {before,r}=sv.undo;sv.undo=null;$('srvU').disabled=true;before.u=Date.now();SR.cards.set(before.id,before);SR.revs.delete(r.id);
+  await sPutCards([before]);try{await sIdb('revs','readwrite',o=>o.delete(r.id))}catch(e){}
+  // A review already on the sheet stays there; it's marked as undone so stats can skip it.
+  if(r.sent){r.undone=1;r.sent=0;SR.revs.set(r.id,r);await sPutRevs([r])}
+  sv.n=Math.max(0,sv.n-1);srsChanged();sv.card=before;sv.show=false;sv.seen=Date.now();
+  const k=srsCounts();$('srvN').innerHTML=`<span class="b">${k.nw}</span> new · <span class="r">${k.lrnDue}</span> learning · <span class="g">${k.rev}</span> due`;
+  $('srvC').innerHTML=`<div class="srvw" lang="ja">${esc(before.w)}</div>${before.s?`<div class="srvs" lang="ja">${sHl(before.s,before.f,before.w)}</div>`:''}<div class="srvback" id="srvB" hidden></div>`;
+  $('srvF').innerHTML=`<button type="button" class="prim srvshow" id="srvS">Show answer</button>`;$('srvS').onclick=sShow}
+
+// Edit a card.
+function srsEdit(id,inReview){const c=SR.cards.get(id);if(!c)return;dClose();
+  const sh=lsheet(`<h3>Edit card<button class="x" data-close aria-label="Close">×</button></h3>
+    <label class="srsl">Word<input id="seW" lang="ja" value="${esc(c.w)}"></label><label class="srsl">Reading<input id="seR" lang="ja" value="${esc(c.r)}"></label>
+    <label class="srsl">Meaning<textarea id="seM" rows="3">${esc(c.m)}</textarea></label><label class="srsl">Sentence<textarea id="seS" lang="ja" rows="2">${esc(c.s)}</textarea></label>
+    <label class="srsl">Notes (a mnemonic, a hint)<textarea id="seN" rows="2">${esc(c.n||'')}</textarea></label>
+    <p class="mute small">${c.q.st===0?'New, not studied yet.':`Reviewed ${c.q.reps} time${c.q.reps===1?'':'s'}, forgotten ${c.q.lap}. ${c.q.st===2?'Next review '+new Date(c.q.due).toLocaleDateString()+'.':'In learning.'}`}${c.src?' From '+esc(c.src)+'.':''}</p>
+    <div class="srsrow"><button type="button" class="prim" id="seOk">Save</button><button type="button" id="seSus">${c.sus?'Unsuspend':'Suspend'}</button><button type="button" id="seRe">Start over</button><button type="button" class="danger" id="seDel">Delete</button></div>`);
+  const E=s=>sh.el.querySelector(s),done=async()=>{await srsSave(c);sh.close();if(inReview&&sv&&sv.card&&sv.card.id===c.id){if(c.x||c.sus)sNext();else{sv.show=false;sShow()}}};
+  E('#seOk').onclick=()=>{c.w=E('#seW').value.trim()||c.w;c.r=E('#seR').value.trim();c.m=E('#seM').value.trim();c.s=E('#seS').value.trim();c.n=E('#seN').value.trim();done()};
+  E('#seSus').onclick=()=>{c.sus=c.sus?0:1;done()};
+  E('#seRe').onclick=()=>{if(confirm('Start this card over as a new card?')){c.q={st:0,S:0,D:0,reps:0,lap:0,last:0,step:0,due:0};done()}};
+  E('#seDel').onclick=()=>{if(confirm(`Delete the card for ${c.w}?`)){c.x=1;done()}}}
+
+// Words page.
+let sFilt='all',sQ='';
+function srsDraw(){const p=$('p-words');if(!p||p.hidden)return;const k=srsCounts(),pr=sPref();
+  $('srsNums').innerHTML=`<div><b>${k.rev+k.lrnDue}</b><span>due now</span></div><div><b>${k.nw}</b><span>new left today</span></div><div><b>${k.total}</b><span>cards</span></div><div><b>${k.mature}</b><span>mature (3+ weeks)</span></div>`;
+  $('srsGo').textContent=k.rev+k.lrnDue+k.nw?`Review ${k.rev+k.lrnDue+k.nw}`:'Review';$('srsNw').value=pr.nw;$('srsRet').value=Math.round(pr.ret*100);$('srsLook').checked=dOn();
+  const t0=sMid(Date.now()),rv=[...SR.revs.values()].filter(r=>!r.undone);const td=rv.filter(r=>r.t>=t0),m30=rv.filter(r=>r.st===2&&r.t>=Date.now()-30*SDAY);
+  $('srsToday').textContent=(td.length?`${td.length} review${td.length===1?'':'s'} today. `:'')+(m30.length>=20?`You remembered ${Math.round(m30.filter(r=>r.g>1).length/m30.length*100)}% of due cards in the last 30 days.`:'');
+  const q=sQ.trim(),qa=dHira(q),now=Date.now();let cs=sLive().sort((a,b)=>b.a-a.a);
+  if(sFilt==='new')cs=cs.filter(c=>c.q.st===0&&!c.sus);else if(sFilt==='lrn')cs=cs.filter(c=>(c.q.st===1||c.q.st===3)&&!c.sus);else if(sFilt==='rev')cs=cs.filter(c=>c.q.st===2&&!c.sus);else if(sFilt==='sus')cs=cs.filter(c=>c.sus);
+  if(q)cs=cs.filter(c=>c.w.includes(q)||dHira(c.r).includes(qa)||c.m.toLowerCase().includes(q.toLowerCase()));
+  const when=c=>c.sus?'suspended':c.q.st===0?'new':c.q.due<=now?'due':c.q.st===2?'in '+sWait({st:2,ivl:Math.max(1,Math.round((sMid(c.q.due)-sMid(now))/SDAY))},now):'learning';
+  $('srsList').innerHTML=cs.length?cs.slice(0,300).map(c=>`<button type="button" class="srsc" data-c="${esc(c.id)}"><span class="srscw" lang="ja"><b>${esc(c.w)}</b>${c.r&&c.r!==c.w?` <span class="mute">${esc(c.r)}</span>`:''}</span><span class="srscm">${esc(c.m)}</span><span class="srscd mute small">${when(c)}</span></button>`).join('')+(cs.length>300?`<p class="mute small">Showing 300 of ${cs.length}. Search to find the rest.</p>`:'')
+    :`<p class="mute">${k.total?'No cards match.':'No cards yet. Tap a word in a book, manga or subtitle line, or look one up above, and press + Add.'}</p>`}
+function srsCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Word','Reading','Meaning','Sentence','Source','Notes'],...sLive().map(c=>[c.w,c.r,c.m,c.s,c.src,c.n])];
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='tsumiage-cards.csv';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+(function srsBind(){const p=$('p-words');if(!p)return;
+  $('srsGo').onclick=async()=>{await SR.ready;srsReview()};
+  $('srsSeg').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;sFilt=b.dataset.f;$('srsSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));srsDraw()};
+  let qt;$('srsFind').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{sQ=e.target.value;srsDraw()},200)};
+  $('srsList').onclick=e=>{const b=e.target.closest('[data-c]');if(b)srsEdit(b.dataset.c)};
+  let lt2,ln=0;$('srsQ').oninput=e=>{clearTimeout(lt2);lt2=setTimeout(async()=>{const v=e.target.value.trim(),n=++ln,out=$('srsRes');if(!v){out.innerHTML='';return}
+    let res=null;try{res=await dLookup(v)}catch(x){out.innerHTML='<p class="mute small">The dictionary couldn\'t load. Check your connection.</p>';return}if(n!==ln)return;
+    out.innerHTML='';if(!res){out.innerHTML='<p class="mute small">No match. Type the word in Japanese (kana or kanji).</p>';return}const el=dShow(res,null,out);el.classList.add('inline');dPop=null},300)};
+  $('srsNw').onchange=e=>{const v=Math.max(0,Math.min(200,Math.round(+e.target.value||0)));st.srs=Object.assign({},st.srs,{nw:v});save();srsDraw();srsBadge()};
+  $('srsRet').onchange=e=>{const v=Math.max(70,Math.min(97,Math.round(+e.target.value||90)));st.srs=Object.assign({},st.srs,{ret:v/100});save();srsDraw()};
+  $('srsLook').onchange=e=>{try{localStorage.setItem(STORE+'-look',e.target.checked?'1':'0')}catch(x){}};
+  $('srsCsv').onclick=srsCsv})();
+setInterval(()=>{try{srsBadge()}catch(e){}},60e3);
+
+// Sync: the sheet's Words tab holds one row per card (the newer edit of each card wins), and the Reviews tab is an append-only log.
+const SWH=['ID','Word','Reading','Meaning','Sentence','Word in sentence','Source','Notes','Added','State','Due','Stability','Difficulty','Reviews','Lapses','Last review','Step','First studied','Suspended','Deleted','Updated','JMdict'],
+  SRH=['ID','Card','Word','Time','Grade','State before','Seconds','Undone'],SSTN=['new','learning','review','relearning'];
+const sIso=ms=>ms?new Date(ms).toISOString():'',sMs=v=>{if(!v)return 0;if(typeof v==='number')return v;const t=Date.parse(v);return isNaN(t)?0:t};
+const sRow=c=>[c.id,c.w,c.r,c.m,c.s,c.f||'',c.src||'',c.n||'',sIso(c.a),SSTN[c.q.st]||'new',sIso(c.q.due),c.q.S?Math.round(c.q.S*1000)/1000:'',c.q.D?Math.round(c.q.D*1000)/1000:'',c.q.reps||0,c.q.lap||0,sIso(c.q.last),c.q.step||0,sIso(c.q.first),c.sus?1:'',c.x?1:'',c.u,c.seq||''];
+function sUnrow(x){const st0=SSTN.indexOf(String(x[9]||'new'));const c={id:String(x[0]),w:String(x[1]||''),r:String(x[2]||''),m:String(x[3]||''),s:String(x[4]||''),f:String(x[5]||''),src:String(x[6]||''),n:String(x[7]||''),a:sMs(x[8]),
+  q:{st:st0<0?0:st0,due:sMs(x[10]),S:+x[11]||0,D:+x[12]||0,reps:+x[13]||0,lap:+x[14]||0,last:sMs(x[15]),step:+x[16]||0,first:sMs(x[17])||0},sus:+x[18]?1:0,x:+x[19]?1:0,u:+x[20]||0,seq:+x[21]||0};
+  if(c.q.st===2&&c.q.last&&c.q.due)c.q.ivl=Math.max(1,Math.round((sMid(c.q.due)-sMid(c.q.last))/SDAY));return c}
+const SK2={tab:STORE+'-srstab',rows:STORE+'-srsrows-'};
+async function srsTabs(id){if(ls.get(SK2.tab)===id)return;const r=await api(`${SHEETS}/${id}?fields=sheets.properties.title`),have=((r&&r.sheets)||[]).map(s=>s.properties&&s.properties.title);
+  const add=['Words','Reviews'].filter(t=>!have.includes(t));
+  if(add.length){await api(`${SHEETS}/${id}:batchUpdate`,{method:'POST',body:JSON.stringify({requests:add.map(t=>({addSheet:{properties:{title:t,gridProperties:{frozenRowCount:1}}}}))})});
+    await api(`${SHEETS}/${id}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'RAW',data:add.map(t=>({range:t+'!A1',values:[t==='Words'?SWH:SRH]}))})});ls.del(SK2.rows+id)}
+  ls.set(SK2.tab,id)}
+async function srsSync(id){await SR.ready;
+  const from=+ls.get(SK2.rows+id)||0;
+  const r=await api(`${SHEETS}/${id}/values:batchGet?ranges=Words!A2:V&ranges=Reviews!A${from+2}:H&valueRenderOption=UNFORMATTED_VALUE`);
+  const [wv,rv]=r.valueRanges.map(v=>v.values||[]);
+  // Cards: the newer edit wins, card by card.
+  const remote=new Map();wv.forEach(x=>{if(x[0])remote.set(String(x[0]),sUnrow(x))});const got=[];
+  for(const [k,c] of remote){const l=SR.cards.get(k);if(!l||c.u>l.u){SR.cards.set(k,c);got.push(c)}}
+  if(got.length)await sPutCards(got);
+  const push=[...SR.cards.values()].some(c=>{const x=remote.get(c.id);return !x||x.u<c.u});
+  if(push){const rows=[...SR.cards.values()].sort((a,b)=>a.a-b.a).map(sRow);
+    await api(`${SHEETS}/${id}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'RAW',data:[{range:'Words!A1',values:[SWH,...rows]}]})});
+    await api(`${SHEETS}/${id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:[`Words!A${rows.length+2}:V`]})})}
+  // Reviews: read the rows added since last time, then add this device's new ones at the end.
+  const newR=[];rv.forEach(x=>{if(!x[0])return;const k=String(x[0]),l=SR.revs.get(k);if(l){if(+x[7]){if(!l.undone||!l.sent){l.undone=1;l.sent=1;newR.push(l)}}else if(!l.sent&&!l.undone){l.sent=1;newR.push(l)}return}
+    const o={id:k,c:String(x[1]||''),w:String(x[2]||''),t:sMs(x[3]),g:+x[4]||0,st:SSTN.indexOf(String(x[5])),d:+x[6]||0,undone:+x[7]?1:0,sent:1};if(o.st<0)o.st=0;SR.revs.set(k,o);newR.push(o)});
+  ls.set(SK2.rows+id,String(from+rv.length));
+  const out=[...SR.revs.values()].filter(x=>!x.sent).sort((a,b)=>a.t-b.t);
+  if(out.length){await api(`${SHEETS}/${id}/values/Reviews!A1:H:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{method:'POST',body:JSON.stringify({values:out.map(x=>[x.id,x.c,x.w,sIso(x.t),x.g,SSTN[x.st]||'new',x.d||0,x.undone?1:''])})});
+    out.forEach(x=>{x.sent=1;newR.push(x)})}
+  if(newR.length)await sPutRevs(newR);if(got.length||newR.length)srsChanged()}
 
 $('wGoal').onchange=()=>{const v=parseFloat($('wGoal').value);if(v>0&&v<=100){st.wgoal=Math.round(v*4)/4;refresh()}else $('wGoal').value=st.wgoal};
 $('gMin').onchange=()=>{const v=parseInt($('gMin').value,10);if(v>0&&v<=600){st.goal=v;refresh()}else $('gMin').value=st.goal};
@@ -3062,7 +3469,7 @@ $('form').onsubmit=e=>{e.preventDefault();const s=$('status'),v=[];s.classList.r
   if(d===key(today())){pop($('ring').closest('.ringwrap'));if(was<g&&now>=g){const rr=$('ring').getBoundingClientRect();setTimeout(()=>confetti(rr,90,1.4),150);banner('Daily goal met. 🎉')}else if(now>was)confetti(gb.getBoundingClientRect(),18,.7)}};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{chart=b.dataset.c;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('yr').hidden=chart!=='year';$('rsSel').hidden=chart!=='speed'&&chart!=='chars';draw()});
 $('yr').onchange=()=>draw();
-const tabs=[...document.querySelectorAll('.nav button')];function show(t){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{draw();drawAll();heatmap()});if(t==='library')libDraw();if(t==='read')setTimeout(()=>imDraw(),0);scrollTo(0,0)}
+const tabs=[...document.querySelectorAll('.nav button')];function show(t){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{draw();drawAll();heatmap()});if(t==='library')libDraw();if(t==='read')setTimeout(()=>imDraw(),0);if(t==='words')setTimeout(()=>{try{srsDraw()}catch(e){}},0);scrollTo(0,0)}
 tabs.forEach(b=>b.onclick=()=>show(b.dataset.tab));
 st=load();setDate(today());try{const t=localStorage.getItem(STORE+'-tab');if(t)show(t)}catch(e){}
 new ResizeObserver(draw).observe($('svg'));new ResizeObserver(drawAll).observe($('svg2'));
@@ -3185,12 +3592,12 @@ async function sync(){if(!everSigned()){setSync('local');return}
   if(!tokenOk()){setSync('warn','Tap to reconnect');return}
   if(!navigator.onLine){setSync('warn','Offline');return}
   if(syncing){again=true;return}syncing=true;setSync('busy','Saving…');
-  try{const id=await ensureSheet();await ensureReadTab(id);const R=freshSheet?null:await pull(id);
+  try{const id=await ensureSheet();await ensureReadTab(id);try{await srsTabs(id)}catch(e){ls.del(SK2.tab)}const R=freshSheet?null:await pull(id);
     if(R){inSync=true;merge(R);quiet=true;refresh();quiet=false;inSync=false;if(window.posPulled)posPulled()}
     const L=proj(st);
     const same=R&&JSON.stringify(L.days)===JSON.stringify(R.days)&&L.rs===JSON.stringify(R.rs)&&L.lib===JSON.stringify({bc:R.bc,fin:R.fin})&&PROF.every(k=>R.prof[k]===L.prof[k]);
     if(!same)await push(id);
-    ls.set(K.base,JSON.stringify(L));ls.set(K.last,String(Date.now()));setSync('ok','Saved');acct()}
+    ls.set(K.base,JSON.stringify(L));try{await srsSync(id)}catch(e){if(e&&e.auth)throw e;console.warn('cards sync',e)}ls.set(K.last,String(Date.now()));setSync('ok','Saved');acct()}
   catch(e){inSync=false;if(/Reading/.test(String(e&&e.message)))ls.del(K.rtab);if(e&&e.auth)setSync('warn','Tap to reconnect');else if(!navigator.onLine)setSync('warn','Offline');else{lastErr=String(e&&e.message||e);setSync('bad','Sync problem')}}
   syncing=false;if(again){again=false;sync()}}
 

@@ -4,7 +4,7 @@
 <style>body{margin:0;background:#000;color:#f5f5f5;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:680px;margin:0 auto;padding:32px 20px}h1{font-size:26px}h2{font-size:18px;margin-top:28px}a{color:#9db2ff}</style></head>
 <body><main>
 <h1>Tsumiage privacy</h1>
-<p>Tsumiage is a study tracker for Japanese learners, made by ATLJapanese. This page explains what the app stores, what it asks Google for, and who can see your data. Last updated December 12, 2026.</p>
+<p>Tsumiage is a study tracker for Japanese learners, made by ATLJapanese. This page explains what the app stores, what it asks Google for, and who can see your data. Last updated December 13, 2026.</p>
 <h2>What the app stores</h2>
 <p>Your study time, known word and kanji counts, goals, badges, and the titles you add. This is saved in two places: on your own device, and, if you sign in with Google, in a Google Sheet called "Tsumiage" in your own Google Drive.</p>
 <h2>What access it asks for</h2>
@@ -19,6 +19,8 @@
 <p>EPUB files you open in the reader are stored only in your browser on that device. They are never uploaded. The app saves your place, reading time and character counts with the book in your browser, and adds your reading time to your log like any other time.</p>
 <h2>Manga and reading speech bubbles</h2>
 <p>Manga files you open are stored only in your browser on that device and are never uploaded. The first time you use Read a bubble or Read every page, your browser downloads the text-reading model (manga-ocr) and a small bubble-finding model (ascon-bubble) from Hugging Face, and the code that runs them (ONNX Runtime) from jsDelivr. After that the model is saved in your browser, and the bubble images are read on your device. The images are not sent anywhere.</p>
+<h2>Word cards and the dictionary</h2>
+<p>Words you add as cards, the sentence each came from, and your reviews are saved in your browser and, if you sign in, in the Words and Reviews tabs of your Tsumiage sheet. The dictionary is loaded in small pieces from this site as you look words up, and kept in your browser. Words you look up are not sent anywhere else. The dictionary is JMdict, the property of the Electronic Dictionary Research and Development Group, used under its licence (CC BY-SA 4.0).</p>
 <h2>Posting to Discord</h2>
 <p>If you paste a Discord posting link in Settings, the app keeps it in your account and sheet. When you press Post to Discord, it sends your weekly summary text and the name you chose to that Discord channel. Nothing is posted unless you press the button. Remove the link in Settings to turn this off.</p>
 <h2>Imports</h2>

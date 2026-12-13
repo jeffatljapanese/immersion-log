@@ -13,6 +13,7 @@
     <button role="tab" data-tab="progress" aria-selected="false"><b>成長</b><span>Progress</span></button>
     <button role="tab" data-tab="library" aria-selected="false"><b>作品</b><span>Titles</span></button>
     <button role="tab" data-tab="read" aria-selected="false"><b>多読多聴</b><span>Immersion</span></button>
+    <button role="tab" data-tab="words" aria-selected="false"><b>単語</b><span>Words</span><i class="nbadge" id="srsBadge" hidden></i></button>
     <button role="tab" data-tab="charts" aria-selected="false"><b>グラフ</b><span>Charts</span></button>
   </nav>
 </header>
@@ -170,6 +171,36 @@
     <h3 class="imh">Podcasts by level</h3>
     <p class="mute small">Tap a show to see its episodes. They play here from the podcast's own site, and time counts toward Listening while they play. LibriVox audiobooks of Aozora stories are here too, so you can listen while you read.</p>
     <div id="im-listen-lv"></div>
+  </div>
+</section>
+<section class="panel" id="p-words" hidden>
+  <div class="stack">
+    <section class="card">
+      <h2>Words <span class="jp">単語</span></h2>
+      <div class="srsnums" id="srsNums"></div>
+      <button type="button" class="prim srsgo" id="srsGo">Review</button>
+      <p class="mute small" id="srsToday"></p>
+      <p class="mute small">Tap a word in a book, manga or subtitle line to look it up, then press + Add. The card keeps the sentence you found it in. Review time counts toward SRS and Grammar.</p>
+    </section>
+    <section class="card">
+      <h2>Look up a word <span class="jp">辞書</span></h2>
+      <input id="srsQ" lang="ja" placeholder="食べた, たべる" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Look up a word">
+      <div id="srsRes"></div>
+    </section>
+    <section class="card">
+      <h2>Your cards <span class="jp">カード</span></h2>
+      <div class="lseg" id="srsSeg" role="tablist"><button type="button" data-f="all" aria-selected="true">All</button><button type="button" data-f="new" aria-selected="false">New</button><button type="button" data-f="lrn" aria-selected="false">Learning</button><button type="button" data-f="rev" aria-selected="false">Review</button><button type="button" data-f="sus" aria-selected="false">Suspended</button></div>
+      <input id="srsFind" placeholder="Search your cards" autocomplete="off" aria-label="Search your cards">
+      <div id="srsList" class="srslist"></div>
+    </section>
+    <section class="card">
+      <h2>Settings <span class="jp">設定</span></h2>
+      <label class="srsl">New cards a day<input id="srsNw" type="number" min="0" max="200" inputmode="numeric"></label>
+      <label class="srsl">Target recall, in percent (90 is the usual choice; higher means more reviews)<input id="srsRet" type="number" min="70" max="97" inputmode="numeric"></label>
+      <label class="chkrow"><input type="checkbox" id="srsLook"><span>Tap words in books, manga and subtitles to look them up</span></label>
+      <div class="srsrow"><button type="button" id="srsCsv">Download cards (CSV)</button></div>
+      <p class="mute small">Dictionary: <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a> by the Electronic Dictionary Research and Development Group, used under the <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">EDRDG licence</a> (CC BY-SA 4.0). Scheduling: FSRS, the open spaced repetition algorithm.</p>
+    </section>
   </div>
 </section>
 <section class="panel" id="p-charts" hidden>
