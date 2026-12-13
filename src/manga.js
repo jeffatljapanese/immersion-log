@@ -28,40 +28,60 @@ function mDrawBlock(w,b,im){const W=im.clientWidth,H=im.clientHeight,d=document.
   d.style.fontSize=Math.max(8,b.fs?b.fs*H:mFit(b,W,H)*1.15)+'px';d.textContent=b.t;w.append(d);
   if(!b.fs){let f=parseFloat(d.style.fontSize);while(f>8&&(d.scrollWidth>d.clientWidth+1||d.scrollHeight>d.clientHeight+1)){f-=1;d.style.fontSize=f+'px'}}}
 // Find the text columns (or rows) inside a box from where the ink is, skip thin furigana columns, and share the read text across them.
+// The box's shape doesn't say which way the text runs (a square bubble can hold three vertical columns), so both ways are tried
+// and the one whose columns would hold about as many characters as were read wins. Ties go to vertical, as in most manga.
 function mLines(img,b){try{const NW=img.naturalWidth,NH=img.naturalHeight,bx=b.x*NW,by=b.y*NH,bw=b.w*NW,bh=b.h*NH,s=Math.min(1,320/Math.max(bw,bh)),cw=Math.max(1,Math.round(bw*s)),ch=Math.max(1,Math.round(bh*s));
   const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,bx,by,bw,bh,0,0,cw,ch);const px=g.getImageData(0,0,cw,ch).data;
-  const V=b.v,A=V?cw:ch,B=V?ch:cw,ink=(a,q)=>{const k=(V?q*cw+a:a*cw+q)*4;return px[k]*.299+px[k+1]*.587+px[k+2]*.114<110},prof=[];
-  for(let a=0;a<A;a++){let n=0;for(let q=0;q<B;q++)if(ink(a,q))n++;prof.push(n)}
-  // Character size: the box's short side if it held one column, refined by the widest stretch of ink. Smooth over a fifth of it so gaps inside one column close up.
-  const runsAt=(pr,th)=>{const out=[];let st=-1;for(let a=0;a<=A;a++){const on=a<A&&pr[a]>th;if(on&&st<0)st=a;if(!on&&st>=0){out.push([st,a]);st=-1}}return out};
-  const r0=runsAt(prof,Math.max(1,B*.02));if(!r0.length)return null;const cs=Math.max(...r0.map(q=>q[1]-q[0])),win=Math.max(1,Math.round(cs*.2)),sm=prof.map((_,a)=>{let s2=0,n=0;for(let k=a-win;k<=a+win;k++)if(k>=0&&k<A){s2+=prof[k];n++}return s2/n});
-  const mx=Math.max(...sm),runs=runsAt(sm,mx*.12).map(([a0,a1])=>{let lo=a0,hi=a1;while(lo<hi&&prof[lo]===0)lo++;while(hi>lo&&prof[hi-1]===0)hi--;return[lo,hi]});
-  const mass=q=>{let s2=0;for(let a=q[0];a<q[1];a++)s2+=prof[a];return s2},mm=Math.max(...runs.map(mass));
-  // Bubble outlines and stray marks have little ink for their size; text columns are dense.
-  const dense=runs.filter(q=>mass(q)>=mm*.3),mw=Math.max(...dense.map(q=>q[1]-q[0])),cols=dense.filter(q=>q[1]-q[0]>=mw*.55);if(cols.length<2)return null;
-  const box=cols.map(([a0,a1])=>{let q0=B,q1=0;for(let a=a0;a<a1;a++)for(let q=0;q<B;q++)if(ink(a,q)){if(q<q0)q0=q;if(q>q1)q1=q}return[a0,a1,q0,q1+1]});
-  if(V)box.sort((p,q)=>q[0]-p[0]);const ch2=[...b.t.replace(/\n/g,'')],N=ch2.length,wt=box.map(([a0,a1,q0,q1])=>Math.max(1,(q1-q0)/Math.max(1,a1-a0))),S=wt.reduce((x,y)=>x+y,0);
+  const dark=new Uint8Array(cw*ch);for(let k=0;k<cw*ch;k++)dark[k]=px[k*4]*.299+px[k*4+1]*.587+px[k*4+2]*.114<110?1:0;
+  // Drop the bubble's outline and panel lines: pieces of ink that stretch across much of the box but are mostly empty inside. Lettering is made of small pieces.
+  {const lab=new Int32Array(cw*ch),stk=[];let id=0;for(let k0=0;k0<cw*ch;k0++){if(!dark[k0]||lab[k0])continue;id++;lab[k0]=id;stk.push(k0);const pts=[];let x0=cw,x1=0,y0=ch,y1=0;
+      while(stk.length){const k=stk.pop(),x=k%cw,y=(k-x)/cw;pts.push(k);if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+        for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=cw||yy>=ch)continue;const q=yy*cw+xx;if(dark[q]&&!lab[q]){lab[q]=id;stk.push(q)}}}
+      const bw2=x1-x0+1,bh2=y1-y0+1;if(Math.max(bw2/cw,bh2/ch)>.6&&pts.length/(bw2*bh2)<.25)for(const k of pts)dark[k]=0}}
+  const ch2=[...b.t.replace(/\n/g,'')],N=ch2.length;
+  const scan=V=>{const A=V?cw:ch,B=V?ch:cw,ink=(a,q)=>dark[V?q*cw+a:a*cw+q],prof=[];
+    for(let a=0;a<A;a++){let n=0;for(let q=0;q<B;q++)n+=ink(a,q);prof.push(n)}
+    // Character size from the widest stretch of ink. Smooth over a fifth of it so gaps inside one column close up.
+    const runsAt=(pr,th)=>{const out=[];let st=-1;for(let a=0;a<=A;a++){const on=a<A&&pr[a]>th;if(on&&st<0)st=a;if(!on&&st>=0){out.push([st,a]);st=-1}}return out};
+    const r0=runsAt(prof,Math.max(1,B*.02));if(!r0.length)return null;const cs=Math.max(...r0.map(q=>q[1]-q[0])),win=Math.max(1,Math.round(cs*.2)),sm=prof.map((_,a)=>{let s2=0,n=0;for(let k=a-win;k<=a+win;k++)if(k>=0&&k<A){s2+=prof[k];n++}return s2/n});
+    const mx=Math.max(...sm),runs=runsAt(sm,mx*.12).map(([a0,a1])=>{let lo=a0,hi=a1;while(lo<hi&&prof[lo]===0)lo++;while(hi>lo&&prof[hi-1]===0)hi--;return[lo,hi]}).filter(q=>q[1]>q[0]);if(!runs.length)return null;
+    const mass=q=>{let s2=0;for(let a=q[0];a<q[1];a++)s2+=prof[a];return s2},mm=Math.max(...runs.map(mass));
+    // Bubble outlines and stray marks have little ink for their size; text columns are dense. Thin columns beside the text are furigana.
+    const dense=runs.filter(q=>mass(q)>=mm*.3),mw=Math.max(...dense.map(q=>q[1]-q[0])),cols=dense.filter(q=>q[1]-q[0]>=mw*.55);if(!cols.length)return null;
+    const box=cols.map(([a0,a1])=>{let q0=B,q1=0;for(let a=a0;a<a1;a++)for(let q=0;q<B;q++)if(ink(a,q)){if(q<q0)q0=q;if(q>q1)q1=q}return[a0,a1,q0,q1+1]}).filter(x=>x[3]>x[2]);if(!box.length)return null;
+    const wt=box.map(([a0,a1,q0,q1])=>Math.max(1,(q1-q0)/Math.max(1,a1-a0)/1.05)),est=wt.reduce((x,y)=>x+y,0);
+    return{V,box,wt,est,score:Math.abs(Math.log(est/Math.max(1,N)))}};
+  const sv=scan(true),sh=scan(false),wide=b.w*NW>b.h*NH*1.6;
+  let pick=sv&&sh?(sh.score+(wide?-.15:.15)<sv.score?sh:sv):sv||sh;
+  if(!pick)return{v:!wide,L:null};
+  // Too far from the number of characters read: the ink isn't the text alone, so keep the direction and lay the text out as one block.
+  if(pick.score>.75||N<2)return{v:pick.V,L:null};
+  // Vertical columns are read right to left, horizontal lines top to bottom.
+  const V=pick.V,pr=pick.box.map((x,j)=>({x,w:pick.wt[j]})).sort((p,q)=>V?q.x[0]-p.x[0]:p.x[0]-q.x[0]),box=pr.map(o=>o.x),wt=pr.map(o=>o.w),S=wt.reduce((x,y)=>x+y,0);
   let cnt=wt.map(x=>Math.max(1,Math.floor(x/S*N)));while(cnt.reduce((x,y)=>x+y,0)>N){const k=cnt.indexOf(Math.max(...cnt));cnt[k]--}
-  while(cnt.reduce((x,y)=>x+y,0)<N){let k=0,best=-1;wt.forEach((x,j)=>{const need=x/S*N-cnt[j];if(need>best){best=need;k=j}});cnt[k]++}
-  let p=0;return box.map(([a0,a1,q0,q1],j)=>{const t=ch2.slice(p,p+cnt[j]).join('');p+=cnt[j];const X=V?a0:q0,Y=V?q0:a0,WW=V?a1-a0:q1-q0,HH=V?q1-q0:a1-a0;
-    return{x:(bx+X/s)/NW,y:(by+Y/s)/NH,w:(WW/s)/NW,h:(HH/s)/NH,t}}).filter(l=>l.t)}catch(e){return null}}
+  while(cnt.reduce((x,y)=>x+y,0)<N){let k=0,best=-Infinity;wt.forEach((x,j)=>{const need=x/S*N-cnt[j];if(need>best){best=need;k=j}});cnt[k]++}
+  let p=0;const L=box.map(([a0,a1,q0,q1],j)=>{const t=ch2.slice(p,p+cnt[j]).join('');p+=cnt[j];const X=V?a0:q0,Y=V?q0:a0,WW=V?a1-a0:q1-q0,HH=V?q1-q0:a1-a0;
+    return{x:(bx+X/s)/NW,y:(by+Y/s)/NH,w:(WW/s)/NW,h:(HH/s)/NH,t}}).filter(l=>l.t);
+  return{v:V,L:L.length?L:null}}catch(e){return null}}
 function mSpread(){const p=mg.pref,i=mg.meta.page||0;if(p.scroll)return[i];if(!p.two||i===0)return[i];return i+1<mg.names.length?[i,i+1]:[i]}
 function mPage(i,u){const w=document.createElement('div');w.className='mpg';w.dataset.i=i;const im=document.createElement('img');im.alt='';im.draggable=false;w.append(im);
-  w._draw=()=>{if(!im.complete||!im.naturalWidth)return;w.querySelectorAll('.mblk').forEach(e=>e.remove());let fresh=false;for(const b of mBlocks(i)){if(!b.L&&!b.fs&&b.L!==0){b.L=mLines(im,b)||0;fresh=true}mDrawBlock(w,b,im)}
+  w._draw=()=>{if(!im.complete||!im.naturalWidth)return;w.querySelectorAll('.mblk').forEach(e=>e.remove());let fresh=false;for(const b of mBlocks(i)){if(!b.fs&&b.lv!==2){const r=mLines(im,b);if(r){b.v=r.v;b.L=r.L||0}else b.L=0;b.lv=2;fresh=true}mDrawBlock(w,b,im)}
     if(fresh)mMetaPut(mg.meta).catch(()=>{})};
   im.onload=()=>{if(mg&&!mg.ar){mg.ar=im.naturalHeight/im.naturalWidth;$('mView').style.setProperty('--ar',mg.ar)}w.classList.add('in');w._draw()};if(u)im.src=u;w._img=im;return w}
 function mRedraw(i){const w=document.querySelector(`#mView .mpg[data-i="${i}"]`);if(w&&w._draw)w._draw()}
 // Pages you have had on screen for 4 seconds count as read.
 function mSee(i){if(mg.seen.has(i))return;mg.seen.add(i);setTimeout(()=>{if(mg&&(mg.pref.scroll?mg.vis.has(i):mSpread().includes(i))){mg.viewed.add(i);mCount(i)}},4000)}
-// Scroll mode: every page in one column, images loaded as they come near the screen.
-function mScrollBuild(){const v=$('mView');v.innerHTML='';v.classList.add('scroll');mg.vis=new Set();
-  const load=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const w=e.target;load.unobserve(w);mUrl(+w.dataset.i).then(u=>{if(mg&&u)w._img.src=u})}},{root:v,rootMargin:'150% 0px'});
+// Scroll mode: every page in one row, read sideways like a printed volume (right to left unless the reader is set left to right). Images load as they come near the screen.
+function mScrollBuild(){const v=$('mView');v.innerHTML='';v.classList.add('scroll');v.classList.toggle('rtl',mg.pref.rtl);mg.vis=new Set();
+  const load=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const w=e.target;load.unobserve(w);mUrl(+w.dataset.i).then(u=>{if(mg&&u)w._img.src=u})}},{root:v,rootMargin:'0px 150%'});
   const ratio=new Map(),watch=new IntersectionObserver(es=>{if(!mg)return;for(const e of es){const i=+e.target.dataset.i;ratio.set(i,e.intersectionRatio);if(e.intersectionRatio>=.5){mg.vis.add(i);mSee(i)}else mg.vis.delete(i)}
     let best=-1,br=0;ratio.forEach((r2,i)=>{if(r2>br){br=r2;best=i}});if(best>=0&&best!==mg.meta.page){mg.meta.page=best;mScrollAt(best)}},{root:v,threshold:[0,.25,.5,.75,1]});
   mg.obs=[load,watch];for(let i=0;i<mg.names.length;i++){const w=mPage(i,null);v.append(w);load.observe(w);watch.observe(w)}
-  const start=mg.meta.page||0;requestAnimationFrame(()=>{const w=v.querySelector(`.mpg[data-i="${start}"]`);if(w)v.scrollTop=w.offsetTop-v.offsetTop});mScrollAt(start)}
+  const start=mg.meta.page||0;requestAnimationFrame(()=>mScrollTo(start,false));mScrollAt(start)}
 function mScrollAt(i){if(mg.pref.auto&&!mHasMk(i))mQueue([i].concat(mNextIdx([i])));clearTimeout(mg.ps);mg.ps=setTimeout(()=>mMetaPut(mg&&mg.meta).catch(()=>{}),1000);mStatus()}
-function mScrollOff(){if(mg.obs)mg.obs.forEach(o=>o.disconnect());mg.obs=null;$('mView').classList.remove('scroll')}
+function mScrollOff(){if(mg.obs)mg.obs.forEach(o=>o.disconnect());mg.obs=null;$('mView').classList.remove('scroll','rtl')}
+// Bring page i to the reading edge: the right edge when reading right to left, the left edge otherwise.
+function mScrollTo(i,smooth){const v=$('mView'),w=v.querySelector(`.mpg[data-i="${i}"]`);if(!w)return;const R=v.getBoundingClientRect(),P=w.getBoundingClientRect(),dx=mg.pref.rtl?P.right-R.right:P.left-R.left;v.scrollBy({left:dx,behavior:smooth?'smooth':'auto'})}
 async function mShow(){if(mg.pref.scroll){mScrollBuild();return}mScrollOff();const v=$('mView'),idx=mSpread(),my=++mg.seq;const pages=await Promise.all(idx.map(async i=>({i,u:await mUrl(i)})));if(my!==mg.seq)return;
   const order=mg.pref.rtl?pages.slice().reverse():pages;v.innerHTML='';
   for(const {i,u} of order)v.append(mPage(i,u));
@@ -72,12 +92,12 @@ async function mShow(){if(mg.pref.scroll){mScrollBuild();return}mScrollOff();con
 function mCount(i){if(!mg||!mg.viewed.has(i))return;const n=mBlocks(i).reduce((a,b)=>a+(b.t.match(CJ)||[]).length,0),prev=mg.counted.get(i)||0;if(n>prev){mg.ch+=n-prev;mg.counted.set(i,n);mStatus()}}
 function mHasMk(i){const m=mg.meta;if(!m.mk||!m.mk.pages)return false;const base=mg.names[i].split('/').pop();return m.mk.pages.some(p=>p.img_path&&p.img_path.split('/').pop()===base)||m.mk.pages.length===mg.names.length}
 function mNextIdx(idx){const a=[],l=idx[idx.length-1];for(let j=l+1;j<=l+2&&j<mg.names.length;j++)a.push(j);return a}
-function mGo(d){if(mg.pref.scroll){const v=$('mView');v.scrollBy({top:d*v.clientHeight*.9,behavior:'smooth'});return}const p=mg.pref,i=mg.meta.page||0,step=p.two&&i!==0?2:1;let n=d>0?i+(p.two&&i===0?1:step):i-(p.two?2:1);if(p.two&&d<0&&n===0-1)n=0;
+function mGo(d){if(mg.pref.scroll){const v=$('mView');v.scrollBy({left:(mg.pref.rtl?-d:d)*v.clientWidth*.9,behavior:'smooth'});return}const p=mg.pref,i=mg.meta.page||0,step=p.two&&i!==0?2:1;let n=d>0?i+(p.two&&i===0?1:step):i-(p.two?2:1);if(p.two&&d<0&&n===0-1)n=0;
   n=Math.max(0,Math.min(mg.names.length-1,n));if(n!==i){mg.meta.page=n;mShow()}}
 // Focus: fill the screen, hide the bars until the mouse moves.
 function mFocus(on){const w=$('mgr');if(!w)return;on=on===undefined?!w.classList.contains('focus'):on;w.classList.toggle('focus',on);w.classList.remove('peek');$('mFull').setAttribute('aria-pressed',on);
   if(on){mg.fsOn=false;if(w.requestFullscreen&&!document.fullscreenElement)w.requestFullscreen().then(()=>{if(mg)mg.fsOn=true}).catch(()=>{})}else{mg.fsOn=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
-  setTimeout(()=>{if(!mg)return;if(mg.pref.scroll)document.querySelectorAll('#mView .mpg').forEach(x=>x._draw&&x._draw());else mShow()},150);$('mView').focus()}
+  setTimeout(()=>{if(!mg)return;if(mg.pref.scroll){const p=mg.meta.page||0;document.querySelectorAll('#mView .mpg').forEach(x=>x._draw&&x._draw());mScrollTo(p,false)}else mShow()},150);$('mView').focus()}
 function mStatus(){if(!mg)return;const sp=mg.sec>=60&&mg.ch?Math.round(mg.ch/(mg.sec/3600)):0,last=mSpread().slice(-1)[0];
   rRecPill(mg,$('mRec'));$('mSt').textContent=(mg.idle?'Logging paused after 5 minutes with no activity, and those last 3 minutes were taken off. Press Resume to go on. · ':'')+(mg.ocrMsg?mg.ocrMsg+' · ':(!mg.pref.auto&&!mg.meta.mk&&!mg.hinted?(mg.hinted=1,'No .mokuro file, so turn on Read every page or drag boxes with Read a bubble. · '):''))+
     `Page ${last+1} of ${mg.names.length}`+(mg.ch?` · ${mg.ch.toLocaleString()} characters`:'')+(sp?` · ${sp.toLocaleString()} per hour`:'')}
@@ -121,14 +141,14 @@ async function mOcr(w,r){const i=+w.dataset.i,im=w.querySelector('img'),nm=mg.na
   mg.ocrMsg=mOcrP?'Reading the bubble…':'Getting the text reader ready. The first time it downloads about 120 MB, then it is saved in this browser.';mStatus();
   try{const pipe=await mOcrLoad();mg&&(mg.ocrMsg='Reading the bubble…');mStatus();const out=await pipe(c);
     let t=mClean((out&&out[0]&&out[0].generated_text)||'');
-    if(!mg)return;mg.ocrMsg=t?'':'No text found in that box.';if(t){const b={x:r.x/im.clientWidth,y:r.y/im.clientHeight,w:r.w/im.clientWidth,h:r.h/im.clientHeight,v:r.h>r.w,t};
+    if(!mg)return;mg.ocrMsg=t?'':'No text found in that box.';if(t){const b={x:r.x/im.clientWidth,y:r.y/im.clientHeight,w:r.w/im.clientWidth,h:r.h/im.clientHeight,v:r.w<=r.h*1.6,t};
       (mg.meta.ocr=mg.meta.ocr||{})[nm]=((mg.meta.ocr[nm])||[]).concat(b);mMetaPut(mg.meta).catch(()=>{});mRedraw(i);mCount(i)}}
   catch(e){if(mg)mg.ocrMsg="Couldn't load the text reader. It needs an internet connection the first time.";}mStatus()}
 async function mOpen(id){const m=(await mMetaAll()).find(x=>x.id===id),f=await mFileGet(id);if(!m||!f){banner('That manga is no longer saved in this browser. Open the file again.');return}
   const pref=mPref(),wrap=document.createElement('div');wrap.id='mgr';wrap.className='rdrlike';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Manga reader');
   wrap.innerHTML=`<div class="rbar"><button type="button" id="mX" aria-label="Close">×</button><button type="button" class="rrec" id="mRec"></button><b class="rttl">${esc(m.title||m.name)}</b>
     <select id="mLink" aria-label="Count reading time toward">${rLinkOpts(m)}</select>
-    <span class="rtools"><button type="button" id="mAuto" aria-pressed="${pref.auto?'true':'false'}" title="Find and read every speech bubble on each page">Read every page</button><button type="button" id="mOcrB" aria-pressed="false" title="Drag a box around a speech bubble to read its text">Read a bubble</button><button type="button" id="mScr" title="Switch between turning pages and scrolling down through them">${pref.scroll?'Page flip':'Scroll'}</button><button type="button" id="mTwo"${pref.scroll?' hidden':''}>${pref.two?'One page':'Two pages'}</button><button type="button" id="mDir"${pref.scroll?' hidden':''}>${pref.rtl?'Left to right':'Right to left'}</button><button type="button" id="mFull" aria-pressed="false" title="Fill the screen and hide the bars until you move the mouse (F)">Focus</button></span></div>
+    <span class="rtools"><button type="button" id="mAuto" aria-pressed="${pref.auto?'true':'false'}" title="Find and read every speech bubble on each page">Read every page</button><button type="button" id="mOcrB" aria-pressed="false" title="Drag a box around a speech bubble to read its text">Read a bubble</button><button type="button" id="mScr" title="Switch between turning pages and scrolling sideways through them">${pref.scroll?'Page flip':'Scroll'}</button><button type="button" id="mTwo"${pref.scroll?' hidden':''}>${pref.two?'One page':'Two pages'}</button><button type="button" id="mDir">${pref.rtl?'Left to right':'Right to left'}</button><button type="button" id="mFull" aria-pressed="false" title="Fill the screen and hide the bars until you move the mouse (F)">Focus</button></span></div>
     <div class="mview" id="mView" tabindex="0"></div><div class="rst" id="mSt" role="status"></div>`;
   document.body.append(wrap);const z=await rUnzip(f.buf);mg={meta:m,pref,z,names:mNames(z),urls:[],seen:new Set(),sec:0,done:0,ch:0,idle:false,held:false,last:Date.now(),seq:0,ocrMode:false,viewed:new Set(),counted:new Map(),q:[],qRun:false};
   if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('mLink').innerHTML=rLinkOpts(m)}}
@@ -139,7 +159,7 @@ async function mOpen(id){const m=(await mMetaAll()).find(x=>x.id===id),f=await m
     Object.assign(box.style,{left:Math.min(x,drag.x)+'px',top:Math.min(y,drag.y)+'px',width:Math.abs(x-drag.x)+'px',height:Math.abs(y-drag.y)+'px'});drag.r={x:Math.min(x,drag.x),y:Math.min(y,drag.y),w:Math.abs(x-drag.x),h:Math.abs(y-drag.y)}});
   v.addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;box.remove();if(d.r&&d.r.w>8&&d.r.h>8)mOcr(d.w,d.r)});
   v.addEventListener('click',e=>{if(mg.pref.scroll||mg.ocrMode||e.target.closest('.mblk')||getSelection().toString())return;const R=v.getBoundingClientRect(),left=e.clientX<R.left+R.width/2;mGo((left===mg.pref.rtl)?1:-1)});
-  v.addEventListener('wheel',e=>{if(mg.pref.scroll||e.target.closest('.mblk'))return;e.preventDefault();if(Math.abs(e.deltaY)<20)return;clearTimeout(mg.wh);mg.wh=setTimeout(()=>mGo(e.deltaY>0?1:-1),60)},{passive:false});
+  v.addEventListener('wheel',e=>{if(mg.pref.scroll){if(e.ctrlKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;e.preventDefault();const k=e.deltaMode===1?40:e.deltaMode===2?v.clientWidth:1;v.scrollBy({left:(mg.pref.rtl?-1:1)*e.deltaY*k});return}if(e.target.closest('.mblk'))return;e.preventDefault();if(Math.abs(e.deltaY)<20)return;clearTimeout(mg.wh);mg.wh=setTimeout(()=>mGo(e.deltaY>0?1:-1),60)},{passive:false});
   mg.act=e=>{if(!mg)return;if(e.type==='keydown'&&$('mgr').contains(e.target)&&e.target.tagName!=='SELECT'){const fw=mg.pref.rtl?'ArrowLeft':'ArrowRight',bk=mg.pref.rtl?'ArrowRight':'ArrowLeft';
       if(e.key===fw||e.key==='PageDown'||e.key===' '){e.preventDefault();mGo(1)}else if(e.key===bk||e.key==='PageUp'){e.preventDefault();mGo(-1)}else if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey)mFocus();else if(e.key==='Escape'){if(wrap.classList.contains('focus'))mFocus(false);else mClose()}}
     if(wrap.classList.contains('focus')&&(e.type==='mousemove'||e.type==='touchstart')){wrap.classList.add('peek');clearTimeout(mg.pk);mg.pk=setTimeout(()=>wrap.classList.remove('peek'),2200)}
@@ -150,12 +170,12 @@ async function mOpen(id){const m=(await mMetaAll()).find(x=>x.id===id),f=await m
   $('mX').onclick=mClose;$('mRec').onclick=()=>{if(mg.idle){mg.idle=false;mg.last=Date.now()}else mg.held=!mg.held;mStatus()};
   $('mOcrB').onclick=()=>{mg.ocrMode=!mg.ocrMode;$('mOcrB').setAttribute('aria-pressed',mg.ocrMode);wrap.classList.toggle('ocr',mg.ocrMode);mg.ocrMsg=mg.ocrMode?'Drag a box around a speech bubble.':'';mStatus()};
   $('mAuto').onclick=()=>{mg.pref.auto=!mg.pref.auto;mPrefSet(mg.pref);$('mAuto').setAttribute('aria-pressed',mg.pref.auto);if(mg.pref.auto){mg.ocrMsg=mDetP?'':'Getting ready to read pages. The first time this downloads about 130 MB, then it is saved in this browser.';mShow()}else{mg.q=[];mg.ocrMsg='';mStatus()}};
-  $('mScr').onclick=()=>{mg.pref.scroll=!mg.pref.scroll;mPrefSet(mg.pref);$('mScr').textContent=mg.pref.scroll?'Page flip':'Scroll';$('mTwo').hidden=$('mDir').hidden=mg.pref.scroll;mShow();v.focus()};
+  $('mScr').onclick=()=>{mg.pref.scroll=!mg.pref.scroll;mPrefSet(mg.pref);$('mScr').textContent=mg.pref.scroll?'Page flip':'Scroll';$('mTwo').hidden=mg.pref.scroll;mShow();v.focus()};
   $('mFull').onclick=()=>mFocus();
   $('mTwo').onclick=()=>{mg.pref.two=!mg.pref.two;mPrefSet(mg.pref);$('mTwo').textContent=mg.pref.two?'One page':'Two pages';mShow()};
   $('mDir').onclick=()=>{mg.pref.rtl=!mg.pref.rtl;mPrefSet(mg.pref);$('mDir').textContent=mg.pref.rtl?'Left to right':'Right to left';mShow()};
   $('mLink').onchange=e=>{let val=e.target.value;if(val==='+add'){st.bc.unshift({t:m.title,y:'Manga',v:0,r:0});val=m.title;refresh();banner(`Added ${m.title} to Reading now.`)}m.link=val||null;mMetaPut(m).catch(()=>{});$('mLink').innerHTML=rLinkOpts(m)};
-  window.addEventListener('resize',()=>{if(!mg)return;if(mg.pref.scroll)document.querySelectorAll('#mView .mpg').forEach(w=>w._draw&&w._draw());else mShow()});
+  window.addEventListener('resize',()=>{if(!mg)return;if(mg.pref.scroll){const p=mg.meta.page||0;document.querySelectorAll('#mView .mpg').forEach(w=>w._draw&&w._draw());mScrollTo(p,false)}else mShow()});
   document.addEventListener('fullscreenchange',()=>{if(mg&&!document.fullscreenElement&&wrap.classList.contains('focus')&&mg.fsOn)mFocus(false)});mStatus()}
 window.addEventListener('pagehide',()=>{if(mg){mCommit(true);mMetaPut(mg.meta).catch(()=>{})}});
 
@@ -188,7 +208,7 @@ async function mRunQ(){if(!mg)return;mg.qRun=true;const me=mg;
       for(const b of boxes){if(me!==mg||!mg.pref.auto)return;mg.ocrMsg=`Reading page ${i+1}: ${++k} of ${boxes.length} bubbles`;mStatus();
         const c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.w));c.height=Math.max(1,Math.round(b.h));c.getContext('2d').drawImage(img,b.x,b.y,b.w,b.h,0,0,c.width,c.height);
         const out=await pipe(c);const t=mClean((out&&out[0]&&out[0].generated_text)||'');
-        if(t)res.push({x:b.x/img.naturalWidth,y:b.y/img.naturalHeight,w:b.w/img.naturalWidth,h:b.h/img.naturalHeight,v:b.h>b.w*1.1,t,a:1})}
+        if(t)res.push({x:b.x/img.naturalWidth,y:b.y/img.naturalHeight,w:b.w/img.naturalWidth,h:b.h/img.naturalHeight,v:b.w<=b.h*1.6,t,a:1})}
       if(me!==mg)return;mg.meta.ocr=mg.meta.ocr||{};mg.meta.ocr[nm]=((mg.meta.ocr[nm])||[]).filter(x=>!x.a).concat(res);(mg.meta.auto=mg.meta.auto||{})[nm]=1;
       mMetaPut(mg.meta).catch(()=>{});mRedraw(i);mCount(i)}
     if(me===mg){mg.ocrMsg='';mStatus()}}
