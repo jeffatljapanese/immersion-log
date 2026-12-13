@@ -1,0 +1,213 @@
+// ---------- Immersion tab: Read, Watch and Listen ----------
+// Read holds the files from the Read tab (readtab.js) plus free texts. Aozora Bunko works and Japanese Wikipedia
+// articles are turned into a small EPUB in the browser and open in the book reader, so reading time, characters and
+// page sync work as for any book. YouTube plays in YouTube's own embedded player and podcasts play from their own
+// audio links; time counts toward Listening while they play. Sites whose terms don't allow showing their text here
+// open in a new tab with the timer running. The list of recommendations is src/catalog.json.
+const IMM=__CATALOG__;
+const AZ_RAW='https://raw.githubusercontent.com/aozorahack/aozorabunko_text/0984f7dc18a2270bdfd2ff99bf14fd1b3ebb4f65/';
+// Every item has a JLPT level, 5 for N5 down to 1 for N1. Each section lists N5 first and N1 last, and opens the levels that fit
+// the student's stage. Jeff's own picks come first in each level; the rest are extras from Tofugu and other lists.
+function imPref(){let p={};try{p=JSON.parse(localStorage.getItem(STORE+'-imm')||'{}')}catch(e){}return p}
+function imPrefSet(o){try{localStorage.setItem(STORE+'-imm',JSON.stringify(Object.assign(imPref(),o)))}catch(e){}}
+const imMine=()=>{const s=curStage();return s<=0?[5]:s===1?[5,4]:s===2?[3]:s===3?[2]:[1]};
+const onList=t=>st.bc.some(b=>b.t===t)||(st.finished||[]).some(f=>f[2]===t);
+function imAddTitle(t,y){if(onList(t)){banner(`${t} is already on your list.`);return}st.bc.unshift({t,y,v:0,r:0});refresh();banner(`Added ${t} to Reading now on the Titles tab.`);imDraw()}
+const imPick=x=>x.j?'<span class="impick">Jeff-sensei\'s pick</span> ':'';
+const imSub=x=>`<div class="mute small">${imPick(x)}${esc(x.n||'')}</div>`;
+function imRow(x,saved){const by=x.a?` <span class="mute small">${esc(x.a)}</span>`:'';
+  if(x.k==='az'){const m=saved.get('az:'+x.id),P=m&&m.fp&&(st.pos||{})[m.fp];let pct=0;if(m&&m.total){let p=m.pos||0;if(P&&(+P.t||0)>(m.pt||0))p=P.p;pct=Math.min(100,Math.floor(p/m.total*100))}
+    return `<div class="rdrow imrow"><div class="rdb"><b>${esc(x.t)}${by}</b><div class="mute small">Aozora Bunko · ${esc(x.n||'')}${pct?` · ${pct}% read`:''}</div>${pct?`<div class="lbar"><i style="width:${pct}%"></i></div>`:''}</div>
+    <span class="rdbtn"><button type="button" class="prim" data-azo="${esc(x.id)}">Read</button></span></div>`}
+  if(x.k==='title'){const on=onList(x.t);return `<div class="rdrow imrow"><div class="rdb"><b>${esc(x.t)} <span class="mute small">${esc(x.y)}</span></b>${imSub(x)}</div>
+    <span class="rdbtn">${on?'<span class="mute small">On your list</span>':`<button type="button" data-imadd="${esc(x.t)}" data-y="${esc(x.y)}">Add to Titles</button>`}</span></div>`}
+  if(x.k==='yt')return `<div class="rdrow imrow"><div class="rdb"><b>${esc(x.t)}</b>${imSub(x)}</div>
+    <span class="rdbtn">${x.ch?`<button type="button" class="prim" data-yt="${esc(x.id)}">Watch here</button>`:''}<button type="button" data-ytgo="${esc(x.id)}">YouTube</button></span></div>`;
+  if(x.k==='pod'){const open=imPref().pod===x.id;return `<div class="podshow"><button type="button" class="podh" data-podt="${esc(x.id)}" aria-expanded="${open}"><span class="rdb"><b>${esc(x.t)}</b>${imSub(x)}</span><span class="podar" aria-hidden="true">›</span></button><div class="podeps" id="pe-${esc(x.id)}"${open?'':' hidden'}></div></div>`}
+  return `<div class="rdrow imrow"><div class="rdb"><b>${esc(x.t)}${by}</b>${imSub(x)}</div><span class="rdbtn"><button type="button" data-imgo="${esc(x.id)}">Open</button></span></div>`}
+const WPBOX=`<div class="imwp"><b>Japanese Wikipedia</b><div class="mute small">Search for any topic. The article opens in the book reader, so time and characters count like a book.</div>
+  <div class="imwpf"><input id="wpQ" type="search" placeholder="Search Wikipedia" aria-label="Search Japanese Wikipedia" enterkeyhint="search"><button type="button" id="wpGo">Search</button><button type="button" id="wpRand">Random</button></div><div id="wpRes"></div></div>`;
+async function imLevels(sec){const box=$('im-'+sec+'-lv');if(!box)return;const list=IMM[sec],mine=imMine(),openSet=imPref()['open-'+sec];
+  const saved=sec==='read'?new Map((await rMetaAll().catch(()=>[])).filter(m=>m.az).map(m=>[m.id,m])):new Map();
+  const wq=$('wpQ')&&$('wpQ').value;
+  box.innerHTML=[5,4,3,2,1].map(lv=>{const it=list.filter(x=>x.lv===lv).sort((a,b)=>(b.j||0)-(a.j||0)),me=mine.includes(lv),open=openSet?openSet.includes(lv):me;
+    if(!it.length&&!(sec==='read'&&lv===1))return '';
+    return `<details class="imlvl" data-lv="${lv}"${open?' open':''}><summary><b>N${lv}</b> <span class="mute small">${it.length+(sec==='read'&&lv===1?1:0)} to try</span>${me?' <span class="imyou">Your level</span>':''}</summary>${sec==='read'&&lv===1?WPBOX:''}${it.map(x=>imRow(x,saved)).join('')}</details>`}).join('');
+  if($('wpQ')){if(wq)$('wpQ').value=wq;$('wpGo').onclick=()=>wpSearch($('wpQ').value);$('wpQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();wpSearch($('wpQ').value)}};$('wpRand').onclick=wpRandom}
+  box.querySelectorAll('details.imlvl').forEach(d=>d.ontoggle=()=>{const o=[...box.querySelectorAll('details.imlvl')].filter(z=>z.open).map(z=>+z.dataset.lv);imPrefSet({['open-'+sec]:o})});
+  const pod=imPref().pod;if(sec==='listen'&&pod&&$('pe-'+pod))podEps(pod);
+  const tb=$('im-'+sec+'-tools'),tl=(IMM.tools||{})[sec]||[];if(tb){tb.hidden=!tl.length;tb.innerHTML=tl.length?`<details class="imlvl"><summary><b>Helpers</b> <span class="mute small">Dictionaries, readers and add-ons</span></summary>${tl.map(t=>`<div class="rdrow imrow"><div class="rdb"><b>${esc(t.t)}</b><div class="mute small">${esc(t.n)}</div></div><span class="rdbtn"><a class="btnl" href="${esc(t.u)}" target="_blank" rel="noopener">Open</a></span></div>`).join('')}</details>`:''}}
+
+// ---- Drawing ----
+function imDraw(){if(!$('p-read')||$('p-read').hidden)return;const sec=imPref().sec||'read';
+  document.querySelectorAll('#imSeg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===sec));
+  ['read','watch','listen'].forEach(s=>{const el=$('im-'+s);if(el)el.hidden=s!==sec});
+  imTimerBar();if(sec==='read')readDraw();imLevels(sec)}
+const imDrawListen=()=>imLevels('listen');
+const imFind=id=>IMM.read.concat(IMM.watch,IMM.listen).find(x=>x.id===id);
+
+// ---- Link-outs: open in a new tab and start the timer ----
+function imTimerBar(){const bar=$('imTimer');if(!bar)return;const t=st.timer;bar.hidden=!(t&&(t.start||t.acc));if(bar.hidden)return;
+  const ms=t.acc+(t.start?Date.now()-t.start:0),s=Math.floor(ms/1000);$('imTimerTxt').textContent=`Timer for ${['SRS and Grammar','Listening','Reading'][+t.cat]||'Listening'}: ${Math.floor(s/60)}:${pad(s%60)}${t.start?'':' (paused)'}`}
+setInterval(()=>{if($('imTimer')&&!$('p-read').hidden)imTimerBar()},1000);
+function imOpenOut(u,cat,name){window.open(u,'_blank','noopener');const t=st.timer;
+  if(t&&(t.start||t.acc)){banner(`Opened ${name}. Your timer was already running, so it keeps going.`);return}
+  st.timer={acc:0,start:Date.now(),cat:String(cat)};save();tLoop();imTimerBar();banner(`Opened ${name} in a new tab. The timer is running for ${cat==2?'Reading':'Listening'}. Stop and save it here or on Today when you're done.`)}
+
+// ---- Aozora Bunko: text file to EPUB ----
+const xesc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+function azRuby(s){s=s.replace(/｜([^｜《》]+)《([^》]+)》/g,(m,a,b)=>`<ruby>${a}<rt>${b}</rt></ruby>`);
+  return s.replace(/([\p{Script=Han}々〆〇ヶ仝※]+)《([^》]+)》/gu,(m,a,b)=>`<ruby>${a}<rt>${b}</rt></ruby>`)}
+// Turns Aozora's text format into XHTML: ruby and headings are kept, page breaks become breaks, other notes are dropped.
+// The closing information (底本 and the people who typed and checked it) stays, as Aozora's rules ask.
+function azToXhtml(raw,x){let L=raw.replace(/\r/g,'').split('\n');const head=[];let i=0;
+  while(i<L.length&&L[i].trim()){head.push(L[i]);i++}
+  let j=i;while(j<L.length&&!L[j].trim())j++;
+  if(/^-{10,}/.test(L[j]||'')){j++;while(j<L.length&&!/^-{10,}/.test(L[j]))j++;j++}
+  let end=L.findIndex((l,k)=>k>=j&&/^底本[：:]/.test(l));if(end<0)end=L.length;
+  const body=L.slice(j,end),foot=L.slice(end).filter(l=>l.trim());
+  const line=l=>{let s=xesc(l),h=0;const hm=s.match(/［＃「[^」]*」は(大|中|小)見出し］/);if(hm)h=hm[1]==='大'?2:hm[1]==='中'?3:4;
+    if(/［＃(改ページ|改丁|改見開き|改段)］/.test(s))return '<hr/>';
+    s=s.replace(/※［＃[^］]*］/g,'※').replace(/［＃[^］]*］/g,'');s=azRuby(s).replace(/[《》｜]/g,'');
+    if(!s.trim())return '';return h?`<h${h}>${s.trim()}</h${h}>`:`<p>${s}</p>`};
+  const out=[`<h1>${azRuby(xesc(head[0]||x.t))}</h1>`,...head.slice(1).map(h=>`<p>${azRuby(xesc(h))}</p>`),'<hr/>'];
+  for(const l of body){const r=line(l);if(r)out.push(r)}
+  out.push('<hr/>',...foot.map(l=>`<p>${xesc(l.replace(/［＃[^］]*］/g,''))}</p>`),
+    `<p>出典：青空文庫（https://www.aozora.gr.jp/）図書カード：${xesc(x.card)}</p>`,
+    '<p>このファイルは、青空文庫のテキストを Tsumiage の読書画面用に変換したものです。ルビと見出しを変換し、その他の注記を削除しました。表示できない文字は※で示しています。</p>');
+  return out.join('\n')}
+async function imEpub(title,xhtml,rtl,lang){const te=new TextEncoder(),f=(n,s)=>new File([te.encode(s)],n);
+  const page=`<?xml version="1.0" encoding="UTF-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" lang="${lang}"><head><title>${xesc(title)}</title></head><body>\n${xhtml}\n</body></html>`;
+  return(await mZip([f('mimetype','application/epub+zip'),
+    f('META-INF/container.xml','<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>'),
+    f('OEBPS/content.opf',`<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">${xesc(title)}</dc:identifier><dc:title>${xesc(title)}</dc:title><dc:language>${lang}</dc:language></metadata><manifest><item id="t" href="text.xhtml" media-type="application/xhtml+xml"/></manifest><spine${rtl?' page-progression-direction="rtl"':''}><itemref idref="t"/></spine></package>`),
+    f('OEBPS/text.xhtml',page)])).arrayBuffer()}
+async function imFetch(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||20000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return r}finally{clearTimeout(t)}}
+async function azOpen(id,btn){const x=imFind(id);if(!x)return;const bid='az:'+id;
+  const have=(await rMetaAll().catch(()=>[])).find(m=>m.id===bid);if(have){have.opened=Date.now();await rMetaPut(have).catch(()=>{});rOpen(bid);return}
+  if(btn){btn.disabled=true;btn.textContent='Getting it…'}
+  try{const buf=await(await imFetch(AZ_RAW+x.p)).arrayBuffer(),raw=new TextDecoder('shift_jis').decode(buf);
+    const ep=await imEpub(x.t,azToXhtml(raw,x),true,'ja');await rFilePut({id:bid,buf:ep});
+    await rMetaPut({id:bid,name:x.t,title:x.t,pos:0,total:0,sec:0,ch:0,opened:Date.now(),az:id,src:'Aozora Bunko'});rOpen(bid)}
+  catch(e){banner(e&&e.name==='QuotaExceededError'?'This device is out of room. Remove a book you finished and try again.':`${x.t} couldn't be downloaded. Check your connection and try again.`,true)}
+  finally{if(btn){btn.disabled=false;btn.textContent='Read'}}}
+
+// ---- Japanese Wikipedia: an article opens in the book reader, with its credit and license at the end ----
+const WP='https://ja.wikipedia.org/w/api.php?format=json&formatversion=2&origin=*&';
+async function wpSearch(q){const box=$('wpRes');if(!q.trim()){box.innerHTML='';return}box.innerHTML='<p class="mute small">Searching…</p>';
+  try{const j=await(await imFetch(WP+'action=opensearch&namespace=0&limit=8&search='+encodeURIComponent(q))).json(),t=j[1]||[];
+    box.innerHTML=t.length?t.map(s=>`<div class="rdrow imrow"><div class="rdb"><b>${esc(s)}</b></div><span class="rdbtn"><button type="button" class="prim" data-wp="${esc(s)}">Read</button></span></div>`).join(''):'<p class="mute small">No articles with that name. Try other words.</p>'}
+  catch(e){box.innerHTML='<p class="mute small">Wikipedia didn\'t answer. Check your connection and try again.</p>'}}
+async function wpRandom(){try{const j=await(await imFetch(WP+'action=query&list=random&rnnamespace=0&rnlimit=1')).json();const t=j.query.random[0].title;wpOpen(t)}catch(e){banner("Wikipedia didn't answer. Check your connection and try again.",true)}}
+// Keeps the article's paragraphs, headings and lists. Tables, infoboxes, footnote marks, images and edit links are left out.
+function wpClean(html){const d=new DOMParser().parseFromString('<div>'+html+'</div>','text/html'),root=d.body.firstChild;
+  root.querySelectorAll('table,style,script,sup.reference,.mw-editsection,.navbox,.hatnote,.dablink,.reference,.references,.reflist,figure,.thumb,.gallery,.mw-empty-elt,.noprint,.sistersitebox,.metadata,img,.mwe-math-element,link,meta').forEach(n=>n.remove());
+  const out=[];const walk=n=>{for(const c of [...n.children]){const tg=c.tagName.toLowerCase();
+    if(/^h[2-4]$/.test(tg)){const t=c.textContent.trim();if(/^(脚注|出典|参考文献|関連項目|外部リンク|注釈)$/.test(t))return 'stop';out.push(`<${tg}>${xesc(t)}</${tg}>`)}
+    else if(tg==='p'){const t=c.textContent.trim();if(t)out.push(`<p>${xesc(t)}</p>`)}
+    else if(tg==='ul'||tg==='ol'){const li=[...c.children].filter(x=>x.tagName==='LI').map(x=>x.textContent.trim()).filter(Boolean);if(li.length)out.push(`<${tg}>${li.map(t=>`<li>${xesc(t)}</li>`).join('')}</${tg}>`)}
+    else if(tg==='div'||tg==='section'){if(walk(c)==='stop')return 'stop'}}};
+  walk(root);return out.join('\n')}
+async function wpOpen(title){const bid='wp:'+title,have=(await rMetaAll().catch(()=>[])).find(m=>m.id===bid);if(have){have.opened=Date.now();await rMetaPut(have).catch(()=>{});rOpen(bid);return}
+  banner(`Getting ${title} from Wikipedia…`);
+  try{const j=await(await imFetch(WP+'action=parse&prop=text|revid&redirects=1&disableeditsection=1&disabletoc=1&page='+encodeURIComponent(title))).json();if(!j.parse)throw new Error('missing');
+    const t=j.parse.title||title,url='https://ja.wikipedia.org/wiki/'+encodeURIComponent(t.replace(/ /g,'_')),body=wpClean(j.parse.text);
+    if(!body.trim())throw new Error('empty');
+    const x=`<h1>${xesc(t)}</h1>\n${body}\n<hr/>\n<p>この文章は、ウィキペディア日本語版の記事「${xesc(t)}」（版番号 ${j.parse.revid||''}）をもとにしています。${xesc(url)}</p>\n<p>執筆者は記事の履歴で確認できます。${xesc('https://ja.wikipedia.org/w/index.php?title='+encodeURIComponent(t)+'&action=history')}</p>\n<p>テキストはクリエイティブ・コモンズ 表示-継承 4.0 国際（CC BY-SA 4.0）で提供されています。https://creativecommons.org/licenses/by-sa/4.0/deed.ja</p>\n<p>Tsumiage の読書画面用に、表、画像、脚注などを省いています。</p>`;
+    const ep=await imEpub(t,x,false,'ja'),id='wp:'+t;await rFilePut({id,buf:ep});
+    await rMetaPut({id,name:t,title:t,pos:0,total:0,sec:0,ch:0,opened:Date.now(),wp:t,src:'Wikipedia'});banner('');rOpen(id)}
+  catch(e){banner(`${title} couldn't be opened from Wikipedia. Check your connection and try again.`,true)}}
+
+// ---- Logging time for the YouTube player and podcasts ----
+// Time counts only while something is playing. Whole minutes go to Listening as they build up; on close, 30 seconds or more rounds up.
+function lgNew(name,link){return{name,link:link||null,sec:0,done:0,on:false}}
+function lgCommit(lg,final){if(!lg)return;const left=lg.sec-lg.done,m=Math.floor(left/60)+(final&&left%60>=30?1:0);if(m<1)return;lg.done+=m*60;
+  addToday(1,m);const x=lg.link&&st.bc.find(b=>b.t===lg.link&&!b.st);if(x){x.min=(x.min||0)+m;tlAdd(key(today()),x.t,m)}refresh()}
+function lgTick(lg){if(!lg||!lg.on||document.hidden&&lg.vid)return;lg.sec++;if(lg.sec-lg.done>=60)lgCommit(lg,false)}
+function lgOpts(lg,addName,y){const now=st.bc.filter(b=>!b.st);return `<option value="">Don't count toward a title</option>`+now.map(b=>`<option value="${esc(b.t)}"${b.t===lg.link?' selected':''}>${esc(b.t)}</option>`).join('')+(addName&&!now.some(b=>b.t===addName)?`<option value="+add">Add “${esc(addName)}” to Titles as ${esc(y)}</option>`:'')}
+function lgPick(lg,sel,addName,y){let v=sel.value;if(v==='+add'){if(!onList(addName))st.bc.unshift({t:addName,y,v:0,r:0});v=addName;refresh();banner(`Added ${addName} to Reading now on the Titles tab.`)}lg.link=v||null;sel.innerHTML=lgOpts(lg,addName,y)}
+const lgClock=s=>Math.floor(s/60)+':'+pad(s%60);
+
+// ---- YouTube: the official embedded player (IFrame Player API) ----
+let ytApi=null,yt=null;
+function ytLoad(){if(ytApi)return ytApi;ytApi=new Promise((ok,no)=>{if(window.YT&&window.YT.Player)return ok(window.YT);const prev=window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady=()=>{prev&&prev();ok(window.YT)};const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{ytApi=null;no(new Error('load'))};document.head.append(s)});return ytApi}
+function ytParse(u){u=String(u||'').trim();let m=u.match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([A-Za-z0-9_-]{11})/);const l=u.match(/[?&]list=([A-Za-z0-9_-]{10,})/);
+  if(m)return{v:m[1],list:l&&l[1]};if(l)return{list:l[1]};if(/^[A-Za-z0-9_-]{11}$/.test(u))return{v:u};return null}
+async function ytOpen(o,name,addName){ytClose();const lg=lgNew(name,(st.bc.find(b=>!b.st&&addName&&b.t===addName)||{}).t);lg.vid=true;
+  const w=document.createElement('div');w.id='ytw';w.setAttribute('role','dialog');w.setAttribute('aria-label','YouTube player');
+  w.innerHTML=`<div class="rbar"><button type="button" id="ytX" aria-label="Close the player">×</button><b class="rttl">${esc(name)}</b><select id="ytLink" aria-label="Count listening time toward">${lgOpts(lg,addName,'YouTube')}</select></div>
+    <div class="ytbox"><div class="ytfr"><div id="ytP"></div></div><p class="mute small" id="ytSt" role="status">Loading the player…</p></div>`;
+  document.body.append(w);yt={lg,w,t:setInterval(()=>{lgTick(lg);ytSay()},1000)};
+  $('ytX').onclick=ytClose;$('ytLink').onchange=e=>lgPick(lg,e.target,addName,'YouTube');
+  try{const YT=await ytLoad();if(!yt||yt.w!==w)return;const pv={rel:0,playsinline:1,hl:'ja',cc_lang_pref:'ja'};if(o.list&&!o.v){pv.listType='playlist';pv.list=o.list}else if(o.list)pv.list=o.list;
+    yt.p=new YT.Player('ytP',{width:'100%',height:'100%',videoId:o.v||undefined,playerVars:pv,events:{onReady:()=>ytSay(),onStateChange:e=>{lg.on=e.data===1;if(e.data===0||e.data===2)lgCommit(lg,false);ytSay()},onError:()=>{$('ytSt').textContent="YouTube can't play this here. The owner may have turned off playing on other sites. Use the YouTube button to watch it there."}}})}
+  catch(e){$('ytSt').textContent="The YouTube player didn't load. Check your connection and try again."}}
+function ytSay(){if(!yt)return;const el=$('ytSt');if(!el||/can't|didn't/.test(el.textContent)&&!yt.lg.on)return;el.textContent=(yt.lg.on?'Counting toward Listening while it plays':'Paused. Time counts only while a video plays')+` · ${lgClock(yt.lg.sec)} this session`}
+function ytClose(){if(!yt)return;clearInterval(yt.t);lgCommit(yt.lg,true);try{yt.p&&yt.p.destroy()}catch(e){}yt.w.remove();yt=null}
+
+// ---- Podcasts: episodes from Apple's public podcast directory, played from the podcast's own audio link ----
+const PCACHE=STORE+'-pods',pc={};
+function podCache(){try{return JSON.parse(localStorage.getItem(PCACHE)||'{}')}catch(e){return{}}}
+function podCacheSet(id,v){const c=podCache();c[id]=v;try{localStorage.setItem(PCACHE,JSON.stringify(c))}catch(e){}}
+// Apple's directory answers plain requests from browsers on most devices; JSONP is the fallback it documents.
+function itJsonp(u){return new Promise((ok,no)=>{const cb='__it'+Date.now()+Math.floor(Math.random()*1e4),s=document.createElement('script');const done=v=>{delete window[cb];s.remove();clearTimeout(t)};
+  const t=setTimeout(()=>{done();no(new Error('timeout'))},15000);window[cb]=j=>{done();ok(j)};s.onerror=()=>{done();no(new Error('load'))};s.src=u+'&callback='+cb;document.head.append(s)})}
+async function itGet(q){const u='https://itunes.apple.com/'+q;try{return await(await imFetch(u,12000)).json()}catch(e){return itJsonp(u)}}
+async function podLoad(x,force){const c=podCache()[x.id];if(c&&!force&&Date.now()-c.at<12*3600e3)return c;
+  let cid=x.ap;
+  if(!cid){const j=await itGet('search?media=podcast&entity=podcast&limit=15&term='+encodeURIComponent(x.q||x.t)),m=(x.m||[]).map(s=>s.toLowerCase()),xx=(x.x||[]).map(s=>s.toLowerCase());
+    const hit=(j.results||[]).find(s=>{const n=String(s.collectionName||'').toLowerCase();return m.every(k=>n.includes(k))&&!xx.some(k=>n.includes(k))});if(!hit)throw new Error('notfound');cid=hit.collectionId}
+  const j=await itGet(`lookup?id=${cid}&media=podcast&entity=podcastEpisode&limit=${x.ef?200:40}`),r=j.results||[],show=r.find(s=>s.wrapperType==='track'||s.kind==='podcast')||{};
+  const eps=r.filter(s=>s.wrapperType==='podcastEpisode'&&s.episodeUrl).map(s=>({t:String(s.trackName||'').slice(0,200),d:Date.parse(s.releaseDate)||0,u:s.episodeUrl,s:Math.round((s.trackTimeMillis||0)/1000),g:String(s.episodeGuid||s.trackId||s.episodeUrl)})).sort((a,b)=>b.d-a.d);
+  if(!eps.length)throw new Error('noeps');
+  let all=false;if(x.ef){const f=eps.filter(e=>e.t.toUpperCase().includes(x.ef));if(f.length)eps.splice(0,eps.length,...f);else all=true}
+  const v={at:Date.now(),all,n:show.collectionName||x.t,by:show.artistName||'',art:show.artworkUrl100||'',ap:show.collectionViewUrl||'',eps};podCacheSet(x.id,v);return v}
+const epPos=()=>{try{return JSON.parse(localStorage.getItem(STORE+'-eps')||'{}')}catch(e){return{}}};
+function epPosSet(g,o){const p=epPos();p[g]=Object.assign(p[g]||{},o,{at:Date.now()});const k=Object.keys(p);if(k.length>400)k.sort((a,b)=>p[a].at-p[b].at).slice(0,k.length-400).forEach(z=>delete p[z]);try{localStorage.setItem(STORE+'-eps',JSON.stringify(p))}catch(e){}}
+async function podEps(id,force){const x=imFind(id),box=$('pe-'+id);if(!x||!box)return;box.innerHTML='<p class="mute small">Getting episodes…</p>';
+  try{const v=await podLoad(x,force),P=epPos();pc[id]=v;
+    box.innerHTML=(v.all?`<p class="mute small">The episode titles don't name a level, so this shows them all.</p>`:'')+`<p class="mute small">${esc(v.by)}${v.ap?` · <a href="${esc(v.ap)}" target="_blank" rel="noopener">Apple Podcasts</a>`:''}${x.u?` · <a href="${esc(x.u)}" target="_blank" rel="noopener">Show page</a>`:''}</p>`+v.eps.slice(0,20).map((e,i)=>{const p=P[e.g]||{},done=p.done,pct=!done&&e.s&&p.t?Math.min(99,Math.round(p.t/e.s*100)):0;
+      return `<div class="rdrow imrow"><div class="rdb"><b>${esc(e.t)}</b><div class="mute small">${e.d?new Date(e.d).toLocaleDateString():''}${e.s?' · '+Math.round(e.s/60)+' min':''}${done?' · Played':pct?` · ${pct}% played`:''}</div></div><span class="rdbtn"><button type="button" class="prim" data-ep="${esc(id)}|${i}">Play</button></span></div>`}).join('')}
+  catch(e){box.innerHTML=`<p class="mute small">The episode list didn't load${e&&e.message==='notfound'?" because Apple's podcast directory didn't find this show":''}.${x.u?` You can listen on the <a href="${esc(x.u)}" target="_blank" rel="noopener">show's page</a> and use the timer.`:''} <button type="button" class="linkb" data-podr="${esc(id)}">Try again</button></p>`}}
+let pod=null;
+function podPlay(id,i){const v=pc[id],x=imFind(id);if(!v||!v.eps[i])return;const e=v.eps[i];
+  if(pod&&pod.e.g===e.g){pod.a.paused?pod.a.play().catch(()=>{}):pod.a.pause();return}podClose();
+  const bar=document.createElement('div');bar.id='podbar';bar.setAttribute('role','region');bar.setAttribute('aria-label','Podcast player');
+  const show=v.n||x.t;const lg=lgNew(show,(st.bc.find(b=>!b.st&&(b.t===x.t||b.t===show))||{}).t);
+  bar.innerHTML=`<div class="pbrow"><button type="button" id="pbPlay" class="prim" aria-label="Play">▶</button><button type="button" id="pbBack" aria-label="Back 15 seconds">−15</button><button type="button" id="pbFwd" aria-label="Forward 30 seconds">+30</button>
+    <div class="pbt"><b>${esc(e.t)}</b><span class="mute small" id="pbSt"></span></div><button type="button" id="pbRate" aria-label="Playback speed">1×</button><button type="button" class="x" id="pbX" aria-label="Close the player">×</button></div>
+    <div class="pbrow2"><input type="range" id="pbSeek" min="0" max="${e.s||1}" value="0" aria-label="Position"><select id="pbLink" aria-label="Count listening time toward">${lgOpts(lg,x.t,'Podcast')}</select></div>`;
+  document.body.append(bar);document.body.classList.add('haspod');
+  const a=new Audio();a.preload='metadata';a.src=e.u;const P=epPos()[e.g];if(P&&P.t&&!P.done)a.currentTime=P.t;
+  pod={a,e,id,lg,bar,t:setInterval(()=>{lgTick(lg);podSay();if(!a.paused)epPosSet(e.g,{t:Math.floor(a.currentTime)})},1000)};
+  a.onplay=()=>{lg.on=true;podSay()};a.onpause=()=>{lg.on=false;lgCommit(lg,false);podSay()};a.onended=()=>{lg.on=false;epPosSet(e.g,{done:1,t:0});lgCommit(lg,false);podSay()};
+  a.onloadedmetadata=()=>{if(isFinite(a.duration))$('pbSeek').max=Math.floor(a.duration);if(P&&P.t&&!P.done&&Math.abs(a.currentTime-P.t)>2)a.currentTime=P.t};
+  a.onerror=()=>{$('pbSt').textContent="This episode didn't load. The podcast's host may be down. Try another episode or the show's page."};
+  $('pbPlay').onclick=()=>a.paused?a.play().catch(()=>{}):a.pause();$('pbBack').onclick=()=>a.currentTime=Math.max(0,a.currentTime-15);$('pbFwd').onclick=()=>a.currentTime=a.currentTime+30;
+  const rates=[1,1.25,0.75,0.9];$('pbRate').onclick=()=>{const r=rates[(rates.indexOf(a.playbackRate)+1)%rates.length];a.playbackRate=r;$('pbRate').textContent=r+'×'};
+  $('pbSeek').oninput=ev=>{a.currentTime=+ev.target.value};$('pbX').onclick=podClose;$('pbLink').onchange=ev=>lgPick(lg,ev.target,x.t,'Podcast');
+  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:e.t,artist:show,artwork:v.art?[{src:v.art,sizes:'100x100'}]:[]});
+    navigator.mediaSession.setActionHandler('play',()=>a.play());navigator.mediaSession.setActionHandler('pause',()=>a.pause());
+    navigator.mediaSession.setActionHandler('seekbackward',()=>a.currentTime=Math.max(0,a.currentTime-15));navigator.mediaSession.setActionHandler('seekforward',()=>a.currentTime+=30)}catch(err){}}
+  a.play().catch(()=>{});podSay()}
+function podSay(){if(!pod)return;const {a,lg}=pod;$('pbPlay').textContent=a.paused?'▶':'❚❚';$('pbPlay').setAttribute('aria-label',a.paused?'Play':'Pause');
+  const s=$('pbSeek');if(document.activeElement!==s)s.value=Math.floor(a.currentTime||0);
+  if(!/didn't load/.test($('pbSt').textContent)||!a.paused)$('pbSt').textContent=`${lgClock(Math.floor(a.currentTime||0))}${isFinite(a.duration)?' of '+lgClock(Math.floor(a.duration)):''} · ${lg.on?'counting toward Listening':'paused'} · ${lgClock(lg.sec)} this session`}
+function podClose(){if(!pod)return;clearInterval(pod.t);pod.a.pause();if(!pod.a.ended&&pod.a.currentTime)epPosSet(pod.e.g,{t:Math.floor(pod.a.currentTime)});lgCommit(pod.lg,true);pod.a.removeAttribute('src');pod.bar.remove();document.body.classList.remove('haspod');pod=null;if(!$('p-read').hidden&&(imPref().sec||'read')==='listen')imDrawListen()}
+addEventListener('pagehide',()=>{if(pod)lgCommit(pod.lg,true);if(yt)lgCommit(yt.lg,true)});
+
+// ---- Events ----
+if($('p-read')){
+  $('imSeg').onclick=e=>{const b=e.target.closest('button[data-s]');if(!b)return;imPrefSet({sec:b.dataset.s});imDraw()};
+  $('imTimerStop').onclick=()=>{show('today');$('tStop').click()};
+  $('ytGo').onclick=()=>{const o=ytParse($('ytQ').value);if(!o){banner('Paste a YouTube video or playlist link, like https://www.youtube.com/watch?v=…',true);return}$('ytQ').value='';ytOpen(o,'YouTube video')};
+  $('p-read').addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
+    if(d.azo)azOpen(d.azo,t);else if(d.wp)wpOpen(d.wp);else if(d.imadd)imAddTitle(d.imadd,d.y);
+    else if(d.imgo){const x=imFind(d.imgo);if(x)imOpenOut(x.u,x.c,x.t)}
+    else if(d.yt){const x=imFind(d.yt);if(x)ytOpen({list:'UU'+x.ch.slice(2)},x.t,x.t)}
+    else if(d.ytgo){const x=imFind(d.ytgo);if(x)imOpenOut(x.u||'https://www.youtube.com/channel/'+x.ch,1,x.t)}
+    else if(d.podt){const open=imPref().pod===d.podt?'':d.podt;imPrefSet({pod:open});document.querySelectorAll('.podh').forEach(b=>b.setAttribute('aria-expanded',b.dataset.podt===open));document.querySelectorAll('.podeps').forEach(b=>b.hidden=b.id!=='pe-'+open);if(open)podEps(open)}
+    else if(d.podr)podEps(d.podr,true);
+    else if(d.ep){const [id,i]=d.ep.split('|');podPlay(id,+i)}});
+}

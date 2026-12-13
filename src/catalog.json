@@ -1,0 +1,1117 @@
+{
+"read": [
+{
+"id": "az628",
+"t": "ごん狐",
+"a": "新美南吉",
+"p": "cards/000121/files/628_ruby_649/628_ruby_649.txt",
+"card": "https://www.aozora.gr.jp/cards/000121/card628.html",
+"n": "A short folk-style story. Lots of ruby.",
+"k": "az",
+"lv": 3,
+"src": "Aozora Bunko (extra)"
+},
+{
+"id": "az637",
+"t": "手袋を買いに",
+"a": "新美南吉",
+"p": "cards/000121/files/637_ruby_4095/637_ruby_4095.txt",
+"card": "https://www.aozora.gr.jp/cards/000121/card637.html",
+"n": "A fox cub goes to town to buy gloves. Very short.",
+"k": "az",
+"lv": 3,
+"src": "Aozora Bunko (extra)"
+},
+{
+"id": "az92",
+"t": "蜘蛛の糸",
+"a": "芥川龍之介",
+"p": "cards/000879/files/92_ruby_164/92_ruby_164.txt",
+"card": "https://www.aozora.gr.jp/cards/000879/card92.html",
+"n": "Very short, and a classic first story.",
+"k": "az",
+"lv": 3,
+"src": "Aozora Bunko (extra)"
+},
+{
+"id": "az43754",
+"t": "注文の多い料理店",
+"a": "宮沢賢治",
+"p": "cards/000081/files/43754_ruby_17594/43754_ruby_17594.txt",
+"card": "https://www.aozora.gr.jp/cards/000081/card43754.html",
+"n": "Two hunters find a strange restaurant in the woods.",
+"k": "az",
+"lv": 3,
+"src": "Aozora Bunko (extra)"
+},
+{
+"id": "az473",
+"t": "よだかの星",
+"a": "宮沢賢治",
+"p": "cards/000081/files/473_ruby_467/473_ruby_467.txt",
+"card": "https://www.aozora.gr.jp/cards/000081/card473.html",
+"n": "Short and sad.",
+"k": "az",
+"lv": 3,
+"src": "Aozora Bunko (extra)"
+},
+{
+"id": "az43016",
+"t": "トロッコ",
+"a": "芥川龍之介",
+"p": "cards/000879/files/43016_ruby_16663/43016_ruby_16663.txt",
+"card": "https://www.aozora.gr.jp/cards/000879/card43016.html",
+"n": "A boy rides a mine cart too far from home.",
+"k": "az",
+"lv": 3,
+"src": "Aozora Bunko (extra)"
+},
+{
+"id": "az45630",
+"t": "雨ニモマケズ",
+"a": "宮沢賢治",
+"p": "cards/000081/files/45630_txt_23610/45630_txt_23610.txt",
+"card": "https://www.aozora.gr.jp/cards/000081/card45630.html",
+"n": "A famous one-page poem, in katakana.",
+"k": "az",
+"lv": 2,
+"src": "Aozora Bunko (extra)"
+},
+{
+"id": "az170",
+"t": "杜子春",
+"a": "芥川龍之介",
+"p": "cards/000879/files/170_ruby_348/170_ruby_348.txt",
+"card": "https://www.aozora.gr.jp/cards/000879/card170.html",
+"n": "A retold Chinese tale.",
+"k": "az",
+"lv": 2,
+"src": "Aozora Bunko (extra)"
+},
+{
+"id": "az42",
+"t": "鼻",
+"a": "芥川龍之介",
+"p": "cards/000879/files/42_ruby_154/42_ruby_154.txt",
+"card": "https://www.aozora.gr.jp/cards/000879/card42.html",
+"n": "A monk and his very long nose.",
+"k": "az",
+"lv": 2,
+"src": "Aozora Bunko (extra)"
+},
+{
+"id": "az127",
+"t": "羅生門",
+"a": "芥川龍之介",
+"p": "cards/000879/files/127_ruby_150/127_ruby_150.txt",
+"card": "https://www.aozora.gr.jp/cards/000879/card127.html",
+"n": "Short, with older vocabulary.",
+"k": "az",
+"lv": 2,
+"src": "Aozora Bunko (extra)"
+},
+{
+"id": "az470",
+"t": "セロ弾きのゴーシュ",
+"a": "宮沢賢治",
+"p": "cards/000081/files/470_ruby_3987/470_ruby_3987.txt",
+"card": "https://www.aozora.gr.jp/cards/000081/card470.html",
+"n": "A cellist and the animals who visit him at night.",
+"k": "az",
+"lv": 2,
+"src": "Aozora Bunko (extra)"
+},
+{
+"id": "az424",
+"t": "檸檬",
+"a": "梶井基次郎",
+"p": "cards/000074/files/424_ruby_19825/424_ruby_19825.txt",
+"card": "https://www.aozora.gr.jp/cards/000074/card424.html",
+"n": "Short, with a lot of description.",
+"k": "az",
+"lv": 2,
+"src": "Aozora Bunko (extra)"
+},
+{
+"id": "az799",
+"t": "夢十夜",
+"a": "夏目漱石",
+"p": "cards/000148/files/799_ruby_6024/799_ruby_6024.txt",
+"card": "https://www.aozora.gr.jp/cards/000148/card799.html",
+"n": "Ten short dreams. Read one at a time.",
+"k": "az",
+"lv": 2,
+"src": "Aozora Bunko (extra)"
+},
+{
+"id": "az456",
+"t": "銀河鉄道の夜",
+"a": "宮沢賢治",
+"p": "cards/000081/files/456_ruby_145/456_ruby_145.txt",
+"card": "https://www.aozora.gr.jp/cards/000081/card456.html",
+"n": "A novella. Longer, and dreamlike.",
+"k": "az",
+"lv": 1,
+"src": "Aozora Bunko (extra)"
+},
+{
+"id": "az752",
+"t": "坊っちゃん",
+"a": "夏目漱石",
+"p": "cards/000148/files/752_ruby_2438/752_ruby_2438.txt",
+"card": "https://www.aozora.gr.jp/cards/000148/card752.html",
+"n": "A full novel, funny and fast.",
+"k": "az",
+"lv": 1,
+"src": "Aozora Bunko (extra)"
+},
+{
+"id": "az773",
+"t": "こころ",
+"a": "夏目漱石",
+"p": "cards/000148/files/773_ruby_5968/773_ruby_5968.txt",
+"card": "https://www.aozora.gr.jp/cards/000148/card773.html",
+"n": "A full novel.",
+"k": "az",
+"lv": 1,
+"src": "Aozora Bunko (extra)"
+},
+{
+"id": "az624",
+"t": "山月記",
+"a": "中島敦",
+"p": "cards/000119/files/624_ruby_5668/624_ruby_5668.txt",
+"card": "https://www.aozora.gr.jp/cards/000119/card624.html",
+"n": "Short, but full of literary kanji.",
+"k": "az",
+"lv": 1,
+"src": "Aozora Bunko (extra)"
+},
+{
+"id": "az2078",
+"t": "舞姫",
+"a": "森鴎外",
+"p": "cards/000129/files/2078_ruby_15898/2078_ruby_15898.txt",
+"card": "https://www.aozora.gr.jp/cards/000129/card2078.html",
+"n": "Written in classical Japanese.",
+"k": "az",
+"lv": 1,
+"src": "Aozora Bunko (extra)"
+},
+{
+"id": "az389",
+"t": "たけくらべ",
+"a": "樋口一葉",
+"p": "cards/000064/files/389_ruby_15296/389_ruby_15296.txt",
+"card": "https://www.aozora.gr.jp/cards/000064/card389.html",
+"n": "Classical style with very long sentences.",
+"k": "az",
+"lv": 1,
+"src": "Aozora Bunko (extra)"
+},
+{
+"id": "tadoku",
+"t": "Free Tadoku books",
+"a": "NPO 多言語多読",
+"c": 2,
+"u": "https://tadoku.org/japanese/en/free-books-en/",
+"n": "Free graded readers from level 0, many with audio. They open on Tadoku's site.",
+"src": "Tofugu",
+"k": "link",
+"lv": 5,
+"j": 1
+},
+{
+"id": "nhkeasy",
+"t": "NHK News Web Easy",
+"a": "NHK",
+"c": 2,
+"u": "https://www3.nhk.or.jp/news/easy/",
+"n": "Short news in simple Japanese, with furigana and audio.",
+"src": "Jeff",
+"k": "link",
+"lv": 4,
+"j": 1
+},
+{
+"id": "kuma",
+"t": "くまクマ熊ベアー (web novel)",
+"a": "くまなの",
+"c": 2,
+"u": "https://ncode.syosetu.com/n4185ci/",
+"n": "The free web version of the light novel, on Shousetsuka ni Narou.",
+"src": "Jeff",
+"k": "link",
+"lv": 2
+},
+{
+"id": "narou",
+"t": "小説家になろう",
+"a": "Web novels",
+"c": 2,
+"u": "https://syosetu.com/",
+"n": "Free web novels of every genre. Many anime started here.",
+"src": "",
+"k": "link",
+"lv": 2
+},
+{
+"id": "kakuyomu",
+"t": "カクヨム",
+"a": "Web novels",
+"c": 2,
+"u": "https://kakuyomu.jp/",
+"n": "Free web novels from Kadokawa.",
+"src": "",
+"k": "link",
+"lv": 2
+},
+{
+"id": "natively-tadoku",
+"k": "link",
+"t": "Tadoku stories, easiest first",
+"a": "Natively",
+"lv": 5,
+"c": 2,
+"j": 1,
+"u": "https://learnnatively.com/series/c78f246213/?sort=level",
+"n": "All the Tadoku stories in order of difficulty. Each story page links to a free PDF."
+},
+{
+"id": "yomujp",
+"k": "link",
+"t": "YomuJP",
+"a": "yomujp.com",
+"lv": 5,
+"c": 2,
+"j": 1,
+"u": "https://yomujp.com/",
+"n": "Short graded articles with audio, from below N5 up to N1. Start at the easiest level."
+},
+{
+"id": "sakura",
+"k": "link",
+"t": "さくら多読ラボ",
+"a": "Sakura stories",
+"lv": 4,
+"c": 2,
+"j": 1,
+"u": "https://jgrpg-sakura.com/library/",
+"n": "Graded stories with audio, starting at about N4. Free sign-up."
+},
+{
+"id": "satori",
+"k": "link",
+"t": "Satori Reader free stories",
+"a": "Satori Reader",
+"lv": 4,
+"c": 2,
+"j": 1,
+"u": "https://www.satorireader.com/",
+"n": "Some series are free to read without a paid account."
+},
+{
+"id": "note",
+"k": "link",
+"t": "note",
+"a": "note.com",
+"lv": 2,
+"c": 2,
+"j": 1,
+"u": "https://note.com/",
+"n": "Blogs and essays by everyday Japanese writers. Pick topics you like."
+},
+{
+"id": "nishinippon",
+"k": "link",
+"t": "西日本新聞",
+"a": "Nishi-Nippon Shimbun",
+"lv": 1,
+"c": 2,
+"j": 1,
+"u": "https://www.nishinippon.co.jp/",
+"n": "A regional newspaper. Some articles need a paid account."
+},
+{
+"id": "chunichi",
+"k": "link",
+"t": "中日新聞",
+"a": "Chunichi Shimbun",
+"lv": 1,
+"c": 2,
+"j": 1,
+"u": "https://www.chunichi.co.jp/",
+"n": "A regional newspaper. Some articles need a paid account."
+},
+{
+"id": "tatoeba",
+"k": "link",
+"t": "Tatoeba",
+"a": "Example sentences",
+"lv": 5,
+"c": 2,
+"u": "https://tatoeba.org/ja",
+"n": "Short sentences with translations. Good for a few minutes of reading."
+},
+{
+"id": "jumpplus",
+"k": "link",
+"t": "少年ジャンプ+",
+"a": "Shueisha",
+"lv": 3,
+"c": 2,
+"u": "https://shonenjumpplus.com/",
+"n": "Official manga site. The first chapters of many series are free."
+},
+{
+"t": "くまクマ熊ベアー",
+"y": "Novel",
+"n": "Light novel. The web version is free on Narou.",
+"src": "Jeff",
+"k": "title",
+"lv": 2,
+"j": 1
+},
+{
+"t": "また、同じ夢を見ていた",
+"y": "Novel",
+"n": "Short novel by 住野よる.",
+"src": "Jeff",
+"k": "title",
+"lv": 2,
+"j": 1
+},
+{
+"t": "ベルセルク",
+"y": "Manga",
+"n": "Dark fantasy manga.",
+"src": "Jeff",
+"k": "title",
+"lv": 1,
+"j": 1
+},
+{
+"t": "バガボンド",
+"y": "Manga",
+"n": "Samurai manga about Miyamoto Musashi.",
+"src": "Jeff",
+"k": "title",
+"lv": 1,
+"j": 1
+}
+],
+"watch": [
+{
+"t": "しろくまカフェ",
+"y": "Anime",
+"n": "Slice-of-life anime. Watch with Japanese subtitles.",
+"src": "Jeff",
+"k": "title",
+"lv": 2,
+"j": 1
+},
+{
+"t": "ふらいんぐうぃっち",
+"y": "Anime",
+"n": "Slice-of-life anime. Watch with Japanese subtitles.",
+"src": "Jeff",
+"k": "title",
+"lv": 2,
+"j": 1
+},
+{
+"id": "cij5",
+"k": "yt",
+"t": "Comprehensible Japanese: Complete Beginner",
+"lv": 5,
+"j": 1,
+"ch": "UCXo8kuCtqLjL1EH6m4FJJNA",
+"u": "https://www.youtube.com/results?search_query=Comprehensible%20Japanese%20complete%20beginner%20playlist",
+"n": "High context, with pictures. Start with the Complete Beginner playlist."
+},
+{
+"id": "natural",
+"k": "yt",
+"t": "Natural Japanese",
+"lv": 5,
+"j": 1,
+"u": "https://www.youtube.com/results?search_query=Natural%20Japanese%20comprehensible%20input",
+"n": "Easy Japanese for beginners."
+},
+{
+"id": "cij4",
+"k": "yt",
+"t": "Comprehensible Japanese",
+"lv": 4,
+"j": 1,
+"ch": "UCXo8kuCtqLjL1EH6m4FJJNA",
+"u": "https://www.youtube.com/results?search_query=Comprehensible%20Japanese%20beginner%20playlist",
+"n": "Keep going with the Beginner playlists."
+},
+{
+"id": "nlearn4",
+"k": "yt",
+"t": "Nihongo Learning",
+"lv": 4,
+"j": 1,
+"u": "https://www.youtube.com/results?search_query=Nihongo%20Learning%20Japanese%20monologue",
+"n": "Short monologues on different subjects."
+},
+{
+"id": "akane4",
+"k": "yt",
+"t": "Akane: intermediate playlist",
+"lv": 4,
+"j": 1,
+"u": "https://www.youtube.com/results?search_query=Akane%20Japanese%20intermediate%20playlist",
+"n": "Monologues on different subjects."
+},
+{
+"id": "jconv",
+"k": "yt",
+"t": "Japanese Conversation",
+"lv": 4,
+"j": 1,
+"u": "https://www.youtube.com/results?search_query=graded%20Japanese%20conversation%20videos",
+"n": "Graded conversation videos."
+},
+{
+"id": "iroirona",
+"k": "yt",
+"t": "Iroirona Nihongo",
+"lv": 4,
+"j": 1,
+"u": "https://www.youtube.com/results?search_query=Iroirona%20Nihongo%20comprehensible%20input",
+"n": "Mostly reads manga aloud, and has a comprehensible input playlist."
+},
+{
+"id": "supernative",
+"k": "link",
+"t": "SuperNative",
+"a": "supernative.tv",
+"lv": 4,
+"c": 1,
+"j": 1,
+"u": "https://supernative.tv/ja/",
+"n": "Short clips from TV dramas that slowly get harder. Ear training."
+},
+{
+"id": "delvin",
+"k": "link",
+"t": "Delvin",
+"a": "delvinlanguage.com",
+"lv": 4,
+"c": 1,
+"j": 1,
+"u": "https://delvinlanguage.com/",
+"n": "Like SuperNative, built around JLPT vocabulary."
+},
+{
+"id": "cij3",
+"k": "yt",
+"t": "Comprehensible Japanese: Intermediate",
+"lv": 3,
+"j": 1,
+"ch": "UCXo8kuCtqLjL1EH6m4FJJNA",
+"u": "https://www.youtube.com/results?search_query=Comprehensible%20Japanese%20intermediate%20playlist",
+"n": "The Intermediate playlist."
+},
+{
+"id": "akane3",
+"k": "yt",
+"t": "Akane: themed conversations",
+"lv": 3,
+"j": 1,
+"u": "https://www.youtube.com/results?search_query=Akane%20Japanese%20conversation",
+"n": "Conversations on a theme."
+},
+{
+"id": "dailyjp",
+"k": "yt",
+"t": "Daily Japanese",
+"lv": 3,
+"j": 1,
+"u": "https://www.youtube.com/results?search_query=Daily%20Japanese%20vlog%20illustrated",
+"n": "Short vlog-style videos with drawings."
+},
+{
+"id": "interviewing",
+"k": "yt",
+"t": "Interviewing Japan",
+"lv": 3,
+"j": 1,
+"u": "https://www.youtube.com/results?search_query=Interviewing%20Japan%20street%20interviews",
+"n": "Street interviews."
+},
+{
+"id": "nlearn3",
+"k": "yt",
+"t": "Nihongo Learning: intermediate",
+"lv": 3,
+"j": 1,
+"u": "https://www.youtube.com/results?search_query=Nihongo%20Learning%20intermediate%20Japanese",
+"n": "Short monologues, intermediate."
+},
+{
+"id": "cij2",
+"k": "yt",
+"t": "Comprehensible Japanese: Advanced",
+"lv": 2,
+"j": 1,
+"ch": "UCXo8kuCtqLjL1EH6m4FJJNA",
+"u": "https://www.youtube.com/results?search_query=Comprehensible%20Japanese%20Advanced%20Japanese%20%E6%97%A5%E6%9C%AC%E8%AA%9E%E4%B8%8A%E7%B4%9A",
+"n": "The Advanced Japanese 日本語上級 playlist."
+},
+{
+"id": "living",
+"k": "yt",
+"t": "Living Japanese 生きた日本語",
+"lv": 2,
+"j": 1,
+"u": "https://www.youtube.com/results?search_query=Living%20Japanese%20%E7%94%9F%E3%81%8D%E3%81%9F%E6%97%A5%E6%9C%AC%E8%AA%9E%20Siara447",
+"n": "A documentary series on life in Japan, told through interviews. 20 parts."
+},
+{
+"id": "japantv",
+"k": "link",
+"t": "japantv.app",
+"a": "Japanese TV online",
+"lv": 1,
+"c": 1,
+"j": 1,
+"u": "https://japantv.app/",
+"n": "300+ Japanese TV channels, played from the stations' own YouTube channels."
+},
+{
+"id": "nhkschool",
+"k": "link",
+"t": "NHK for School",
+"a": "NHK",
+"lv": 3,
+"c": 1,
+"u": "https://www.nhk.or.jp/school/",
+"n": "Short educational videos made for Japanese school kids."
+},
+{
+"id": "asami",
+"t": "Japanese Immersion with Asami",
+"u": "https://www.youtube.com/@japaneseimmersionwithasami4249",
+"n": "Slow, clear Japanese made for beginners.",
+"src": "Tofugu",
+"k": "yt",
+"lv": 5
+},
+{
+"id": "peppa",
+"t": "ペッパピッグ (Peppa Pig in Japanese)",
+"ch": "UCldXjuJ7Qg8wTNktOnVXkGw",
+"n": "Short kids' episodes with simple everyday Japanese.",
+"src": "ciciswann list",
+"k": "yt",
+"lv": 5,
+"u": "https://www.youtube.com/channel/UCldXjuJ7Qg8wTNktOnVXkGw"
+},
+{
+"id": "sambon",
+"t": "三本塾 Sambon Juku",
+"ch": "UC0ujXryUUwILURRKt9Eh7Nw",
+"n": "Japanese explained in Japanese.",
+"src": "Tofugu",
+"k": "yt",
+"lv": 4,
+"u": "https://www.youtube.com/channel/UC0ujXryUUwILURRKt9Eh7Nw"
+},
+{
+"id": "onomappu",
+"t": "Onomappu",
+"ch": "UCLuymDHiOySsAQ9Nc-4NoEQ",
+"n": "Everyday Japanese, often with Japanese subtitles.",
+"src": "ciciswann list",
+"k": "yt",
+"lv": 4,
+"u": "https://www.youtube.com/channel/UCLuymDHiOySsAQ9Nc-4NoEQ"
+},
+{
+"id": "moshimoshi",
+"t": "もしもしゆうすけ",
+"ch": "UCcCeJ3pQYFgvfVuMxVRWhoA",
+"n": "Natural Japanese at a learner-friendly pace.",
+"src": "ciciswann list",
+"k": "yt",
+"lv": 4,
+"u": "https://www.youtube.com/channel/UCcCeJ3pQYFgvfVuMxVRWhoA"
+},
+{
+"id": "tabi",
+"t": "Nihongo to Tabi",
+"ch": "UCJUQG9V0DuccWVOw8ovzTsQ",
+"n": "Japanese lessons and travel, in Japanese.",
+"src": "ciciswann list",
+"k": "yt",
+"lv": 4,
+"u": "https://www.youtube.com/channel/UCJUQG9V0DuccWVOw8ovzTsQ"
+},
+{
+"id": "maruko",
+"t": "ちびまる子ちゃんねる",
+"u": "https://www.youtube.com/c/ChibiMarukoChannel",
+"n": "Official Chibi Maruko-chan clips. Kids' anime, everyday speech.",
+"src": "ciciswann list",
+"k": "yt",
+"lv": 4
+},
+{
+"id": "mikuyt",
+"t": "Miku Real Japanese",
+"ch": "UCsQCbl3a9FtYvA55BxdzYiQ",
+"n": "Natural-speed Japanese, some videos with explanations.",
+"src": "Tofugu, ciciswann list",
+"k": "yt",
+"lv": 3,
+"u": "https://www.youtube.com/channel/UCsQCbl3a9FtYvA55BxdzYiQ"
+},
+{
+"id": "yuyuyt",
+"t": "YUYUの日本語Podcast",
+"ch": "UC8dWfySP_cKDMFj6aFfQbFA",
+"n": "Japanese culture and history, clearly spoken.",
+"src": "Tofugu, ciciswann list",
+"k": "yt",
+"lv": 3,
+"u": "https://www.youtube.com/channel/UC8dWfySP_cKDMFj6aFfQbFA"
+},
+{
+"id": "quizknock",
+"t": "QuizKnock",
+"ch": "UCQ_MqAw18jFTlBB-f8BP7dw",
+"n": "Quiz and puzzle videos. Fast, native speech.",
+"src": "Migaku",
+"k": "yt",
+"lv": 1,
+"u": "https://www.youtube.com/channel/UCQ_MqAw18jFTlBB-f8BP7dw"
+},
+{
+"id": "hajime",
+"t": "はじめしゃちょー",
+"ch": "UCgMPP6RRjktV7krOfyUewqw",
+"n": "One of Japan's biggest YouTubers. Native speed.",
+"src": "Migaku, ciciswann list",
+"k": "yt",
+"lv": 2,
+"u": "https://www.youtube.com/channel/UCgMPP6RRjktV7krOfyUewqw"
+},
+{
+"id": "ann",
+"t": "ANNnewsCH",
+"ch": "UCGCZAYq5Xxojl_tSXcVJhiQ",
+"n": "TV news clips.",
+"src": "ciciswann list",
+"k": "yt",
+"lv": 1,
+"u": "https://www.youtube.com/channel/UCGCZAYq5Xxojl_tSXcVJhiQ"
+}
+],
+"listen": [
+{
+"id": "nhkradio",
+"t": "NHKラジオニュース",
+"a": "NHK",
+"c": 1,
+"u": "https://www.nhk.or.jp/radionews/",
+"n": "Hourly radio news. Fast and formal.",
+"src": "Jeff",
+"k": "link",
+"lv": 1
+},
+{
+"id": "shun",
+"t": "Japanese with Shun",
+"ap": 1550709885,
+"u": "https://open.spotify.com/show/0TWRqowC0TPhXlG79M0qzv",
+"n": "Slow, clear Japanese about daily life.",
+"src": "Jeff, Tofugu",
+"k": "pod",
+"lv": 5,
+"j": 1
+},
+{
+"id": "mochifika",
+"t": "Slow Japanese by Mochifika",
+"q": "Slow Japanese Mochifika",
+"m": [
+"slow japanese"
+],
+"u": "https://mochifika.com/podcast/",
+"n": "Slowed speech with lots of pauses.",
+"src": "Tofugu",
+"k": "pod",
+"lv": 5,
+"j": 1
+},
+{
+"id": "thinkingloud",
+"t": "Thinking Out Loud in Japanese",
+"q": "Thinking Out Loud in Japanese",
+"m": [
+"thinking out loud"
+],
+"u": "https://open.spotify.com/show/0CliWLPZ2WEsv7aHrXMABR",
+"n": "Short, slow episodes.",
+"src": "Tofugu",
+"k": "pod",
+"lv": 5
+},
+{
+"id": "sakuratips",
+"t": "Sakura Tips",
+"q": "Sakura Tips Japanese",
+"m": [
+"sakura tips"
+],
+"u": "https://anchor.fm/69612",
+"n": "Slow Japanese about life in Japan.",
+"src": "Tofugu",
+"k": "pod",
+"lv": 5,
+"j": 1
+},
+{
+"id": "teppeib",
+"t": "Nihongo con Teppei for Beginners",
+"q": "Nihongo con Teppei for Beginners",
+"m": [
+"teppei",
+"beginner"
+],
+"u": "http://nihongoconteppei.com/",
+"n": "Very short episodes, close to normal speed.",
+"src": "Tofugu",
+"k": "pod",
+"lv": 5
+},
+{
+"id": "ako",
+"t": "日本語 with あこ",
+"q": "日本語 with あこ",
+"m": [
+"あこ"
+],
+"u": "https://anchor.fm/akokitamura",
+"n": "A teacher talks in easy Japanese.",
+"src": "Tofugu",
+"k": "pod",
+"lv": 5
+},
+{
+"id": "akane",
+"t": "日本語の聴解のためのpodcast",
+"q": "日本語の聴解のためのpodcast",
+"m": [
+"聴解"
+],
+"u": "https://anchor.fm/akanesensei",
+"n": "Listening practice from a teacher.",
+"src": "Tofugu",
+"k": "pod",
+"lv": 5
+},
+{
+"id": "momoko",
+"t": "Momoko to Nihongo",
+"ap": 1502161857,
+"u": "https://podcasts.apple.com/us/podcast/momoko-to-nihongo-japanese-listening-for-beginners/id1502161857",
+"n": "Closer to natural speed, longer episodes.",
+"src": "Tofugu",
+"k": "pod",
+"lv": 4
+},
+{
+"id": "sayuri",
+"t": "Sayuri Saying",
+"ap": 1518230589,
+"u": "https://podcasts.apple.com/us/podcast/sayuri-saying-everyday-japanese-podcast/id1518230589",
+"n": "Everyday Japanese.",
+"src": "Tofugu",
+"k": "pod",
+"lv": 4
+},
+{
+"id": "letstalk",
+"t": "Let's Talk in Japanese",
+"q": "Let's Talk in Japanese",
+"m": [
+"talk in japanese"
+],
+"u": "https://open.spotify.com/show/7rzB4zCdrSf67jd3nHm8Vy",
+"n": "Conversations close to natural speed.",
+"src": "Tofugu",
+"k": "pod",
+"lv": 4
+},
+{
+"id": "noriko",
+"t": "Learn Japanese with Noriko",
+"q": "Learn Japanese with Noriko",
+"m": [
+"noriko"
+],
+"x": [
+"teppei"
+],
+"n": "Unscripted, only slightly slowed.",
+"src": "Tofugu",
+"k": "pod",
+"lv": 4
+},
+{
+"id": "thinkingjp",
+"t": "Thinking in Japanese",
+"q": "Thinking in Japanese podcast",
+"m": [
+"thinking in japanese"
+],
+"n": "Slowed with pauses. Learning and philosophy.",
+"src": "Tofugu",
+"k": "pod",
+"lv": 4
+},
+{
+"id": "teppei",
+"t": "Nihongo con Teppei",
+"q": "Nihongo con Teppei",
+"m": [
+"teppei"
+],
+"x": [
+"beginner",
+"noriko"
+],
+"n": "Varied topics at slightly slowed to normal speed.",
+"src": "Tofugu",
+"k": "pod",
+"lv": 4
+},
+{
+"id": "realjp",
+"t": "The Real Japanese Podcast",
+"q": "Real Japanese Podcast",
+"m": [
+"real japanese"
+],
+"x": [
+"miku"
+],
+"n": "Natural-speed monologues, with free transcripts.",
+"src": "Tofugu",
+"k": "pod",
+"lv": 3
+},
+{
+"id": "miku",
+"t": "The Miku Real Japanese Podcast",
+"q": "Miku Real Japanese Podcast",
+"m": [
+"miku"
+],
+"n": "Monologues and guest conversations.",
+"src": "Tofugu",
+"k": "pod",
+"lv": 3
+},
+{
+"id": "yuyu",
+"t": "YUYUの日本語 Podcast",
+"q": "YUYUの日本語Podcast",
+"m": [
+"yuyu"
+],
+"n": "Culture, history and pop culture.",
+"src": "Tofugu",
+"k": "pod",
+"lv": 3
+},
+{
+"id": "teppeinoriko",
+"t": "Japanese with Teppei and Noriko",
+"q": "Teppei and Noriko",
+"m": [
+"teppei",
+"noriko"
+],
+"n": "Unscripted conversation near natural speed.",
+"src": "Tofugu",
+"k": "pod",
+"lv": 3
+},
+{
+"id": "smalltalk",
+"t": "Let's Learn Japanese from Small Talk",
+"q": "Let's Learn Japanese from Small Talk",
+"m": [
+"small talk"
+],
+"n": "Two native speakers chatting, with vocab lists.",
+"src": "Tofugu",
+"k": "pod",
+"lv": 3
+},
+{
+"id": "4989",
+"t": "4989 American Life",
+"q": "4989 American Life",
+"m": [
+"4989"
+],
+"n": "Made for native speakers: life in the US from a Japanese view.",
+"src": "Tofugu",
+"k": "pod",
+"lv": 1,
+"j": 1
+},
+{
+"id": "jlptn5",
+"k": "pod",
+"t": "JLPT Stories: N5",
+"lv": 5,
+"j": 1,
+"q": "JLPT Stories",
+"m": [
+"jlpt stories"
+],
+"ef": "N5",
+"u": "https://jlptstories.com/",
+"n": "Short stories written for N5, read by a native speaker. No new episodes, but the old ones are still up."
+},
+{
+"id": "jlptn4",
+"k": "pod",
+"t": "JLPT Stories: N4",
+"lv": 4,
+"j": 1,
+"q": "JLPT Stories",
+"m": [
+"jlpt stories"
+],
+"ef": "N4",
+"u": "https://jlptstories.com/",
+"n": "Short stories written for N4, read by a native speaker. No new episodes, but the old ones are still up."
+},
+{
+"id": "jlptn3",
+"k": "pod",
+"t": "JLPT Stories: N3",
+"lv": 3,
+"j": 1,
+"q": "JLPT Stories",
+"m": [
+"jlpt stories"
+],
+"ef": "N3",
+"u": "https://jlptstories.com/",
+"n": "Short stories written for N3, read by a native speaker. No new episodes, but the old ones are still up."
+},
+{
+"id": "jlptn2",
+"k": "pod",
+"t": "JLPT Stories: N2",
+"lv": 2,
+"j": 1,
+"q": "JLPT Stories",
+"m": [
+"jlpt stories"
+],
+"ef": "N2",
+"u": "https://jlptstories.com/",
+"n": "Short stories written for N2, read by a native speaker. No new episodes, but the old ones are still up."
+},
+{
+"id": "jlptn1",
+"k": "pod",
+"t": "JLPT Stories: N1",
+"lv": 1,
+"j": 1,
+"q": "JLPT Stories",
+"m": [
+"jlpt stories"
+],
+"ef": "N1",
+"u": "https://jlptstories.com/",
+"n": "Short stories written for N1, read by a native speaker. No new episodes, but the old ones are still up."
+},
+{
+"id": "oyasumi",
+"k": "pod",
+"t": "Oyasumi Japanese with Shun",
+"lv": 4,
+"j": 1,
+"q": "Oyasumi Japanese with Shun",
+"m": [
+"oyasumi",
+"shun"
+],
+"n": "Calm bedtime episodes, with transcripts."
+},
+{
+"id": "librivox",
+"k": "link",
+"t": "LibriVox",
+"a": "Public-domain audiobooks",
+"lv": 1,
+"c": 1,
+"u": "https://librivox.org/",
+"n": "Volunteer recordings of public-domain books. Search for Japanese to find classics like those on the Read tab."
+}
+],
+"tools": {
+"read": [
+{
+"t": "Yomitan",
+"u": "https://yomitan.wiki/",
+"n": "Pop-up dictionary for your browser. Includes word frequency data."
+},
+{
+"t": "Rikaikun",
+"u": "https://chromewebstore.google.com/detail/rikaikun/jipdnfibhldikgcjhfnomkfpcebammhp",
+"n": "Simpler pop-up dictionary for Chrome."
+},
+{
+"t": "Rikaichan",
+"u": "https://addons.thunderbird.net/en-us/firefox/addon/rikaichan/",
+"n": "The same idea for Firefox."
+},
+{
+"t": "ttsu reader",
+"u": "https://reader.ttsu.app/manage",
+"n": "Web reader for ebooks. Works with pop-up dictionaries."
+},
+{
+"t": "mokuro reader",
+"u": "https://reader.mokuro.app/",
+"n": "Reads manga with text you can select, for pop-up dictionaries."
+},
+{
+"t": "Natively",
+"u": "https://learnnatively.com/",
+"n": "Difficulty ratings and reviews for books and manga, and a reading log."
+}
+],
+"watch": [
+{
+"t": "Language Reactor",
+"u": "https://www.languagereactor.com/",
+"n": "Japanese subtitles you can pause and look up, on YouTube and Netflix."
+},
+{
+"t": "NihongoTube",
+"u": "https://chromewebstore.google.com/detail/nihongotube/mblapcbgpnjnleklbocccjfjicelgade",
+"n": "Chrome add-on that fills YouTube recommendations with Japanese videos, with JLPT level estimates."
+},
+{
+"t": "asbplayer",
+"u": "https://github.com/killergerbah/asbplayer",
+"n": "Load Japanese subtitle files onto videos in your browser."
+}
+],
+"listen": []
+}
+}

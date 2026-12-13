@@ -1,4 +1,4 @@
-// ---------- Read tab: uploaded books and manga, plus volumes picked from Google Drive ----------
+// ---------- Immersion tab, Read section: uploaded books and manga, plus volumes picked from Google Drive ----------
 // Drive volumes are listed in st.drv ({i: Drive file id, n: name, z: size, k: 'm' or 'b', f: fingerprint, p: pages, g: 1 when i is a folder of page images}),
 // which syncs through the sheet, so every device sees the list. The files stay in Drive; a device downloads a volume
 // the first time it's opened there and keeps it. Reading places sync by fingerprint (st.pos), so a Drive copy and a
@@ -29,7 +29,7 @@ function rdRow(it){const {e,m,k}=it,fp=(m&&m.fp)||(e&&e.f),P=fp&&(st.pos||{})[fp
   let pct=0,where='';
   if(k==='m'){const pages=(m&&m.pages)||(e&&e.p)||0;let pg=m?(m.page||0):0;if(P&&(!m||(+P.t||0)>(m.pt||0)))pg=P.p;if(pages){pct=Math.min(100,Math.round((pg+1)/pages*100));where=`Page ${pg+1} of ${pages}`}}
   else{const tot=(m&&m.total)||0;let p=m?(m.pos||0):0;if(P&&(!m||(+P.t||0)>(m.pt||0)))p=P.p;if(tot){pct=Math.min(100,Math.floor(p/tot*100));where=pct+'% read'}}
-  const here=!!m,src=e?(here?'In Drive, on this device':`In Drive, downloads when you open it${e.z?' ('+mb(e.z)+')':''}`):'Added on this device';
+  const here=!!m,src=e?(here?'In Drive, on this device':`In Drive, downloads when you open it${e.z?' ('+mb(e.z)+')':''}`):(m&&m.src?m.src+', on this device':'Added on this device');
   const id=e?'d:'+e.i:(k+':'+m.id),cov=m&&m.cov?`<img src="${m.cov}" alt="">`:`<span>${esc((it.title||'?').trim().slice(0,1))}</span>`;
   const started=!!(P||(m&&(m.page||m.pos)));
   return `<div class="rdrow" data-rdi="${esc(id)}"><div class="rdcov">${cov}</div><div class="rdb"><b>${esc(it.title)}</b><div class="mute small" data-rdst>${[started?where:'',src].filter(Boolean).join(' · ')}</div>${started&&pct?`<div class="lbar"><i style="width:${pct}%"></i></div>`:''}</div>

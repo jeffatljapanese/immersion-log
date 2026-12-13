@@ -201,6 +201,27 @@ body.ja .jp,body.ja .nav button span{display:none}
 .lstk{position:absolute;left:4px;bottom:4px;background:var(--ver);color:#0b1033;border-radius:5px;font-size:11px;font-weight:900;padding:0 6px}
 .lseg{display:flex;background:#0a0a0a;border:1px solid var(--line2);border-radius:12px;padding:4px;gap:4px;margin:16px 0}
 .lseg button{flex:1;border:0;min-height:40px;border-radius:9px;color:var(--mute);font-size:15px}.lseg button[aria-selected=true]{background:var(--ind);color:#fff}
+#p-read h3{margin:0}.imh{margin:22px 0 4px!important;font-size:17px}#im-read>.ltop{margin-top:6px}
+.imtimer{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;padding:10px 14px}
+details.imlvl{border:1px solid var(--line);border-radius:12px;padding:0 14px;margin:10px 0;background:var(--card)}
+details.imlvl>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:10px;list-style:none}details.imlvl>summary::-webkit-details-marker{display:none}
+details.imlvl>summary::after{content:'›';margin-left:auto;color:var(--mute);transition:transform .15s}details.imlvl[open]>summary::after{transform:rotate(90deg)}
+details.imlvl>summary b{font-size:17px}.imyou{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--ind2);color:#fff}
+.imrow .rdb b{white-space:normal}.imrow .rdbtn{flex-wrap:wrap;justify-content:flex-end}.imrow .rdbtn button,.btnl{min-height:38px;padding:0 12px}
+.btnl{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:8px;color:inherit;text-decoration:none}
+.impick{color:var(--pur)}
+.imwp{padding:12px 0;border-top:1px solid var(--line)}.card.imwp{padding:14px;border-top:0;margin-top:14px}.imwpf{display:flex;gap:6px;margin-top:8px}.imwpf input{flex:1;min-width:0}.imwpf button{flex:none}
+.podshow{border-top:1px solid var(--line)}.podh{display:flex;width:100%;text-align:left;border:0;border-radius:0;padding:10px 0;align-items:center;gap:10px}.podh .rdb b{white-space:normal}
+.podar{color:var(--mute);transition:transform .15s}.podh[aria-expanded=true] .podar{transform:rotate(90deg)}.podeps{padding:0 0 8px 10px;border-left:2px solid var(--line2);margin-bottom:10px}
+.linkb{border:0;padding:0;min-height:0;color:var(--pur);text-decoration:underline}
+#ytw{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;flex-direction:column}#ytw .rbar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--card)}
+#ytw .rbar button{min-height:36px;padding:0 12px}#ytw .rttl{flex:1;min-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ytw select{max-width:18em;min-height:36px;width:auto}
+.ytbox{flex:1;overflow:auto;padding:12px;max-width:960px;width:100%;margin:0 auto;box-sizing:border-box}.ytfr{position:relative;width:100%;aspect-ratio:16/9;min-height:200px;background:#000}.ytfr iframe,.ytfr #ytP{position:absolute;inset:0;width:100%;height:100%}
+#podbar{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:40;background:var(--card2);border-top:1px solid var(--line2);padding:8px 12px}
+body.haspod{padding-bottom:calc(190px + env(safe-area-inset-bottom))}
+.pbrow,.pbrow2{display:flex;gap:6px;align-items:center;max-width:960px;margin:0 auto}.pbrow2{margin-top:6px}.pbrow button{min-height:40px;padding:0 10px;flex:none}
+.pbt{flex:1;min-width:0;display:flex;flex-direction:column}.pbt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.pbrow2 input{flex:1;min-height:30px;padding:0}.pbrow2 select{width:auto;max-width:45%;min-height:34px;font-size:14px}
+@media (min-width:760px){#podbar{bottom:0}body.haspod{padding-bottom:130px}}
 .lchips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center}
 .lchips button{min-height:34px;padding:0 12px;border-radius:17px;font-size:14px;color:var(--mute)}.lchips button[aria-pressed=true]{background:var(--ind);border-color:var(--pur);color:#fff}
 .lchips label{margin-left:auto;font-size:14px;color:var(--mute);display:flex;gap:8px;align-items:center}.lchips label input{width:18px;min-height:18px;accent-color:var(--pur)}
