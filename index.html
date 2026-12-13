@@ -423,6 +423,20 @@ input.bad{border-color:var(--red)}
 /* Kana tab */
 #knBody details>summary{cursor:pointer;list-style:none}#knBody details>summary::-webkit-details-marker{display:none}
 #knBody details>summary h3{display:inline}#knBody details>summary::before{content:'▸ ';color:var(--mute)}#knBody details[open]>summary::before{content:'▾ '}
+.kidots{display:flex;gap:6px;margin:4px 0 14px}.kidots i{flex:1;height:4px;border-radius:2px;background:var(--line)}.kidots i.ok{background:var(--pur);opacity:.45}.kidots i.on{background:var(--pur)}
+.kintro .knh{margin-top:0}.kintro p{line-height:1.55}
+.kinav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}.kinav>button{min-height:48px;min-width:110px;font-size:16px}
+.knsent{font-size:30px;font-weight:500;margin:6px 0 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.knparts{display:grid;gap:8px;margin:12px 0}.knparts>div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:center;background:var(--card2);border-radius:10px;padding:8px 10px}
+.knparts b{font-size:22px;font-weight:500;text-align:center}.knparts i{font-style:normal;font-weight:700}
+.knbeats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.knbeats>div{background:var(--card2);border-radius:10px;padding:10px;display:grid;justify-items:center;gap:4px}
+.knbeats b{font-size:28px;font-weight:500}.knbeats span{font-size:13px;color:var(--mute)}
+.kngrid{width:100%;border-collapse:separate;border-spacing:3px;margin:10px 0;table-layout:fixed}
+.kngrid td{background:var(--card2);border-radius:6px;text-align:center;padding:3px 0;line-height:1.15}.kngrid td:empty{background:none}
+.kngrid b{display:block;font-size:20px;font-weight:500}.kngrid span{font-size:11px;color:var(--mute)}
+.kngrid td.irr{background:rgba(232,160,60,.22);outline:1px solid rgba(232,160,60,.65)}
+.knirr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.knirr>div{background:var(--card2);border-radius:10px;padding:10px 6px;display:grid;justify-items:center;gap:2px}
+.knirr b{font-size:32px;font-weight:500;line-height:1.1}
 .knhero h2{margin:0 0 8px}.knwide{width:100%;min-height:52px;font-size:17px;margin-top:14px}
 .knlink{display:block;margin:12px auto 0;background:none;border:0;color:var(--mute);font-size:14px;text-decoration:underline;min-height:40px}
 .knpos{margin:0 0 2px}.kncolh{font-size:34px;font-weight:500;letter-spacing:.06em;margin:0 0 12px}
@@ -858,7 +872,7 @@ input.bad{border-color:var(--red)}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 116</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 117</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -3218,18 +3232,71 @@ const kToday=()=>KCOLS.filter(c=>kCol(c.id).w===key(today())).length;
 function kanaNav(){const b=document.querySelector('.nav [data-tab=kana]');if(!b)return;const on=!st.kana||!!kLr().tab;b.hidden=!on;
   const cb=$('kanaTabSet');if(cb)cb.checked=!!kLr().tab;if(!on&&!$('p-kana').hidden)show('today')}
 function knDraw(){const p=$('p-kana');if(!p||p.hidden)return;const v=kV.v;
-  $('knBody').innerHTML=v==='cols'?knCols():v==='col'?knColView(kV.id,kV.step,true):v==='spell'?knSpell():v==='read'?knRead():knHome()}
+  $('knBody').innerHTML=v==='cols'?knCols():v==='col'?knColView(kV.id,kV.step,true):v==='spell'?knSpell():v==='read'?knRead():v==='intro'?kBack()+knIntro(kV.p||0,false):knHome()}
 const kBack=t=>`<button type="button" class="knback" data-go="home">← ${t||'Back'}</button>`;
 function knWords(list){return `<div class="knws">${list.map(w=>`<div class="knw" lang="ja"><button type="button" class="knwt"><b>${esc(w.k)}</b><span class="knwr">${esc(w.r)}${w.j?` · <span lang="ja">${esc(w.j)}</span>`:''}<br>${esc(w.m)}</span></button>${kPlay(w.k)}</div>`).join('')}</div>`}
+// ---------- Intro (from the kana intro slides) ----------
+const KIRR=['し','ち','つ','ふ','を','ん'];
+const KINTRO=[
+ ()=>`<p class="knbig" lang="ja">ひらがな　カタカナ</p>
+  <p>Hiragana and katakana, together called kana, are the two sound-based scripts of Japanese.</p>
+  <p>This intro takes a few minutes: what kana are, where they came from, and how their sounds work. Then you learn them five at a time.</p>`,
+ ()=>`<h3 class="knh">Three scripts in one sentence</h3>
+  <p class="knsent" lang="ja">テレビを見ます。${kPlay('テレビを見ます')}</p><p class="mute">I watch television.</p>
+  <div class="knparts">
+   <div><b lang="ja">テレビ</b><span><i>katakana</i>: a borrowed word, "television"</span></div>
+   <div><b lang="ja">を</b><span><i>hiragana</i>: a particle, a small grammar word that marks what is watched</span></div>
+   <div><b lang="ja">見</b><span><i>kanji</i>: the meaning "see, watch". This part doesn't change.</span></div>
+   <div><b lang="ja">ます</b><span><i>hiragana</i>: the ending, which changes. <span lang="ja">見ます</span> is "watch", <span lang="ja">見ました</span> is "watched".</span></div>
+  </div>`,
+ ()=>`<h3 class="knh">What each script does</h3>
+  <div class="knparts">
+   <div><b lang="ja">漢字</b><span><i>Kanji</i> carry meaning and sound. Nouns like <span lang="ja">山</span> (mountain), and the part of a verb that doesn't change.</span></div>
+   <div><b lang="ja">ひらがな</b><span><i>Hiragana</i> carry sound only. Particles, word endings, and words usually not written in kanji, like <span lang="ja">いいえ</span> (no). Any word can be written in hiragana, so beginners read a lot of it.</span></div>
+   <div><b lang="ja">カタカナ</b><span><i>Katakana</i> carry sound only. Borrowed words like <span lang="ja">カメラ</span>, foreign names like <span lang="ja">アメリカ</span>, sound effects and emphasis.</span></div>
+  </div>
+  <p>Hiragana looks round. Katakana has straight lines and sharp corners.</p>`,
+ ()=>`<h3 class="knh">Where kana came from</h3>
+  <p>Kanji came to Japan from China, by way of Korea, around the 5th century. At first Japanese was written with kanji used only for their sound: <span lang="ja">やま</span> (mountain) could be written <span lang="ja">也末</span>, ya + ma.</p>
+  <p>Over time those kanji were simplified. <b>Hiragana</b> came from cursive kanji, which is why it's round. Heian court women wrote in it, and The Tale of Genji is written in it.</p>
+  <p><b>Katakana</b> came from pieces of kanji, which is why it's angular. Buddhist monks used it as shorthand beside Chinese texts. <span lang="ja">エ</span> comes from <span lang="ja">江</span>.</p>`,
+ ()=>`<h3 class="knh">Each kana is one beat</h3>
+  <p>Each kana stands for a whole syllable. <span lang="ja">か</span> is "ka" in one character, where English needs two letters.</p>
+  <p>Each kana takes one beat, and every beat is about the same length. That gives Japanese its even rhythm.</p>
+  <div class="knbeats" lang="ja"><div><b>さ・け</b><span>sake, 2 beats</span>${kPlay('さけ')}</div><div><b>ほ・ん</b><span>hon (book), 2 beats</span>${kPlay('ほん')}</div></div>
+  <p>There are 46 basic hiragana and 46 basic katakana, and they cover the same sounds. Think of them like lowercase and uppercase: same sounds, two shapes. That's why you learn them in pairs.</p>`,
+ ()=>{const slot={y:[0,2,4],w:[0,4]};
+  const cell=(k,r)=>k?`<td${KIRR.includes(k)?' class="irr"':''}><b lang="ja">${k}</b><span>${esc(r)}</span></td>`:'<td></td>';
+  const tr=R=>{const ks=[...R.h],rs=R.r,c=['','','','',''],cr=['','','','',''],sl=slot[R.id]||[0,1,2,3,4];
+   sl.forEach((j,i)=>{c[j]=ks[i];cr[j]=rs[i]});return `<tr>${c.map((k,j)=>cell(k,cr[j])).join('')}</tr>`};
+  const rows=KROWS.map(tr).join('')+`<tr>${cell('ん','n')}<td></td><td></td><td></td><td></td></tr>`;
+  return `<h3 class="knh">The chart</h3>
+  <p>The kana chart is called the <span lang="ja">五十音</span> (gojūon), "fifty sounds". Vowels go across, consonants go down. Every row after the first is a consonant plus the same five vowels.</p>
+  <table class="kngrid">${rows}</table>
+  <p class="small mute">Highlighted: spellings that break the pattern. More on those in two screens.</p>`},
+ ()=>`<h3 class="knh">Five vowels</h3>
+  <p>Japanese has only five vowel sounds. English has around 20. In romaji (Japanese in Roman letters) each vowel always sounds the same.</p>
+  <div class="knrows">${[['あ','a','"a" in father'],['い','i','"i" in machine'],['う','u','"oo" in good'],['え','e','"e" in egg'],['お','o','"o" in old']].map(([k,r,s])=>`<div class="knrow"><b lang="ja">${k}</b><div><span class="knr">${r}</span><br><span class="mute small">${s}</span></div>${kPlay(k)}</div>`).join('')}</div>
+  <p>Every vowel is said, and no letter is silent. Sake is sa-ke.</p>`,
+ ()=>`<h3 class="knh">Six spellings to know</h3>
+  <p>Most kana are spelled the way the chart predicts. These six aren't.</p>
+  <div class="knirr">${[['し','shi','not si'],['ち','chi','not ti'],['つ','tsu','not tu'],['ふ','fu','between f and h'],['を','o','typed wo'],['ん','n','typed nn']].map(([k,r,s])=>`<div><b lang="ja">${k}</b><span class="knr">${r}</span><span class="mute small">${s}</span></div>`).join('')}</div>
+  <p>Romaji is for checking yourself and for typing. Once a kana is instant, you won't need it.</p>`,
+ ()=>`<h3 class="knh">How you'll learn them</h3>
+  <p>One column of five at a time, each in four steps:</p>
+  <ol class="knol"><li><b>Listen</b> to each sound and say it back.</li><li><b>Write</b> each kana in stroke order.</li><li><b>Drill</b> until each one comes to you within 2 seconds.</li><li><b>Read</b> words that use only kana you know.</li></ol>
+  <p>First the hiragana column, then the same column in katakana, then both mixed. Two columns a day is a good pace. <span lang="ja">あ</span> and <span lang="ja">ア</span> count as two.</p>
+  <p class="small">Set up a Japanese keyboard on your phone and computer. You type in romaji: ka gives <span lang="ja">か</span>.</p>`
+];
+function knIntro(p,fromHome){const n=KINTRO.length;p=Math.max(0,Math.min(n-1,p|0));const last=p===n-1;
+  const dots=`<div class="kidots" aria-hidden="true">${KINTRO.map((_,j)=>`<i class="${j===p?'on':j<p?'ok':''}"></i>`).join('')}</div>`;
+  const end=fromHome?`<button type="button" class="prim knwide" data-go="start">Start with <span lang="ja">あ</span></button>
+    <button type="button" class="knlink" data-go="open">I already know some kana</button>`:`<button type="button" class="prim knwide" data-go="home">Done</button>`;
+  return `<section class="card knhero kintro"><p class="mute small knpos">${p+1} of ${n}</p>${dots}${KINTRO[p]()}
+   ${last?end:`<div class="kinav">${p?`<button type="button" data-ip="${p-1}">Back</button>`:'<span></span>'}<button type="button" class="prim" data-ip="${p+1}">Next</button></div>
+   ${fromHome?`<button type="button" class="knlink" data-ip="${n-1}">Skip the intro</button>`:''}`}</section>`}
 function knHome(){const L=kLr();
-  if(!kStarted()&&!L.open&&!L.go&&!st.kana)return `<section class="card knhero"><h2>Learn to read kana</h2>
-   <p>You'll learn hiragana and katakana five at a time, one column at a time: <span lang="ja">あいうえお</span>, then <span lang="ja">アイウエオ</span>, and so on. One or two columns a day is a good pace.</p>
-   <h3 class="knh">Before you start</h3>
-   <ol class="knol"><li>Watch the ${kA(KL_.ubc,'pronunciation video')}, then play every sound on the chart under it. Say each sound out loud after it plays.</li>
-   <li>Romaji vowels always sound the same: a as in father, i as in machine, u as in good, e as in egg, o as in old.</li>
-   <li>Set up a Japanese keyboard on your phone and computer. You type in romaji: ka gives か.</li></ol>
-   <button type="button" class="prim knwide" data-go="start">Start with <span lang="ja">あ</span></button>
-   <button type="button" class="knlink" data-go="open">I already know some kana</button></section>`;
+  if(!kStarted()&&!L.open&&!L.go&&!st.kana)return knIntro(kV.p||0,true);
   const c=kCur();let top;
   if(!c)top=`<section class="card knhero"><h2>All 20 columns done</h2><p>You can read every basic hiragana and katakana. Next come the spelling rules: dakuten, small っ, combined sounds, long vowels and katakana for foreign sounds.</p>
    <button type="button" class="prim knwide" data-go="spell">Spelling rules</button></section>`;
@@ -3237,8 +3304,8 @@ function knHome(){const L=kLr();
    <div class="knbtns"><button type="button" data-go="keep">Keep going</button></div></section>`;
   else top=knColView(c.id,kV.step||kStep(c.id),false);
   return top+knMore()}
-function knMore(){const any=KCOLS.some(c=>kLearned(c.id)),all=kOpenAll();if(!any&&!all)return'';
-  return `<nav class="knmore" aria-label="More kana"><button type="button" data-go="cols">All columns</button>${all?'<button type="button" data-go="spell">Spelling rules</button><button type="button" data-go="read">Reading</button>':''}</nav>
+function knMore(){const any=KCOLS.some(c=>kLearned(c.id)),all=kOpenAll();if(!any&&!all)return'<nav class="knmore" aria-label="More kana"><button type="button" data-go="intro">About kana</button></nav>';
+  return `<nav class="knmore" aria-label="More kana"><button type="button" data-go="cols">All columns</button><button type="button" data-go="intro">About kana</button>${all?'<button type="button" data-go="spell">Spelling rules</button><button type="button" data-go="read">Reading</button>':''}</nav>
   ${all?'':'<p class="mute small kncenter">Spelling rules and reading practice open after all 20 columns.</p>'}`}
 function knCols(){const cur=kCur();
   const tile=c=>`<button type="button" class="kntile${kDone(c.id)?' done':kLearned(c.id)?' half':''}${cur&&cur.id===c.id?' nx':''}" data-col="${c.id}" lang="ja"><b>${c.ks.join('')}</b><span>${kDone(c.id)?'✓ ':''}${c.s==='h'?'hiragana':'katakana'}</span></button>`;
@@ -3358,10 +3425,12 @@ function kClose(){$('knDrill').hidden=true;$('knDrill').innerHTML='';document.bo
     const say=t.closest('[data-say]');if(say){kSay(say.dataset.say);return}
     const sa=t.closest('[data-sayall]');if(sa){[...sa.dataset.sayall].forEach((k,j)=>setTimeout(()=>kSay(k),j*1600));return}
     const w=t.closest('.knwt');if(w){w.parentNode.classList.toggle('on');return}
+    const ip=t.closest('[data-ip]');if(ip){kV.p=+ip.dataset.ip;knDraw();scrollTo(0,0);return}
     const g=t.closest('[data-go]');if(g){const v=g.dataset.go;
       if(v==='start'){const L=KL();L.go=key(today());save();go({v:'home'});return}
       if(v==='open'){const L=KL();L.open=true;save();go({v:'cols'});return}
       if(v==='keep'){kKeep=key(today());go({v:'home'});return}
+      if(v==='intro'){go({v:'intro',p:0});return}
       go({v});return}
     const col=t.closest('[data-col]');if(col){const id=col.dataset.col,cur=kCur();
       if(cur&&cur.id===id)go({v:'home'});else go({v:'col',id,step:kStep(id)==='done'?'listen':kStep(id)});return}
