@@ -152,7 +152,6 @@ const kSnd=id=>{const i=KCOLOF[id];if(i===undefined)return'';const c=KCOLS[i];re
 const kMn=id=>((kLr().mn||{})[id]||'');
 const kShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const kPileIds=()=>KCOLS.filter(c=>kLearned(c.id)).flatMap(c=>c.ks);
-const kToday=()=>KCOLS.filter(c=>kCol(c.id).d===key(today())).length;
 let kVoice=null;function kSay(t){if(!('speechSynthesis' in window)){banner('This browser can\'t play sounds. Use the pronunciation guide instead.');return}
   const vs=speechSynthesis.getVoices();kVoice=vs.find(v=>/^ja/i.test(v.lang))||null;
   if(!kVoice&&vs.length){banner('This device has no Japanese voice. Use the pronunciation guide instead.');return}
@@ -162,61 +161,87 @@ const kPlay=t=>'speechSynthesis' in window?`<button type="button" class="knplay"
 const kA=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 
 // ---------- Tab and drawing ----------
-let kSec=(()=>{try{return localStorage.getItem(STORE+'-kana')||'cols'}catch(e){return'cols'}})(),kOpen=null;
+// One thing at a time: the tab opens on the current column and its current step. Everything else waits behind "More".
+let kV={v:'home'},kKeep='';
+const KSTEPS=[['learn','Learn'],['drill','Drill'],['mix','Mix'],['words','Read']];
+const kFirst=id=>KCOLS[0].id===id;
+function kStep(id){const c=kCol(id);if(c.w)return'done';if(c.d)return'words';if(c.a)return kFirst(id)?'words':'mix';if(c.l)return'drill';return'learn'}
+const kCur=()=>KCOLS.find(c=>kStep(c.id)!=='done');
+const kAll=()=>KCOLS.every(c=>kDone(c.id));
+const kOpenAll=()=>!!st.kana||!!kLr().open||kAll();
+const kStarted=()=>KCOLS.some(c=>{const x=kCol(c.id);return x.l||x.a||x.d||x.w});
+const kToday=()=>KCOLS.filter(c=>kCol(c.id).w===key(today())).length;
 function kanaNav(){const b=document.querySelector('.nav [data-tab=kana]');if(!b)return;const on=!st.kana||!!kLr().tab;b.hidden=!on;
   const cb=$('kanaTabSet');if(cb)cb.checked=!!kLr().tab;if(!on&&!$('p-kana').hidden)show('today')}
-function knDraw(){const p=$('p-kana');if(!p||p.hidden)return;
-  document.querySelectorAll('#knSeg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===kSec));
-  const box=$('knBody');box.innerHTML=kSec==='cols'?(kOpen?knColView(kOpen):knCols()):kSec==='drill'?knDrillPage():kSec==='spell'?knSpell():knRead()}
+function knDraw(){const p=$('p-kana');if(!p||p.hidden)return;const v=kV.v;
+  $('knBody').innerHTML=v==='cols'?knCols():v==='col'?knColView(kV.id,kV.step,true):v==='drill'?knDrillPage():v==='spell'?knSpell():v==='read'?knRead():knHome()}
+const kBack=t=>`<button type="button" class="knback" data-go="home">← ${t||'Back'}</button>`;
 function knWords(list){return `<div class="knws">${list.map(w=>`<button type="button" class="knw" lang="ja"><b>${esc(w.k)}</b><span class="knwr">${esc(w.r)}${w.j?` · <span lang="ja">${esc(w.j)}</span>`:''}<br>${esc(w.m)}</span></button>`).join('')}</div>`}
-function knCols(){const done=KCOLS.filter(c=>kDone(c.id)).length,nx=KCOLS.find(c=>!kDone(c.id)),td=kToday();
-  const tile=c=>`<button type="button" class="kntile${kDone(c.id)?' done':kLearned(c.id)?' half':''}${nx&&nx.id===c.id?' nx':''}" data-col="${c.id}" lang="ja"><b>${c.ks.join('')}</b><span>${kDone(c.id)?'✓ ':''}${c.s==='h'?'hiragana':'katakana'}</span></button>`;
-  return `<section class="card"><details${done?'':' open'}><summary><h3>Before you start</h3></summary>
+function knHome(){const L=kLr();
+  if(!kStarted()&&!L.open&&!L.go&&!st.kana)return `<section class="card knhero"><h2>Learn to read kana</h2>
+   <p>You'll learn hiragana and katakana five at a time, one column at a time: <span lang="ja">あいうえお</span>, then <span lang="ja">アイウエオ</span>, and so on. One or two columns a day is a good pace.</p>
+   <h3 class="knh">Before you start</h3>
    <ol class="knol"><li>Watch the ${kA(KL_.ubc,'pronunciation video')}, then play every sound on the chart under it. Say each sound out loud after it plays.</li>
    <li>Romaji vowels always sound the same: a as in father, i as in machine, u as in good, e as in egg, o as in old.</li>
-   <li>Six spellings to know: し shi, ち chi, つ tsu, ふ fu, を o (typed wo), ん n (typed nn).</li>
-   <li>Skip ゐ and ゑ if a chart shows them. They aren't used in modern Japanese.</li>
-   <li>Set up a Japanese keyboard on your phone and computer. You type in romaji: ka gives か.</li></ol></details></section>
-  <section class="card"><div class="knnext">${nx?`<div><span class="mute small">Next</span><h3><span lang="ja">${nx.ks[0]}</span> column · ${nx.s==='h'?'hiragana':'katakana'}</h3><p class="mute small">${done} of 20 columns done. Today: ${td} of 2. あ and ア count as two.</p></div><button type="button" class="prim" data-col="${nx.id}">Start</button>`:`<div><h3>All 20 columns done</h3><p class="mute small">Next come the spelling rules. Keep drilling the whole pile now and then.</p></div><button type="button" class="prim" data-sec="spell">Spelling rules</button>`}</div>
-   <div class="kntiles">${KCOLS.map(tile).join('')}</div>
-   <p class="mute small">Each column: hiragana, then the same column in katakana, then shuffle both into one pile with everything you've learned. Aim for 1 or 2 columns a day.</p></section>`}
-function knColView(id){const c=KCOL[id],R=c.R,i=KCOLS.indexOf(c),h=c.s==='h',st0=kCol(id),nx=KCOLS[i+1],mn=kLr().mn||{},look=kLookAt(i),pile=new Set([...kPileIds(),...c.ks]).size;
-  const rows=c.ks.map((k,j)=>`<div class="knrow"><b lang="ja">${k}</b><div><span class="knr">${esc(R.r[j])}</span> <span class="mute small">${esc(R.snd[j]||'')}</span><input class="knmn" data-k="${k}" value="${esc(mn[k]||'')}" placeholder="Your mnemonic (optional)" aria-label="Your mnemonic for ${k}"></div>${kPlay(k)}</div>`).join('');
-  const dt=d=>d?` <span class="knok">✓ ${new Date(d+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span>`:'';
-  return `<button type="button" class="knback" data-back>← All columns</button>
-  <section class="card"><h2><span lang="ja">${c.ks[0]}</span> column · ${h?'hiragana':'katakana'}${kDone(id)?' <span class="knok">✓ done</span>':''}</h2>
-   ${h?(R.note?`<p>${esc(R.note)}</p>`:''):`<p>Same sounds as the <span lang="ja">${R.h[0]}</span> column in hiragana.</p>`}
-   <h3 class="knh">1. Get used to each kana</h3>
-   <p class="small">One kana at a time: play it and say it back. Then write it 5 to 10 times in stroke order, saying it out loud each time. If a shape won't stick, make up a mnemonic or look at the mnemonic chart.</p>
-   <p class="small knlinks">${kA(h?KL_.hso:KL_.kso,'Stroke order')} · ${kA(h?KL_.hmn:KL_.kmn,'Mnemonic chart (Tofugu)')} · ${kA(h?KL_.hps:KL_.kps,'Practice sheet')}</p>
-   <div class="knrows">${rows}</div>
-   <h3 class="knh">2. Drill this column${dt(st0.a)}</h3>
-   <p class="small">Read each card out loud, then flip it. Cards you get within 2 seconds are set aside. The rest come back until none are left.</p>
-   <button type="button" class="prim" data-drill="col">Drill these ${c.ks.length}</button>
-   <h3 class="knh">3. Shuffle into the whole pile${dt(st0.d)}</h3>
-   <p class="small">Drill this column together with everything you've learned so far: ${pile} kana.</p>
-   <div class="knbtns"><button type="button" class="prim" data-drill="pile">Drill the pile</button>${kDone(id)?'':'<button type="button" data-know>I already know these</button>'}</div>
-   <h3 class="knh">4. Read the words</h3>
-   <p class="small">Every word uses only kana you've learned. Read each one out loud, then tap it to check.</p>
-   ${knWords(KWROW[id]||[])}
-   ${look.length?`<h3 class="knh">Watch out for</h3><ul class="knlook">${look.map(([g,t])=>`<li><b lang="ja">${esc(g)}</b>: ${esc(t)}</li>`).join('')}</ul>`:''}
-   ${nx?`<button type="button" class="knnextb" data-col="${nx.id}">Next: <span lang="ja">${nx.ks[0]}</span> column →</button>`:`<button type="button" class="knnextb" data-sec="spell">Next: spelling rules →</button>`}
-  </section>`}
+   <li>Set up a Japanese keyboard on your phone and computer. You type in romaji: ka gives か.</li></ol>
+   <button type="button" class="prim knwide" data-go="start">Start with <span lang="ja">あ</span></button>
+   <button type="button" class="knlink" data-go="open">I already know some kana</button></section>`;
+  const c=kCur();let top;
+  if(!c)top=`<section class="card knhero"><h2>All 20 columns done</h2><p>You can read every basic hiragana and katakana. Next come the spelling rules: dakuten, small っ, combined sounds, long vowels and katakana for foreign sounds.</p>
+   <button type="button" class="prim knwide" data-go="spell">Spelling rules</button></section>`;
+  else if(kStep(c.id)==='learn'&&kToday()>=2&&kKeep!==key(today()))top=`<section class="card knhero"><h2>That's 2 columns today</h2><p>Come back tomorrow for the <span lang="ja">${c.ks[0]}</span> column. If you have time today, run a practice drill.</p>
+   <div class="knbtns"><button type="button" class="prim" data-go="drill">Practice</button><button type="button" data-go="keep">Keep going</button></div></section>`;
+  else top=knColView(c.id,kV.step||kStep(c.id),false);
+  return top+knMore()}
+function knMore(){const any=KCOLS.some(c=>kLearned(c.id)),all=kOpenAll();if(!any&&!all)return'';
+  return `<nav class="knmore" aria-label="More kana"><button type="button" data-go="cols">All columns</button><button type="button" data-go="drill">Practice</button>${all?'<button type="button" data-go="spell">Spelling rules</button><button type="button" data-go="read">Reading</button>':''}</nav>
+  ${all?'':'<p class="mute small kncenter">Spelling rules and reading practice open after all 20 columns.</p>'}`}
+function knCols(){const cur=kCur();
+  const tile=c=>`<button type="button" class="kntile${kDone(c.id)?' done':kLearned(c.id)?' half':''}${cur&&cur.id===c.id?' nx':''}" data-col="${c.id}" lang="ja"><b>${c.ks.join('')}</b><span>${kDone(c.id)?'✓ ':''}${c.s==='h'?'hiragana':'katakana'}</span></button>`;
+  return kBack()+`<section class="card"><h3>All columns</h3><p class="mute small">${KCOLS.filter(c=>kDone(c.id)).length} of 20 done. Tap a column to go back over it.</p><div class="kntiles">${KCOLS.map(tile).join('')}</div></section>`}
+function knColView(id,step,review){const c=KCOL[id],R=c.R,i=KCOLS.indexOf(c),h=c.s==='h',first=kFirst(id),look=kLookAt(i),mn=kLr().mn||{};
+  if(!step||step==='done')step='learn';
+  const steps=KSTEPS.filter(([s])=>!(first&&s==='mix')),cur=kStep(id),ci=cur==='done'?99:steps.findIndex(([s])=>s===cur);
+  const dots=`<ol class="knsteps">${steps.map(([s,t],j)=>{const on=s===step,ok=j<ci;return `<li><button type="button" data-step="${s}"${j>ci?' disabled':''} class="${on?'on':ok?'ok':''}"${on?' aria-current="step"':''}>${ok?'✓ ':''}${t}</button></li>`}).join('')}</ol>`;
+  let body='';
+  if(step==='learn'){
+    const rows=c.ks.map((k,j)=>`<div class="knrow"><b lang="ja">${k}</b><div><span class="knr">${esc(R.r[j])}</span><br><span class="mute small">${esc(R.snd[j]||'')}</span></div>${kPlay(k)}</div>`).join('');
+    body=`${h?(R.note?`<p class="small">${esc(R.note)}</p>`:''):`<p class="small">Same sounds as the <span lang="ja">${R.h[0]}</span> column in hiragana.</p>`}
+     <div class="knrows">${rows}</div>
+     <p class="small">Play each one and say it back. Then write each one 5 to 10 times on paper, saying it out loud as you write.</p>
+     <details class="knhelp"><summary>Help with the shapes</summary>
+      <p class="small knlinks">${kA(h?KL_.hso:KL_.kso,'Stroke order')} · ${kA(h?KL_.hmn:KL_.kmn,'Mnemonic chart (Tofugu)')} · ${kA(h?KL_.hps:KL_.kps,'Practice sheet')}</p>
+      <p class="small">If a shape won't stick, write your own reminder. It shows on the back of the card when you drill.</p>
+      ${c.ks.map(k=>`<label class="knmnr"><b lang="ja">${k}</b><input class="knmn" data-k="${k}" value="${esc(mn[k]||'')}" placeholder="Your reminder" aria-label="Your reminder for ${k}"></label>`).join('')}</details>
+     <button type="button" class="prim knwide" data-step="drill" data-mark="l">Next: drill them</button>
+     ${kDone(id)?'':'<button type="button" class="knlink" data-know>I already know this column</button>'}`}
+  else if(step==='drill')body=`<p>Each card shows one kana. Say it out loud, then tap the card to check.</p><p class="small mute">Cards you read within 2 seconds are set aside. The rest come back until none are left.</p>
+     <button type="button" class="prim knwide" data-drill="col">Start (${c.ks.length} cards)</button>`;
+  else if(step==='mix'){const n=new Set([...kPileIds(),...c.ks]).size;body=`<p>Now mix these ${c.ks.length} in with everything you've learned so far.</p><p class="small mute">Same as before: say it, tap, check.</p>
+     <button type="button" class="prim knwide" data-drill="pile">Start (${n} cards)</button>`}
+  else body=`<p>Every word here uses only kana you've learned. Read each one out loud, then tap it to check.</p>${knWords(KWROW[id]||[])}
+     ${look.length?`<div class="knwatch"><b>Watch out for</b><ul class="knlook">${look.map(([g,t])=>`<li><b lang="ja">${esc(g)}</b>: ${esc(t)}</li>`).join('')}</ul></div>`:''}
+     ${review?'':`<button type="button" class="prim knwide" data-fin>${KCOLS[i+1]?`Done. Next: <span lang="ja">${KCOLS[i+1].ks[0]}</span> column`:'Done'}</button>`}`;
+  return (review?`<button type="button" class="knback" data-go="cols">← All columns</button>`:'')+`<section class="card knhero"><p class="mute small knpos">Column ${i+1} of 20 · ${h?'hiragana':'katakana'}</p>
+   <h2 class="kncolh" lang="ja">${c.ks.join(' ')}</h2>${dots}${body}</section>`}
 let kPick=new Set();
 const kPrefs=()=>Object.assign({mode:'r',snd:false},kLr().pr||{});
 function kSlow(n){const k=kLr().k||{};return Object.entries(k).filter(([,s])=>s.n>=3&&s.t).sort((a,b)=>b[1].t-a[1].t).slice(0,n)}
-function knDrillPage(){const pr=kPrefs(),ids=kPileIds(),hn=ids.filter(kIsH).length,lk=[...new Set(KLOOK.flatMap(([g])=>g.split(' / ')).filter(k=>ids.includes(k)))],sl=kSlow(10);
-  const opt=(p,t,n,dis)=>`<button type="button" class="knopt" data-pile="${p}"${dis||!n?' disabled':''}><b>${t}</b><span>${n} kana</span></button>`;
-  return `<section class="card"><h3>Drill a pile</h3>
+function knDrillPage(){const pr=kPrefs(),ids=kPileIds(),hn=ids.filter(kIsH).length,lk=[...new Set(KLOOK.flatMap(([g])=>g.split(' / ')).filter(k=>ids.includes(k)))],sl=kSlow(10),all=kOpenAll();
+  const opt=(p,t,n)=>`<button type="button" class="knopt" data-pile="${p}"${!n?' disabled':''}><b>${t}</b><span>${n} kana</span></button>`;
+  return kBack()+`<section class="card knhero"><h3>Practice</h3>
+   ${ids.length?`<p class="small">A quick drill of every kana you've learned. A few minutes a day keeps them fresh.</p><button type="button" class="prim knwide" data-pile="all">Drill everything (${ids.length} kana)</button>`:'<p class="small">Finish your first column and it shows up here.</p>'}
+   ${sl.length?`<p class="small knh">Your slowest so far:</p><div class="knslow">${sl.slice(0,5).map(([k,s])=>`<span><b lang="ja">${k}</b>${(s.t/1000).toFixed(1)} s</span>`).join('')}</div>`:''}</section>
+  ${ids.length?`<details class="card knmoreopts"><summary><b>More ways to practice</b></summary>
+   <h4 class="knh4">How to drill</h4>
    <div class="lseg" id="knMode" role="tablist" aria-label="How to drill"><button type="button" data-mode="r" aria-selected="${pr.mode==='r'}">Read</button><button type="button" data-mode="w" aria-selected="${pr.mode==='w'}">Write</button></div>
-   <p class="mute small">${pr.mode==='r'?'Read: see the kana, say it out loud, flip to check. The goal is 1 to 2 seconds per kana.':'Write: see the romaji, write the kana on paper, flip to check. Good writing practice once you can read the cards.'}</p>
-   ${ids.length?'':'<p class="small">Learn a column on the Columns page first. Your pile grows as you go.</p>'}
-   <div class="knopts">${opt('all','Everything you\'ve learned',ids.length)}${opt('h','Hiragana you\'ve learned',hn)}${opt('k','Katakana you\'ve learned',ids.length-hn)}${opt('look','Look-alikes you\'ve reached',lk.length)}${opt('slow','Your 10 slowest',sl.length)}</div>
+   <p class="mute small">${pr.mode==='r'?'Read: see the kana, say it out loud, flip to check.':'Write: see the romaji, write the kana on paper, flip to check.'}</p>
+   <label class="chkrow"><input type="checkbox" id="knSnd"${pr.snd?' checked':''}><span>Play the sound when I flip a card</span></label>
+   <h4 class="knh4">Which kana</h4>
+   <div class="knopts">${opt('h','Hiragana',hn)}${opt('k','Katakana',ids.length-hn)}${opt('look','Look-alikes',lk.length)}${opt('slow','Your 10 slowest',sl.length)}</div>
    <details class="knpick"><summary>Pick columns</summary><div class="kntiles">${KCOLS.map(c=>`<button type="button" class="kntile${kPick.has(c.id)?' on':''}" data-pk="${c.id}" aria-pressed="${kPick.has(c.id)}" lang="ja"><b>${c.ks.join('')}</b></button>`).join('')}</div><button type="button" class="prim" data-pile="pick"${kPick.size?'':' disabled'}>Drill ${kPick.size?KCOLS.filter(c=>kPick.has(c.id)).reduce((p,c)=>p+c.ks.length,0)+' kana':'the columns you pick'}</button></details>
-   <label class="chkrow"><input type="checkbox" id="knSnd"${pr.snd?' checked':''}><span>Play the sound when I flip a card</span></label></section>
-  <section class="card"><h3>After the basic kana</h3><div class="knopts">${opt('dk','Dakuten and handakuten',50)}${opt('yo','Combined sounds (ゃ ゅ ょ)',KYO.flat().length)}${opt('fx','Katakana for foreign sounds',KFX.length)}</div></section>
-  ${sl.length?`<section class="card"><h3>Your slowest kana</h3><div class="knslow">${sl.map(([k,s])=>`<span><b lang="ja">${k}</b>${(s.t/1000).toFixed(1)} s</span>`).join('')}</div><p class="mute small">Average time to flip, from cards you got right.</p></section>`:''}
-  <section class="card"><h3>Other ways to drill</h3><p class="small">${kA(KL_.pro,'kana.pro')} and ${kA(KL_.rk,'RealKana')} let you turn on just the columns you've studied. Paper flashcards work best, since making them is extra writing practice.</p></section>`}
+   ${all?`<h4 class="knh4">After the basic kana</h4><div class="knopts">${opt('dk','Dakuten and handakuten',50)}${opt('yo','Combined sounds (ゃ ゅ ょ)',KYO.flat().length)}${opt('fx','Katakana for foreign sounds',KFX.length)}</div>`:''}
+   <h4 class="knh4">Other sites</h4><p class="small">${kA(KL_.pro,'kana.pro')} and ${kA(KL_.rk,'RealKana')} let you turn on just the columns you've studied. Paper flashcards work well too, since making them is extra writing practice.</p></details>`:''}`}
 function kPile(p){const ids=kPileIds();
   if(p==='all')return ids;if(p==='h')return ids.filter(kIsH);if(p==='k')return ids.filter(k=>!kIsH(k));
   if(p==='look')return[...new Set(KLOOK.flatMap(([g])=>g.split(' / ')).filter(k=>ids.includes(k)))];
@@ -225,7 +250,7 @@ function kPile(p){const ids=kPileIds();
   if(p==='yo')return KYO.flat();if(p==='yoh')return KYO.slice(0,11).flat();if(p==='yok')return KYO.slice(11).flat();if(p==='fx')return KFX.slice();return[]}
 const kPileName={all:'Everything you\'ve learned',h:'Hiragana',k:'Katakana',look:'Look-alikes',slow:'Your slowest',pick:'Your columns',dk:'Dakuten and handakuten',dkh:'Dakuten and handakuten',dkk:'Dakuten and handakuten',yoh:'Combined sounds',yok:'Combined sounds',yo:'Combined sounds',fx:'Foreign sounds'};
 function knSpell(){const sp=kLr().sp||{};let vid=false;
-  return `<section class="card"><p class="small" style="margin:0">After the basic kana, read Genki I starting on page 20. It covers these in this order. None of them are new characters: each one builds on the 46 you know.</p></section>`+
+  return kBack()+`<section class="card"><p class="small" style="margin:0">After the basic kana, read Genki I starting on page 20. It covers these in this order. None of them are new characters: each one builds on the 46 you know.</p></section>`+
   KRULES.map((r,i)=>{const v=r.vid&&!vid;if(r.vid)vid=true;
     const dr=r.id==='dk'?`<div class="knbtns"><button type="button" data-pile="dkh">Drill hiragana (25)</button><button type="button" data-pile="dkk">Drill katakana (25)</button></div>`:r.id==='yo'?`<div class="knbtns"><button type="button" data-pile="yoh">Drill hiragana (33)</button><button type="button" data-pile="yok">Drill katakana (33)</button></div>`:r.id==='fx'?`<div class="knbtns"><button type="button" data-pile="fx">Drill these (${KFX.length})</button></div>`:'';
     return `<section class="card"><h3>${i+1}. ${esc(r.t)}${sp[r.id]?' <span class="knok">✓</span>':''}</h3>${r.p.map(x=>`<p class="small">${esc(x)}</p>`).join('')}
@@ -238,15 +263,15 @@ function knSents(s){const b=(kLr().best||{})[s.id],run=kTm&&kTm.id===s.id;
    <button type="button" data-tm="${s.id}" class="${run?'prim':''}">${run?'Stop the timer':'Time me'}</button></details>`}
 let kTm=null;
 function knRead(){const ok=!!st.kana;
-  return `<section class="card"><h3>Three tricky particles</h3><p class="small">${esc(KPART[0])}</p><ul class="small">${KPART[1].map(x=>`<li lang="ja">${x}</li>`).join('')}</ul>${KPART.slice(2).map(x=>`<p class="small">${esc(x)}</p>`).join('')}</section>
-  <section class="card"><h3>Look-alike kana and how to tell them apart</h3>
-   <h4 class="knh4">Hiragana</h4><ul class="knlook">${KLOOK.filter(([g])=>kIsH(g)).map(([g,t])=>`<li><b lang="ja">${esc(g)}</b>: ${esc(t)}</li>`).join('')}</ul>
-   <h4 class="knh4">Katakana</h4><ul class="knlook">${KLOOK.filter(([g])=>!kIsH(g)).map(([g,t])=>`<li><b lang="ja">${esc(g)}</b>: ${esc(t)}</li>`).join('')}</ul></section>
-  <section class="card"><h3>Words</h3><p class="small">Read each word out loud, then tap it to check.</p>
-   ${KCOLS.map(c=>`<details class="knset"><summary><b lang="ja">${c.ks[0]}</b> column · ${c.s==='h'?'hiragana':'katakana'}<span class="mute small"> · ${(KWROW[c.id]||[]).length}</span></summary>${knWords(KWROW[c.id]||[])}</details>`).join('')}
-   ${KWMORE.map(([t,l])=>`<details class="knset"><summary><b>${esc(t)}</b><span class="mute small"> · ${l.length}</span></summary>${knWords(l)}</details>`).join('')}</section>
-  <section class="card"><h3>Sentences</h3><p class="small">Once you're comfortable with the word lists, try reading full sentences. Everything here is written in kana with no kanji, so you have to read every character.</p>
-   <ul class="small"><li>Read each sentence out loud, slowly.</li><li>Don't worry about the meaning. Some of these are ridiculous on purpose.</li><li>Read a set again until you can read it smoothly. Time yourself to see it get faster.</li></ul>
+  return kBack()+`<section class="card"><h3>Reading practice</h3><p class="small">Read each word or sentence out loud. Open one section at a time.</p>
+   <details class="knset"><summary><b>Three tricky particles</b></summary><p class="small">${esc(KPART[0])}</p><ul class="small">${KPART[1].map(x=>`<li lang="ja">${x}</li>`).join('')}</ul>${KPART.slice(2).map(x=>`<p class="small">${esc(x)}</p>`).join('')}</details>
+   <details class="knset"><summary><b>Look-alike kana</b></summary>
+    <h4 class="knh4">Hiragana</h4><ul class="knlook">${KLOOK.filter(([g])=>kIsH(g)).map(([g,t])=>`<li><b lang="ja">${esc(g)}</b>: ${esc(t)}</li>`).join('')}</ul>
+    <h4 class="knh4">Katakana</h4><ul class="knlook">${KLOOK.filter(([g])=>!kIsH(g)).map(([g,t])=>`<li><b lang="ja">${esc(g)}</b>: ${esc(t)}</li>`).join('')}</ul></details></section>
+  <section class="card"><h3>Words</h3><p class="small">Tap a word to check it.</p>
+   ${KWMORE.map(([t,l])=>`<details class="knset"><summary><b>${esc(t)}</b><span class="mute small"> · ${l.length}</span></summary>${knWords(l)}</details>`).join('')}
+   <details class="knset"><summary><b>Words by column</b></summary>${KCOLS.map(c=>`<h4 class="knh4"><span lang="ja">${c.ks[0]}</span> column · ${c.s==='h'?'hiragana':'katakana'}</h4>${knWords(KWROW[c.id]||[])}`).join('')}</details></section>
+  <section class="card"><h3>Sentences</h3><p class="small">Everything here is in kana with no kanji, so you read every character. Don't worry about the meaning; some are silly on purpose. Read a set again until it's smooth, and time yourself to see it get faster.</p>
    ${KSENT.map(knSents).join('')}</section>
   <section class="card"><h3>Ready for Stage I?</h3><p class="small">Try to ace the ${kA(KL_.quiz,'Tofugu Kana Test')}. Once you can read the words and sentences here, you're ready for Genki, kanji and grammar.</p>
    ${ok?'<p class="small knok">✓ You marked that you can read hiragana and katakana.</p>':'<button type="button" class="prim" data-canread>I can read hiragana and katakana</button>'}</section>`}
@@ -254,6 +279,7 @@ function knRead(){const ok=!!st.kana;
 // ---------- Flashcard drill ----------
 // One pile: show a card, the student reads it out loud and flips. Right within 2 seconds: set aside. Otherwise it comes back next round.
 let kD=null;
+const kKeys=()=>{try{return matchMedia('(hover:hover)').matches}catch(e){return false}};
 function kDrill(ids,label,onDone){ids=[...new Set(ids)];if(!ids.length)return;const pr=kPrefs();
   kD={ids,label,onDone,mode:pr.mode,snd:pr.snd,pile:kShuf(ids),next:[],round:1,tries:{},act:0,tick:Date.now(),cur:null,t0:0,flip:0,msg:'',fin:false};
   $('knDrill').hidden=false;document.body.classList.add('kndr');kShow()}
@@ -261,10 +287,10 @@ function kActive(){const n=Date.now();kD.act+=Math.min(n-kD.tick,30000);kD.tick=
 function kShow(){const d=kD,el=$('knDrill');
   if(!d.pile.length){if(!d.next.length){kEnd(true);return}d.round++;let p=kShuf(d.next);if(p.length>1&&p[0]===d.cur){p.push(p.shift())}d.pile=p;d.next=[];d.msg=(d.msg?d.msg+' ':'')+`Round ${d.round}: ${p.length} left.`}
   d.cur=d.pile.shift();d.flip=0;d.t0=performance.now();const id=d.cur,w=d.mode==='w',left=d.pile.length+d.next.length+1;
-  el.innerHTML=`<div class="kdtop"><span><b>${esc(d.label)}</b><br><span class="mute small">Round ${d.round} · ${left} left · ${d.ids.length-left} set aside</span></span><button type="button" data-kd="stop">Stop</button></div>
+  el.innerHTML=`<div class="kdtop"><span><b>${esc(d.label)}</b><br><span class="mute small">${left} left${d.round>1?` · round ${d.round}`:''}</span></span><button type="button" data-kd="stop">Stop</button></div>
    <p class="kdmsg mute small" aria-live="polite">${esc(d.msg)}</p>
    <button type="button" class="kdcard" data-kd="flip" aria-label="Flip the card"><span class="kdf${w?' kdw':''}" lang="ja">${w?`${esc(kTyped(id))}<small>${kIsH(id)?'hiragana':'katakana'}</small>`:esc(id)}</span><span class="kdb" hidden></span></button>
-   <p class="kdhint mute small">${w?'Write it on paper, then tap the card.':'Say it out loud, then tap the card.'} Space flips.</p>
+   <p class="kdhint mute small">${w?'Write it on paper, then tap the card.':'Say it out loud, then tap the card.'}${kKeys()?' Space flips.':''}</p>
    <div class="kdans" hidden><button type="button" class="kdno" data-kd="no">Missed <small>1</small></button><button type="button" class="prim kdyes" data-kd="yes">Got it <small>2</small></button></div>`;
   d.msg=''}
 function kFlip(){const d=kD;if(!d||d.flip||d.fin)return;d.flip=performance.now();const id=d.cur,ms=d.flip-d.t0,el=$('knDrill'),mn=kMn(id),sd=kSnd(id);
@@ -281,35 +307,43 @@ function kEnd(full){const d=kD;if(!d)return;kActive();d.fin=true;const L=KL(),m=
   if(mins>0){const dk=key(today());let r=st.days.find(x=>x[0]===dk);if(!r){r=[dk,0,0,0,0,0];st.days.push(r)}r[1]=(r[1]||0)+mins;refresh()}else save();
   if(!full){kClose();return}
   const hard=Object.entries(d.tries).filter(([,n])=>n>1).sort((a,b)=>b[1]-a[1]).slice(0,6),sec=Math.round(d.act/1000);
-  $('knDrill').innerHTML=`<div class="kdtop"><span><b>${esc(d.label)}</b></span><button type="button" data-kd="close">Close</button></div>
+  $('knDrill').innerHTML=`<div class="kdtop"><span><b>${esc(d.label)}</b></span></div>
    <div class="kddone"><h2>Done</h2><p>${d.ids.length} kana in ${d.round} round${d.round>1?'s':''}, ${Math.floor(sec/60)}:${pad(sec%60)}.</p>
    ${hard.length?`<p class="small">Took the most tries: <span lang="ja">${hard.map(([k,n])=>`${esc(k)} (${n})`).join(', ')}</span></p>`:'<p class="small">Every card on the first try.</p>'}
-   <p class="mute small">Drill time counts toward SRS and Grammar.</p>
-   <div class="knbtns"><button type="button" class="prim" data-kd="again">Drill again</button><button type="button" data-kd="close">Close</button></div></div>`}
+      <div class="knbtns"><button type="button" class="prim" data-kd="close">${d.onDone?'Continue':'Done'}</button><button type="button" data-kd="again">Drill again</button></div></div>`}
 function kClose(){$('knDrill').hidden=true;$('knDrill').innerHTML='';document.body.classList.remove('kndr');kD=null;knDraw()}
 
 // ---------- Events ----------
 (()=>{const p=$('p-kana');if(!p)return;
-  $('knSeg').onclick=e=>{const b=e.target.closest('button[data-s]');if(!b)return;kSec=b.dataset.s;kOpen=null;try{localStorage.setItem(STORE+'-kana',kSec)}catch(x){}knDraw();scrollTo(0,0)};
-  const markCol=(ids,field)=>{const L=KL(),d=key(today());ids.forEach(id=>{const c=L.c[id]||(L.c[id]={});if(!c[field])c[field]=d;if(field==='d'&&!c.a)c.a=d})};
+  const go=v=>{kV=v;knDraw();scrollTo(0,0)};
+  const mark=(ids,fs)=>{const L=KL(),d=key(today());ids.forEach(id=>{const c=L.c[id]||(L.c[id]={});fs.forEach(f=>{if(!c[f])c[f]=d})})};
+  const after=(id,s)=>{if(kV.v==='col')kV.step=s;else kV.step=null};
   $('knBody').addEventListener('click',e=>{const t=e.target;
     const say=t.closest('[data-say]');if(say){kSay(say.dataset.say);return}
     const w=t.closest('.knw');if(w){w.classList.toggle('on');return}
-    const col=t.closest('[data-col]');if(col){kSec='cols';kOpen=col.dataset.col;knDraw();scrollTo(0,0);return}
-    const sec=t.closest('[data-sec]');if(sec){kSec=sec.dataset.sec;kOpen=null;knDraw();scrollTo(0,0);return}
-    if(t.closest('[data-back]')){kOpen=null;knDraw();scrollTo(0,0);return}
-    const dr=t.closest('[data-drill]');if(dr&&kOpen){const c=KCOL[kOpen],id=kOpen;
-      if(dr.dataset.drill==='col')kDrill(c.ks,`${c.ks[0]} column`,()=>markCol([id],'a'));
-      else{const cols=KCOLS.filter(x=>x.id===id||kLearned(x.id));kDrill(cols.flatMap(x=>x.ks),'The whole pile',()=>markCol(cols.map(x=>x.id),'d'))}return}
-    if(t.closest('[data-know]')&&kOpen){markCol([kOpen],'d');save();banner(`Marked the ${KCOL[kOpen].ks[0]} column as done.`);knDraw();return}
-    const pk=t.closest('[data-pk]');if(pk){const id=pk.dataset.pk;kPick.has(id)?kPick.delete(id):kPick.add(id);knDraw();const d=$('knBody').querySelector('.knpick');if(d)d.open=true;return}
-    const md=t.closest('[data-mode]');if(md){const L=KL();L.pr=Object.assign(kPrefs(),{mode:md.dataset.mode});save();knDraw();return}
+    const g=t.closest('[data-go]');if(g){const v=g.dataset.go;
+      if(v==='start'){const L=KL();L.go=key(today());save();go({v:'home'});return}
+      if(v==='open'){const L=KL();L.open=true;save();go({v:'cols'});return}
+      if(v==='keep'){kKeep=key(today());go({v:'home'});return}
+      go({v});return}
+    const col=t.closest('[data-col]');if(col){const id=col.dataset.col,cur=kCur();
+      if(cur&&cur.id===id)go({v:'home'});else go({v:'col',id,step:kStep(id)==='done'?'learn':kStep(id)});return}
+    const id=kV.v==='col'?kV.id:(kCur()||{}).id;
+    const sp=t.closest('[data-step]');if(sp&&id){if(sp.dataset.mark){mark([id],[sp.dataset.mark]);save()}
+      if(kV.v==='col')kV.step=sp.dataset.step;else kV.step=sp.dataset.mark?null:sp.dataset.step;knDraw();scrollTo(0,0);return}
+    const dr=t.closest('[data-drill]');if(dr&&id){const c=KCOL[id];
+      if(dr.dataset.drill==='col')kDrill(c.ks,`${c.ks[0]} column`,()=>{mark([id],kFirst(id)?['l','a','d']:['l','a']);after(id,kFirst(id)?'words':'mix')});
+      else{const cols=KCOLS.filter(x=>x.id===id||kLearned(x.id));kDrill(cols.flatMap(x=>x.ks),'Mixed with what you know',()=>{mark(cols.map(x=>x.id),['d']);mark([id],['l','a']);after(id,'words')})}return}
+    if(t.closest('[data-fin]')&&id){mark([id],['l','a','d','w']);save();go({v:'home'});return}
+    if(t.closest('[data-know]')&&id){mark([id],['l','a','d','w']);save();banner(`Marked the ${KCOL[id].ks[0]} column as done.`);if(kV.v!=='col')kKeep=key(today());go(kV.v==='col'?{v:'cols'}:{v:'home'});return}
+    const pk=t.closest('[data-pk]');if(pk){const k=pk.dataset.pk;kPick.has(k)?kPick.delete(k):kPick.add(k);knDraw();const d=$('knBody').querySelector('.knmoreopts');if(d)d.open=true;const q=$('knBody').querySelector('.knpick');if(q)q.open=true;return}
+    const md=t.closest('[data-mode]');if(md){const L=KL();L.pr=Object.assign(kPrefs(),{mode:md.dataset.mode});save();knDraw();const d=$('knBody').querySelector('.knmoreopts');if(d)d.open=true;return}
     const pl=t.closest('[data-pile]');if(pl){const k=pl.dataset.pile,rule=/^dk/.test(k)?'dk':/^yo/.test(k)?'yo':k==='fx'?'fx':null;
       kDrill(kPile(k),kPileName[k]||'Drill',rule?()=>{KL().sp[rule]=key(today())}:null);return}
-    const tm=t.closest('[data-tm]');if(tm){const id=tm.dataset.tm;
-      if(kTm&&kTm.id===id){const s=Math.round((Date.now()-kTm.t)/1000),L=KL(),b=L.best[id];kTm=null;if(s>=5&&(!b||s<b))L.best[id]=s;save();banner(`${Math.floor(s/60)}:${pad(s%60)}${b&&s>=b?`. Your best is ${Math.floor(b/60)}:${pad(b%60)}.`:s>=5?'. New best.':''}`)}
-      else kTm={id,t:Date.now()};
-      const det=tm.closest('details');knDraw();const nd=[...$('knBody').querySelectorAll('[data-tm]')].find(x=>x.dataset.tm===id);if(nd&&det)nd.closest('details').open=true;return}
+    const tm=t.closest('[data-tm]');if(tm){const tid=tm.dataset.tm;
+      if(kTm&&kTm.id===tid){const s=Math.round((Date.now()-kTm.t)/1000),L=KL(),b=L.best[tid];kTm=null;if(s>=5&&(!b||s<b))L.best[tid]=s;save();banner(`${Math.floor(s/60)}:${pad(s%60)}${b&&s>=b?`. Your best is ${Math.floor(b/60)}:${pad(b%60)}.`:s>=5?'. New best.':''}`)}
+      else kTm={id:tid,t:Date.now()};
+      const det=tm.closest('details');knDraw();const nd=[...$('knBody').querySelectorAll('[data-tm]')].find(x=>x.dataset.tm===tid);if(nd&&det)nd.closest('details').open=true;return}
     if(t.closest('[data-canread]')){st.kana=true;refresh();banner('Marked. You\'re on Stage I now. To keep the Kana tab, turn it on in Settings under Learning path.');show('progress')}});
   $('knBody').addEventListener('change',e=>{const t=e.target;
     if(t.classList.contains('knmn')){const L=KL(),v=t.value.trim().slice(0,200);if(v)L.mn[t.dataset.k]=v;else delete L.mn[t.dataset.k];save()}
