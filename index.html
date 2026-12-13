@@ -1352,7 +1352,7 @@ async function mOcrLoad(){if(!mOcrP)mOcrP=(async()=>{await mScript(MORT+'ort.min
     // Try the smaller 4-bit files first; the 8-bit ones use operations the browser engine lacks (ConvInteger). Full size is the last resort.
     const o={executionProviders:['wasm']},open=async(part,kinds)=>{let err;for(const k of kinds){try{mg&&(mg.step=`downloading manga-ocr ${part} (${k||'full size'})`);
       const b=await mCached(MOCR+part+'_model'+(k?'_'+k:'')+'.onnx');mg&&(mg.step=`starting manga-ocr ${part} (${k||'full size'})`);return await ort.InferenceSession.create(b,o)}catch(e){err=e;console.warn('Tsumiage manga-ocr',part,k,e)}}throw err};
-    const vt=await mCached(MVOC),enc=await open('encoder',['q4','']),dec=await open('decoder',['q4','quantized','']),voc=new TextDecoder().decode(vt).split(/\r?\n/);
+    const vt=await mCached(MVOC),enc=await open('encoder',['q4']),dec=await open('decoder',['q4']),voc=new TextDecoder().decode(vt).split(/\r?\n/);
     console.log('Tsumiage manga-ocr',enc.inputNames,enc.outputNames,dec.inputNames,dec.outputNames);
     return async c=>{const S=224,t=document.createElement('canvas');t.width=t.height=S;const g=t.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,S,S);
       const d=g.getImageData(0,0,S,S).data,n=S*S,px=new Float32Array(3*n);for(let k=0;k<n;k++){const y=(0.299*d[k*4]+0.587*d[k*4+1]+0.114*d[k*4+2])/255*2-1;px[k]=px[n+k]=px[2*n+k]=y}
@@ -1361,7 +1361,7 @@ async function mOcrLoad(){if(!mOcrP)mOcrP=(async()=>{await mScript(MORT+'ort.min
           else if(/encoder_hidden_states/.test(nm))f[nm]=hid;else if(/encoder_attention_mask/.test(nm))f[nm]=new ort.Tensor('int64',new BigInt64Array(L).fill(1n),[1,L]);
           else if(/attention_mask/.test(nm))f[nm]=new ort.Tensor('int64',new BigInt64Array(ids.length).fill(1n),[1,ids.length])}
         const lo=(await dec.run(f))[dec.outputNames[0]],V=lo.dims[2],base=(ids.length-1)*V;let best=0,bv=-Infinity;for(let v=0;v<V;v++){const x=lo.data[base+v];if(x>bv){bv=x;best=v}}
-        if(best===3)break;ids.push(best)}
+        if(best===3)break;ids.push(best);if(step%4===3)await new Promise(z=>setTimeout(z))}
       return[{generated_text:ids.slice(1).filter(i=>i>4).map(i=>voc[i]||'').join('')}]}})();
   try{return await mOcrP}catch(e){mOcrP=null;throw e}}
 async function mOcr(w,r){const i=+w.dataset.i,im=w.querySelector('img'),nm=mg.names[i],W=im.naturalWidth,H=im.naturalHeight,sx=W/im.clientWidth,sy=H/im.clientHeight;
@@ -1418,7 +1418,7 @@ async function mDetect(img){const ses=await mDetLoad();mg&&(mg.step='finding tex
   const tc=document.createElement('canvas');tc.width=tc.height=T;const g=tc.getContext('2d',{willReadFrequently:true}),found=[];
   for(const y of at(sh))for(const x of at(sw)){g.fillStyle='rgb(114,114,114)';g.fillRect(0,0,T,T);const cw=Math.min(T,sw-x),ch=Math.min(T,sh-y);g.drawImage(full,x,y,cw,ch,0,0,cw,ch);
     const d=g.getImageData(0,0,T,T).data,n=T*T,a=new Float32Array(3*n);for(let k=0;k<n;k++){a[k]=d[k*4+2];a[n+k]=d[k*4+1];a[2*n+k]=d[k*4]}
-    const out=await ses.run({[ses.inputNames[0]]:new ort.Tensor('float32',a,[1,3,T,T])}),o=out[ses.outputNames[0]],v=o.data,R=o.dims[1],C=o.dims[2];
+    await new Promise(z=>setTimeout(z));const out=await ses.run({[ses.inputNames[0]]:new ort.Tensor('float32',a,[1,3,T,T])}),o=out[ses.outputNames[0]],v=o.data,R=o.dims[1],C=o.dims[2];
     for(let r=0;r<R;r++){const b=r*C,ob=mSig(v[b+4]),c1=mSig(v[b+6]),c2=mSig(v[b+7]),sc=ob*Math.max(c1,c2);if(sc<0.35||ob*mSig(v[b+5])>sc)continue;
       const w=v[b+2],h=v[b+3],x0=v[b]-w/2,y0=v[b+1]-h/2;if(w<4||h<4||x0>cw||y0>ch)continue;found.push({x:(x+x0)/S,y:(y+y0)/S,w:w/S,h:h/S,s:sc})}}
   found.sort((p,q)=>q.s-p.s);const keep=[];for(const b of found){if(keep.some(k=>{const o=mIoU(b,k);return o.iou>0.45||o.inB>0.7}))continue;keep.push(b)}
