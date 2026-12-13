@@ -272,8 +272,10 @@ input.bad{border-color:var(--red)}
 .mview{flex:1;display:flex;justify-content:center;align-items:center;gap:0;overflow:hidden;outline:none;user-select:text;background:#111}
 .mpg{position:relative;height:100%;display:flex;align-items:center}.mpg img{max-height:calc(100vh - 110px);max-width:100%;display:block;user-select:none}
 .mview .mpg:only-child img{max-width:100vw}
-.mblk{position:absolute;color:transparent;line-height:1.15;font-family:"Noto Sans JP",sans-serif;white-space:pre-wrap;overflow:visible;z-index:2;border:1px solid transparent}
-.mblk.v{writing-mode:vertical-rl}.mblk:hover{color:#000;background:#fff;border-color:#888;z-index:3}
+.mblk{position:absolute;color:transparent;-webkit-text-fill-color:currentColor;line-height:1.1;letter-spacing:0;font-family:"Noto Sans JP",sans-serif;white-space:pre-wrap;overflow:hidden;z-index:2;display:flex;align-items:center;justify-content:center}.mblk.v{align-items:flex-start}
+.mblk.v{writing-mode:vertical-rl;text-orientation:mixed}.mblk:hover{color:#000;background:#fff;z-index:3;box-shadow:0 0 0 2px #fff}
+.mblk:not(:hover) *{color:transparent!important;-webkit-text-fill-color:transparent!important;background:none!important;text-shadow:none!important;text-decoration-color:transparent!important;border-color:transparent!important;outline:none!important}
+.mblk:not(:hover) rt,.mblk:not(:hover) *::before,.mblk:not(:hover) *::after{visibility:hidden!important}
 #mgr.ocr .mview{cursor:crosshair}#mgr.ocr .mblk{pointer-events:none}.mbox{position:absolute;border:2px dashed #e7684f;background:rgba(231,104,79,.12);z-index:4;pointer-events:none}
 #rdr .rbar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--card)}
 #rdr .rbar button{min-height:36px;padding:0 10px}#rdr .rttl{flex:1;min-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rdr select{max-width:16em;min-height:36px}
@@ -1320,12 +1322,16 @@ function mBlocks(i){const m=mg.meta,out=[],nm=mg.names[i],base=nm.split('/').pop
     if(pg)for(const b of pg.blocks||[])out.push({x:b.box[0]/pg.img_width,y:b.box[1]/pg.img_height,w:(b.box[2]-b.box[0])/pg.img_width,h:(b.box[3]-b.box[1])/pg.img_height,v:!!b.vertical,t:(b.lines||[]).join('\n'),fs:b.font_size/pg.img_height})}
   for(const b of (m.ocr&&m.ocr[nm])||[])out.push(b);return out}
 async function mUrl(i){if(mg.urls[i])return mg.urls[i];const n=mg.names[i],d=await mg.z.get(n);const u=URL.createObjectURL(new Blob([d],{type:'image/'+((n.split('.').pop()||'jpeg').toLowerCase().replace('jpg','jpeg'))}));mg.urls[i]=u;return u}
+// Largest font size at which the text fits its box, columns for vertical text and lines for horizontal.
+function mFit(b,W,H){const n=Math.max(1,[...b.t.replace(/\n/g,'')].length),bw=b.w*W,bh=b.h*H,long=b.v?bh:bw,short=b.v?bw:bh;
+  for(let f=Math.min(long,short*1.2);f>=8;f-=0.5){const per=Math.max(1,Math.floor(long/(f*1.02))),rows=Math.ceil(n/per);if(rows*f*1.12<=short)return f}return 8}
 function mSpread(){const p=mg.pref,i=mg.meta.page||0;if(!p.two||i===0)return[i];return i+1<mg.names.length?[i,i+1]:[i]}
 async function mShow(){const v=$('mView'),idx=mSpread(),my=++mg.seq;const pages=await Promise.all(idx.map(async i=>({i,u:await mUrl(i)})));if(my!==mg.seq)return;
   const order=mg.pref.rtl?pages.slice().reverse():pages;v.innerHTML='';
   for(const {i,u} of order){const w=document.createElement('div');w.className='mpg';w.dataset.i=i;const im=document.createElement('img');im.src=u;im.alt='';im.draggable=false;w.append(im);
     const draw=()=>{w.querySelectorAll('.mblk').forEach(e=>e.remove());const H=im.clientHeight;for(const b of mBlocks(i)){const d=document.createElement('div');d.className='mblk'+(b.v?' v':'');
-      Object.assign(d.style,{left:b.x*100+'%',top:b.y*100+'%',width:b.w*100+'%',height:b.h*100+'%',fontSize:Math.max(10,(b.fs?b.fs*H:Math.min(b.w*im.clientWidth,b.h*H)/6))+'px'});d.textContent=b.t;w.append(d)}};
+      Object.assign(d.style,{left:b.x*100+'%',top:b.y*100+'%',width:b.w*100+'%',height:b.h*100+'%',fontSize:Math.max(8,b.fs?b.fs*H:mFit(b,im.clientWidth,H)*1.15)+'px'});d.textContent=b.t;w.append(d);
+      if(!b.fs){let f=parseFloat(d.style.fontSize);while(f>8&&(d.scrollWidth>d.clientWidth+1||d.scrollHeight>d.clientHeight+1)){f-=1;d.style.fontSize=f+'px'}}}};
     im.onload=draw;if(im.complete)draw();v.append(w)}
   for(const i of idx)if(!mg.seen.has(i)){mg.seen.add(i);setTimeout(()=>{if(mg&&mSpread().includes(i)){mg.viewed.add(i);mCount(i)}},4000)}
   if(mg.pref.auto&&!mHasMk(idx[0]))mQueue(idx.concat(mNextIdx(idx)));
@@ -1346,11 +1352,11 @@ async function mClose(){if(!mg)return;clearInterval(mg.tick);mCommit(true);const
   mg.urls.forEach(u=>u&&URL.revokeObjectURL(u));['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.removeEventListener(ev,mg.act));$('mgr').remove();mg=null}
 // Reading a bubble: crop the box from the full-size page and run manga-ocr (the model mokuro uses) in the browser.
 // All model work runs in a background worker, so the page never freezes (Chrome closes tabs that stop responding).
-const MWORK=`importScripts('ORTBASEort.min.js');ort.env.wasm.wasmPaths='ORTBASE';ort.env.wasm.numThreads=1;let det,enc,dec;const o={executionProviders:['wasm']};
+const MWORK=`importScripts('ORTBASEort.webgpu.min.js');ort.env.wasm.wasmPaths='ORTBASE';ort.env.wasm.numThreads=1;let det,enc,dec;const o={executionProviders:['wasm']};
 onmessage=async e=>{const d=e.data;try{let res=true,tr=[];
   if(d.cmd==='loadDet')det=await ort.InferenceSession.create(d.buf,o);
-  else if(d.cmd==='loadEnc')enc=await ort.InferenceSession.create(d.buf,o);
-  else if(d.cmd==='loadDec')dec=await ort.InferenceSession.create(d.buf,o);
+  else if(d.cmd==='loadEnc'||d.cmd==='loadDec'){let s,gpu=false;if(self.navigator&&navigator.gpu){try{s=await ort.InferenceSession.create(d.buf.slice(0),{executionProviders:['webgpu']});gpu=true}catch(e){}}
+    if(!s)s=await ort.InferenceSession.create(d.buf,o);if(d.cmd==='loadEnc')enc=s;else dec=s;res=gpu}
   else if(d.cmd==='det'){const out=(await det.run({[det.inputNames[0]]:new ort.Tensor('float32',d.a,[1,3,448,448])}))[det.outputNames[0]];res={data:out.data,dims:out.dims};}
   else if(d.cmd==='ocr'){const eo=(await enc.run({[enc.inputNames[0]]:new ort.Tensor('float32',d.px,[1,3,224,224])}))[enc.outputNames[0]],L=eo.dims[1],ids=[2];
     for(let s=0;s<150;s++){const f={};for(const nm of dec.inputNames){if(/input_ids/.test(nm))f[nm]=new ort.Tensor('int64',BigInt64Array.from(ids.map(BigInt)),[1,ids.length]);
@@ -1359,7 +1365,7 @@ onmessage=async e=>{const d=e.data;try{let res=true,tr=[];
       const lo=(await dec.run(f))[dec.outputNames[0]],V=lo.dims[2],base=(ids.length-1)*V;let best=0,bv=-Infinity;for(let v=0;v<V;v++){const x=lo.data[base+v];if(x>bv){bv=x;best=v}}
       if(best===3)break;ids.push(best)}res=ids;}
   postMessage({id:d.id,res},tr)}catch(err){postMessage({id:d.id,err:String((err&&err.message)||err)})}};`;
-let mW=null,mWid=0;const mWcb=new Map();
+let mW=null,mWid=0,mOcrGpu=false;const mWcb=new Map();
 function mWork(cmd,data={},tr=[]){if(!mW){mW=new Worker(URL.createObjectURL(new Blob([MWORK.replaceAll('ORTBASE',MORT)],{type:'text/javascript'})));
     mW.onmessage=e=>{const c=mWcb.get(e.data.id);if(!c)return;mWcb.delete(e.data.id);e.data.err?c[1](new Error(e.data.err)):c[0](e.data.res)};
     mW.onerror=e=>{const m=new Error('The model worker stopped: '+(e.message||'unknown error'));mWcb.forEach(c=>c[1](m));mWcb.clear();mW=null;mDetP=null;mOcrP=null}}
@@ -1369,7 +1375,7 @@ function mWork(cmd,data={},tr=[]){if(!mW){mW=new Worker(URL.createObjectURL(new 
 const MOCR='https://huggingface.co/onnx-community/manga-ocr-base-ONNX/resolve/main/onnx/',MVOC='https://huggingface.co/kha-white/manga-ocr-base/resolve/main/vocab.txt';
 async function mOcrLoad(){if(!mOcrP)mOcrP=(async()=>{mg&&(mg.step='downloading manga-ocr (about 93 MB the first time)');
     const [eb,db,vt]=await Promise.all([mCached(MOCR+'encoder_model_q4.onnx'),mCached(MOCR+'decoder_model_q4.onnx'),mCached(MVOC)]);const voc=new TextDecoder().decode(vt).split(/\r?\n/);
-    mg&&(mg.step='starting manga-ocr');await mWork('loadEnc',{buf:eb},[eb.buffer]);await mWork('loadDec',{buf:db},[db.buffer]);
+    mg&&(mg.step='starting manga-ocr');const g1=await mWork('loadEnc',{buf:eb},[eb.buffer]),g2=await mWork('loadDec',{buf:db},[db.buffer]);mOcrGpu=g1&&g2;console.log('Tsumiage manga-ocr on',g1?'graphics card':'processor');
     return async c=>{const S=224,t=document.createElement('canvas');t.width=t.height=S;const g=t.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,S,S);
       const d=g.getImageData(0,0,S,S).data,n=S*S,px=new Float32Array(3*n);for(let k=0;k<n;k++){const y=(0.299*d[k*4]+0.587*d[k*4+1]+0.114*d[k*4+2])/255*2-1;px[k]=px[n+k]=px[2*n+k]=y}
       const ids=await mWork('ocr',{px},[px.buffer]);return[{generated_text:ids.slice(1).filter(i=>i>4).map(i=>voc[i]||'').join('')}]}})();
