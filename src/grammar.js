@@ -226,7 +226,7 @@ function gDrillView(){const D=gD,P=D.P;
   const shown=D.pick!==null,sent=gRuby(it.s).replace('＿',shown?`<span class="grfill">${gRuby(it.a)}</span>`:'<span class="grblank">＿＿</span>');
   return`<div class="grtop"><span class="mute small">${Math.min(D.k+1,D.order.length)} of ${D.order.length}</span><button type="button" data-gd="quit">Stop</button></div>
    <section class="card grcard"><p class="grsent" lang="ja">${sent}</p><p class="mute small">${esc(it.e)}</p>
-   <div class="grch">${D.ch.map((c,j)=>`<button type="button" data-gch="${j}" class="${shown?(c===it.a?'ok':j===D.pick?'bad':''):''}" ${shown?'disabled':''} lang="ja"><small>${j+1}</small>${gRuby(c)}</button>`).join('')}</div>
+   <div class="grch">${D.ch.map((c,j)=>`<button type="button" data-gch="${j}" class="${shown?(c===it.a?'ok':j===D.pick?'bad':''):''}" ${shown?'disabled':''} lang="ja"><small>${j+1}</small><span>${gRuby(c)}</span></button>`).join('')}</div>
    ${shown?`<p class="small grnote">${gRuby(P.n)}</p><button type="button" class="prim knwide" data-gd="on">Next</button>`:''}</section>`}
 function gChoose(j){const D=gD;if(!D||D.pick!==null||D.k<0||D.k>=D.order.length)return;const idx=D.order[D.k],it=D.items[idx];D.pick=j;
   const ok=D.ch[j]===it.a;if(ok&&!D.miss.has(idx))D.first++;if(!ok&&!D.miss.has(idx)){D.miss.add(idx);D.order.push(idx)}
