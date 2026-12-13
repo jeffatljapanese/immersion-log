@@ -16,7 +16,7 @@ function shWords(){const cs=sLive().filter(c=>c.t!=='k'&&c.sus!==1&&(c.r||c.w)),
   let pick=shShuf(done.slice(0,40)).slice(0,10);if(pick.length<10)pick=pick.concat(cs.filter(c=>!pick.includes(c)&&!done.includes(c)).sort((a,b)=>a.a-b.a).slice(0,10-pick.length));
   if(pick.length)return{items:pick.map(c=>({j:c.w,r:c.r&&c.r!==c.w?c.r:'',say:c.r||c.w,en:c.m})),note:''};
   const kw=Object.entries(KWROW).filter(([k])=>k===k.toLowerCase()).flatMap(([,a])=>a).filter(w=>w.j);
-  return{items:shShuf(kw).slice(0,10).map(w=>({j:w.j,r:w.k,say:w.k,en:w.m})),note:'You have no word cards yet, so these come from the kana word lists.'}}
+  return{items:shShuf(kw).slice(0,10).map(w=>({j:w.k,r:w.j,say:w.k,en:w.m})),note:'You have no word cards yet, so these come from the kana word lists.'}}
 // Sentences: short ones graded by their kanji (N5, N4), or ones that use words from your cards.
 async function shSents(lv){const got=[];
   if(lv==='mine'){const ws=shShuf(sLive().filter(c=>c.t!=='k'&&c.sus!==1&&c.q.reps>0)).slice(0,30);if(!ws.length)return{items:[],note:'Review some word cards first. Then this finds sentences that use them.'};
@@ -39,7 +39,7 @@ function shOpen(o){if(sh)shClose();const el=document.createElement('div');el.cla
   sh=Object.assign({el,kind:'w',items:[],i:0,takes:[],done:new Set(),ms:0,cm:0,last:Date.now(),tok:0,ma:new Audio(),ya:new Audio(),one:false,note:''},o);
   const p=shPref();$('shSlow').checked=!!p.slow;$('shAlong').checked=!!p.along;
   $('shSlow').onchange=e=>shPrefSet({slow:e.target.checked?1:0});$('shAlong').onchange=e=>{shPrefSet({along:e.target.checked?1:0});shMsg()};
-  el.querySelector('.srvx').onclick=shClose;$('shL').onclick=()=>{shStopAll();shListen()};$('shR').onclick=shRec;$('shP').onclick=()=>{if(sh.playing){shStopAll();shUi();return}shStopAll();shCompare()};
+  el.querySelector('.srvx').onclick=shClose;$('shL').onclick=()=>{const was=sh.playing==='m';shStopAll();if(was)shUi();else shListen()};$('shR').onclick=shRec;$('shP').onclick=()=>{if(sh.playing){shStopAll();shUi();return}shStopAll();shCompare()};
   $('shB').onclick=()=>shMove(-1);$('shF').onclick=()=>shMove(1);
   el.addEventListener('pointerdown',()=>{if(sh)sh.last=Date.now()});
   sh.kd=e=>{if(!sh||document.querySelector('.lscrim'))return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();shClose()}else if(e.key==='ArrowRight')shMove(1);else if(e.key==='ArrowLeft')shMove(-1)};
@@ -77,7 +77,7 @@ function shMsg(t){const s=$('shS');if(!s)return;if(t){s.textContent=t;return}con
   s.textContent=sh.takes[sh.i]?'Compare plays the original, then you. Record again as often as you like.':shPref().along?'Record plays it while you say it along with the recording. Headphones help.':'Listen, then tap Record. It plays once more, then it\'s your turn.';
   if(it&&!it.au&&!shVoiceOk())s.textContent="This device has no Japanese voice, so words can't play here. Sentences use people's recordings and still work."}
 function shUi(){if(!sh)return;const has=sh.i<sh.items.length&&sh.items.length>0,busy=!!(sh.rec||sh.wait);
-  $('shL').disabled=!has||busy;$('shR').disabled=!has||!!sh.wait;$('shR').textContent=sh.rec?'■ Stop':'● Record';$('shR').classList.toggle('shon',!!sh.rec);
+  $('shL').disabled=!has||busy;$('shL').textContent=sh.playing==='m'?'■ Stop':'▶ Listen';const mt=$('shM');if(mt)mt.parentNode.classList.toggle('on',!!sh.rec);$('shR').disabled=!has||!!sh.wait;$('shR').textContent=sh.rec?'■ Stop':'● Record';$('shR').classList.toggle('shon',!!sh.rec);
   $('shP').disabled=!has||busy||!sh.takes[sh.i];$('shP').textContent=sh.playing==='cmp'?'■ Stop':'▶ Compare';
   $('shB').hidden=$('shF').hidden=sh.one;$('shB').disabled=sh.i<=0||busy;$('shF').disabled=!has||busy}
 function shMove(d){if(!sh||sh.rec||sh.wait||sh.one)return;const n=Math.max(0,Math.min(sh.items.length,sh.i+d));if(n===sh.i)return;shStopAll();sh.i=n;shDraw()}
