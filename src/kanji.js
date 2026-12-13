@@ -80,14 +80,14 @@ async function tbGet(w){if(tbMem.has(w))return tbMem.get(w);let list=await tbFet
   // Verbs and adjectives change their ending, so try the part that stays the same: 食べる → 食べ.
   if(!list.length&&w.length>=2&&kjAny(w)&&/[ぁ-ん]$/.test(w))list=await tbFetch(w.replace(/[ぁ-ん]+$/,''));
   list.sort((a,b)=>(b.audio?1:0)-(a.audio?1:0));tbMem.set(w,list);return list}
-function tbBox(host,c){const w=c.w;host.innerHTML='<div class="tbx"><div class="tbl">Tatoeba example</div><div class="mute small">Loading…</div></div>';let i=-1,list=[];
+function tbBox(host,c){const w=c.w,hi0=()=>{const s=list[i%list.length];return [c.w,c.w.replace(/[ぁ-ん]+$/,''),c.r].find(x=>x&&s&&s.text.includes(x))||''};host.innerHTML='<div class="tbx"><div class="tbl">Tatoeba example</div><div class="mute small">Loading…</div></div>';let i=-1,list=[];
   const one=()=>{const s=list[i%list.length],hi=[c.w,c.w.replace(/[ぁ-ん]+$/,''),c.r].find(x=>x&&s.text.includes(x));
     const jp=hi?esc(s.text.slice(0,s.text.indexOf(hi)))+'<b>'+esc(hi)+'</b>'+esc(s.text.slice(s.text.indexOf(hi)+hi.length)):esc(s.text);
     host.innerHTML=`<div class="tbx"><div class="tbl">Tatoeba example${list.length>1?' <button type="button" class="lnk" data-tb="next">Another</button>':''}</div>
-      <div class="tbj tslook" lang="ja">${jp}${s.audio?' <button type="button" class="dlsay" data-tb="play" aria-label="Play recording">▶</button>':''}</div>
+      <div class="tbj tslook" lang="ja">${jp}${s.audio?' <button type="button" class="dlsay" data-tb="play" aria-label="Play recording">▶</button><button type="button" class="dlsay shbtn" data-tb="sh" aria-label="Shadow it" title="Shadow it">🎙</button>':''}</div>
       <div class="tbe" tabindex="0" title="Point at it or tap to show the English">${esc(s.en)}</div>
       <div class="tbm mute"><a href="https://tatoeba.org/en/sentences/show/${encodeURIComponent(s.id)}" target="_blank" rel="noopener">Tatoeba #${esc(String(s.id))}</a> · CC BY 2.0 FR${s.audio&&s.by?` · recording by ${esc(s.by)}${s.lic?' ('+esc(s.lic)+')':''}`:''}</div></div>`};
-  host.onclick=e=>{const b=e.target.closest('[data-tb]');if(b){e.stopPropagation();if(b.dataset.tb==='next'){i++;one()}else{const s=list[i%list.length];try{new Audio(s.audio).play()}catch(x){}}return}
+  host.onclick=e=>{const b=e.target.closest('[data-tb]');if(b){e.stopPropagation();if(b.dataset.tb==='next'){i++;one()}else if(b.dataset.tb==='sh')shSentence(list[i%list.length],hi0());else{const s=list[i%list.length];try{new Audio(s.audio).play()}catch(x){}}return}
     const en=e.target.closest('.tbe');if(en)en.classList.toggle('on')};
   tbGet(w).then(l=>{if(!host.isConnected)return;list=l;if(!list.length){host.innerHTML=`<div class="tbx"><div class="tbl">Tatoeba example</div><div class="mute small">Tatoeba has no sentence with ${esc(w)} and an English translation.</div></div>`;return}i=Math.floor(Math.random()*list.length);one()})
     .catch(()=>{if(host.isConnected)host.innerHTML=`<div class="tbx"><div class="tbl">Tatoeba example</div><div class="mute small">Couldn't reach Tatoeba. <a href="https://tatoeba.org/en/sentences/search?from=jpn&to=eng&query=${encodeURIComponent(w)}" target="_blank" rel="noopener">Search Tatoeba</a></div></div>`})}
