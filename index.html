@@ -2569,9 +2569,10 @@ function mkCount(p,pace){const cap=c=>pace===null?MK_NOCAP:Math.min(MK_CEIL,Math
     if(v.dw===null)ms=0;else if(v.dw<=cp&&v.ans===null)ms=v.dw;else if(v.L){ms=0;reads=false}
     else{const ty=Math.min(cp,Math.max(Math.min(MK_FLOOR,cp),pace===null?cp:v.ch*pace));ms=v.ans==='full'?v.dw:v.ans==='none'?0:v.ans==='typical'?Math.min(v.dw,ty):Math.min(v.dw,cp)}
     return{v,ms,reads}});
-  const cred=new Set(),ent=[];cnt.forEach(({v,ms,reads})=>{let fr=0,pg=0,tp=0;if(reads)for(const [pn,c] of v.pages){const k=v.pass+'|'+pn;if(cred.has(k))continue;cred.add(k);fr+=c;pg++;if(c>0)tp++}ent.push({t:v.t,ms,ch:fr,pg,tp})});
-  p.adj.forEach(a=>ent.push({t:a.t,ms:a.ms,ch:a.ch,pg:0,tp:0}));return ent}
-const mkTitle=r=>{const s=String(r&&r.series_title||'').trim(),v=String(r&&r.volume_title||'').trim();return(v&&s&&!v.includes(s)?s+' '+v:v||s).slice(0,120)};
+  const cred=new Set(),ent=[],readP=new Set(),skS=new Set();cnt.forEach(({v,reads})=>{if(reads)v.pages.forEach(([pn])=>readP.add(v.pass+'|'+pn))});
+  cnt.forEach(({v,ms,reads})=>{let fr=0,pg=0,tp=0,sk=0;for(const [pn,c] of v.pages){const k=v.pass+'|'+pn;if(reads){if(cred.has(k))continue;cred.add(k);fr+=c;pg++;if(c>0)tp++}else if(v.skip&&!readP.has(k)&&!skS.has(k)){skS.add(k);sk+=c}}ent.push({t:v.t,ms,ch:fr,pg,tp,sk})});
+  p.adj.forEach(a=>ent.push({t:a.t,ms:a.ms,ch:a.ch,pg:0,tp:0,sk:0}));return ent}
+const mkTitle=r=>{const s=String(r&&r.series_title||'').trim(),v=String(r&&r.volume_title||'').trim();return(v&&s&&!ttKey(v).includes(ttKey(s))?s+' '+v:v||s).slice(0,120)};
 // A volume you already track by its own name or by its series name (the app's manga reader logs under the series you linked it to), else the usual match.
 function mkName(r,t){const vt=String(r.volume_title||'').trim(),sr=String(r.series_title||'').trim(),names=[...st.bc.map(b=>b.t),...st.finished.map(f=>f[2]),...(st.rs||[]).filter(x=>!mkParse(x[0])).map(x=>x[2])].filter(Boolean);
   for(const c of [vt,sr])if(c){const k=ttKey(c),hit=names.find(n=>ttKey(n)===k);if(hit)return hit}return mkMatch(t)}
@@ -2597,7 +2598,7 @@ function mkDays(acc){const evBy=new Map();acc.ev.forEach(e=>{if(!evBy.has(e.v))e
     // The old counter from before history, less what the page views from before it already explain.
     const r=acc.vols.get(v);if(!r||r.deletedOn)return;const ls=r.legacyStats,arch=(r.archivedReads||[]).reduce((s,a)=>s+(+a.chars||0),0);
     const snap=ls&&typeof ls==='object'?{ms:+ls.time_ms||0,ch:+ls.chars||0,before:+ls.before||0}:{ms:(+r.timeReadInMinutes||0)*6e4,ch:(+r.chars||0)+arch,before:Infinity};
-    if(!(snap.ms>0||snap.ch>0))return;let ems=0,ech=0;ent.forEach(x=>{if(x.t<snap.before){ems+=x.ms;ech+=x.ch}});
+    if(!(snap.ms>0||snap.ch>0))return;let ems=0,ech=0;ent.forEach(x=>{if(x.t<snap.before){ems+=x.ms;ech+=x.ch+x.sk}});
     const ms=Math.max(0,snap.ms-ems),ch=Math.max(0,snap.ch-ech);if(!(ms>=6e4||ch>0))return;
     const ok=s=>{const t=Date.parse(s||'');return isFinite(t)&&t<snap.before?t:null},at=ok(r.completedAt)??ok(r.lastProgressUpdate)??(isFinite(snap.before)?snap.before-1:null)??ok(r.addedOn)??Date.now();
     out.push({v,d:key(new Date(at)),o:true,sec:Math.round(ms/1000),ch:Math.round(ch),pg:0,tp:0})});
