@@ -1323,7 +1323,7 @@ async function mUrl(i){if(mg.urls[i])return mg.urls[i];const n=mg.names[i],d=awa
 function mSpread(){const p=mg.pref,i=mg.meta.page||0;if(!p.two||i===0)return[i];return i+1<mg.names.length?[i,i+1]:[i]}
 async function mShow(){const v=$('mView'),idx=mSpread(),my=++mg.seq;const pages=await Promise.all(idx.map(async i=>({i,u:await mUrl(i)})));if(my!==mg.seq)return;
   const order=mg.pref.rtl?pages.slice().reverse():pages;v.innerHTML='';
-  for(const {i,u} of order){const w=document.createElement('div');w.className='mpg';w.dataset.i=i;const im=document.createElement('img');im.src=u;im.alt='Page '+(i+1);im.draggable=false;w.append(im);
+  for(const {i,u} of order){const w=document.createElement('div');w.className='mpg';w.dataset.i=i;const im=document.createElement('img');im.src=u;im.alt='';im.draggable=false;w.append(im);
     const draw=()=>{w.querySelectorAll('.mblk').forEach(e=>e.remove());const H=im.clientHeight;for(const b of mBlocks(i)){const d=document.createElement('div');d.className='mblk'+(b.v?' v':'');
       Object.assign(d.style,{left:b.x*100+'%',top:b.y*100+'%',width:b.w*100+'%',height:b.h*100+'%',fontSize:Math.max(10,(b.fs?b.fs*H:Math.min(b.w*im.clientWidth,b.h*H)/6))+'px'});d.textContent=b.t;w.append(d)}};
     im.onload=draw;if(im.complete)draw();v.append(w)}
