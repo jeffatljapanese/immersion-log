@@ -245,7 +245,7 @@
         <label class="obh">Rough hours from before Tsumiage<input id="preH" inputmode="numeric" placeholder="0"></label>
         <p class="mute small" style="margin:0 0 12px">Optional. Counts toward all-time hours and Hours badges, not any one day.</p>
         <div class="srcs" role="tablist" aria-label="Import from">
-          <button type="button" role="tab" data-src="jiten" aria-selected="true">Jiten</button><button type="button" role="tab" data-src="csv" aria-selected="false">Spreadsheet</button><button type="button" role="tab" data-src="toggl" aria-selected="false">Toggl</button><button type="button" role="tab" data-src="anilist" aria-selected="false">AniList</button><button type="button" role="tab" data-src="mal" aria-selected="false">MyAnimeList</button><button type="button" role="tab" data-src="nat" aria-selected="false">Natively</button><button type="button" role="tab" data-src="gr" aria-selected="false">Goodreads</button><button type="button" role="tab" data-src="wk" aria-selected="false">WaniKani</button><button type="button" role="tab" data-src="jpdb" aria-selected="false">JPDB</button><button type="button" role="tab" data-src="anki" aria-selected="false">Anki</button>
+          <button type="button" role="tab" data-src="jiten" aria-selected="true">Jiten</button><button type="button" role="tab" data-src="csv" aria-selected="false">Spreadsheet</button><button type="button" role="tab" data-src="toggl" aria-selected="false">Toggl</button><button type="button" role="tab" data-src="ttsu" aria-selected="false">ttsu</button><button type="button" role="tab" data-src="anilist" aria-selected="false">AniList</button><button type="button" role="tab" data-src="mal" aria-selected="false">MyAnimeList</button><button type="button" role="tab" data-src="nat" aria-selected="false">Natively</button><button type="button" role="tab" data-src="gr" aria-selected="false">Goodreads</button><button type="button" role="tab" data-src="wk" aria-selected="false">WaniKani</button><button type="button" role="tab" data-src="jpdb" aria-selected="false">JPDB</button><button type="button" role="tab" data-src="anki" aria-selected="false">Anki</button>
         </div>
         <div class="ipan" data-src="jiten">
         <div id="jx" hidden>
@@ -282,6 +282,11 @@
           <input type="file" id="tgFile" accept=".csv,text/csv" aria-label="Toggl CSV export">
           <p id="tgPrev" class="mute"></p>
           <div id="tgBox"></div>
+        </div>
+        <div class="ipan" data-src="ttsu" hidden>
+          <ol><li>In ttsu, open Statistics. It's the chart button at the top of your book list. On a phone it may be in the menu at the top.</li><li>Tap the sliders button at the top right of Statistics, then Export All. ttsu downloads a .zip file.</li><li>Each device keeps its own ttsu stats, so do this on every device you read on. Choose the files here, all at once or one at a time.</li></ol>
+          <input type="file" id="ttFile" accept=".zip,.json,application/zip,application/json" multiple aria-label="ttsu statistics export">
+          <div id="ttBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
           <ol><li>If your tracker is a Google Sheet, choose it from your Drive. The app can read only the sheet you pick, and it never changes it.</li><li>For Excel or another app, save it as a .csv file and upload that.</li><li>Check the preview. If a column landed in the wrong place, change it.</li></ol>

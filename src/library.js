@@ -59,7 +59,7 @@ function ttlApply(delta){const sel=$('fT');if(!sel||!sel.value)return null;const
 // 2. kana, known words and kanji (skipped when an import already filled them), daily goal; 3. what they're reading or watching now.
 function maybeSetup(){try{if(localStorage.getItem(STORE+'-setup'))return}catch(e){}if(st.days.length||st.words||st.kana||st.finished.length||st.bc.length)return;
   try{localStorage.setItem(STORE+'-setup','1')}catch(e){}
-  const start={d:st.days.length,t:st.bc.length+st.finished.length},OBM=[['toggl','Toggl'],['anilist','AniList'],['mal','MyAnimeList'],['nat','Natively'],['gr','Goodreads'],['wk','WaniKani'],['jpdb','JPDB'],['anki','Anki']];
+  const start={d:st.days.length,t:st.bc.length+st.finished.length},OBM=[['toggl','Toggl'],['ttsu','ttsu'],['anilist','AniList'],['mal','MyAnimeList'],['nat','Natively'],['gr','Goodreads'],['wk','WaniKani'],['jpdb','JPDB'],['anki','Anki']];
   let step=1,kana=null,goal=st.goal||30,more=false,hrs=false,inSet=false,ask=null;
   const sh=lsheet('<div id="ob"></div>',(e,close)=>{const s=sh.el,b=e.target.closest('button');if(!b)return;
     if(b.dataset.imp)return obImp(b.dataset.imp);

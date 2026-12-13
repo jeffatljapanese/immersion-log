@@ -373,3 +373,67 @@ $('grFile').onchange=async()=>{const f=$('grFile').files[0],box=$('grBox');if(!f
     if(!items.length&&!other)throw 0;
     titleList(box,'gr',items,other?`Left out ${other} ${other===1?'book':'books'} with no Japanese in the title, since those are usually ones read in English`:'')}
   catch(e){box.innerHTML="<p class=\"err\">That doesn't look like a Goodreads library export. Use the .csv from My Books, then Import and export.</p>"}};
+
+
+// ----- ttsu reader (ッツ Ebook Reader) statistics -----
+// ttsu keeps one record per book per day in each browser: {title, dateKey, charactersRead, readingTime in seconds, lastStatisticModified}.
+// Statistics > settings > Export All downloads a zip with <title>/statistics_*.json for each book. A full backup zip from the book manager holds the same files.
+// Each file comes from one device. Its days become reading-speed rows in st.rs, id 'tt:<device>|<date>|<hash of ttsu title>' when the time is also in the log,
+// 'tx:...' when it isn't. The log's reading minutes for a day change by the difference in 'tt' time, so importing the same file again changes nothing.
+const ttId=(on,dev,d,t)=>(on?'tt:':'tx:')+dev+'|'+d+'|'+fpHash(t);
+const ttParse=id=>{const m=String(id).match(/^t([tx]):(.*)\|(\d{4}-\d{2}-\d{2})\|([0-9a-z]+)$/);return m?{on:m[1]==='t',dev:m[2],d:m[3],h:m[4]}:null};
+const ttKey=t=>lnowKey(String(t||'').normalize('NFKC'));
+function ttDevs(){const m=new Map();(st.rs||[]).forEach(r=>{const p=ttParse(r[0]);if(!p)return;const x=m.get(p.dev)||{days:new Set(),last:''};x.days.add(p.d);if(p.d>x.last)x.last=p.d;m.set(p.dev,x)});return m}
+// Match a ttsu title to one you already have, so the per-title lists line up: same name, or your title inside ttsu's longer one with the same volume number.
+function ttMatch(t){const k=ttKey(t),vol=s=>(s.match(/v\d+/g)||[]).join(','),names=[...new Set([...st.bc.map(b=>b.t),...st.finished.map(f=>f[2]),...(st.rs||[]).filter(r=>!ttParse(r[0])).map(r=>r[2])].filter(Boolean))];
+  let best=null,bl=0;for(const n of names){const nk=ttKey(n);if(!nk)continue;if(nk===k)return n;if(nk.length>=4&&k.includes(nk)&&vol(nk)===vol(k)&&nk.length>bl){best=n;bl=nk.length}}return best||t}
+async function ttRead(f){const buf=await f.arrayBuffer(),u8=new Uint8Array(buf),out=[];let texts=[];
+  if(u8[0]===0x50&&u8[1]===0x4b){const z=await rUnzip(buf);for(const n of z.names.filter(n=>/(^|\/)statistics_[^/]*\.json$/.test(n))){const d=await z.get(n);if(d)texts.push(new TextDecoder().decode(d))}}
+  else texts.push(new TextDecoder().decode(u8));
+  texts.forEach(s=>{let j;try{j=JSON.parse(s)}catch(e){return}(Array.isArray(j)?j:[j]).forEach(x=>{if(!x||typeof x!=='object')return;const d=String(x.dateKey||'');
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||typeof x.title!=='string'||!(+x.readingTime>0||+x.charactersRead>0))return;
+    out.push({t:x.title.trim(),d,ch:Math.max(0,Math.round(+x.charactersRead||0)),sec:Math.max(0,Math.round(+x.readingTime||0)),mod:+x.lastStatisticModified||0})})});
+  return out}
+let tt=null;
+// What an import would do: the new st.rs and how each day's logged reading minutes change.
+function ttPlan(add){const keep=(st.rs||[]).filter(r=>!ttParse(r[0])),old=new Map();(st.rs||[]).forEach(r=>{const p=ttParse(r[0]);if(p)old.set(p.dev+'|'+p.d+'|'+p.h,r)});
+  const next=new Map(old),devs=new Map();let dup=0;
+  tt.files.forEach(f=>{const dev=f.dev;if(!devs.has(dev))devs.set(dev,new Map());const m=devs.get(dev);f.recs.forEach(x=>{const k=x.d+'|'+fpHash(x.t),o=m.get(k);if(!o||x.mod>o.mod)m.set(k,x)})});
+  devs.forEach((m,dev)=>m.forEach((x,k)=>{const t=tt.map.get(x.t)||x.t,h=k.split('|')[1];
+    // The same day of the same book with the same characters and seconds on another device is one reading copied between devices, so it counts once.
+    const twin=[...next.entries()].some(([nk,r])=>{const p=ttParse(r[0]);return p&&p.dev!==dev&&p.d===x.d&&p.h===h&&+r[5]===x.ch&&+r[4]===x.sec});
+    if(twin){dup++;next.delete(dev+'|'+k);return}
+    next.set(dev+'|'+k,[ttId(add,dev,x.d,x.t),x.d,t,'b',x.sec,x.ch,0,0])}));
+  const secs=rows=>{const s=new Map();rows.forEach(r=>{const p=ttParse(r[0]);if(p&&p.on)s.set(p.d,(s.get(p.d)||0)+(+r[4]||0))});return s};
+  const a=secs([...old.values()]),b=secs([...next.values()]),delta=new Map();new Set([...a.keys(),...b.keys()]).forEach(d=>{const v=Math.round((b.get(d)||0)/60)-Math.round((a.get(d)||0)/60);if(v)delta.set(d,v)});
+  const dm=new Map(st.days.map(r=>[r[0],r]));let other=0;if(add)new Set(tt.files.flatMap(f=>f.recs.map(x=>x.d))).forEach(d=>{const r=dm.get(d);if(r&&(+r[3]||0)-Math.round((a.get(d)||0)/60)>0)other++});
+  return{rs:keep.concat([...next.values()]),delta,dup,other,mins:[...delta.values()].reduce((p,v)=>p+v,0)}}
+function ttShow(){const box=$('ttBox');if(!tt){box.innerHTML='';return}const known=ttDevs(),n=v=>Math.round(v).toLocaleString();
+  const fl=tt.files.map((f,i)=>{const books=new Set(f.recs.map(x=>x.t)).size,days=new Set(f.recs.map(x=>x.d)).size,ds=f.recs.map(x=>x.d).sort();
+    return`<div style="margin:10px 0"><b class="small">${esc(f.name)}</b><p class="mute small" style="margin:2px 0 6px">${books} ${books===1?'book':'books'}, ${days} ${days===1?'day':'days'} from ${fmtD(ds[0])} to ${fmtD(ds[ds.length-1])}, ${(f.recs.reduce((p,x)=>p+x.sec,0)/3600).toFixed(1)} hours, ${n(f.recs.reduce((p,x)=>p+x.ch,0))} characters</p>
+      <div class="maps" style="margin:0"><label>Which device is this from?<input data-ttdev="${i}" list="ttDevL" value="${esc(f.dev)}" maxlength="30" autocomplete="off"></label></div></div>`}).join('');
+  const moved=[...tt.map.entries()].filter(([a,b])=>a!==b);
+  box.innerHTML=`<datalist id="ttDevL">${[...known.keys()].map(d=>`<option value="${esc(d)}">`).join('')}</datalist>${fl}
+    ${known.size?`<p class="mute small">Already imported: ${[...known.entries()].map(([d,x])=>`${esc(d)} (${x.days.size} ${x.days.size===1?'day':'days'}, up to ${fmtD(x.last)})`).join(', ')}. Use the same name to update a device. A new name adds another device.</p>`:`<p class="mute small">Give each device its own name. Next time, use the same name and the new file updates that device instead of adding to it.</p>`}
+    ${moved.length?`<p class="mute small">Matched to titles you already have: ${moved.slice(0,6).map(([a,b])=>`${esc(a)} → ${esc(b)}`).join(', ')}${moved.length>6?`, and ${moved.length-6} more`:''}.</p>`:''}
+    <label class="chk"><input type="checkbox" id="ttTime" ${tt.add?'checked':''}><span>Add this reading time to my log. Characters and reading speed come in either way.</span></label>
+    <p id="ttNet" class="mute small"></p>
+    <div class="row"><button type="button" id="ttGo">Import</button><span id="ttSt" class="mute small"></span></div>`;
+  box.querySelectorAll('[data-ttdev]').forEach(el=>el.oninput=()=>{tt.files[+el.dataset.ttdev].dev=el.value.replace(/\|/g,' ').trim();ttNet()});
+  $('ttTime').onchange=()=>{tt.add=$('ttTime').checked;ttNet()};$('ttGo').onclick=ttGo;ttNet()}
+function ttNet(){const bad=tt.files.some(f=>!f.dev);$('ttGo').disabled=bad;if(bad){say('ttNet','Name each device first.');return}
+  const p=ttPlan(tt.add),h=Math.abs(p.mins)/60,dd=k=>k+(k===1?' day':' days');let s='';
+  if(!p.delta.size)s=tt.add?'Your logged hours stay as they are. This time is already in your log.':'Your logged hours stay as they are.';
+  else if(!tt.add)s=`This takes ${h.toFixed(1)} hours of ttsu reading back off ${dd(p.delta.size)} in your log.`;
+  else s=`This ${p.mins>=0?'adds':'removes'} ${h.toFixed(1)} hours of reading on ${dd(p.delta.size)}.`+(p.other?` ${dd(p.other)} already ${p.other===1?'has':'have'} other reading time logged. If that was this ttsu reading, turn this off so it isn't counted twice.`:'');
+  if(p.dup)s+=` ${dd(p.dup)} matched another device exactly and ${p.dup===1?'counts':'count'} once.`;say('ttNet',s)}
+async function ttGo(){if(!tt||tt.files.some(f=>!f.dev))return;const p=ttPlan(tt.add),dm=new Map(st.days.map(r=>[r[0],r]));
+  p.delta.forEach((v,d)=>{let r=dm.get(d);if(!r){if(v<=0)return;r=[d,0,0,0,0,0];st.days.push(r);dm.set(d,r)}r[3]=Math.max(0,(+r[3]||0)+v)});
+  st.rs=p.rs;refresh();const rows=p.rs.filter(r=>ttParse(r[0])).length;say('ttSt',`Done. ${rows} book ${rows===1?'day':'days'} from ttsu are in Reading speed on the Progress tab`+(p.delta.size?`, and ${(Math.abs(p.mins)/60).toFixed(1)} hours were ${p.mins>=0?'added to':'taken off'} your log.`:'.'));$('ttGo').disabled=true}
+$('ttFile').onchange=async()=>{const fs=[...$('ttFile').files],box=$('ttBox');tt=null;if(!fs.length){box.innerHTML='';return}box.innerHTML='<p class="mute">Reading…</p>';
+  try{if(typeof posFresh==='function')await posFresh()}catch(e){}
+  const known=[...ttDevs().keys()],used=new Set(known),files=[];
+  for(const f of fs){let recs=[];try{recs=await ttRead(f)}catch(e){}if(!recs.length){box.innerHTML=`<p class="err">${esc(f.name)} doesn't have ttsu statistics in it. In ttsu, open Statistics, then the settings button, and choose Export All. Use the .zip it downloads.</p>`;return}
+    let dev='';if(!known.length){let i=files.length+1;while(used.has('Device '+i))i++;dev='Device '+i;used.add(dev)}files.push({name:f.name,recs,dev})}
+  const map=new Map();files.forEach(f=>f.recs.forEach(x=>{if(!map.has(x.t))map.set(x.t,ttMatch(x.t))}));
+  tt={files,map,add:true};ttShow()};
