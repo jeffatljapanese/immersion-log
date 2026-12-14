@@ -249,7 +249,7 @@ function podPlay(id,i,link){const v=pc[id],x=imFind(id);if(!v||!v.eps[i])return;
   const bar=document.createElement('div');bar.id='podbar';bar.setAttribute('role','region');bar.setAttribute('aria-label','Podcast player');
   const show=v.n||x.t;const lg=lgNew(show,link!==undefined?link:(st.bc.find(b=>!b.st&&(b.t===tt||b.t===show))||{}).t);lg.aud=true;
   bar.innerHTML=`<div class="pbrow"><button type="button" id="pbPlay" class="prim" aria-label="Play">▶</button><button type="button" id="pbBack" aria-label="Back 15 seconds">−15</button><button type="button" id="pbFwd" aria-label="Forward 30 seconds">+30</button>
-    <div class="pbt"><b>${esc(e.t)}</b><span class="mute small" id="pbSt"></span></div><button type="button" id="pbRate" aria-label="Playback speed">1×</button><button type="button" class="x" id="pbX" aria-label="Close the player">×</button></div>
+    <div class="pbt"><b>${esc(e.t)}</b><span class="mute small" id="pbSt"></span></div><button type="button" id="pbRate" aria-label="Playback speed">1×</button><button type="button" id="pbX" aria-label="Save your listening time and close the player">Save</button></div>
     <div class="pbrow2"><input type="range" id="pbSeek" min="0" max="${e.s||1}" value="0" aria-label="Position"><select id="pbLink" aria-label="Count listening time toward">${lgOpts(lg,tt,ty)}</select></div>`;
   document.body.append(bar);document.body.classList.add('haspod');
   const a=new Audio();a.preload='metadata';a.src=e.u;const P=epPos()[e.g];if(P&&P.t&&!P.done)a.currentTime=P.t;
@@ -266,7 +266,7 @@ function podPlay(id,i,link){const v=pc[id],x=imFind(id);if(!v||!v.eps[i])return;
   a.play().catch(()=>{});podSay()}
 function podSay(){if(!pod)return;const {a,lg}=pod;$('pbPlay').textContent=a.paused?'▶':'❚❚';$('pbPlay').setAttribute('aria-label',a.paused?'Play':'Pause');
   const s=$('pbSeek');if(document.activeElement!==s)s.value=Math.floor(a.currentTime||0);
-  if(!/didn't load/.test($('pbSt').textContent)||!a.paused)$('pbSt').textContent=`${lgClock(Math.floor(a.currentTime||0))}${isFinite(a.duration)?' of '+lgClock(Math.floor(a.duration)):''} · ${podT()&&podT().start?'Listening timer '+lgClock(Math.floor(tElapsed()/1000)):!a.paused&&rdOpenNow()?'counting as Reading in the book':!a.paused&&!podTimerFree()?'your timer is running':'paused'}`}
+  if(!/didn't load/.test($('pbSt').textContent)||!a.paused)$('pbSt').textContent=`${lgClock(Math.floor(a.currentTime||0))}${isFinite(a.duration)?' of '+lgClock(Math.floor(a.duration)):''} · ${podT()&&podT().start?'Listening timer '+lgClock(Math.floor(tElapsed()/1000)):podT()&&podT().acc>=1000?'Paused · '+lgClock(Math.floor(tElapsed()/1000))+' counted':!a.paused&&rdOpenNow()?'counting as Reading in the book':!a.paused&&!podTimerFree()?'your timer is running':'paused'}`}
 async function azListen(id,btn){const x=imFind(id);if(!x)return;try{const v=await podLoad(x);pc[id]=v;const P=epPos();let i=v.eps.findIndex(e=>!(P[e.g]||{}).done);podPlay(id,i<0?0:i)}catch(e){banner("The recording didn't load. Check your connection and try again.",true)}}
 function podClose(){if(!pod)return;clearInterval(pod.t);pod.a.pause();if(!pod.a.ended&&pod.a.currentTime)epPosSet(pod.e.g,{t:Math.floor(pod.a.currentTime)});podSave();pod.a.removeAttribute('src');pod.bar.remove();document.body.classList.remove('haspod');pod=null;if(!$('p-read').hidden&&(imPref().sec||'read')==='listen')imDrawListen()}
 addEventListener('pagehide',()=>{const t=podT();if(t&&t.start){t.seen=Date.now();save()}if(yt)lgCommit(yt.lg,true)});
