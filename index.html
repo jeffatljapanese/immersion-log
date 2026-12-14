@@ -3354,27 +3354,57 @@ function wlGuess(rows){const c={w:0},n=Math.max(...rows.slice(0,20).map(r=>r.len
 const wlLesson=v=>{const m=String(v||'').match(/\d+/);return m?+m[0]:null};
 function wlItems(rows,c,hdr){const out=[];let skip=0;for(const r of hdr?rows.slice(1):rows){const g=f=>c[f]!=null?String(r[c[f]]||'').trim():'';
     const k=wlClean(g('k')),w0=wlClean(g('w')),w=k||w0,rd=g('r')||(k&&w0&&WLKANA.test(w0)?w0:'');
-    if(!w||!WLJP.test(w)){skip++;continue}const raw=g('k')||g('w'),n=[g('n'),/[＋+（(／\/]/.test(raw)?raw:''].filter(Boolean).join(' · ');
-    const b=wlBare(g('k')||g('w'));out.push({w,r:wlClean(rd)===w?'':wlClean(rd),b:b!==w?b:'',m:g('m'),s:g('s'),n,l:wlLesson(g('l'))})}
+    if(!w||!WLJP.test(w)){skip++;continue}const raw=g('k')||g('w');
+    const b=wlBare(g('k')||g('w'));out.push({w,r:wlClean(rd)===w?'':wlClean(rd),b:b!==w?b:'',m:g('m'),s:g('s'),o:raw,x:g('n'),l:wlLesson(g('l'))})}
   return{items:out,skip}}
 // Cards already there: same word with the same reading, or either has no reading.
 function wlHave(){const m=new Map();for(const c of sLive())if(c.t!=='k'){if(!m.has(c.w))m.set(c.w,[]);m.get(c.w).push(c)}return m}
 const wlFind=(have,it)=>(have.get(it.w)||[]).find(c=>!c.r||!it.r||dHira(c.r)===dHira(it.r)||c.r===it.w);
 function wlCount(items){const have=wlHave(),seen=new Set();let had=0,add=0;for(const it of items){const k=it.w+'|'+dHira(it.r);if(seen.has(k))continue;seen.add(k);if(wlFind(have,it))had++;else add++}return{had,add}}
-async function wlAdd(items,wl,srcOf,say){await SR.ready;const have=wlHave(),now=Date.now(),seen=new Set(),add=[],fill=[];let had=0;
-  for(const it of items){const k=it.w+'|'+dHira(it.r);if(seen.has(k))continue;seen.add(k);const c0=wlFind(have,it);
-    if(c0){had++;if(!c0.m&&it.m){c0.m=it.m;c0.u=now;fill.push(c0)}continue}add.push(it)}
-  const cards=add.map((it,i)=>({id:sId('c'),t:'',w:it.w,r:it.r||'',m:it.m||'',s:it.s||'',f:it.s&&it.s.includes(it.w)?it.w:'',src:srcOf(it),n:it.n||'',seq:0,a:now-(add.length-i)*1000,u:now,q:sQ0(),sus:0,x:0,wl}));
+// Each word is matched to its JMdict entry, which gives the card its meaning. When the word as written isn't in JMdict, the card becomes the entry it matched
+// (知っています → 知る, 三十分 → 分, 体に気をつける → 気を付ける), and the word as the list wrote it goes in the card's notes.
+const WLSV='がかぎきぐくげけごこざさじしずすぜせぞそだたぢちづつでてどとばはびひぶふべへぼほぱはぴひぷふぺへぽほ',wlSei=t=>dHira(String(t||'')).replace(/[がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ]/g,c=>WLSV[WLSV.indexOf(c)+1]).replace(/っ/g,''),
+  WLNUM=/^[〇一二三四五六七八九十百千万何0-9０-９]+/,WLPRT=/[をにがではともへ]/g;
+async function wlEntry(form,rd,pick){if(!form||!WLJP.test(form))return null;const es=await dGet(form).catch(()=>[]);if(!es.length)return null;
+  const vs=es.map(e=>dView({e,form})),rk=rd?dHira(rd):'';return(rk&&vs.find(v=>v.reads.some(x=>dHira(x)===rk)))||(pick&&vs.find((v,i)=>pick(es[i])))||vs[0]}
+async function wlWhole(form){if(!form||!WLJP.test(form))return null;const res=await dLookup(form).catch(()=>null);return res&&res.len===form.length?dView(res.items[0]):null}
+async function wlMatch(it){const w=it.w;let v=await wlEntry(w,it.r);if(v)return{v,same:1};
+  // A grammar pattern with a gap (もし～たら) is matched only as written.
+  if(/[^～〜~][～〜~][^～〜~]/.test(it.o||''))return null;
+  // Noun + する (勉強する → 勉強).
+  if(/する$/.test(w)&&w.length>2){const st=w.slice(0,-2),e=(await dGet(st).catch(()=>[])).find(e=>dPos(e).has('vs'));if(e)return{v:dView({e,form:st})}}
+  const tries=[it.b,w.replace(/^[おご]/,''),w.replace(/(ですか|ですね|でした|です)$/,''),w.replace(/[でにをがはともへ]$/,'')].filter(x=>x&&x!==w);
+  for(const f of tries)if(v=await wlEntry(f))return{v};
+  // Conjugated forms and noun + する, as the lookup reads them in a book.
+  for(const f of [w,...tries])if(v=await wlWhole(f))return{v};
+  // A phrase: the part after a particle or comma, longest first (体に気をつける → 気をつける).
+  // Only parts with kanji count, so a short kana piece can't match an unrelated word.
+  const cuts=[];w.replace(/[をにがではへ、。,]/g,(m,i)=>{if(i+1<w.length)cuts.push(w.slice(i+1));return m});
+  const head=w.split(/[をにがではへ、。,]/)[0];if(head!==w)cuts.push(head);
+  // A kana verb after a particle counts too (雨がやむ → やむ), but not a light verb like する or ある, and the head can be a kana word (やけどをする → やけど).
+  const isK=f=>/[㐀-䶿一-鿿々]/.test(f),vb=e=>[...dPos(e)].some(p=>/^v/.test(p));
+  for(const f of cuts){if(isK(f)&&(f.length>1||f===head)){if(v=await wlEntry(f)||await wlWhole(f)||await wlWhole(f.replace(/[でにをがはともへ]$/,'')))return{v}}
+    else if(f!==head&&f.length>1&&!/^(する|ある|いる|なる|くる|おる|できる)$/.test(f)){const uk=e=>e[3].some(x=>String(x[1]||'').split(',').includes('uk')),cm=e=>e[1].some(k=>k[1])||e[2].some(r=>r[1]),pr=w[w.length-f.length-1],tr=e=>pr==='を'&&dPos(e).has('vt')||pr==='が'&&dPos(e).has('vi')?1:0,e=(await dGet(f).catch(()=>[])).filter(vb).sort((a,b)=>tr(b)-tr(a)||uk(b)-uk(a)||cm(b)-cm(a))[0];if(e)return{v:dView({e,form:f})}}
+    else if(f===head&&f.length>1&&(v=await wlEntry(f)))return{v}}
+  // A number and a counter (三十分 → 分, 二週間前 → 週間): the entry whose reading shows up in the word's reading, allowing for sound changes like ふん → ぷん.
+  const rem=w.replace(WLNUM,'');if(rem&&rem!==w&&it.r){const ir=wlSei(it.r),sf=e=>['ctr','suf','n-suf'].some(p=>dPos(e).has(p)),fit=e=>Math.max(0,...e[2].map(r=>wlSei(r[0])).filter(r=>ir.includes(r)&&(r.length>1||sf(e))).map(r=>r.length)),best=es=>es.map(e=>[e,fit(e)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1])[0];
+    let b=best(await dGet(rem).catch(()=>[]));if(b)return{v:dView({e:b[0],form:rem})};
+    const res=await dLookup(rem).catch(()=>null);if(res){const x=res.all.map(x=>[x,fit(x.e)]).filter(x=>x[1]).sort((a,b)=>b[0].len-a[0].len||b[1]-a[1])[0];if(x)return{v:dView(x[0])}}}
+  return null}
+async function wlAdd(items,wl,srcOf,say){await SR.ready;const now=Date.now(),need=items.filter(it=>!it.m),miss=[];let done=0;
+  for(let i=0;i<need.length;i+=8){await Promise.all(need.slice(i,i+8).map(async it=>{let x=null;try{x=await wlMatch(it)}catch(e){}done++;
+      if(!x){miss.push(it.o||it.w);return}const v=x.v;it.m=dMeaning(v);it.seq=v.seq;
+      if(x.same){if(!it.r&&v.r!==it.w)it.r=v.r}else{it.w=v.w;it.r=v.r===v.w?'':v.r}}));
+    if(say&&(i%96===0||i+8>=need.length))say(`Matching words to the dictionary: ${done.toLocaleString()} of ${need.length.toLocaleString()}.`)}
+  const have=wlHave(),seqs=new Map();for(const c of sLive())if(c.t!=='k'&&c.seq)seqs.set(c.seq+'|'+c.w,c);
+  const seen=new Set(),add=[],fill=[];let had=0;
+  for(const it of items){const k=it.w+'|'+dHira(it.r);if(seen.has(k))continue;seen.add(k);const c0=wlFind(have,it)||(it.seq&&seqs.get(it.seq+'|'+it.w));
+    if(c0){had++;if(!c0.m&&it.m){c0.m=it.m;c0.seq=c0.seq||it.seq||0;c0.u=now;fill.push(c0)}continue}add.push(it)}
+  const note=it=>[it.o&&it.o.replace(/\s+/g,'')!==it.w?it.o:'',it.x||''].filter(Boolean).join(' · ');
+  const cards=add.map((it,i)=>({id:sId('c'),t:'',w:it.w,r:it.r||'',m:it.m||'',s:it.s||'',f:it.s&&it.s.includes(it.w)?it.w:'',src:srcOf(it),n:note(it),seq:it.seq||0,a:now-(add.length-i)*1000,u:now,q:sQ0(),sus:0,x:0,wl}));
   cards.forEach(c=>SR.cards.set(c.id,c));await sPutCards([...cards,...fill]);srsChanged();
-  const need=cards.filter(c=>!c.m);if(need.length){say&&say(`Adding meanings: 0 of ${need.length.toLocaleString()} words.`);await srsMeanings(need,say)}
-  // A second try without the bracket part, for words like 残念(ですね).
-  // Then without する, a polite お/ご, or a closing です(か).
-  const bare=new Map(add.map((it,i)=>[cards[i],it.b])),got=[];
-  for(const c of cards.filter(c=>!c.m)){const tries=[...new Set([bare.get(c),c.w.replace(/する$/,''),c.w.replace(/^[おご]/,''),c.w.replace(/(ですか|ですね|です)$/,'')])].filter(x=>x&&x!==c.w&&WLJP.test(x));
-    for(const f of tries){try{const es=await dGet(f),v=es.length&&dView({e:es[0],form:f});if(v){c.m=dMeaning(v);c.u=Date.now();got.push(c);break}}catch(e){}}}
-  if(got.length)await sPutCards(got);
   let ks=[];if(sPref().kf){say&&say('Adding kanji cards…');try{ks=await srsKanjiFor(cards.filter(c=>kjAny(c.w)))}catch(e){}}
-  srsChanged();return{added:cards.length,had,kanji:ks.length}}
+  srsChanged();return{added:cards.length,had,kanji:ks.length,miss:[...new Set(miss)]}}
 async function wlRemove(wl){await SR.ready;const live=sLive(),gone=new Set(live.filter(c=>c.wl===wl&&!c.sus&&c.q.st===0&&!c.q.reps).map(c=>c.id)),keep=live.filter(c=>!gone.has(c.id));
   // A kanji card stays when a card that isn't being removed still uses it.
   const used=new Set();keep.forEach(c=>{for(const ch of c.w+(c.p||''))used.add(ch)});const now=Date.now(),put=[];
@@ -3397,7 +3427,7 @@ async function wlOpen(){await SR.ready;let tab='g',file=null,genki=null;
     <div id="wlPv"></div><p class="mute small" id="wlSum" aria-live="polite"></p>
     <button type="button" class="prim" id="wlGo" style="width:100%" disabled>Add</button>`),E=s=>sh.el.querySelector(s);
   const pick=()=>{if(tab==='g'){if(!genki)return null;const a=+E('#wlA').value,b=+E('#wlB').value,lo=Math.min(a,b),hi=Math.max(a,b),x=E('#wlX').checked;
-      return{items:genki.filter(e=>e[2]>=lo&&e[2]<=hi&&(x||!e[3])).map(e=>{const w=wlClean(e[0]),r=wlClean(e[1]),b=wlBare(e[0]);return{w,r:r===w?'':r,b:b!==w?b:'',m:'',s:'',n:[w!==e[0]?e[0]:'',e[4]||''].filter(Boolean).join(' · '),l:e[2]}}),wl:'genki',src:it=>'Genki L'+it.l,what:lo===hi?`Genki lesson ${lo}`:`Genki lessons ${lo} to ${hi}`}}
+      return{items:genki.filter(e=>e[2]>=lo&&e[2]<=hi&&(x||!e[3])).map(e=>{const w=wlClean(e[0]),r=wlClean(e[1]),b=wlBare(e[0]);return{w,r:r===w?'':r,b:b!==w?b:'',m:'',s:'',o:e[0],x:e[4]||'',l:e[2]}}),wl:'genki',src:it=>'Genki L'+it.l,what:lo===hi?`Genki lesson ${lo}`:`Genki lessons ${lo} to ${hi}`}}
     if(!file)return null;const {items}=wlItems(file.rows,file.c,file.hdr);let its=items;
     if(file.c.l!=null&&file.lo!=null){const a=+E('#wlLa').value,b=+E('#wlLb').value,lo=Math.min(a,b),hi=Math.max(a,b);its=items.filter(it=>it.l==null||(it.l>=lo&&it.l<=hi))}
     return{items:its,wl:'f:'+file.name,src:()=>file.name,what:file.name}};
@@ -3423,7 +3453,7 @@ async function wlOpen(){await SR.ready;let tab='g',file=null,genki=null;
     if(e.target.id!=='wlGo')return;const p=pick();if(!p)return;const go=E('#wlGo'),sum=E('#wlSum');go.disabled=true;sh.el.querySelectorAll('select,input,#wlSeg button').forEach(x=>x.disabled=true);
     const say=m=>{sum.textContent=m};say('Adding words…');
     try{const r=await wlAdd(p.items,p.wl,p.src,say);sh.close();
-      banner(`Added ${r.added.toLocaleString()} word${r.added===1?'':'s'} from ${p.what}.`+(r.had?` ${r.had.toLocaleString()} ${r.had===1?'was':'were'} already in your cards.`:'')+(r.kanji?` ${r.kanji} kanji card${r.kanji===1?'':'s'} come first.`:''))}
+      banner(`Added ${r.added.toLocaleString()} word${r.added===1?'':'s'} from ${p.what}.`+(r.had?` ${r.had.toLocaleString()} ${r.had===1?'was':'were'} already in your cards.`:'')+(r.kanji?` ${r.kanji} kanji card${r.kanji===1?'':'s'} come first.`:'')+(r.miss.length?` ${r.miss.length} had no dictionary match, so ${r.miss.length===1?'its card has':'their cards have'} no meaning yet.`:''))}
     catch(x){say('Something went wrong adding the words. Try again.');go.disabled=false;sh.el.querySelectorAll('select,input,#wlSeg button').forEach(x=>x.disabled=false)}});
   show();try{genki=await wlGenki()}catch(x){E('#wlSum').textContent='The Genki list couldn\'t load. Check your connection.';return}show()}
 (function wlBind(){const o=$('wlOpen');if(!o)return;o.onclick=wlOpen;
