@@ -59,16 +59,12 @@ const BADGES=[
  ['k','Kanji','#c95a55',[50,100,250,500,750,1000,1250,1500,1750,2000,2500,3000],n=>n.toLocaleString()+' kanji',n=>n>=1000?n/1000+'k':String(n)],
  ['f','Titles finished','#fde68a',[1,5,10,25,50,100],n=>n+(n===1?' title':' titles'),n=>String(n)]];
 function badgeVals(){const s=series();return{h:s.reduce((p,x)=>p+tot(x),0)/60+(st.pre||0),d:st.days.filter(r=>r[1]+r[2]+r[3]>0).length,s:st._best||0,w:st.words||0,k:st.kanji||0,f:st.finished.length}}
-let quiet=true,freshB=new Set(),allB=false;
+let quiet=true,freshB=new Set();
 function badges(){const v=badgeVals();st.bd=st.bd||{};if(quiet)freshB=new Set();const earned=[];
   BADGES.forEach(([c,,,lv])=>lv.forEach(n=>{if(v[c]>=n)earned.push(c+n)}));
   const nw=earned.filter(id=>!st.bd[id]);nw.forEach(id=>st.bd[id]=quiet?'0000-00-00':key(today()));
   if(nw.length&&!quiet){freshB=new Set(nw);const names=nw.map(id=>{const g=BADGES.find(b=>b[0]===id[0]);return g[4](+id.slice(1))});
     banner('New badge'+(names.length>1?'s':'')+': '+names.join(', '));setTimeout(()=>{const r=$('badges').getBoundingClientRect();confetti(r.width&&r.top<innerHeight?r:center(),120,1.5)},250)}
-  if(!earned.length&&!allB){const pr=c=>{const g=BADGES.find(x=>x[0]===c),nx=g[3].find(n=>v[c]<n);return{g,nx,p:nx?v[c]/nx:0}};
-    const two=['h','s','d','f','w','k'].map(pr).filter(x=>x.nx).sort((a,b)=>b.p-a.p).slice(0,2);
-    $('badges').innerHTML=`<div class="bgs">${two.map(({g,nx,p})=>`<div class="medal next" style="--mc:${g[2]};--p:${Math.min(100,p*100).toFixed(0)}%"><i><span>${Math.floor(Math.min(99,p*100))}%</span></i><b>Next: ${g[4](nx)}</b></div>`).join('')}</div><button type="button" class="textbtn" id="allB" style="margin-top:10px">See all badges</button>`;
-    $('allB').onclick=()=>{allB=true;badges()};return}
   $('badges').innerHTML=(BADGES.map(([c,name,col,lv,fmt,short])=>{const got=lv.filter(n=>v[c]>=n),nx=lv.find(n=>v[c]<n),shown=got.slice(-3);
     return `<div class="bgrp" style="--mc:${col}"><h4>${name}<em>${got.length} of ${lv.length}</em></h4><div class="bgs">${shown.map(n=>`<div class="medal${freshB.has(c+n)?' new':''}"><i>${short(n)}</i><b>${fmt(n)}</b></div>`).join('')}${nx?`<div class="medal next" style="--p:${Math.min(100,v[c]/nx*100).toFixed(0)}%"><i><span>${Math.floor(Math.min(99,v[c]/nx*100))}%</span></i><b>Next: ${fmt(nx)}</b></div>`:''}</div></div>`}).join(''))}
 // ---------- pace ----------
