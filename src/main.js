@@ -135,7 +135,8 @@ function stage(){const np=!!st.noPath;$('stageCard').classList.toggle('nopath',n
   else if(i===1){const g1=st.words<1100||st.kanji<500;b=`<p class="next">Next: ${g1?'Genki I milestone (about 10 months)':'Stage II, after Genki II (about 19 months)'}</p>`+bar('Words',st.words,g1?1100:1900)+bar('Kanji',st.kanji,g1?500:800)}
   else if(nx){b=`<p class="next">Next: ${nx.n} · ${nx.name}</p>`+bar('Words',st.words,nx.w)+(nx.k?bar('Kanji',st.kanji,nx.k):'')}
   else b='<p class="next">Top stage.</p>';
-  $('stBars').innerHTML=b;$('stTip').innerHTML=s.tip.map(t=>`<li>${esc(t)}</li>`).join('');
+  if(i>0)b+='<p class="mute small stla" id="stLA" hidden></p>';
+  $('stBars').innerHTML=b;try{srsLAShow()}catch(e){}$('stTip').innerHTML=s.tip.map(t=>`<li>${esc(t)}</li>`).join('');
   const a=series().slice(-30),T=a.reduce((p,x)=>p+tot(x),0),I=a.reduce((p,x)=>p+imm(x),0),pct=T?Math.round(I/T*100):0;
   const tg=s.imm||(i<2?null:STAGES[Math.min(4,i)].imm);
   $('share').innerHTML=`<div class="lab"><span>Immersion share, last 30 days</span><span>${pct}%</span></div><div class="trk"><div class="fill" data-w="${pct}" style="background:#7c9cff"></div>${tg?`<div class="tgt" style="left:${tg*100}%" title="Target"></div>`:''}</div>`+
