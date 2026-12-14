@@ -12,10 +12,9 @@ let sc=null;
 
 // Opening: from the YouTube player (at the point it was playing) or from a video file on this device.
 function scFromYt(){if(!yt)return;let t=0,v='';try{t=yt.p.getCurrentTime()||0;v=ytVid()}catch(e){}
-  if(!v){banner('Play a video first, then tap Scene.',true);return}const name=yt.name||'YouTube video',add=yt.add,link=yt.lg.link;ytClose();scOpen({kind:'y',v,t,name,add,link})}
-function scFile(f){if(!f)return;if(f.type&&!/^video\//.test(f.type)&&!/\.(mkv|mp4|m4v|webm|mov)$/i.test(f.name)){banner('Pick a video file, like an MP4, MKV or WebM.',true);return}
-  scOpen({kind:'f',file:f,name:f.name.replace(/\.[^.]+$/,'')})}
-function scOpen(o){if(sc)scClose();if(typeof ytClose==='function')ytClose();
+  if(!v){banner('Play a video first, then tap Scene.',true);return}const name=yt.name||'YouTube video',add=yt.add,link=yt.lg.link,file=yt.file?yt.o.file:null;ytClose();
+  if(file)scOpen({kind:'f',file,t,name,add,link,back:true});else scOpen({kind:'y',v,t,name,add,link,back:true})}
+function scOpen(o){if(sc)scClose(true);if(typeof ytClose==='function')ytClose();
   const k=o.kind==='y'?'y:'+o.v:'f:'+o.file.name+'|'+o.file.size,saved=scAll()[k]||{},lg=lgNew(o.name,o.link||(st.bc.find(b=>!b.st&&o.add&&b.t===o.add)||{}).t);lg.vid=true;
   const w=document.createElement('div');w.id='scw';w.setAttribute('role','dialog');w.setAttribute('aria-label','Scene method');
   w.innerHTML=`<div class="rbar"><button type="button" id="scX" aria-label="Close">×</button><b class="rttl">${esc(o.name)}</b><select id="scLink" aria-label="Count listening time toward">${lgOpts(lg,o.add,'YouTube')}</select></div>
@@ -35,9 +34,11 @@ function scOpen(o){if(sc)scClose();if(typeof ytClose==='function')ytClose();
   document.addEventListener('keydown',sc.kd);
   if(o.kind==='f')scVideo();else scYt();
   scDraw()}
-function scClose(){if(!sc)return;clearInterval(sc.tick);clearInterval(sc.sec);document.removeEventListener('keydown',sc.kd);lgCommit(sc.lg,true);
+// Closing a scene opened from a player goes back to that player, at the point the scene reached.
+function scClose(noBack){if(!sc)return;const o=sc.o,back=o.back&&noBack!==true;let t=0;try{t=scT()||0}catch(e){}clearInterval(sc.tick);clearInterval(sc.sec);document.removeEventListener('keydown',sc.kd);lgCommit(sc.lg,true);
   try{if(sc.kind==='y')sc.p&&sc.p.destroy();else{sc.p.pause();sc.p.removeAttribute('src');sc.p.load()}}catch(e){}if(sc.url)URL.revokeObjectURL(sc.url);
-  if(typeof dClose==='function')dClose();sc.w.remove();sc=null}
+  if(typeof dClose==='function')dClose();sc.w.remove();sc=null;
+  if(back)ytOpen(o.kind==='f'?{file:o.file,t}:{v:o.v,t},o.name,o.add)}
 
 // The two players behind one set of calls.
 function scVideo(){const v=$('scV');sc.p=v;sc.url=URL.createObjectURL(sc.o.file);v.src=sc.url;
@@ -134,4 +135,4 @@ function scDone(){scPause();const a=sc.done.concat([[Math.round(sc.s),Math.round
   scStore(sc.k,{done:a,cur:null});const all=scAll();scStore('_',{n:((all._||{}).n||0)+1});lgCommit(sc.lg,false);
   sc.step=0;sc.s=null;sc.e=null;sc.resume=0;sc.li=0;scCaps(false);$('scSub').textContent='';scSeek(next);scDraw();
   const m=$('scMsg');if(m)m.textContent=`Scene done. The next one starts at ${scClock(next)}. Tap Start here, or close the player to stop.`}
-if($('scF'))$('scF').onchange=e=>{const f=e.target.files[0];e.target.value='';scFile(f)};
+
