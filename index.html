@@ -3365,16 +3365,24 @@ function wlCount(items){const have=wlHave(),seen=new Set();let had=0,add=0;for(c
 // (知っています → 知る, 三十分 → 分, 体に気をつける → 気を付ける), and the word as the list wrote it goes in the card's notes.
 const WLSV='がかぎきぐくげけごこざさじしずすぜせぞそだたぢちづつでてどとばはびひぶふべへぼほぱはぴひぷふぺへぽほ',wlSei=t=>dHira(String(t||'')).replace(/[がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ]/g,c=>WLSV[WLSV.indexOf(c)+1]).replace(/っ/g,''),
   WLNUM=/^[〇一二三四五六七八九十百千万何0-9０-９]+/,WLPRT=/[をにがではともへ]/g;
-async function wlEntry(form,rd,pick){if(!form||!WLJP.test(form))return null;const es=await dGet(form).catch(()=>[]);if(!es.length)return null;
-  const vs=es.map(e=>dView({e,form})),rk=rd?dHira(rd):'';return(rk&&vs.find(v=>v.reads.some(x=>dHira(x)===rk)))||(pick&&vs.find((v,i)=>pick(es[i])))||vs[0]}
+async function wlEntry(form,rd,pick,aux){if(!form||!WLJP.test(form))return null;const es=await dGet(form).catch(()=>[]);if(!es.length)return null;
+  // Several entries can share a spelling (いる: 居る, 要る, 射る). Take the one matching the reading, then the most frequent, then one usually written in kana.
+  const vs=es.map(e=>dView({e,form})),rk=rd?dHira(rd):'',ix=vs.map((v,i)=>i);let c=rk?ix.filter(i=>vs[i].reads.some(x=>dHira(x)===rk)):ix;if(!c.length)c=ix;
+  if(pick){const p=c.filter(i=>pick(es[i]));if(p.length)c=p}
+  // Order: the spelling's own reading is a common one (もも: 桃, not 百), then usually written in kana, then the word list frequency.
+  const fk=dHira(rk||form),pri=i=>es[i][2].some(r=>dHira(r[0])===fk&&r[1])||es[i][1].some(k=>dHira(k[0])===fk&&k[1])?0:1,
+    rank=i=>{const r=typeof mnRank==='function'?mnRank(es[i][0]):0;return r||1e9},uk=i=>WLKANA.test(form)&&es[i][3].some(x=>String(x[1]||'').split(',').includes('uk'))?0:1;
+  // A grammar ending like そう (looks like) goes after a full word; for a grammar pattern or a ～ item (aux), the grammar entry comes first.
+  const ax=i=>{const g=String(es[i][3][0][0]).split(',').some(p=>/^(aux|suf|prt|cop|conj)/.test(p));return aux?(g?0:1):(g?1:0)};
+  return vs[c.sort((a,b)=>ax(a)-ax(b)||pri(a)-pri(b)||uk(a)-uk(b)||rank(a)-rank(b)||a-b)[0]]}
 async function wlWhole(form){if(!form||!WLJP.test(form))return null;const res=await dLookup(form).catch(()=>null);return res&&res.len===form.length?dView(res.items[0]):null}
-async function wlMatch(it){const w=it.w;let v=await wlEntry(w,it.r);if(v)return{v,same:1};
+async function wlMatch(it){const w=it.w,E=(f,r,p)=>wlEntry(f,r,p,it.loose||/^[～〜~]/.test(it.o||''));let v=await E(w,it.r);if(v)return{v,same:1};
   // A grammar pattern with a gap (もし～たら) is matched only as written.
   if(/[^～〜~][～〜~][^～〜~]/.test(it.o||''))return null;
   // Noun + する (勉強する → 勉強).
   if(/する$/.test(w)&&w.length>2){const st=w.slice(0,-2),e=(await dGet(st).catch(()=>[])).find(e=>dPos(e).has('vs'));if(e)return{v:dView({e,form:st})}}
-  const tries=[it.b,w.replace(/^[おご]/,''),w.replace(/(ですか|ですね|でした|です)$/,''),w.replace(/[でにをがはともへ]$/,'')].filter(x=>x&&x!==w);
-  for(const f of tries)if(v=await wlEntry(f))return{v};
+  const tries=[it.b,w.replace(/がる$/,'い'),w.replace(/^[おご]/,''),w.replace(/(ですか|ですね|でした|です)$/,''),w.replace(/[でにをがはともへ]$/,'')].filter(x=>x&&x!==w);
+  for(const f of tries)if(v=await E(f))return{v};
   // Conjugated forms and noun + する, as the lookup reads them in a book.
   for(const f of [w,...tries])if(v=await wlWhole(f))return{v};
   // A phrase: the part after a particle or comma, longest first (体に気をつける → 気をつける).
@@ -3383,19 +3391,27 @@ async function wlMatch(it){const w=it.w;let v=await wlEntry(w,it.r);if(v)return{
   const head=w.split(/[をにがではへ、。,]/)[0];if(head!==w)cuts.push(head);
   // A kana verb after a particle counts too (雨がやむ → やむ), but not a light verb like する or ある, and the head can be a kana word (やけどをする → やけど).
   const isK=f=>/[㐀-䶿一-鿿々]/.test(f),vb=e=>[...dPos(e)].some(p=>/^v/.test(p));
-  for(const f of cuts){if(isK(f)&&(f.length>1||f===head)){if(v=await wlEntry(f)||await wlWhole(f)||await wlWhole(f.replace(/[でにをがはともへ]$/,'')))return{v}}
+  for(const f of cuts){if(isK(f)&&(f.length>1||f===head)){if(v=await E(f)||await wlWhole(f)||await wlWhole(f.replace(/[でにをがはともへ]$/,'')))return{v}}
     else if(f!==head&&f.length>1&&!/^(する|ある|いる|なる|くる|おる|できる)$/.test(f)){const uk=e=>e[3].some(x=>String(x[1]||'').split(',').includes('uk')),cm=e=>e[1].some(k=>k[1])||e[2].some(r=>r[1]),pr=w[w.length-f.length-1],tr=e=>pr==='を'&&dPos(e).has('vt')||pr==='が'&&dPos(e).has('vi')?1:0,e=(await dGet(f).catch(()=>[])).filter(vb).sort((a,b)=>tr(b)-tr(a)||uk(b)-uk(a)||cm(b)-cm(a))[0];if(e)return{v:dView({e,form:f})}}
-    else if(f===head&&f.length>1&&(v=await wlEntry(f)))return{v}}
+    else if(f===head&&f.length>1&&(v=await E(f)))return{v}}
   // A number and a counter (三十分 → 分, 二週間前 → 週間): the entry whose reading shows up in the word's reading, allowing for sound changes like ふん → ぷん.
   const rem=w.replace(WLNUM,'');if(rem&&rem!==w&&it.r){const ir=wlSei(it.r),sf=e=>['ctr','suf','n-suf'].some(p=>dPos(e).has(p)),fit=e=>Math.max(0,...e[2].map(r=>wlSei(r[0])).filter(r=>ir.includes(r)&&(r.length>1||sf(e))).map(r=>r.length)),best=es=>es.map(e=>[e,fit(e)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1])[0];
     let b=best(await dGet(rem).catch(()=>[]));if(b)return{v:dView({e:b[0],form:rem})};
     const res=await dLookup(rem).catch(()=>null);if(res){const x=res.all.map(x=>[x,fit(x.e)]).filter(x=>x[1]).sort((a,b)=>b[0].len-a[0].len||b[1]-a[1])[0];if(x)return{v:dView(x[0])}}}
   return null}
-async function wlAdd(items,wl,srcOf,say){await SR.ready;const now=Date.now(),need=items.filter(it=>!it.m),miss=[];let done=0;
-  for(let i=0;i<need.length;i+=8){await Promise.all(need.slice(i,i+8).map(async it=>{let x=null;try{x=await wlMatch(it)}catch(e){}done++;
-      if(!x){miss.push(it.o||it.w);return}const v=x.v;it.m=dMeaning(v);it.seq=v.seq;
-      if(x.same){if(!it.r&&v.r!==it.w)it.r=v.r}else{it.w=v.w;it.r=v.r===v.w?'':v.r}}));
+// Last try for grammar patterns, set phrases and compounds: ～, X, … and punctuation are gaps, and each piece is tried on its own (もし～たら → もし,
+// ていらっしゃる → いらっしゃる, みたいなX → みたい). A compound that ends in kanji or katakana takes its last part (アジア研究 → 研究); other pieces take their first word.
+async function wlLoose(it){const src=String(it.o||it.w).replace(/[（(][^）)]*[）)]/g,''),hasK=p=>/[㐀-䶿一-鿿々]/.test(p),pieces=src.split(/[～〜~…‥XＸ＿_、。，,！!？?\s・]+/).filter(p=>WLJP.test(p)).sort((a,b)=>hasK(b)-hasK(a)||b.length-a.length);
+  const tidy=p=>[p,p.replace(/(だ|です)$/,''),p.replace(/^[のてでとはが]/,''),p.replace(/[にのでをはながと]$/,''),p.replace(/^[のてで]/,'').replace(/[にのでをはなだ]$/,'')].filter((x,i,a)=>(x.length>1||hasK(x))&&a.indexOf(x)===i);
+  for(const p of pieces)for(const f of tidy(p)){const x=await wlMatch({w:f,r:'',o:f,loose:1});if(x)return{v:x.v}}
+  for(const p0 of pieces){const p=p0.replace(/(だ|です)$/,'')||p0;if(/[㐀-䶿一-鿿々ァ-ヿＡ-Ｚa-zA-Z]$/.test(p)){for(let i=1;i<p.length;i++){const f=p.slice(i);if(f.length<2&&p[i-1]!=='の')continue;const ir=wlSei(it.r),v=await wlEntry(f,'',ir?e=>e[2].some(r=>ir.includes(wlSei(r[0]))):null,0);if(v)return{v}}}
+    else{const res=await dLookup(p).catch(()=>null);if(res&&res.len>=2)return{v:dView(res.items[0])}}}
+  return null}
+async function wlAdd(items,wl,srcOf,say){await SR.ready;try{await mnFreq()}catch(e){}const now=Date.now(),need=items.filter(it=>!it.m),miss=[];let done=0;
+  const use=(it,x)=>{const v=x.v;it.m=dMeaning(v);it.seq=v.seq;if(x.same){if(!it.r&&v.r!==it.w)it.r=v.r}else{it.w=v.w;it.r=v.r===v.w?'':v.r}},left=[];
+  for(let i=0;i<need.length;i+=8){await Promise.all(need.slice(i,i+8).map(async it=>{let x=null;try{x=await wlMatch(it)}catch(e){}done++;if(x)use(it,x);else left.push(it)}));
     if(say&&(i%96===0||i+8>=need.length))say(`Matching words to the dictionary: ${done.toLocaleString()} of ${need.length.toLocaleString()}.`)}
+  for(const it of left){let x=null;try{x=await wlLoose(it)}catch(e){}if(x)use(it,x);else miss.push(it.o||it.w)}
   const have=wlHave(),seqs=new Map();for(const c of sLive())if(c.t!=='k'&&c.seq)seqs.set(c.seq+'|'+c.w,c);
   const seen=new Set(),add=[],fill=[];let had=0;
   for(const it of items){const k=it.w+'|'+dHira(it.r);if(seen.has(k))continue;seen.add(k);const c0=wlFind(have,it)||(it.seq&&seqs.get(it.seq+'|'+it.w));
