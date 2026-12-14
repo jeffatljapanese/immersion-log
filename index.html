@@ -59,7 +59,7 @@ input:focus{border-color:var(--pur)}
 .qsmain{grid-column:1/-1;min-height:64px;font-size:18px;font-weight:600}.qsmain small{font-size:13px;font-weight:400;opacity:.75}
 .qsb:last-child:nth-child(2){grid-column:1/-1}.qst{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(min-width:900px){.qs{grid-template-columns:2fr 1fr 1fr}.qsmain{grid-column:auto}.qsb:last-child:nth-child(2){grid-column:auto}.qs:has(.qsb:nth-child(2):last-child){grid-template-columns:2fr 1fr}.qs:has(.qsb:only-child){grid-template-columns:1fr}}
-@media(min-width:900px){.todayg{grid-template-areas:"qs qs" "hero hero" "timer man" "share man";align-items:start}.a-qs{grid-area:qs}.a-hero{grid-area:hero}.a-timer{grid-area:timer}.a-man{grid-area:man}.a-share{grid-area:share}}
+@media(min-width:900px){.todayg{grid-template-areas:"qs qs" "hero hero" "timer man" "timer share";align-items:start}.a-qs{grid-area:qs}.a-hero{grid-area:hero}.a-timer{grid-area:timer}.a-man{grid-area:man}.a-share{grid-area:share}}
 .cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols .wide{grid-column:1/-1}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.6vw,24px)}
@@ -592,6 +592,45 @@ input.bad{border-color:var(--red)}
 .grnofuri rt{display:none}
 .grcredit{text-align:center}
 @media(max-width:420px){.nav button span{font-size:11px;letter-spacing:-.01em}.nav button b{font-size:13px}}
+/* ---------- Calmer screens (v133): one main button per screen, one selected style, setup tucked behind rows ---------- */
+html:root body .lseg button[aria-selected=true],html:root body .tabs button[aria-pressed=true],html:root body .seg button[aria-pressed=true],html:root body .knsteps button.on,html:root body .lopt button[aria-pressed=true],html:root body .lchips button[aria-pressed=true]{background:var(--soft2,rgba(255,255,255,.1))!important;border-color:transparent!important;color:var(--ink)!important;box-shadow:inset 0 -3px 0 var(--acc,var(--pur))!important;font-weight:700}
+html:root body .lseg button[aria-selected=true] .jp{color:var(--jp,var(--pur))!important}
+html:root body .knsteps button.on{border-radius:3px}
+html:root body .out,html:root body label.btnl.out{background:transparent!important;color:var(--acc,var(--pur))!important;border:1px solid var(--acc,var(--pur))!important}
+html:root body #srsGo.off{background:var(--card2)!important;color:var(--mute)!important;border:1px solid var(--line2)!important;box-shadow:none!important}
+html:root body #qs:not([hidden])~.a-timer #tGo:not(:disabled){background:transparent!important;color:var(--acc,var(--grn))!important;border:1px solid var(--acc,var(--grn))!important}
+/* Rows that open on tap */
+details.fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:0;color:var(--ink);font-size:17px;font-weight:600}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"›";font-size:24px;line-height:1;color:var(--mute);transition:transform .15s}
+details.fold[open]>summary::after{transform:rotate(90deg)}
+details.fold>summary small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:2px}
+details.fold.sub{border:1px solid var(--line2);border-radius:6px;padding:0 14px;margin-top:14px}
+details.fold.sub>summary{font-size:15px;font-weight:500}
+details.fold.sub[open]{padding-bottom:14px}
+.foldh{font-size:15px;margin:18px 0 8px}
+details.how{margin:4px 0 0}details.how>summary{display:inline;margin:0;color:var(--acc,var(--pur));font-size:14px}details.how>p{margin:6px 0 0}
+#rdEmpty p{margin:0}
+.glink{display:inline-block;min-height:32px;padding:0;margin-top:8px;color:var(--acc,var(--pur));font-size:14px;background:none!important;border:0!important}
+#gBox[hidden]{display:none}
+.pempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:14px 6px}
+.pempty b{font-size:18px}.pempty span{color:var(--mute);font-size:14px}.pempty button{margin-top:8px;padding:0 22px}
+#avFigs[hidden],#avEmpty[hidden],#srsHelp[hidden]{display:none}
+/* No headings that repeat the tab name. Japanese twins on card headings only with Japanese labels on. */
+#p-read>.ltop:first-child,#p-library>.ltop>h2{display:none}
+#p-library>.ltop{justify-content:flex-end}
+#p-library:has(#lm-now:not([hidden]) .lempty)>.ltop{display:none}
+body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
+/* Header: streak only once there is one; on phones one line with a sync dot on the gear */
+.streak.zero{display:none!important}
+.brand{margin-right:auto}.streak{margin-left:0}
+.gear{position:relative}
+@media(max-width:759px){
+ .brand .bk{display:none}
+ html:root body #sync{display:none!important}
+ .gear[data-sync]:not([data-sync=local])::after{content:"";position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#a3a3a3;box-shadow:0 0 0 2px var(--card,#1b1640)}
+ .gear[data-sync=ok]::after{background:var(--grn)}.gear[data-sync=busy]::after{background:var(--srs)}.gear[data-sync=warn]::after{background:#fbbf24}.gear[data-sync=bad]::after{background:var(--red)}
+}
 </style>
 </head>
 <body>
@@ -635,7 +674,8 @@ input.bad{border-color:var(--red)}
         <h3 id="gSub">Daily goal</h3>
         <div class="week" id="week" aria-label="Daily goal met, last 7 days"></div>
         <div class="bar" id="wkBar"></div>
-        <div class="goals"><label>Daily goal <input id="gMin" inputmode="numeric"> min</label><label>Weekly goal <input id="wGoal" inputmode="decimal"> hours</label></div>
+        <button type="button" class="textbtn glink" id="gEdit" aria-expanded="false" aria-controls="gBox">Change goal</button>
+        <div class="goals" id="gBox" hidden><label>Daily goal <input id="gMin" inputmode="numeric"> min</label><label>Weekly goal <input id="wGoal" inputmode="decimal"> hours</label></div>
       </div>
     </section>
 
@@ -653,8 +693,8 @@ input.bad{border-color:var(--red)}
 
 
     <section class="card a-man">
-      <h2>Add time by hand <span class="jp">記録</span></h2>
-      <p class="mute small" style="margin:-6px 0 12px">Type minutes or hours: 45, 1:30 or 1.5h.</p>
+      <details class="fold" id="manFold"><summary><span>Add time by hand</span></summary>
+      <p class="mute small" style="margin:4px 0 12px">Type minutes or hours: 45, 1:30 or 1.5h.</p>
       <div class="datebar"><button id="prev" aria-label="Previous day">‹</button><input type="date" id="date" aria-label="Date"><button id="next" aria-label="Next day">›</button></div>
       <form id="form" autocomplete="off">
         <div class="field"><label for="f1"><i style="background:var(--pur)"></i><span>Listening<small>Anime, dramas, movies, podcasts, YouTube</small></span></label><input id="f1" placeholder="0:00"><div class="chips" data-for="f1"></div></div>
@@ -663,13 +703,12 @@ input.bad{border-color:var(--red)}
         <div class="field ttl" id="ttlRow" hidden><label for="fT"><i style="background:transparent"></i><span>Was the time you're adding one title?<small>Optional. Only the time you add since your last save goes on the title, not the whole day.</small></span></label><select id="fT" aria-label="Title this time was for"></select><p id="ttlPv" class="small" style="margin:6px 0 0;color:var(--acc2txt,var(--ink))" aria-live="polite"></p><div class="ttlp" id="ttlP" hidden><label for="fTr">Now at</label><input id="fTr" inputmode="numeric"><span id="fTu" class="mute small"></span></div></div>
         <div class="save"><button class="go" id="go" type="submit">Save day</button><span id="status" class="mute"></span></div>
       </form>
+      </details>
     </section>
     <section class="card a-share">
       <h2>Share your week <span class="jp">共有</span></h2>
-      <p class="mute small" style="margin:-6px 0 12px">Copies a short summary you can paste in Discord.</p>
       <div class="share2"><button type="button" id="shareBtn">Copy my week</button><button type="button" id="dcBtn" hidden>Post to Discord</button><span id="shareMsg" class="mute small"></span></div>
-      <p class="mute small" id="dcHint" style="margin:8px 0 0">To post with one tap, add your class's Discord link in Settings.</p>
-      <details><summary>Preview</summary><pre id="sharePrev"></pre></details>
+      <p class="mute small" id="dcHint" hidden></p><pre id="sharePrev" hidden></pre>
     </section>
 
 
@@ -687,13 +726,13 @@ input.bad{border-color:var(--red)}
     </section>
     <section class="card wide">
       <h2>Averages <span class="jp">平均</span></h2>
-      <div class="figs">
+      <div class="pempty" id="avEmpty" hidden><b>Your averages start with your first log</b><span>Time a session or add minutes on Today, and this fills in.</span><button type="button" id="avGo">Go to Today</button></div>
+      <div class="figs" id="avFigs">
         <div class="fig1"><b id="k-7">0:00</b><span>7-day average</span></div>
         <div class="fig1"><b id="k-30">0:00</b><span>30-day average</span></div>
         <div class="fig1"><b id="k-365">0:00</b><span>Past year average</span></div>
         <div class="fig1"><b id="k-all">0</b><span>All-time hours</span></div>
       </div>
-      <p class="mute small" style="margin:10px 0 0">Averages count every day, including days off. Your streak counts days in a row with any listening or reading. One day off a week doesn't break it.</p>
     </section>
     <section class="card wide" id="recCard">
       <h2>Personal records <span class="jp">ベスト</span></h2>
@@ -713,19 +752,21 @@ input.bad{border-color:var(--red)}
       <div id="stBars"></div>
       <div class="focus"><b>Focus at this stage</b><ul id="stTip"></ul></div>
       <div class="bar" id="share"></div>
+      <details class="fold sub" id="knFold"><summary><span>Update my known words and kanji</span></summary>
       <div class="nums">
         <div><label for="nWords">Known words</label><input id="nWords" inputmode="numeric"></div>
         <div><label for="nKanji">Known kanji</label><input id="nKanji" inputmode="numeric"></div>
       </div>
       <label class="chkrow"><input type="checkbox" id="nKana"><span>I can read hiragana and katakana</span></label>
       <label class="chkrow pacerow"><input type="checkbox" id="paceOn"><span>Show my pace to the next stage</span></label>
+      <p class="mute small" style="margin:8px 0 0">These fill in when you import your Jiten backup, or you can type them here.</p>
+      </details>
       <p id="pace" class="pace" hidden></p>
-      <p class="mute small" style="margin:12px 0 0">Known words and kanji fill in when you import your Jiten backup in Settings, or you can type them here. A kanji counts as known once you know at least one word that uses it.</p>
     </section>
     <div class="stack">
       <section class="card" id="mockCard">
         <h2>Practice tests <span class="jp">模試</span></h2>
-        <p class="mute small" style="margin:-6px 0 10px">Take a full JLPT practice test about once a month, timed, start to finish. Log your scores here and watch the trend.</p>
+        <p class="mute small" style="margin:-6px 0 10px">One timed JLPT practice test a month. Log your scores to see the trend.</p>
         <div id="mockList"></div>
         <button type="button" id="mockAdd" style="margin-top:10px">Add a result</button>
         <details style="margin-top:10px"><summary>Where to find practice tests</summary>
@@ -752,7 +793,7 @@ input.bad{border-color:var(--red)}
 <section class="panel" id="p-library" hidden>
   <div class="ltop"><h2>Titles <span class="jp">作品</span></h2><span class="ltopb"><button type="button" class="prim" id="libAdd">+ Add a title</button></span></div>
   <div class="lseg lmode" id="lmode" role="tablist" aria-label="Which titles"><button type="button" role="tab" data-mode="now" aria-selected="true">Now <span class="jp">途中</span></button><button type="button" role="tab" data-mode="fin" aria-selected="false">Finished <span class="jp">完了</span></button></div>
-  <div id="lm-now"><section class="card"><div class="lnowh"><h2>Reading and watching now <span class="jp">途中</span></h2></div><div id="lnow" class="lnow"></div></section></div>
+  <div id="lm-now"><section class="card"><div id="lnow" class="lnow"></div></section></div>
   <div id="lm-fin" hidden>
   <div class="lseg" id="lseg" role="tablist" aria-label="Library view"><button type="button" role="tab" data-v="shelf" aria-selected="true">Shelf</button><button type="button" role="tab" data-v="stats" aria-selected="false">Stats</button><button type="button" role="tab" data-v="year" aria-selected="false">Year</button></div>
   <section id="lv-shelf"></section><section id="lv-stats" hidden></section><section id="lv-year" hidden></section>
@@ -764,25 +805,25 @@ input.bad{border-color:var(--red)}
   <div class="card imtimer" id="imTimer" hidden><span id="imTimerTxt"></span><button type="button" class="prim" id="imTimerStop">Stop and save</button></div>
   <div id="im-read">
     <div class="ltop"><h3>My books and manga</h3><span class="ltopb"><button type="button" class="prim" id="rdDrive">Add from Google Drive</button><button type="button" id="rdUp">Upload a file</button></span></div>
-    <p class="mute small" id="rdEmpty">Add manga (CBZ, ZIP or a folder of images like JPG or PNG) and books (EPUB) from Google Drive or this device. Your Drive files show on all your devices. Each device keeps a copy the first time you open a volume, so it opens quickly after that. If the same file is on two devices, your bookmarked page carries over.</p>
+    <div class="mute small" id="rdEmpty"><p>Add books (EPUB) and manga (CBZ, ZIP or images).</p><details class="how"><summary>How it works</summary><p>Add from Google Drive or this device. Your Drive files show on all your devices. Each device keeps a copy the first time you open a volume, so it opens quickly after that. If the same file is on two devices, your bookmarked page carries over.</p></details></div>
     <div id="rdList"></div>
     <p class="mute small cvline">See how many of the words you know in a book or show before you start. <label class="btnl">Check a file<input type="file" id="cvF" accept=".epub,.srt,.vtt,.ass,.ssa,.mokuro,.txt" hidden></label></p>
     <h3 class="imh">Free to read, by level</h3>
-    <p class="mute small">Tadoku picture books, Aozora Bunko stories and Wikipedia articles open here, and time counts toward Reading. Other sites open in a new tab with the timer running for Reading.</p>
+    <p class="mute small">Tadoku picture books, Aozora Bunko stories and Wikipedia articles open here, and time counts toward Reading.</p>
     <div id="im-read-lv"></div>
   </div>
   <div id="im-watch" hidden>
     <div class="card imwp"><b>Watch a YouTube video here</b><div class="mute small">Paste a video or playlist link. Time counts toward Listening while it plays.</div>
       <div class="imwpf"><input id="ytQ" type="url" placeholder="https://www.youtube.com/watch?v=…" aria-label="YouTube link"><button type="button" class="prim" id="ytGo">Play</button></div></div>
-    <div class="card imwp"><b>Scene method <span class="jp">場面</span></b><div class="mute small">Work through a 2-minute scene one step at a time: no subtitles, Japanese subtitles, line by line, then no subtitles again. For a YouTube video, play it above and tap Scene under the player.</div>
-      <div class="imwpf"><label class="btnl prim">Video file<input type="file" id="scF" accept="video/*,.mkv,.mp4,.m4v,.webm,.mov" hidden></label></div></div>
+    <div class="card imwp"><b>Scene method <span class="jp">場面</span></b><div class="mute small">Work through one short scene, one step at a time.</div><details class="how mute small"><summary>How it works</summary><p>Watch a 2-minute scene with no subtitles, then Japanese subtitles, then line by line, then no subtitles again. For a YouTube video, play it above and tap Scene under the player.</p></details>
+      <div class="imwpf"><label class="btnl out">Video file<input type="file" id="scF" accept="video/*,.mkv,.mp4,.m4v,.webm,.mov" hidden></label></div></div>
     <h3 class="imh">By level</h3>
-    <p class="mute small">Tap a channel to see its videos, newest first. Each video plays here in YouTube's own player and gets a check when it ends, or tap the box yourself. Other sites open in a new tab with the timer running for Listening. Japanese captions are on when a video has them. You can also add a subtitle file to show each line as text under the video.</p>
+    <p class="mute small">Tap a channel to see its videos, newest first.</p>
     <div id="im-watch-lv"></div>
   </div>
   <div id="im-listen" hidden>
     <h3 class="imh">Podcasts by level</h3>
-    <p class="mute small">Tap a show to see its episodes. They play here from the podcast's own site, and time counts toward Listening while they play. LibriVox audiobooks of Aozora stories are here too, so you can listen while you read.</p>
+    <p class="mute small">Tap a show to see its episodes.</p>
     <div id="im-listen-lv"></div>
   </div>
 </section>
@@ -802,7 +843,7 @@ input.bad{border-color:var(--red)}
       <div class="srsnums" id="srsNums"></div>
       <button type="button" class="prim srsgo" id="srsGo">Review</button>
       <p class="mute small" id="srsToday"></p>
-      <p class="mute small">Tap a word in a book, manga or subtitle line to look it up, then press + Add. The card keeps the sentence you found it in. Review time counts toward SRS and Grammar.</p>
+      <p class="mute small" id="srsHelp">Tap a word in a book, manga or subtitle line to look it up, then press + Add. The card keeps the sentence you found it in. Review time counts toward SRS and Grammar.</p>
     </section>
     <section class="card">
       <h2>Shadowing <span class="jp">シャドーイング</span></h2>
@@ -836,15 +877,8 @@ input.bad{border-color:var(--red)}
       <div id="srsList" class="srslist"></div>
     </section>
     <section class="card">
-      <h2>Your Jiten cards <span class="jp">Jiten</span></h2>
-      <p class="mute small">Bring in your Jiten words and kanji with their schedules, so reviews carry on where Jiten left off.</p>
-      <ol class="small"><li>On jiten.moe, go to Settings, then Vocabulary.</li><li>Switch Mode to Export and choose Complete Backup.</li><li>Tick Include word readings. Without it the backup has only Jiten's word numbers, not the words.</li><li>Press Export Complete Vocabulary, then choose the .json it downloads here.</li></ol>
-      <input type="file" id="srsJf" accept=".json,application/json" aria-label="Jiten backup file">
-      <p class="small" id="srsJs" aria-live="polite"></p>
-      <p class="mute small">Cards you already have here keep whichever schedule was reviewed more recently. Mastered words come in as known and don't come up for review. Your own sentences and notes come too. Jiten's review history stays in Jiten.</p>
-    </section>
-    <section class="card">
-      <h2>Settings <span class="jp">設定</span></h2>
+      <details class="fold" id="srsFold"><summary><span>Card settings<small>New cards a day, Jiten import</small></span></summary>
+      <h3 class="foldh">Reviews</h3>
       <label class="srsl">New cards a day<input id="srsNw" type="number" min="0" max="200" inputmode="numeric"></label>
       <label class="srsl">Target recall, in percent (90 is the usual choice; higher means more reviews)<input id="srsRet" type="number" min="70" max="97" inputmode="numeric"></label>
       <label class="chkrow"><input type="checkbox" id="srsO-kf"><span>Learn kanji, and the kanji they're built from, before the words that use them</span></label>
@@ -856,7 +890,14 @@ input.bad{border-color:var(--red)}
         <label class="chkrow"><input type="checkbox" id="srsLook"><span>Tap words in books, manga and subtitles to look them up</span></label>
         <p class="mute small">Leave this on. Turn it off only if Yomitan, Jiten Reader or another popup dictionary already answers your taps on this page, or if taps meant to turn manga pages open the dictionary instead.</p>
       </details>
+      <h3 class="foldh">Your Jiten cards</h3>
+      <p class="mute small">Bring in your Jiten words and kanji with their schedules, so reviews carry on where Jiten left off.</p>
+      <ol class="small"><li>On jiten.moe, go to Settings, then Vocabulary.</li><li>Switch Mode to Export and choose Complete Backup.</li><li>Tick Include word readings. Without it the backup has only Jiten's word numbers, not the words.</li><li>Press Export Complete Vocabulary, then choose the .json it downloads here.</li></ol>
+      <input type="file" id="srsJf" accept=".json,application/json" aria-label="Jiten backup file">
+      <p class="small" id="srsJs" aria-live="polite"></p>
+      <p class="mute small">Cards you already have here keep whichever schedule was reviewed more recently. Mastered words come in as known and don't come up for review. Your own sentences and notes come too. Jiten's review history stays in Jiten.</p>
       <p class="mute small">Dictionary: <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a>, and kanji from <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC2</a> and <a href="https://www.edrdg.org/krad/kradinf.html" target="_blank" rel="noopener">KRADFILE</a>, by the Electronic Dictionary Research and Development Group, used under the <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">EDRDG licence</a> (CC BY-SA 4.0). Stroke order: <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a> by Ulrich Apel (CC BY-SA 3.0). Example sentences: <a href="https://tatoeba.org/" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR; each recording has its own licence, shown with it). Scheduling: FSRS-7, the open spaced repetition algorithm.</p>
+    </details>
     </section>
   </div>
 </section>
@@ -1022,7 +1063,7 @@ input.bad{border-color:var(--red)}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 132</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 133</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -1153,10 +1194,10 @@ function fill(){const v=map.get($('date').value)||[];['f0','f1','f2'].forEach((i
 const tot=x=>x.lis+x.read+x.srs, imm=x=>x.lis+x.read;
 function stats(){const s=series();
   const sk=streaks(s);st._streak=sk.cur;st._best=sk.best;
-  $('streak').textContent=sk.cur;$('best').textContent=sk.best?'longest: '+sk.best+(sk.best===1?' day':' days'):'';
+  $('streak').textContent=sk.cur;$('streak').parentNode.classList.toggle('zero',!sk.cur);$('best').textContent=sk.best?'longest: '+sk.best+(sk.best===1?' day':' days'):'';
   const avg=n=>{const a=s.slice(-n);return a.reduce((p,x)=>p+tot(x),0)/Math.max(1,a.length)};
   $('k-7').textContent=hm(avg(7));$('k-30').textContent=hm(avg(30));$('k-365').textContent=hm(avg(365));
-  $('k-all').textContent=Math.round(s.reduce((p,x)=>p+tot(x),0)/60+(st.pre||0));const ph=$('preH');if(ph&&document.activeElement!==ph)ph.value=st.pre||''}
+  $('k-all').textContent=Math.round(s.reduce((p,x)=>p+tot(x),0)/60+(st.pre||0));{const none=!s.some(x=>tot(x)>0)&&!st.pre;$('avEmpty').hidden=!none;$('avFigs').hidden=none}const ph=$('preH');if(ph&&document.activeElement!==ph)ph.value=st.pre||''}
 
 const monday=d=>{const x=new Date(d);x.setDate(x.getDate()-((x.getDay()+6)%7));return key(x)};
 // Streak: days in a row with listening or reading. One day off per Mon-Sun week is a rest day and doesn't break it. Today doesn't count against you until it's over.
@@ -1173,14 +1214,18 @@ const BADGES=[
  ['k','Kanji','#c95a55',[50,100,250,500,750,1000,1250,1500,1750,2000,2500,3000],n=>n.toLocaleString()+' kanji',n=>n>=1000?n/1000+'k':String(n)],
  ['f','Titles finished','#fde68a',[1,5,10,25,50,100],n=>n+(n===1?' title':' titles'),n=>String(n)]];
 function badgeVals(){const s=series();return{h:s.reduce((p,x)=>p+tot(x),0)/60+(st.pre||0),d:st.days.filter(r=>r[1]+r[2]+r[3]>0).length,s:st._best||0,w:st.words||0,k:st.kanji||0,f:st.finished.length}}
-let quiet=true,freshB=new Set();
+let quiet=true,freshB=new Set(),allB=false;
 function badges(){const v=badgeVals();st.bd=st.bd||{};if(quiet)freshB=new Set();const earned=[];
   BADGES.forEach(([c,,,lv])=>lv.forEach(n=>{if(v[c]>=n)earned.push(c+n)}));
   const nw=earned.filter(id=>!st.bd[id]);nw.forEach(id=>st.bd[id]=quiet?'0000-00-00':key(today()));
   if(nw.length&&!quiet){freshB=new Set(nw);const names=nw.map(id=>{const g=BADGES.find(b=>b[0]===id[0]);return g[4](+id.slice(1))});
     banner('New badge'+(names.length>1?'s':'')+': '+names.join(', '));setTimeout(()=>{const r=$('badges').getBoundingClientRect();confetti(r.width&&r.top<innerHeight?r:center(),120,1.5)},250)}
+  if(!earned.length&&!allB){const pr=c=>{const g=BADGES.find(x=>x[0]===c),nx=g[3].find(n=>v[c]<n);return{g,nx,p:nx?v[c]/nx:0}};
+    const two=['h','s','d','f','w','k'].map(pr).filter(x=>x.nx).sort((a,b)=>b.p-a.p).slice(0,2);
+    $('badges').innerHTML=`<div class="bgs">${two.map(({g,nx,p})=>`<div class="medal next" style="--mc:${g[2]};--p:${Math.min(100,p*100).toFixed(0)}%"><i><span>${Math.floor(Math.min(99,p*100))}%</span></i><b>Next: ${g[4](nx)}</b></div>`).join('')}</div><button type="button" class="textbtn" id="allB" style="margin-top:10px">See all badges</button>`;
+    $('allB').onclick=()=>{allB=true;badges()};return}
   $('badges').innerHTML=(BADGES.map(([c,name,col,lv,fmt,short])=>{const got=lv.filter(n=>v[c]>=n),nx=lv.find(n=>v[c]<n),shown=got.slice(-3);
-    return `<div class="bgrp" style="--mc:${col}"><h4>${name}<em>${got.length} of ${lv.length}</em></h4><div class="bgs">${shown.map(n=>`<div class="medal${freshB.has(c+n)?' new':''}"><i>${short(n)}</i><b>${fmt(n)}</b></div>`).join('')}${nx?`<div class="medal next" style="--p:${Math.min(100,v[c]/nx*100).toFixed(0)}%"><i><span>${Math.floor(Math.min(99,v[c]/nx*100))}%</span></i><b>Next: ${fmt(nx)}</b></div>`:''}</div></div>`}).join(''))+'<p class="mute small" style="margin:14px 0 0">Titles finished counts anime, dramas, movies, manga, novels and games you finish, from your Library.</p>'}
+    return `<div class="bgrp" style="--mc:${col}"><h4>${name}<em>${got.length} of ${lv.length}</em></h4><div class="bgs">${shown.map(n=>`<div class="medal${freshB.has(c+n)?' new':''}"><i>${short(n)}</i><b>${fmt(n)}</b></div>`).join('')}${nx?`<div class="medal next" style="--p:${Math.min(100,v[c]/nx*100).toFixed(0)}%"><i><span>${Math.floor(Math.min(99,v[c]/nx*100))}%</span></i><b>Next: ${fmt(nx)}</b></div>`:''}</div></div>`}).join(''))}
 // ---------- pace ----------
 function rateOf(h){if(!h||h.length<2)return null;h=[...h].sort((a,b)=>a[0]<b[0]?-1:1);const L=h[h.length-1],end=parse(L[0]);const from=new Date(end);from.setDate(from.getDate()-90);
   let a=h[0];for(const p of h){if(parse(p[0])<=from)a=p}const days=(end-parse(a[0]))/864e5;if(days<14)return null;const r=(L[1]-a[1])/days;return r>0?r:null}
@@ -1380,8 +1425,9 @@ $('fT').onchange=()=>{$('fTr').value='';ttlShow()};['f0','f1','f2','date'].forEa
 function bookclub(){ttlFill();const now=st.bc.map((b,i)=>[b,i]).filter(([b])=>!b.st),paused=st.bc.map((b,i)=>[b,i]).filter(([b])=>b.st);
   $('lnow').innerHTML=(now.length?now.map(([x,i])=>{const u=uOf(x);return `<div class="lni" data-li="${i}">${coverHTML(x.t,x.c,x.lv)}<div class="lnb"><div class="lnh"><b>${esc(x.t)}</b><button class="x" data-m="${i}" aria-label="More options for ${esc(x.t)}">⋯</button></div>
     <div class="mute small">${esc(x.y)}${u==='none'?(x.min?` · ${hm(x.min)} logged`:' · log time to it on the Today tab'):` · ${x.v?`${x.r} of ${x.v} ${W[u]}`:`${x.r} ${x.r===1?W1[u]:W[u]} so far`}${x.min?` · ${hm(x.min)} logged`:''}`}</div>${u!=='none'&&x.v?`<div class="lbar"><i style="width:${Math.min(100,x.r/x.v*100)}%"></i></div>`:'<div style="height:12px"></div>'}
-    ${u==='none'?`<div class="lstep"><button class="ldone" data-d="${i}">Mark finished</button></div>`:`<div class="lstep"><button data-a="-1" data-i="${i}" aria-label="One ${W1[u]} back">−</button>${u==='pages'?`<input inputmode="numeric" value="${x.r}" data-pg="${i}" aria-label="Current page of ${esc(x.t)}">`:`<b>${x.v?`${x.r} / ${x.v}`:x.r}</b>`}<button data-a="1" data-i="${i}" aria-label="One more ${W1[u]}">+</button><button class="ldone" data-d="${i}">Mark finished</button></div>`}</div></div>`}).join(''):'<p class="mute small" style="margin:0">Nothing in progress. Add what you\'re reading or watching.</p>')
+    ${u==='none'?`<div class="lstep"><button class="ldone" data-d="${i}">Mark finished</button></div>`:`<div class="lstep"><button data-a="-1" data-i="${i}" aria-label="One ${W1[u]} back">−</button>${u==='pages'?`<input inputmode="numeric" value="${x.r}" data-pg="${i}" aria-label="Current page of ${esc(x.t)}">`:`<b>${x.v?`${x.r} / ${x.v}`:x.r}</b>`}<button data-a="1" data-i="${i}" aria-label="One more ${W1[u]}">+</button><button class="ldone" data-d="${i}">Mark finished</button></div>`}</div></div>`}).join(''):'<div class="pempty lempty"><b>What are you reading or watching?</b><span>Add a show, book, manga or game to track it here.</span><button type="button" class="prim" data-libadd>+ Add a title</button></div>')
   +(paused.length?`<details class="lpaused"><summary class="small mute">On hold and dropped (${paused.length})</summary>${paused.map(([x,i])=>`<div class="lprow"><span>${esc(x.t)} <span class="small mute">· ${x.st==='hold'?'on hold':'dropped'}${uOf(x)==='none'?'':` at ${x.r} of ${x.v} ${W[uOf(x)]}`}</span></span><button data-res="${i}">Pick back up</button><button class="x" data-rm="${i}" aria-label="Remove ${esc(x.t)}">×</button></div>`).join('')}</details>`:'');
+  {const ea=$('lnow').querySelector('[data-libadd]');if(ea)ea.onclick=()=>$('libAdd').onclick()}
   libDraw();lnowRead()}
 // Titles in Reading now that have a book or manga saved in this browser get a Read button that opens it in the reader.
 // Anything else saved in this browser is listed under them with its own Read button.
@@ -2164,7 +2210,7 @@ function rdRow(it){const {e,m,k}=it,fp=(m&&m.fp)||(e&&e.f),P=fp&&(st.pos||{})[fp
   const id=e?'d:'+e.i:(k+':'+m.id),cov=m&&m.cov?`<img src="${m.cov}" alt="">`:`<span>${esc((it.title||'?').trim().slice(0,1))}</span>`;
   const started=!!(P||(m&&(m.page||m.pos)));
   return `<div class="rdrow" data-rdi="${esc(id)}"><div class="rdcov">${cov}</div><div class="rdb"><b>${esc(it.title)}</b>${m?cvFor(k,m):''}<div class="mute small" data-rdst>${[started?where:'',src].filter(Boolean).join(' · ')}</div>${started&&pct?`<div class="lbar"><i style="width:${pct}%"></i></div>`:''}</div>
-    <span class="rdbtn"><button type="button" class="prim" data-rdo="${esc(id)}">Read</button><button type="button" class="x" data-rdx="${esc(id)}" aria-label="${e&&here?'Remove the copy on this device':e?'Remove from this list':'Remove from this device'}">×</button></span></div>`}
+    <span class="rdbtn"><button type="button" class="out" data-rdo="${esc(id)}">Read</button><button type="button" class="x" data-rdx="${esc(id)}" aria-label="${e&&here?'Remove the copy on this device':e?'Remove from this list':'Remove from this device'}">×</button></span></div>`}
 
 // Drive API helpers. The app only has drive.file access, so a folder lists the pages picked in it (or all of them, when Google grants the folder).
 async function drvApi(u){const r=await fetch(u,{headers:{Authorization:'Bearer '+tok.t}});if(r.status===401){tok=null;throw{auth:true}}
@@ -2270,10 +2316,10 @@ function imRow(x,saved){const by=x.a?` <span class="mute small">${esc(x.a)}</spa
   if(x.k==='az'){const m=saved.get('az:'+x.id),P=m&&m.fp&&(st.pos||{})[m.fp];let pct=0;if(m&&m.total){let p=m.pos||0;if(P&&(+P.t||0)>(m.pt||0))p=P.p;pct=Math.min(100,Math.floor(p/m.total*100))}
     if(pct>=99)imDoneAuto(imKey(x));
     return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<div class="rdb"><b>${esc(x.t)}${by}</b><div class="mute small">Aozora Bunko · ${esc(x.n||'')}${pct?` · ${pct}% read`:''}</div>${pct?`<div class="lbar"><i style="width:${pct}%"></i></div>`:''}</div>
-    <span class="rdbtn"><button type="button" class="prim" data-azo="${esc(x.id)}">Read</button>${lbxFor(x.id)?`<button type="button" data-azl="${esc(lbxFor(x.id).id)}">Listen</button>`:''}</span></div>`}
+    <span class="rdbtn"><button type="button" class="out" data-azo="${esc(x.id)}">Read</button>${lbxFor(x.id)?`<button type="button" data-azl="${esc(lbxFor(x.id).id)}">Listen</button>`:''}</span></div>`}
   if(x.k==='tdk'){const p=tdkPos()[x.id],c=tdkCount(x),n=c+2,pct=c&&p&&!p.done&&p.p?Math.round((p.p+1)/n*100):0;if(p&&p.done)imDoneAuto(x.id);const dn=imIsDone(x);
     return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<img class="tdkcv" src="${TDK+x.cv}" alt="" loading="lazy" referrerpolicy="no-referrer"><div class="rdb"><b>${esc(x.t)}</b><div class="mute small">${imPick(x)}Tadoku · ${esc(x.n)}${c&&!x.pg?` · ${c} pages`:''}${dn?' · Finished':pct?` · ${pct}% read`:''}</div></div>
-    <span class="rdbtn"><button type="button" class="prim" data-tdkm="${esc(x.id)}">Read</button>${x.au||x.b?`<button type="button" data-tdk="${esc(x.id)}" title="Pages with the read-aloud audio">Listen</button>`:''}</span></div>`}
+    <span class="rdbtn"><button type="button" class="out" data-tdkm="${esc(x.id)}">Read</button>${x.au||x.b?`<button type="button" data-tdk="${esc(x.id)}" title="Pages with the read-aloud audio">Listen</button>`:''}</span></div>`}
   if(x.k==='tat')return `<div class="podshow"><button type="button" class="podh" data-tat="${esc(x.id)}" aria-expanded="false"><span class="rdb"><b>${esc(x.t)}</b>${imSub(x)}</span><span class="podar" aria-hidden="true">›</span></button><div class="podeps" id="ta-${esc(x.id)}" hidden></div></div>`;
   if(x.k==='title'){const on=onList(x.t);return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<div class="rdb"><b>${esc(x.t)} <span class="mute small">${esc(x.y)}</span></b>${imSub(x)}</div>
     <span class="rdbtn">${on?'<span class="mute small">On your list</span>':`<button type="button" data-imadd="${esc(x.t)}" data-y="${esc(x.y)}">Add to Titles</button>`}</span></div>`}
@@ -2340,7 +2386,7 @@ async function ytTitle(id){const T=ytTitles();if(T[id])return T[id];const u='htt
   for(const api of ['https://www.youtube.com/oembed?format=json&url=','https://noembed.com/embed?url=']){try{const r=await fetch(api+encodeURIComponent(u));if(r.ok){const j=await r.json();if(j&&j.title){ytTitleSet(id,j.title);return j.title}}}catch(e){}}
   return ''}
 const ytvRow=(id,x)=>{const t=ytTitles()[id]||'',v={id:'ytv:'+id};return `<div class="rdrow imrow ytvrow${imCls(v)}" data-vid="${id}">${imCk(v)}<img class="ytth" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy"><div class="rdb"><b class="ytvt">${t?esc(t):'<span class="mute">Loading the title…</span>'}</b></div>
-  <span class="rdbtn"><button type="button" class="prim" data-ytv="${id}" data-ytn="${esc(x.id)}">Watch</button></span></div>`};
+  <span class="rdbtn"><button type="button" class="out" data-ytv="${id}" data-ytn="${esc(x.id)}">Watch</button></span></div>`};
 async function ytVids(xid,more){const x=imFind(xid),box=$('yv-'+xid);if(!x||!box)return;const list=ytListOf(x);
   if(!more){ytShown[xid]=ytShown[xid]||20;if(!box.innerHTML)box.innerHTML='<p class="mute small">Loading the videos…</p>'}else ytShown[xid]+=20;
   let ids;try{ids=await ytIds(list)}catch(e){box.innerHTML=`<p class="mute small">The video list didn't load from YouTube. Check your connection, or <button type="button" class="linkb" data-ytgo="${esc(x.id)}">open it on YouTube</button>.</p>`;return}
@@ -2399,7 +2445,7 @@ async function azOpen(id,btn){const x=imFind(id);if(!x)return;const bid='az:'+id
 const WP='https://ja.wikipedia.org/w/api.php?format=json&formatversion=2&origin=*&';
 async function wpSearch(q){const box=$('wpRes');if(!q.trim()){box.innerHTML='';return}box.innerHTML='<p class="mute small">Searching…</p>';
   try{const j=await(await imFetch(WP+'action=opensearch&namespace=0&limit=8&search='+encodeURIComponent(q))).json(),t=j[1]||[];
-    box.innerHTML=t.length?t.map(s=>`<div class="rdrow imrow"><div class="rdb"><b>${esc(s)}</b></div><span class="rdbtn"><button type="button" class="prim" data-wp="${esc(s)}">Read</button></span></div>`).join(''):'<p class="mute small">No articles with that name. Try other words.</p>'}
+    box.innerHTML=t.length?t.map(s=>`<div class="rdrow imrow"><div class="rdb"><b>${esc(s)}</b></div><span class="rdbtn"><button type="button" class="out" data-wp="${esc(s)}">Read</button></span></div>`).join(''):'<p class="mute small">No articles with that name. Try other words.</p>'}
   catch(e){box.innerHTML='<p class="mute small">Wikipedia didn\'t answer. Check your connection and try again.</p>'}}
 async function wpRandom(){try{const j=await(await imFetch(WP+'action=query&list=random&rnnamespace=0&rnlimit=1')).json();const t=j.query.random[0].title;wpOpen(t)}catch(e){banner("Wikipedia didn't answer. Check your connection and try again.",true)}}
 // Keeps the article's paragraphs, headings and lists. Tables, infoboxes, footnote marks, images and edit links are left out.
@@ -2482,7 +2528,7 @@ async function podEps(id,force){const x=imFind(id),box=$('pe-'+id);if(!x||!box)r
   try{const v=await podLoad(x,force),P=epPos();pc[id]=v;
     box.classList.toggle('long',!!v.st);
     box.innerHTML=(v.all?`<p class="mute small">The episode titles don't name a level, so this shows them all.</p>`:'')+`<p class="mute small">${esc(v.by)}${v.ap?` · <a href="${esc(v.ap)}" target="_blank" rel="noopener">Apple Podcasts</a>`:''}${x.u?` · <a href="${esc(x.u)}" target="_blank" rel="noopener">${v.st?'Recording page':'Show page'}</a>`:''}${x.az?` · <button type="button" class="linkb" data-azo="${esc(x.az)}">Read the text</button>`:''}</p>`+(v.st?v.eps:v.eps.slice(0,20)).map((e,i)=>{const p=P[e.g]||{},done=p.done,pct=!done&&e.s&&p.t?Math.min(99,Math.round(p.t/e.s*100)):0;
-      return `<div class="rdrow imrow"><div class="rdb"><b>${esc(e.t)}</b><div class="mute small">${e.d?new Date(e.d).toLocaleDateString():''}${e.s?' · '+Math.round(e.s/60)+' min':''}${done?' · Played':pct?` · ${pct}% played`:''}</div></div><span class="rdbtn"><button type="button" class="prim" data-ep="${esc(id)}|${i}">Play</button></span></div>`}).join('')}
+      return `<div class="rdrow imrow"><div class="rdb"><b>${esc(e.t)}</b><div class="mute small">${e.d?new Date(e.d).toLocaleDateString():''}${e.s?' · '+Math.round(e.s/60)+' min':''}${done?' · Played':pct?` · ${pct}% played`:''}</div></div><span class="rdbtn"><button type="button" class="out" data-ep="${esc(id)}|${i}">Play</button></span></div>`}).join('')}
   catch(e){box.innerHTML=`<p class="mute small">The episode list didn't load${e&&e.message==='notfound'?" because Apple's podcast directory didn't find this show":''}.${x.u?` You can listen on the <a href="${esc(x.u)}" target="_blank" rel="noopener">show's page</a> and use the timer.`:''} <button type="button" class="linkb" data-podr="${esc(id)}">Try again</button></p>`}}
 let pod=null;
 function podPlay(id,i,link){const v=pc[id],x=imFind(id);if(!v||!v.eps[i])return;const e=v.eps[i],tt=podTitle(x),ty=x.az?'Novel':'Podcast';
@@ -3161,7 +3207,7 @@ function srsJitenWire(){if(!sJfill){sJfill=1;SR.ready.then(()=>{srsKanjiFix().ca
 let sFilt='all',sQ='';
 function srsDraw(){const p=$('p-words');if(!p||p.hidden)return;const k=srsCounts(),pr=sPref();
   $('srsNums').innerHTML=`<div><b>${k.rev+k.lrnDue}</b><span>due now</span></div><div><b>${k.nw}</b><span>new left today</span></div><div><b>${k.total}</b><span>cards</span></div><div><b>${k.mature}</b><span>mature (3+ weeks)</span></div>`;
-  $('srsGo').textContent=k.rev+k.lrnDue+k.nw?`Review ${k.rev+k.lrnDue+k.nw}`:'Review';$('srsNw').value=pr.nw;$('srsRet').value=Math.round(pr.ret*100);$('srsLook').checked=dOn();['kf','an','tb','kp'].forEach(k=>{const e=$('srsO-'+k);if(e)e.checked=!!pr[k]});
+  {const n=k.rev+k.lrnDue+k.nw,g=$('srsGo');g.textContent=n?`Review ${n}`:'No reviews due';g.classList.toggle('prim',!!n);g.classList.toggle('off',!n);$('srsHelp').hidden=k.total>0}$('srsNw').value=pr.nw;$('srsRet').value=Math.round(pr.ret*100);$('srsLook').checked=dOn();['kf','an','tb','kp'].forEach(k=>{const e=$('srsO-'+k);if(e)e.checked=!!pr[k]});
   const t0=sMid(Date.now()),rv=[...SR.revs.values()].filter(r=>!r.undone);const td=rv.filter(r=>r.t>=t0),m30=rv.filter(r=>r.st===2&&r.t>=Date.now()-30*SDAY);
   $('srsToday').textContent=(td.length?`${td.length} review${td.length===1?'':'s'} today. `:'')+(m30.length>=20?`You remembered ${Math.round(m30.filter(r=>r.g>1).length/m30.length*100)}% of due cards in the last 30 days.`:'');
   const q=sQ.trim(),qa=dHira(q),now=Date.now();let cs=sLive().sort((a,b)=>b.a-a.a);
@@ -3372,7 +3418,7 @@ async function mnDraw(){const box=$('mnList');if(!box)return;const pr=mnPref();$
   const show=mnMore?list.slice(0,200):list.slice(0,12);
   box.innerHTML=show.map(r=>`<div class="mnr" data-id="${r.id}"><div class="mnw"><b lang="ja">${esc(r.w)}</b>${r.r&&r.r!==r.w?` <span class="mute" lang="ja">${esc(r.r)}</span>`:''} <span class="mnn">${r.n}×</span>${kn(r)?'<span class="mnkk">known kanji</span>':''}</div>
     <div class="mnm small">${esc(r.m)}</div>${r.s?`<div class="mns small mute" lang="ja">${sHl(r.s,r.f||'',r.w)}</div>`:''}
-    <div class="mnb"><button type="button" class="prim" data-mn="add">+ Add</button><button type="button" data-mn="ms">Master</button><button type="button" data-mn="sk" aria-label="Skip ${esc(r.w)}">Skip</button></div></div>`).join('')+
+    <div class="mnb"><button type="button" class="out" data-mn="add">+ Add</button><button type="button" data-mn="ms">Master</button><button type="button" data-mn="sk" aria-label="Skip ${esc(r.w)}">Skip</button></div></div>`).join('')+
     (list.length>show.length?`<button type="button" class="lnk" id="mnMoreB">Show ${Math.min(200,list.length)-show.length} more</button>`:'')}
 (function mnBind(){const box=$('mnList');if(!box)return;
   box.onclick=async e=>{if(e.target.id==='mnMoreB'){mnMore=true;return mnDraw()}const b=e.target.closest('[data-mn]');if(!b)return;const rec=MN.w.get(+b.closest('.mnr').dataset.id);if(!rec)return;
@@ -4907,7 +4953,7 @@ $('qs').onclick=async e=>{const b=e.target.closest('[data-q]');if(!b)return;cons
   if(x.id==='kana'){kV={v:!kCur()&&kStarted()?'spell':'home'};show('kana');return}
   if(x.id==='srs'){show('words');try{await SR.ready}catch(e){}$('srsGo').click();return}
   if(x.id==='find'){show('read');return}
-  if(x.id==='log'){const c=document.querySelector('.a-man');c.scrollIntoView({behavior:'smooth',block:'start'});pop(c);return}
+  if(x.id==='log'){const c=document.querySelector('.a-man');const f=$('manFold');if(f)f.open=true;c.scrollIntoView({behavior:'smooth',block:'start'});pop(c);return}
   if(x.id==='title'){const t=st.bc[x.i];if(!t)return;
     if(x.rd){show('read');rdOpen(x.rd,null);return}
     const tm=$('timer');tm.scrollIntoView({behavior:'smooth',block:'center'});
@@ -4917,6 +4963,8 @@ $('qs').onclick=async e=>{const b=e.target.closest('[data-q]');if(!b)return;cons
 SR.ready.then(()=>setTimeout(()=>{try{qsDraw()}catch(e){}},0));
 
 $('wGoal').onchange=()=>{const v=parseFloat($('wGoal').value);if(v>0&&v<=100){st.wgoal=Math.round(v*4)/4;refresh()}else $('wGoal').value=st.wgoal};
+$('gEdit').onclick=()=>{const b=$('gBox'),o=b.hidden;b.hidden=!o;$('gEdit').setAttribute('aria-expanded',o);$('gEdit').textContent=o?'Done':'Change goal';if(o)$('gMin').focus()};
+$('avGo').onclick=()=>show('today');
 $('gMin').onchange=()=>{const v=parseInt($('gMin').value,10);if(v>0&&v<=600){st.goal=v;refresh()}else $('gMin').value=st.goal};
 $('nWords').onchange=()=>{st.words=Math.max(0,parseInt($('nWords').value.replace(/,/g,''),10)||0);st.wH=snap(st.wH,st.words);refresh()};
 $('nKanji').onchange=()=>{st.kanji=Math.max(0,parseInt($('nKanji').value.replace(/,/g,''),10)||0);st.kH=snap(st.kH,st.kanji);refresh()};
@@ -5920,7 +5968,7 @@ function afterSave(){if(inSync||!everSigned())return;if(!localChanged())return;
   clearTimeout(syncTimer);syncTimer=setTimeout(sync,1200);setSync('busy','Saving…')}
 
 function setSync(state,txt){syncState=state;const b=$('sync');if(!b)return;
-  b.className='sync '+state;b.querySelector('span').textContent=state==='local'?'Not signed in':txt||'';
+  b.className='sync '+state;const gr=$('gear');if(gr)gr.dataset.sync=state;b.querySelector('span').textContent=state==='local'?'Not signed in':txt||'';
   b.title=state==='bad'&&lastErr?lastErr:'';b.setAttribute('aria-label','Sync: '+(state==='local'?'not signed in':txt||state));
   const rb=$('rebar');if(rb){const show=state==='warn'&&everSigned();rb.hidden=!show;if(show)$('rebarTxt').textContent=localChanged()?'Your Google sign-in expired, so your latest changes are only on this device.':'Your Google sign-in expired. Reconnect to get changes from your other devices.'}acct()}
 

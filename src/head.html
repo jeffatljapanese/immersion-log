@@ -59,7 +59,7 @@ input:focus{border-color:var(--pur)}
 .qsmain{grid-column:1/-1;min-height:64px;font-size:18px;font-weight:600}.qsmain small{font-size:13px;font-weight:400;opacity:.75}
 .qsb:last-child:nth-child(2){grid-column:1/-1}.qst{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(min-width:900px){.qs{grid-template-columns:2fr 1fr 1fr}.qsmain{grid-column:auto}.qsb:last-child:nth-child(2){grid-column:auto}.qs:has(.qsb:nth-child(2):last-child){grid-template-columns:2fr 1fr}.qs:has(.qsb:only-child){grid-template-columns:1fr}}
-@media(min-width:900px){.todayg{grid-template-areas:"qs qs" "hero hero" "timer man" "share man";align-items:start}.a-qs{grid-area:qs}.a-hero{grid-area:hero}.a-timer{grid-area:timer}.a-man{grid-area:man}.a-share{grid-area:share}}
+@media(min-width:900px){.todayg{grid-template-areas:"qs qs" "hero hero" "timer man" "timer share";align-items:start}.a-qs{grid-area:qs}.a-hero{grid-area:hero}.a-timer{grid-area:timer}.a-man{grid-area:man}.a-share{grid-area:share}}
 .cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols .wide{grid-column:1/-1}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.6vw,24px)}
@@ -574,5 +574,44 @@ input.bad{border-color:var(--red)}
 .grnofuri rt{display:none}
 .grcredit{text-align:center}
 @media(max-width:420px){.nav button span{font-size:11px;letter-spacing:-.01em}.nav button b{font-size:13px}}
+/* ---------- Calmer screens (v133): one main button per screen, one selected style, setup tucked behind rows ---------- */
+html:root body .lseg button[aria-selected=true],html:root body .tabs button[aria-pressed=true],html:root body .seg button[aria-pressed=true],html:root body .knsteps button.on,html:root body .lopt button[aria-pressed=true],html:root body .lchips button[aria-pressed=true]{background:var(--soft2,rgba(255,255,255,.1))!important;border-color:transparent!important;color:var(--ink)!important;box-shadow:inset 0 -3px 0 var(--acc,var(--pur))!important;font-weight:700}
+html:root body .lseg button[aria-selected=true] .jp{color:var(--jp,var(--pur))!important}
+html:root body .knsteps button.on{border-radius:3px}
+html:root body .out,html:root body label.btnl.out{background:transparent!important;color:var(--acc,var(--pur))!important;border:1px solid var(--acc,var(--pur))!important}
+html:root body #srsGo.off{background:var(--card2)!important;color:var(--mute)!important;border:1px solid var(--line2)!important;box-shadow:none!important}
+html:root body #qs:not([hidden])~.a-timer #tGo:not(:disabled){background:transparent!important;color:var(--acc,var(--grn))!important;border:1px solid var(--acc,var(--grn))!important}
+/* Rows that open on tap */
+details.fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:0;color:var(--ink);font-size:17px;font-weight:600}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"›";font-size:24px;line-height:1;color:var(--mute);transition:transform .15s}
+details.fold[open]>summary::after{transform:rotate(90deg)}
+details.fold>summary small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:2px}
+details.fold.sub{border:1px solid var(--line2);border-radius:6px;padding:0 14px;margin-top:14px}
+details.fold.sub>summary{font-size:15px;font-weight:500}
+details.fold.sub[open]{padding-bottom:14px}
+.foldh{font-size:15px;margin:18px 0 8px}
+details.how{margin:4px 0 0}details.how>summary{display:inline;margin:0;color:var(--acc,var(--pur));font-size:14px}details.how>p{margin:6px 0 0}
+#rdEmpty p{margin:0}
+.glink{display:inline-block;min-height:32px;padding:0;margin-top:8px;color:var(--acc,var(--pur));font-size:14px;background:none!important;border:0!important}
+#gBox[hidden]{display:none}
+.pempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:14px 6px}
+.pempty b{font-size:18px}.pempty span{color:var(--mute);font-size:14px}.pempty button{margin-top:8px;padding:0 22px}
+#avFigs[hidden],#avEmpty[hidden],#srsHelp[hidden]{display:none}
+/* No headings that repeat the tab name. Japanese twins on card headings only with Japanese labels on. */
+#p-read>.ltop:first-child,#p-library>.ltop>h2{display:none}
+#p-library>.ltop{justify-content:flex-end}
+#p-library:has(#lm-now:not([hidden]) .lempty)>.ltop{display:none}
+body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
+/* Header: streak only once there is one; on phones one line with a sync dot on the gear */
+.streak.zero{display:none!important}
+.brand{margin-right:auto}.streak{margin-left:0}
+.gear{position:relative}
+@media(max-width:759px){
+ .brand .bk{display:none}
+ html:root body #sync{display:none!important}
+ .gear[data-sync]:not([data-sync=local])::after{content:"";position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#a3a3a3;box-shadow:0 0 0 2px var(--card,#1b1640)}
+ .gear[data-sync=ok]::after{background:var(--grn)}.gear[data-sync=busy]::after{background:var(--srs)}.gear[data-sync=warn]::after{background:#fbbf24}.gear[data-sync=bad]::after{background:var(--red)}
+}
 </style>
 </head>

@@ -130,7 +130,7 @@ function afterSave(){if(inSync||!everSigned())return;if(!localChanged())return;
   clearTimeout(syncTimer);syncTimer=setTimeout(sync,1200);setSync('busy','Saving…')}
 
 function setSync(state,txt){syncState=state;const b=$('sync');if(!b)return;
-  b.className='sync '+state;b.querySelector('span').textContent=state==='local'?'Not signed in':txt||'';
+  b.className='sync '+state;const gr=$('gear');if(gr)gr.dataset.sync=state;b.querySelector('span').textContent=state==='local'?'Not signed in':txt||'';
   b.title=state==='bad'&&lastErr?lastErr:'';b.setAttribute('aria-label','Sync: '+(state==='local'?'not signed in':txt||state));
   const rb=$('rebar');if(rb){const show=state==='warn'&&everSigned();rb.hidden=!show;if(show)$('rebarTxt').textContent=localChanged()?'Your Google sign-in expired, so your latest changes are only on this device.':'Your Google sign-in expired. Reconnect to get changes from your other devices.'}acct()}
 
