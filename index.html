@@ -6196,6 +6196,5 @@ $('swAdd').onclick=async()=>{try{if(!tokenOk())await requestToken(false);await l
 
 }
 </script>
-<script>setInterval(()=>{const m=location.hash.match(/badge=(\d+)/);if(!m)return;const n=+m[1];document.querySelectorAll('.srsb').forEach(b=>{b.textContent=n>999?'999+':n;b.hidden=!n})},300)</script>
 </body>
 </html>
