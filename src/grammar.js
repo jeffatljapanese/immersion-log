@@ -145,7 +145,7 @@ function gToKana(s,end){s=s.normalize('NFKC').replace(/[‘’ʼ`]/g,"'").toLowe
 
 // ---------- State ----------
 const GL=()=>{const L=st.gramL||(st.gramL={});L.c=L.c||{};L.g=L.g||{};L.cf=L.cf||{};return L};
-const gCf=()=>Object.assign({up:12,forms:null,types:['ru','u','irr','i','na'],furi:true},GL().cf);
+const gCf=()=>Object.assign({up:3,forms:null,types:['ru','u','irr','i','na'],furi:true},GL().cf);
 const gTypeOf=w=>/^(suru|kuru|iku|aru)$/.test(w.t)?'irr':w.t==='ii'?'i':w.t;
 function gForms(){const c=gCf();return c.forms?c.forms.filter(f=>GFORM[f]):GFORMS.filter(f=>f.l<=c.up&&f.l<99).map(f=>f.id)}
 function gPool(){const fs=gForms(),ty=new Set(gCf().types),out=[];
