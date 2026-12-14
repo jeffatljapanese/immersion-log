@@ -89,7 +89,7 @@ function srsNextCard(now=Date.now(),ahead=false){const cs=sLive().filter(c=>!c.s
   const k=srsCounts(now);if(k.nw>0){const km=sKMap(),n=cs.filter(c=>c.q.st===0&&!sLocked(c,km)).sort((a,b)=>a.a-b.a);if(n.length)return n[0]}
   if(ahead){const la=cs.filter(c=>(c.q.st===1||c.q.st===3)&&c.q.due<=now+20*SMIN).sort((a,b)=>a.q.due-b.q.due);if(la.length)return la[0]}
   return null}
-function srsBadge(){const b=$('srsBadge');if(!b)return;const k=srsCounts(),n=k.lrnDue+k.rev+k.nw;b.textContent=n>99?'99+':n;b.hidden=!n}
+function srsBadge(){const k=srsCounts(),n=k.lrnDue+k.rev+k.nw;document.querySelectorAll('.srsb').forEach(b=>{b.textContent=n>99?'99+':n;b.hidden=!n})}
 
 // Review screen.
 let sv=null;

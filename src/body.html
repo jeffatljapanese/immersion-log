@@ -10,18 +10,22 @@
   </div>
   <nav class="nav" role="tablist" aria-label="Sections">
     <button role="tab" data-tab="today" aria-selected="true"><b>今日</b><span>Today</span></button>
-    <button role="tab" data-tab="kana" aria-selected="false" hidden><b>かな</b><span>Kana</span></button>
-    <button role="tab" data-tab="progress" aria-selected="false"><b>成長</b><span>Progress</span></button>
+    <button role="tab" data-tab="study" aria-selected="false"><b>勉強</b><span>Study</span><i class="nbadge srsb" id="srsBadge" hidden></i></button>
     <button role="tab" data-tab="library" aria-selected="false"><b>作品</b><span>Titles</span></button>
     <button role="tab" data-tab="read" aria-selected="false"><b>多読多聴</b><span>Immersion</span></button>
-    <button role="tab" data-tab="words" aria-selected="false"><b>単語</b><span>Words</span><i class="nbadge" id="srsBadge" hidden></i></button>
-    <button role="tab" data-tab="grammar" aria-selected="false"><b>文法</b><span>Grammar</span></button>
-    <button role="tab" data-tab="charts" aria-selected="false"><b>グラフ</b><span>Charts</span></button>
+    <button role="tab" data-tab="stats" aria-selected="false"><b>記録</b><span>Stats</span></button>
   </nav>
 </header>
 <div class="rebar" id="rebar" hidden><span id="rebarTxt">Your Google sign-in expired, so this device stopped saving to your sheet.</span><button type="button" id="rebarGo">Reconnect</button></div>
 <main class="wrap">
 <div class="banner" id="banner" role="status"></div>
+<div class="lseg subnav" id="subnav" role="tablist" hidden>
+  <button type="button" role="tab" data-sub="kana" aria-selected="false"><b lang="ja">かな</b><span>Kana</span></button>
+  <button type="button" role="tab" data-sub="words" aria-selected="false"><b lang="ja">単語</b><span>Words</span><i class="nbadge srsb" hidden></i></button>
+  <button type="button" role="tab" data-sub="grammar" aria-selected="false"><b lang="ja">文法</b><span>Grammar</span></button>
+  <button type="button" role="tab" data-sub="progress" aria-selected="false"><b lang="ja">成長</b><span>Progress</span></button>
+  <button type="button" role="tab" data-sub="charts" aria-selected="false"><b lang="ja">グラフ</b><span>Charts</span></button>
+</div>
 
 <section class="panel" id="p-today">
   <div class="cols todayg">
@@ -324,8 +328,8 @@
       <h3>Learning path</h3>
       <label class="chkrow"><input type="checkbox" id="pathSet"><span>Show the ATLJapanese learning path (stages 0 to VI)</span></label>
       <p class="mute small" style="margin:6px 0 0">The stages your teacher uses, with tips for each one. Turn it off to just track your known words and kanji.</p>
-      <label class="chkrow" style="margin-top:10px"><input type="checkbox" id="kanaTabSet"><span>Keep the Kana tab (かな) after Stage 0</span></label>
-      <p class="mute small" style="margin:6px 0 0">The Kana tab shows until you mark that you can read hiragana and katakana. Turn this on to keep it for review.</p>
+      <label class="chkrow" style="margin-top:10px"><input type="checkbox" id="kanaTabSet"><span>Keep Kana (かな) under Study after Stage 0</span></label>
+      <p class="mute small" style="margin:6px 0 0">Kana shows under Study until you mark that you can read hiragana and katakana. Turn this on to keep it for review.</p>
     </section>
     <section class="sset">
       <h3>Language</h3>
@@ -386,7 +390,7 @@
           </div>
           <p id="jxSt" class="mute small"></p>
           <h4 class="ih" style="margin-top:18px">Or import a backup file</h4>
-          <p class="mute small" style="margin:0 0 8px">Use this once to bring in your past review time and counts. After that, update your known words and kanji on the Progress tab, or connect Jiten above so they update by themselves.</p>
+          <p class="mute small" style="margin:0 0 8px">Use this once to bring in your past review time and counts. After that, update your known words and kanji in Stats &gt; Progress, or connect Jiten above so they update by themselves.</p>
         </div>
         <ol><li>On jiten.moe, go to Settings → Vocabulary.</li><li>Choose Export, then Complete Backup. When it asks whether to include word readings, say yes so your kanji can be counted.</li><li>Choose the .json file it downloads here.</li></ol>
         <input type="file" id="impFile" accept=".json,application/json" aria-label="Jiten backup file">
@@ -486,7 +490,7 @@
           <div id="wkBox"></div><p id="wkAuto" class="mute small" hidden></p>
         </div>
         <div class="ipan" data-src="jpdb" hidden>
-          <ol><li>On jpdb.io, open Settings and scroll to the export section near the bottom.</li><li>Export your reviews as a .json file and choose it here.</li><li>Use this once to bring in your history. After that, update your known words and kanji on the Progress tab.</li><li>JPDB doesn't record how long reviews take, so time is estimated from the number of reviews each day. Kanji are counted from the words you know, so a kanji counts once a known word uses it.</li></ol>
+          <ol><li>On jpdb.io, open Settings and scroll to the export section near the bottom.</li><li>Export your reviews as a .json file and choose it here.</li><li>Use this once to bring in your history. After that, update your known words and kanji in Stats &gt; Progress.</li><li>JPDB doesn't record how long reviews take, so time is estimated from the number of reviews each day. Kanji are counted from the words you know, so a kanji counts once a known word uses it.</li></ol>
           <input type="file" id="jpFile" accept=".json,application/json" aria-label="JPDB review export">
           <div id="jpBox"></div>
         </div>

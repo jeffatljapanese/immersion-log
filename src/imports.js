@@ -429,7 +429,7 @@ function ttNet(){const bad=tt.files.some(f=>!f.dev);$('ttGo').disabled=bad;if(ba
   if(p.dup)s+=` ${dd(p.dup)} matched another device exactly and ${p.dup===1?'counts':'count'} once.`;say('ttNet',s)}
 async function ttGo(){if(!tt||tt.files.some(f=>!f.dev))return;const p=ttPlan(tt.add),dm=new Map(st.days.map(r=>[r[0],r]));
   p.delta.forEach((v,d)=>{let r=dm.get(d);if(!r){if(v<=0)return;r=[d,0,0,0,0,0];st.days.push(r);dm.set(d,r)}r[3]=Math.max(0,(+r[3]||0)+v)});
-  st.rs=p.rs;refresh();const rows=p.rs.filter(r=>ttParse(r[0])).length;say('ttSt',`Done. ${rows} book ${rows===1?'day':'days'} from ttsu are in Reading speed on the Progress tab`+(p.delta.size?`, and ${(Math.abs(p.mins)/60).toFixed(1)} hours were ${p.mins>=0?'added to':'taken off'} your log.`:'.'));$('ttGo').disabled=true}
+  st.rs=p.rs;refresh();const rows=p.rs.filter(r=>ttParse(r[0])).length;say('ttSt',`Done. ${rows} book ${rows===1?'day':'days'} from ttsu are in Reading speed in Stats > Progress`+(p.delta.size?`, and ${(Math.abs(p.mins)/60).toFixed(1)} hours were ${p.mins>=0?'added to':'taken off'} your log.`:'.'));$('ttGo').disabled=true}
 $('ttFile').onchange=async()=>{const fs=[...$('ttFile').files],box=$('ttBox');tt=null;if(!fs.length){box.innerHTML='';return}box.innerHTML='<p class="mute">Reading…</p>';
   try{if(typeof posFresh==='function')await posFresh()}catch(e){}
   const known=[...ttDevs().keys()],used=new Set(known),files=[],skip=[];
@@ -555,7 +555,7 @@ function mkNet(){if($('mkOL'))$('mkOL').hidden=!mk.add;const p=mkPlan(),h=Math.a
 function mkGo(){if(!mk)return;const p=mkPlan(),dm=new Map(st.days.map(r=>[r[0],r]));
   p.delta.forEach((v,d)=>{let r=dm.get(d);if(!r){if(v<=0)return;r=[d,0,0,0,0,0];st.days.push(r);dm.set(d,r)}r[3]=Math.max(0,(+r[3]||0)+v)});
   st.rs=p.rs;refresh();const vols=new Set(mk.rows.map(x=>x.v)).size;
-  say('mkSt',`Done. ${vols} mokuro ${vols===1?'volume':'volumes'} with ${mk.rows.reduce((q,x)=>q+x.ch,0).toLocaleString()} characters ${vols===1?'is':'are'} in Reading speed on the Progress tab`+(p.delta.size?`, and ${(Math.abs(p.mins)/60).toFixed(1)} hours were ${p.mins>=0?'added to':'taken off'} your log.`:'.'));$('mkGo').disabled=true;mkHeld.clear();mkHeldSave();mkHeldNote()}
+  say('mkSt',`Done. ${vols} mokuro ${vols===1?'volume':'volumes'} with ${mk.rows.reduce((q,x)=>q+x.ch,0).toLocaleString()} characters ${vols===1?'is':'are'} in Reading speed in Stats > Progress`+(p.delta.size?`, and ${(Math.abs(p.mins)/60).toFixed(1)} hours were ${p.mins>=0?'added to':'taken off'} your log.`:'.'));$('mkGo').disabled=true;mkHeld.clear();mkHeldSave();mkHeldNote()}
 // Files picked so far, so volume-data.json and the history files can be picked one folder at a time and read together.
 const mkHeld=new Map();
 const MK_HK='tsumiage-mkheld',b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)},ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));

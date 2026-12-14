@@ -201,6 +201,8 @@ body.ja .jp,body.ja .nav button span{display:none}
 .lstk{position:absolute;left:4px;bottom:4px;background:var(--ver);color:#0b1033;border-radius:5px;font-size:11px;font-weight:900;padding:0 6px}
 .lseg{display:flex;background:#0a0a0a;border:1px solid var(--line2);border-radius:12px;padding:4px;gap:4px;margin:16px 0}
 .lseg button{flex:1;border:0;min-height:40px;border-radius:9px;color:var(--mute);font-size:15px}.lseg button[aria-selected=true]{background:var(--ind);color:#fff}
+.subnav{margin:14px 0 16px}#p-kana>.ltop,#p-grammar>.ltop{display:none}@media(min-width:760px){.subnav{max-width:460px}}.subnav[hidden],.subnav button[hidden]{display:none!important}.subnav button{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px}.subnav button b{font-weight:700}.subnav .nbadge{top:-7px;left:auto;right:-4px}body.ja .subnav button span{display:none}
+@media(max-width:420px){.subnav button{flex-direction:column;gap:0;font-size:13px;min-height:48px}.subnav button b{font-size:14px}}
 #p-read h3{margin:0}.imh{margin:22px 0 4px!important;font-size:17px}#im-read>.ltop{margin-top:6px}
 .imtimer{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;padding:10px 14px}
 details.imlvl{border:1px solid var(--line);border-radius:12px;padding:0 14px;margin:10px 0;background:var(--card)}
@@ -598,18 +600,22 @@ input.bad{border-color:var(--red)}
   </div>
   <nav class="nav" role="tablist" aria-label="Sections">
     <button role="tab" data-tab="today" aria-selected="true"><b>今日</b><span>Today</span></button>
-    <button role="tab" data-tab="kana" aria-selected="false" hidden><b>かな</b><span>Kana</span></button>
-    <button role="tab" data-tab="progress" aria-selected="false"><b>成長</b><span>Progress</span></button>
+    <button role="tab" data-tab="study" aria-selected="false"><b>勉強</b><span>Study</span><i class="nbadge srsb" id="srsBadge" hidden></i></button>
     <button role="tab" data-tab="library" aria-selected="false"><b>作品</b><span>Titles</span></button>
     <button role="tab" data-tab="read" aria-selected="false"><b>多読多聴</b><span>Immersion</span></button>
-    <button role="tab" data-tab="words" aria-selected="false"><b>単語</b><span>Words</span><i class="nbadge" id="srsBadge" hidden></i></button>
-    <button role="tab" data-tab="grammar" aria-selected="false"><b>文法</b><span>Grammar</span></button>
-    <button role="tab" data-tab="charts" aria-selected="false"><b>グラフ</b><span>Charts</span></button>
+    <button role="tab" data-tab="stats" aria-selected="false"><b>記録</b><span>Stats</span></button>
   </nav>
 </header>
 <div class="rebar" id="rebar" hidden><span id="rebarTxt">Your Google sign-in expired, so this device stopped saving to your sheet.</span><button type="button" id="rebarGo">Reconnect</button></div>
 <main class="wrap">
 <div class="banner" id="banner" role="status"></div>
+<div class="lseg subnav" id="subnav" role="tablist" hidden>
+  <button type="button" role="tab" data-sub="kana" aria-selected="false"><b lang="ja">かな</b><span>Kana</span></button>
+  <button type="button" role="tab" data-sub="words" aria-selected="false"><b lang="ja">単語</b><span>Words</span><i class="nbadge srsb" hidden></i></button>
+  <button type="button" role="tab" data-sub="grammar" aria-selected="false"><b lang="ja">文法</b><span>Grammar</span></button>
+  <button type="button" role="tab" data-sub="progress" aria-selected="false"><b lang="ja">成長</b><span>Progress</span></button>
+  <button type="button" role="tab" data-sub="charts" aria-selected="false"><b lang="ja">グラフ</b><span>Charts</span></button>
+</div>
 
 <section class="panel" id="p-today">
   <div class="cols todayg">
@@ -912,8 +918,8 @@ input.bad{border-color:var(--red)}
       <h3>Learning path</h3>
       <label class="chkrow"><input type="checkbox" id="pathSet"><span>Show the ATLJapanese learning path (stages 0 to VI)</span></label>
       <p class="mute small" style="margin:6px 0 0">The stages your teacher uses, with tips for each one. Turn it off to just track your known words and kanji.</p>
-      <label class="chkrow" style="margin-top:10px"><input type="checkbox" id="kanaTabSet"><span>Keep the Kana tab (かな) after Stage 0</span></label>
-      <p class="mute small" style="margin:6px 0 0">The Kana tab shows until you mark that you can read hiragana and katakana. Turn this on to keep it for review.</p>
+      <label class="chkrow" style="margin-top:10px"><input type="checkbox" id="kanaTabSet"><span>Keep Kana (かな) under Study after Stage 0</span></label>
+      <p class="mute small" style="margin:6px 0 0">Kana shows under Study until you mark that you can read hiragana and katakana. Turn this on to keep it for review.</p>
     </section>
     <section class="sset">
       <h3>Language</h3>
@@ -974,7 +980,7 @@ input.bad{border-color:var(--red)}
           </div>
           <p id="jxSt" class="mute small"></p>
           <h4 class="ih" style="margin-top:18px">Or import a backup file</h4>
-          <p class="mute small" style="margin:0 0 8px">Use this once to bring in your past review time and counts. After that, update your known words and kanji on the Progress tab, or connect Jiten above so they update by themselves.</p>
+          <p class="mute small" style="margin:0 0 8px">Use this once to bring in your past review time and counts. After that, update your known words and kanji in Stats &gt; Progress, or connect Jiten above so they update by themselves.</p>
         </div>
         <ol><li>On jiten.moe, go to Settings → Vocabulary.</li><li>Choose Export, then Complete Backup. When it asks whether to include word readings, say yes so your kanji can be counted.</li><li>Choose the .json file it downloads here.</li></ol>
         <input type="file" id="impFile" accept=".json,application/json" aria-label="Jiten backup file">
@@ -1009,7 +1015,7 @@ input.bad{border-color:var(--red)}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 130</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 131</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -1074,7 +1080,7 @@ input.bad{border-color:var(--red)}
           <div id="wkBox"></div><p id="wkAuto" class="mute small" hidden></p>
         </div>
         <div class="ipan" data-src="jpdb" hidden>
-          <ol><li>On jpdb.io, open Settings and scroll to the export section near the bottom.</li><li>Export your reviews as a .json file and choose it here.</li><li>Use this once to bring in your history. After that, update your known words and kanji on the Progress tab.</li><li>JPDB doesn't record how long reviews take, so time is estimated from the number of reviews each day. Kanji are counted from the words you know, so a kanji counts once a known word uses it.</li></ol>
+          <ol><li>On jpdb.io, open Settings and scroll to the export section near the bottom.</li><li>Export your reviews as a .json file and choose it here.</li><li>Use this once to bring in your history. After that, update your known words and kanji in Stats &gt; Progress.</li><li>JPDB doesn't record how long reviews take, so time is estimated from the number of reviews each day. Kanji are counted from the words you know, so a kanji counts once a known word uses it.</li></ol>
           <input type="file" id="jpFile" accept=".json,application/json" aria-label="JPDB review export">
           <div id="jpBox"></div>
         </div>
@@ -1126,7 +1132,7 @@ function load(){try{const s=JSON.parse(localStorage.getItem(STORE));if(s&&s.days
 const blank=()=>({days:[],goal:30,wgoal:2.5,words:0,kanji:0,kana:false,finished:[],bc:[],wH:[],kH:[],pace:false});
 function save(){try{localStorage.setItem(STORE,JSON.stringify(st))}catch(e){}if(window.__syncReady)afterSave()}
 // New students see a simpler app: Charts shows up after 14 days with study, records after 7.
-function trim(){const n=st.days.filter(r=>r[1]||r[2]||r[3]).length,cb=document.querySelector('.nav [data-tab=charts]');if(cb){cb.hidden=n<14;if(n<14&&!$('p-charts').hidden)show('today')}const rc=$('recCard');if(rc)rc.hidden=n<7;try{kanaNav()}catch(e){}}
+function trim(){const n=st.days.filter(r=>r[1]||r[2]||r[3]).length,cb=document.querySelector('#subnav [data-sub=charts]');if(cb){cb.dataset.off=n<14?'1':'';if(n<14&&!$('p-charts').hidden)show('progress');else{const v=document.querySelector('.panel:not([hidden])');if(v)subSync(v.id.slice(2))}}const rc=$('recCard');if(rc)rc.hidden=n<7;try{kanaNav()}catch(e){}}
 function refresh(){st.days.sort((a,b)=>a[0]<b[0]?-1:1);map=new Map(st.days.map(r=>[r[0],r.slice(1)]));log.finished=st.finished;years();fill();stats();goal();stage();bookclub();badges();recap();share();mockDraw();dcShow();records();speedCard();heatmap();save();draw();drawAll();trim();try{swDraw(true)}catch(e){}}
 
 function toMin(s){s=String(s??'').trim().toLowerCase();if(!s)return 0;let m;
@@ -1343,7 +1349,7 @@ function maybeSetup(){try{if(localStorage.getItem(STORE+'-setup'))return}catch(e
       <button data-ob="more" aria-expanded="${more}">More apps<small>${OBM.map(x=>x[1]).join(', ')}</small></button></div>
       ${more?`<div class="srcs">${OBM.map(([k,l])=>`<button data-imp="${k}">${l}</button>`).join('')}</div>`:''}
       ${g.length?`<p class="small" style="margin:6px 0 0">Brought in: ${esc(g.join(', '))}.</p>`:''}`+nav(g.length||st.pre?'Next':'Skip')}
-    if(step===2){const askK=ask.k,askW=ask.w;el.innerHTML=hd('A few quick questions')+`<p class="mute small" style="margin:0 0 12px">These set your stage and daily goal. You can change them anytime on the Progress tab.</p>
+    if(step===2){const askK=ask.k,askW=ask.w;el.innerHTML=hd('A few quick questions')+`<p class="mute small" style="margin:0 0 12px">These set your stage and daily goal. You can change them anytime in Stats &gt; Progress.</p>
       ${askK?`<b>Can you read hiragana and katakana?</b><div class="lopt" id="suK" style="margin:6px 0 14px"><button data-kana="1" aria-pressed="${kana===true}">Yes</button><button data-kana="0" aria-pressed="${kana===false}">Not yet</button></div>`:''}
       ${askW?`<b>About how many words and kanji do you know?</b><p class="mute small" style="margin:2px 0 6px">Your Jiten profile shows both. Not sure? Leave them blank.</p>
       <div class="lform2" style="margin-bottom:14px"><label>Known words<input id="suW" inputmode="numeric" placeholder="0" value="${st.words||''}"></label><label>Known kanji<input id="suJ" inputmode="numeric" placeholder="0" value="${st.kanji||''}"></label></div>`:''}
@@ -3004,7 +3010,7 @@ function srsNextCard(now=Date.now(),ahead=false){const cs=sLive().filter(c=>!c.s
   const k=srsCounts(now);if(k.nw>0){const km=sKMap(),n=cs.filter(c=>c.q.st===0&&!sLocked(c,km)).sort((a,b)=>a.a-b.a);if(n.length)return n[0]}
   if(ahead){const la=cs.filter(c=>(c.q.st===1||c.q.st===3)&&c.q.due<=now+20*SMIN).sort((a,b)=>a.q.due-b.q.due);if(la.length)return la[0]}
   return null}
-function srsBadge(){const b=$('srsBadge');if(!b)return;const k=srsCounts(),n=k.lrnDue+k.rev+k.nw;b.textContent=n>99?'99+':n;b.hidden=!n}
+function srsBadge(){const k=srsCounts(),n=k.lrnDue+k.rev+k.nw;document.querySelectorAll('.srsb').forEach(b=>{b.textContent=n>99?'99+':n;b.hidden=!n})}
 
 // Review screen.
 let sv=null;
@@ -3486,7 +3492,7 @@ async function cvFileText(f){const n=f.name.toLowerCase();
   if(/\.mokuro$/.test(n)){const j=JSON.parse(raw);const x=cvManga({mk:j});return{t:x.t,k:'m',pg:x.pg}}
   return{t:raw,k:'f'}}
 async function cvCheck(f){if(!f)return;const k='f:'+f.name+'|'+f.size,title=f.name.replace(/\.[^.]+$/,'');await cvReady();
-  if(!cvHas()){banner('Your score shows once you have word cards that are past learning. Add words in the Words tab, or bring them in from Jiten.',true);return}
+  if(!cvHas()){banner('Your score shows once you have word cards that are past learning. Add words in Study > Words, or bring them in from Jiten.',true);return}
   const sh=lsheet(`<h3>${esc(title)}<button class="x" data-close aria-label="Close">×</button></h3><p class="mute" id="cvChk">Checking words…</p>`);
   try{const x=await cvFileText(f);if(!x.t||!/[\u3040-\u30ff\u4e00-\u9fff]/.test(x.t)||x.t.replace(/\s/g,'').length<20)throw new Error('empty');
     const wl=await cvWords(x.t,p=>{const e=sh.el.querySelector('#cvChk');if(e)e.textContent=`Checking words ${Math.round(p*100)}%`});
@@ -3668,8 +3674,8 @@ const kAll=()=>KCOLS.every(c=>kDone(c.id));
 const kOpenAll=()=>!!st.kana||!!kLr().open||kAll();
 const kStarted=()=>KCOLS.some(c=>{const x=kCol(c.id);return x.l||x.a||x.d||x.w});
 const kToday=()=>KCOLS.filter(c=>kCol(c.id).w===key(today())).length;
-function kanaNav(){const b=document.querySelector('.nav [data-tab=kana]');if(!b)return;const on=!st.kana||!!kLr().tab;b.hidden=!on;
-  const cb=$('kanaTabSet');if(cb)cb.checked=!!kLr().tab;if(!on&&!$('p-kana').hidden)show('today')}
+function kanaNav(){const b=document.querySelector('#subnav [data-sub=kana]');if(!b)return;const on=!st.kana||!!kLr().tab;b.dataset.off=on?'':'1';
+  const cb=$('kanaTabSet');if(cb)cb.checked=!!kLr().tab;if(!on&&!$('p-kana').hidden)show('words');else{const v=document.querySelector('.panel:not([hidden])');if(v)subSync(v.id.slice(2))}}
 function knDraw(){const p=$('p-kana');if(!p||p.hidden)return;const v=kV.v;
   $('knBody').innerHTML=v==='cols'?knCols():v==='col'?knColView(kV.id,kV.step,true):v==='spell'?knSpell():v==='read'?knRead():v==='intro'?kBack()+knIntro(kV.p||0,false):knHome()}
 const kBack=t=>`<button type="button" class="knback" data-go="home">← ${t||'Back'}</button>`;
@@ -3889,7 +3895,7 @@ function kClose(){$('knDrill').hidden=true;$('knDrill').innerHTML='';document.bo
       if(kTm&&kTm.id===tid){const s=Math.round((Date.now()-kTm.t)/1000),L=KL(),b=L.best[tid];kTm=null;if(s>=5&&(!b||s<b))L.best[tid]=s;save();banner(`${Math.floor(s/60)}:${pad(s%60)}${b&&s>=b?`. Your best is ${Math.floor(b/60)}:${pad(b%60)}.`:s>=5?'. New best.':''}`)}
       else kTm={id:tid,t:Date.now()};
       const det=tm.closest('details');knDraw();const nd=[...$('knBody').querySelectorAll('[data-tm]')].find(x=>x.dataset.tm===tid);if(nd&&det)nd.closest('details').open=true;return}
-    if(t.closest('[data-canread]')){st.kana=true;refresh();banner('Marked. You\'re on Stage I now. To keep the Kana tab, turn it on in Settings under Learning path.');show('progress')}});
+    if(t.closest('[data-canread]')){st.kana=true;refresh();banner('Marked. You\'re on Stage I now. To keep Kana under Study, turn it on in Settings under Learning path.');show('progress')}});
   $('knBody').addEventListener('change',e=>{const t=e.target;
     if(t.classList.contains('knmn')){const L=KL(),v=t.value.trim().slice(0,200);if(v)L.mn[t.dataset.k]=v;else delete L.mn[t.dataset.k];save()}
     if(t.id==='knSnd'){const L=KL();L.pr=Object.assign(kPrefs(),{snd:t.checked});save()}});
@@ -5543,7 +5549,7 @@ function ttNet(){const bad=tt.files.some(f=>!f.dev);$('ttGo').disabled=bad;if(ba
   if(p.dup)s+=` ${dd(p.dup)} matched another device exactly and ${p.dup===1?'counts':'count'} once.`;say('ttNet',s)}
 async function ttGo(){if(!tt||tt.files.some(f=>!f.dev))return;const p=ttPlan(tt.add),dm=new Map(st.days.map(r=>[r[0],r]));
   p.delta.forEach((v,d)=>{let r=dm.get(d);if(!r){if(v<=0)return;r=[d,0,0,0,0,0];st.days.push(r);dm.set(d,r)}r[3]=Math.max(0,(+r[3]||0)+v)});
-  st.rs=p.rs;refresh();const rows=p.rs.filter(r=>ttParse(r[0])).length;say('ttSt',`Done. ${rows} book ${rows===1?'day':'days'} from ttsu are in Reading speed on the Progress tab`+(p.delta.size?`, and ${(Math.abs(p.mins)/60).toFixed(1)} hours were ${p.mins>=0?'added to':'taken off'} your log.`:'.'));$('ttGo').disabled=true}
+  st.rs=p.rs;refresh();const rows=p.rs.filter(r=>ttParse(r[0])).length;say('ttSt',`Done. ${rows} book ${rows===1?'day':'days'} from ttsu are in Reading speed in Stats > Progress`+(p.delta.size?`, and ${(Math.abs(p.mins)/60).toFixed(1)} hours were ${p.mins>=0?'added to':'taken off'} your log.`:'.'));$('ttGo').disabled=true}
 $('ttFile').onchange=async()=>{const fs=[...$('ttFile').files],box=$('ttBox');tt=null;if(!fs.length){box.innerHTML='';return}box.innerHTML='<p class="mute">Reading…</p>';
   try{if(typeof posFresh==='function')await posFresh()}catch(e){}
   const known=[...ttDevs().keys()],used=new Set(known),files=[],skip=[];
@@ -5669,7 +5675,7 @@ function mkNet(){if($('mkOL'))$('mkOL').hidden=!mk.add;const p=mkPlan(),h=Math.a
 function mkGo(){if(!mk)return;const p=mkPlan(),dm=new Map(st.days.map(r=>[r[0],r]));
   p.delta.forEach((v,d)=>{let r=dm.get(d);if(!r){if(v<=0)return;r=[d,0,0,0,0,0];st.days.push(r);dm.set(d,r)}r[3]=Math.max(0,(+r[3]||0)+v)});
   st.rs=p.rs;refresh();const vols=new Set(mk.rows.map(x=>x.v)).size;
-  say('mkSt',`Done. ${vols} mokuro ${vols===1?'volume':'volumes'} with ${mk.rows.reduce((q,x)=>q+x.ch,0).toLocaleString()} characters ${vols===1?'is':'are'} in Reading speed on the Progress tab`+(p.delta.size?`, and ${(Math.abs(p.mins)/60).toFixed(1)} hours were ${p.mins>=0?'added to':'taken off'} your log.`:'.'));$('mkGo').disabled=true;mkHeld.clear();mkHeldSave();mkHeldNote()}
+  say('mkSt',`Done. ${vols} mokuro ${vols===1?'volume':'volumes'} with ${mk.rows.reduce((q,x)=>q+x.ch,0).toLocaleString()} characters ${vols===1?'is':'are'} in Reading speed in Stats > Progress`+(p.delta.size?`, and ${(Math.abs(p.mins)/60).toFixed(1)} hours were ${p.mins>=0?'added to':'taken off'} your log.`:'.'));$('mkGo').disabled=true;mkHeld.clear();mkHeldSave();mkHeldNote()}
 // Files picked so far, so volume-data.json and the history files can be picked one folder at a time and read together.
 const mkHeld=new Map();
 const MK_HK='tsumiage-mkheld',b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)},ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -5723,8 +5729,21 @@ $('form').onsubmit=e=>{e.preventDefault();const s=$('status'),v=[];s.classList.r
   if(d===key(today())){pop($('ring').closest('.ringwrap'));if(was<g&&now>=g){const rr=$('ring').getBoundingClientRect();setTimeout(()=>confetti(rr,90,1.4),150);banner('Daily goal met. 🎉')}else if(now>was)confetti(gb.getBoundingClientRect(),18,.7)}};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{chart=b.dataset.c;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('yr').hidden=chart!=='year';$('rsSel').hidden=chart!=='speed'&&chart!=='chars';draw()});
 $('yr').onchange=()=>draw();
-const tabs=[...document.querySelectorAll('.nav button')];function show(t){tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{draw();drawAll();heatmap()});if(t==='library')libDraw();if(t==='read')setTimeout(()=>imDraw(),0);if(t==='kana')setTimeout(()=>knDraw(),0);if(t==='grammar')setTimeout(()=>{try{grDraw()}catch(e){}},0);if(t==='progress')setTimeout(()=>{try{swDraw()}catch(e){}},0);if(t==='words')setTimeout(()=>{try{srsDraw()}catch(e){}try{mnDraw()}catch(e){}},0);scrollTo(0,0)}
+const tabs=[...document.querySelectorAll('.nav button')];
+// Study holds Kana, Words and Grammar; Stats holds Progress and Charts. Each part keeps its own panel (p-kana, p-words…), so show('words') still works.
+// A part marked data-off (Kana after Stage 0, Charts before 14 logged days) isn't offered. The switcher shows only when a group has two or more parts.
+const GRP={study:['kana','words','grammar'],stats:['progress','charts']};
+const grpOf=t=>Object.keys(GRP).find(g=>GRP[g].includes(t));
+const subOn=t=>{const b=document.querySelector('#subnav [data-sub='+t+']');return !!b&&!b.dataset.off};
+function subPick(g){let last='';try{last=localStorage.getItem(STORE+'-sub-'+g)||''}catch(e){}return GRP[g].includes(last)&&subOn(last)?last:GRP[g].find(subOn)||GRP[g][0]}
+function subSync(t){const g=grpOf(t),sn=$('subnav');if(!sn)return;const on=g?GRP[g].filter(subOn):[];
+  sn.querySelectorAll('button').forEach(b=>{b.hidden=!on.includes(b.dataset.sub);b.setAttribute('aria-selected',b.dataset.sub===t)});sn.hidden=on.length<2;
+  sn.setAttribute('aria-label',g==='study'?'Study':'Stats')}
+function show(t){if(GRP[t])t=subPick(t);else{const g=grpOf(t);if(g&&!subOn(t))t=subPick(g)}
+  const g=grpOf(t);if(g)try{localStorage.setItem(STORE+'-sub-'+g,t)}catch(e){}
+  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===(g||t)));subSync(t);document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{draw();drawAll();heatmap()});if(t==='library')libDraw();if(t==='read')setTimeout(()=>imDraw(),0);if(t==='kana')setTimeout(()=>knDraw(),0);if(t==='grammar')setTimeout(()=>{try{grDraw()}catch(e){}},0);if(t==='progress')setTimeout(()=>{try{swDraw()}catch(e){}},0);if(t==='words')setTimeout(()=>{try{srsDraw()}catch(e){}try{mnDraw()}catch(e){}},0);scrollTo(0,0)}
 tabs.forEach(b=>b.onclick=()=>show(b.dataset.tab));
+$('subnav').onclick=e=>{const b=e.target.closest('[data-sub]');if(b)show(b.dataset.sub)};
 st=load();setDate(today());try{const t=localStorage.getItem(STORE+'-tab');if(t)show(t)}catch(e){}
 new ResizeObserver(draw).observe($('svg'));new ResizeObserver(drawAll).observe($('svg2'));
 quiet=true;refresh();quiet=false;tLoop();jaInit();

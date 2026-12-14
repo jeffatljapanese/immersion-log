@@ -171,8 +171,8 @@ const kAll=()=>KCOLS.every(c=>kDone(c.id));
 const kOpenAll=()=>!!st.kana||!!kLr().open||kAll();
 const kStarted=()=>KCOLS.some(c=>{const x=kCol(c.id);return x.l||x.a||x.d||x.w});
 const kToday=()=>KCOLS.filter(c=>kCol(c.id).w===key(today())).length;
-function kanaNav(){const b=document.querySelector('.nav [data-tab=kana]');if(!b)return;const on=!st.kana||!!kLr().tab;b.hidden=!on;
-  const cb=$('kanaTabSet');if(cb)cb.checked=!!kLr().tab;if(!on&&!$('p-kana').hidden)show('today')}
+function kanaNav(){const b=document.querySelector('#subnav [data-sub=kana]');if(!b)return;const on=!st.kana||!!kLr().tab;b.dataset.off=on?'':'1';
+  const cb=$('kanaTabSet');if(cb)cb.checked=!!kLr().tab;if(!on&&!$('p-kana').hidden)show('words');else{const v=document.querySelector('.panel:not([hidden])');if(v)subSync(v.id.slice(2))}}
 function knDraw(){const p=$('p-kana');if(!p||p.hidden)return;const v=kV.v;
   $('knBody').innerHTML=v==='cols'?knCols():v==='col'?knColView(kV.id,kV.step,true):v==='spell'?knSpell():v==='read'?knRead():v==='intro'?kBack()+knIntro(kV.p||0,false):knHome()}
 const kBack=t=>`<button type="button" class="knback" data-go="home">← ${t||'Back'}</button>`;
@@ -392,7 +392,7 @@ function kClose(){$('knDrill').hidden=true;$('knDrill').innerHTML='';document.bo
       if(kTm&&kTm.id===tid){const s=Math.round((Date.now()-kTm.t)/1000),L=KL(),b=L.best[tid];kTm=null;if(s>=5&&(!b||s<b))L.best[tid]=s;save();banner(`${Math.floor(s/60)}:${pad(s%60)}${b&&s>=b?`. Your best is ${Math.floor(b/60)}:${pad(b%60)}.`:s>=5?'. New best.':''}`)}
       else kTm={id:tid,t:Date.now()};
       const det=tm.closest('details');knDraw();const nd=[...$('knBody').querySelectorAll('[data-tm]')].find(x=>x.dataset.tm===tid);if(nd&&det)nd.closest('details').open=true;return}
-    if(t.closest('[data-canread]')){st.kana=true;refresh();banner('Marked. You\'re on Stage I now. To keep the Kana tab, turn it on in Settings under Learning path.');show('progress')}});
+    if(t.closest('[data-canread]')){st.kana=true;refresh();banner('Marked. You\'re on Stage I now. To keep Kana under Study, turn it on in Settings under Learning path.');show('progress')}});
   $('knBody').addEventListener('change',e=>{const t=e.target;
     if(t.classList.contains('knmn')){const L=KL(),v=t.value.trim().slice(0,200);if(v)L.mn[t.dataset.k]=v;else delete L.mn[t.dataset.k];save()}
     if(t.id==='knSnd'){const L=KL();L.pr=Object.assign(kPrefs(),{snd:t.checked});save()}});
