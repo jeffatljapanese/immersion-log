@@ -53,7 +53,13 @@ input:focus{border-color:var(--pur)}
   .nav button[aria-selected=true]{background:var(--bg)}}
 .wrap{max-width:1080px;margin:0 auto;padding:20px max(4vw,16px) 40px}
 .panel[hidden]{display:none}
-@media(min-width:900px){.todayg{grid-template-areas:"hero hero" "timer man" "share man";align-items:start}.a-hero{grid-area:hero}.a-timer{grid-area:timer}.a-man{grid-area:man}.a-share{grid-area:share}}
+/* Quick start on Today: one main action, up to two quiet ones */
+.qs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qs[hidden]{display:none}
+.qsb{min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 14px;font-size:15px;color:var(--ink)}
+.qsmain{grid-column:1/-1;min-height:64px;font-size:18px;font-weight:600}.qsmain small{font-size:13px;font-weight:400;opacity:.75}
+.qsb:last-child:nth-child(2){grid-column:1/-1}.qst{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:900px){.qs{grid-template-columns:2fr 1fr 1fr}.qsmain{grid-column:auto}.qsb:last-child:nth-child(2){grid-column:auto}.qs:has(.qsb:nth-child(2):last-child){grid-template-columns:2fr 1fr}.qs:has(.qsb:only-child){grid-template-columns:1fr}}
+@media(min-width:900px){.todayg{grid-template-areas:"qs qs" "hero hero" "timer man" "share man";align-items:start}.a-qs{grid-area:qs}.a-hero{grid-area:hero}.a-timer{grid-area:timer}.a-man{grid-area:man}.a-share{grid-area:share}}
 .cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols .wide{grid-column:1/-1}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.6vw,24px)}
@@ -619,6 +625,7 @@ input.bad{border-color:var(--red)}
 
 <section class="panel" id="p-today">
   <div class="cols todayg">
+    <nav class="qs a-qs" id="qs" aria-label="What to do next" hidden></nav>
     <section class="card hero a-hero">
       <div class="ringwrap">
         <svg viewBox="0 0 176 176" aria-hidden="true"><circle cx="88" cy="88" r="76" fill="none" stroke="#262626" stroke-width="14"/><circle id="ring" cx="88" cy="88" r="76" fill="none" stroke="#4ade80" stroke-width="14" stroke-linecap="round" stroke-dasharray="477.5" stroke-dashoffset="477.5" transform="rotate(-90 88 88)" style="transition:stroke-dashoffset .7s"/></svg>
@@ -1015,7 +1022,7 @@ input.bad{border-color:var(--red)}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 131</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 132</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -1133,7 +1140,7 @@ const blank=()=>({days:[],goal:30,wgoal:2.5,words:0,kanji:0,kana:false,finished:
 function save(){try{localStorage.setItem(STORE,JSON.stringify(st))}catch(e){}if(window.__syncReady)afterSave()}
 // New students see a simpler app: Charts shows up after 14 days with study, records after 7.
 function trim(){const n=st.days.filter(r=>r[1]||r[2]||r[3]).length,cb=document.querySelector('#subnav [data-sub=charts]');if(cb){cb.dataset.off=n<14?'1':'';if(n<14&&!$('p-charts').hidden)show('progress');else{const v=document.querySelector('.panel:not([hidden])');if(v)subSync(v.id.slice(2))}}const rc=$('recCard');if(rc)rc.hidden=n<7;try{kanaNav()}catch(e){}}
-function refresh(){st.days.sort((a,b)=>a[0]<b[0]?-1:1);map=new Map(st.days.map(r=>[r[0],r.slice(1)]));log.finished=st.finished;years();fill();stats();goal();stage();bookclub();badges();recap();share();mockDraw();dcShow();records();speedCard();heatmap();save();draw();drawAll();trim();try{swDraw(true)}catch(e){}}
+function refresh(){st.days.sort((a,b)=>a[0]<b[0]?-1:1);map=new Map(st.days.map(r=>[r[0],r.slice(1)]));log.finished=st.finished;years();fill();stats();goal();stage();bookclub();badges();recap();share();mockDraw();dcShow();records();speedCard();heatmap();save();draw();drawAll();trim();try{swDraw(true)}catch(e){}try{qsDraw()}catch(e){}}
 
 function toMin(s){s=String(s??'').trim().toLowerCase();if(!s)return 0;let m;
   if(m=s.match(/^(\d+):(\d{1,2})$/))return +m[1]*60+ +m[2];
@@ -1215,13 +1222,13 @@ let tick=null,tcat='1';const tEl=()=>st.timer||{acc:0,start:0,cat:tcat};
 const segs=[...document.querySelectorAll('.seg button')];function setCat(c){tcat=String(c);segs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===tcat))}
 function tElapsed(){const t=tEl();return t.acc+(t.start?Date.now()-t.start:0)}
 function tShow(){const ms=tElapsed(),s=Math.floor(ms/1000),h=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;$('tClock').textContent=(h?h+':'+pad(mm):mm)+':'+pad(ss);
-  const t=tEl();$('timer').classList.toggle('run',!!t.start);$('tGo').textContent=t.start?'Pause':ms?'Resume':'Start';$('tStop').disabled=!ms;setCat(t.cat);$('tHint').textContent=t.start?'Running. It keeps counting if your screen locks.':ms?'Paused.':'Start it when your episode, chapter or reviews begin.'}
-function tLoop(){clearInterval(tick);if(tEl().start)tick=setInterval(tShow,1000);tShow()}
+  const t=tEl();$('timer').classList.toggle('run',!!t.start);$('tGo').textContent=t.start?'Pause':ms?'Resume':'Start';$('tStop').disabled=!ms;setCat(t.cat);$('tHint').textContent=t.start?(t.t?'Timing '+t.t+'. ':'Running. ')+'It keeps counting if your screen locks.':ms?'Paused.':'Start it when your episode, chapter or reviews begin.'}
+function tLoop(){clearInterval(tick);if(tEl().start)tick=setInterval(tShow,1000);tShow();try{qsDraw()}catch(e){}}
 $('tGo').onclick=()=>{const t=tEl();if(t.start){t.acc+=Date.now()-t.start;t.start=0}else t.start=Date.now();t.cat=tcat;st.timer=t;save();tLoop()};
 segs.forEach(b=>b.onclick=()=>{setCat(b.dataset.cat);if(st.timer){st.timer.cat=tcat;save()}});
-$('tStop').onclick=()=>{const mins=Math.round(tElapsed()/60000),cat=+tEl().cat;st.timer=null;tLoop();
+$('tStop').onclick=()=>{const mins=Math.round(tElapsed()/60000),cat=+tEl().cat,tt=tEl().t;st.timer=null;tLoop();
   if(mins<1){save();$('status').textContent='Less than a minute, so nothing was added.';return}
-  setDate(today());const id=['f0','f1','f2'][cat],cur=toMin($(id).value);$(id).value=hm((isNaN(cur)?0:cur)+mins);$('form').requestSubmit?$('form').requestSubmit():$('form').dispatchEvent(new Event('submit',{cancelable:true}))};
+  setDate(today());const id=['f0','f1','f2'][cat],cur=toMin($(id).value);if(tt){const o=[...$('fT').options].find(o=>o.value&&(st.bc[+o.value]||{}).t===tt);if(o){$('fT').value=o.value;ttlShow()}}$(id).value=hm((isNaN(cur)?0:cur)+mins);$('form').requestSubmit?$('form').requestSubmit():$('form').dispatchEvent(new Event('submit',{cancelable:true}))};
 function goal(){const g=st.goal||30,s=series(),last=s[s.length-1]||{lis:0,read:0,srs:0},mn=tot(last);
   $('gMin').value=g;$('gNow').textContent=hm(mn);$('gOf').textContent='of '+hm(g)+' today';
   $('ring').style.strokeDashoffset=(477.5*(1-Math.min(1,mn/g))).toFixed(1);
@@ -1391,7 +1398,7 @@ async function lnowRead(){let bk=[],mn=[];try{bk=await rMetaAll()}catch(e){}try{
   // Titles with no file on this device can still match a volume in the Drive list; Read downloads it in the Immersion tab.
   const dl=(typeof drvList==='function'?drvList():[]);$('lnow').querySelectorAll('.lni[data-li]').forEach(el=>{if(el.querySelector('[data-rd]'))return;const x=st.bc[+el.dataset.li];if(!x)return;
     const kt=lnowKey(x.t),e=dl.find(e=>{const kd=lnowKey(e.n);return kd.length>2&&kt.length>2&&(kd===kt||kd.includes(kt)||kt.includes(kd))});if(!e)return;
-    const b=document.createElement('button');b.type='button';b.className='prim lread';b.dataset.rd='d:'+e.i;b.textContent='Read';b.title='Open '+e.n+' in the Immersion tab';const s=el.querySelector('.lstep');if(s)s.prepend(b)})}
+    const b=document.createElement('button');b.type='button';b.className='prim lread';b.dataset.rd='d:'+e.i;b.textContent='Read';b.title='Open '+e.n+' in the Immersion tab';const s=el.querySelector('.lstep');if(s)s.prepend(b)});try{qsDraw()}catch(e){}}
 function libFinish(i,d,pre){const snap=pre||libSnap(),x=st.bc.splice(i,1)[0],m={};if(x.c)m.c=x.c;if(x.min)m.min=x.min;if(x.lv)m.lv=x.lv;if(x.s)m.s=x.s;if(uOf(x)==='pages')m.p=x.v;
   st.finished.push([d||key(today()),x.y,x.t,...(Object.keys(m).length?[m]:[])]);st.finished.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);const fe=st.finished.find(f=>f[2]===x.t&&f[1]===x.y&&f[0]===(d||key(today())));refresh();undoBar(d?`Finished ${x.t}. It's on your shelf.`:`Finished ${x.t} today. It's on your shelf.`,snap,['Change date',()=>{const i=st.finished.indexOf(fe);if(i>=0)tileSheet([i])}]);setTimeout(()=>confetti(center(),140,1.6),30)}
 $('lnow').onclick=e=>{const b=e.target.closest('button');if(!b)return;
@@ -4874,6 +4881,40 @@ function scDone(){scPause();const a=sc.done.concat([[Math.round(sc.s),Math.round
   sc.step=0;sc.s=null;sc.e=null;sc.resume=0;sc.li=0;scCaps(false);$('scSub').textContent='';scSeek(next);scDraw();
   const m=$('scMsg');if(m)m.textContent=`Scene done. The next one starts at ${scClock(next)}. Tap Start here, or close the player to stop.`}
 if($('scF'))$('scF').onchange=e=>{const f=e.target.files[0];e.target.value='';scFile(f)};
+// ---------- Quick start (top of Today) ----------
+// In place of a splash screen: up to three buttons for what to do next, picked from the student's own state.
+// Order: the next kana step (while learning kana), due cards, the title they're on (or something to read), then Log time.
+// The first is the one main action; the others are quieter. No pop-up, nothing to dismiss.
+const QS_VERB=y=>y==='Manga'||y==='Novel'||y==='Graded reader'?'Keep reading':y==='Podcast'?'Keep listening':y==='Game'?'Keep playing':'Keep watching';
+const qsTimerOn=()=>!!(st.timer&&(st.timer.start||st.timer.acc));
+function qsItems(){const out=[];
+  // Kana, only while it's still on the student's Study menu.
+  if(!st.kana&&subOn('kana')){const L=kLr(),c=kCur();
+    if(!kStarted()&&!L.open&&!L.go)out.push({id:'kana',t:'Start kana',s:'A short intro, then あいうえお'});
+    else if(!c)out.push({id:'kana',t:'Kana: spelling rules',s:'All 20 columns done'});
+    else if(!(kStep(c.id)==='listen'&&kToday()>=2)){const s=(KSTEPS.find(x=>x[0]===kStep(c.id))||[,''])[1];out.push({id:'kana',t:`Kana: ${c.ks[0]} column`,s:s?'Next step: '+s:''})}}
+  try{const k=srsCounts(),n=k.rev+k.lrnDue+k.nw;if(n)out.push({id:'srs',t:`Review ${n} card${n===1?'':'s'}`,s:k.nw&&!(k.rev+k.lrnDue)?`${k.nw} new`:''})}catch(e){}
+  const i=st.bc.findIndex(x=>!x.st);
+  if(i>=0){const x=st.bc[i],el=$('lnow').querySelector(`.lni[data-li="${i}"] [data-rd]`);
+    out.push({id:'title',t:`${QS_VERB(x.y)} ${x.t}`,s:el?'Opens the reader':qsTimerOn()?'Timer running':'Starts the timer',i,rd:el?el.dataset.rd:''})}
+  else if(st.kana)out.push({id:'find',t:'Find something to read',s:'Books and videos by level'});
+  out.push({id:'log',t:'Log time',s:'Add minutes by hand'});
+  return out.slice(0,3)}
+function qsDraw(){const box=$('qs');if(!box)return;const it=qsItems();box._it=it;
+  const h=it.map((x,n)=>`<button type="button" class="qsb${n?'':' prim qsmain'}" data-q="${n}">${n?`<span class="qst">${esc(x.t)}</span>`:`<b class="qst">${esc(x.t)}</b>${x.s?`<small>${esc(x.s)}</small>`:''}`}</button>`).join('');
+  if(box._h!==h){box._h=h;box.innerHTML=h}box.hidden=!it.length}
+$('qs').onclick=async e=>{const b=e.target.closest('[data-q]');if(!b)return;const x=($('qs')._it||[])[+b.dataset.q];if(!x)return;
+  if(x.id==='kana'){kV={v:!kCur()&&kStarted()?'spell':'home'};show('kana');return}
+  if(x.id==='srs'){show('words');try{await SR.ready}catch(e){}$('srsGo').click();return}
+  if(x.id==='find'){show('read');return}
+  if(x.id==='log'){const c=document.querySelector('.a-man');c.scrollIntoView({behavior:'smooth',block:'start'});pop(c);return}
+  if(x.id==='title'){const t=st.bc[x.i];if(!t)return;
+    if(x.rd){show('read');rdOpen(x.rd,null);return}
+    const tm=$('timer');tm.scrollIntoView({behavior:'smooth',block:'center'});
+    if(qsTimerOn()){if(st.timer.t!==t.t)banner('Your timer is already running. Stop and save it first.');pop(tm);return}
+    const k=KIND(t.y);setCat(k==='manga'||k==='book'||k==='game'?2:1);st.timer={acc:0,start:Date.now(),cat:tcat,t:t.t};save();tLoop();pop(tm)}};
+// Cards load from this browser's storage after the first draw, so draw again once they're in.
+SR.ready.then(()=>setTimeout(()=>{try{qsDraw()}catch(e){}},0));
 
 $('wGoal').onchange=()=>{const v=parseFloat($('wGoal').value);if(v>0&&v<=100){st.wgoal=Math.round(v*4)/4;refresh()}else $('wGoal').value=st.wgoal};
 $('gMin').onchange=()=>{const v=parseInt($('gMin').value,10);if(v>0&&v<=600){st.goal=v;refresh()}else $('gMin').value=st.goal};
@@ -5741,7 +5782,7 @@ function subSync(t){const g=grpOf(t),sn=$('subnav');if(!sn)return;const on=g?GRP
   sn.setAttribute('aria-label',g==='study'?'Study':'Stats')}
 function show(t){if(GRP[t])t=subPick(t);else{const g=grpOf(t);if(g&&!subOn(t))t=subPick(g)}
   const g=grpOf(t);if(g)try{localStorage.setItem(STORE+'-sub-'+g,t)}catch(e){}
-  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===(g||t)));subSync(t);document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{draw();drawAll();heatmap()});if(t==='library')libDraw();if(t==='read')setTimeout(()=>imDraw(),0);if(t==='kana')setTimeout(()=>knDraw(),0);if(t==='grammar')setTimeout(()=>{try{grDraw()}catch(e){}},0);if(t==='progress')setTimeout(()=>{try{swDraw()}catch(e){}},0);if(t==='words')setTimeout(()=>{try{srsDraw()}catch(e){}try{mnDraw()}catch(e){}},0);scrollTo(0,0)}
+  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===(g||t)));subSync(t);document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='today')try{qsDraw()}catch(e){}try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{draw();drawAll();heatmap()});if(t==='library')libDraw();if(t==='read')setTimeout(()=>imDraw(),0);if(t==='kana')setTimeout(()=>knDraw(),0);if(t==='grammar')setTimeout(()=>{try{grDraw()}catch(e){}},0);if(t==='progress')setTimeout(()=>{try{swDraw()}catch(e){}},0);if(t==='words')setTimeout(()=>{try{srsDraw()}catch(e){}try{mnDraw()}catch(e){}},0);scrollTo(0,0)}
 tabs.forEach(b=>b.onclick=()=>show(b.dataset.tab));
 $('subnav').onclick=e=>{const b=e.target.closest('[data-sub]');if(b)show(b.dataset.sub)};
 st=load();setDate(today());try{const t=localStorage.getItem(STORE+'-tab');if(t)show(t)}catch(e){}

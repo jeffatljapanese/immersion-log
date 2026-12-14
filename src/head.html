@@ -53,7 +53,13 @@ input:focus{border-color:var(--pur)}
   .nav button[aria-selected=true]{background:var(--bg)}}
 .wrap{max-width:1080px;margin:0 auto;padding:20px max(4vw,16px) 40px}
 .panel[hidden]{display:none}
-@media(min-width:900px){.todayg{grid-template-areas:"hero hero" "timer man" "share man";align-items:start}.a-hero{grid-area:hero}.a-timer{grid-area:timer}.a-man{grid-area:man}.a-share{grid-area:share}}
+/* Quick start on Today: one main action, up to two quiet ones */
+.qs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qs[hidden]{display:none}
+.qsb{min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 14px;font-size:15px;color:var(--ink)}
+.qsmain{grid-column:1/-1;min-height:64px;font-size:18px;font-weight:600}.qsmain small{font-size:13px;font-weight:400;opacity:.75}
+.qsb:last-child:nth-child(2){grid-column:1/-1}.qst{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:900px){.qs{grid-template-columns:2fr 1fr 1fr}.qsmain{grid-column:auto}.qsb:last-child:nth-child(2){grid-column:auto}.qs:has(.qsb:nth-child(2):last-child){grid-template-columns:2fr 1fr}.qs:has(.qsb:only-child){grid-template-columns:1fr}}
+@media(min-width:900px){.todayg{grid-template-areas:"qs qs" "hero hero" "timer man" "share man";align-items:start}.a-qs{grid-area:qs}.a-hero{grid-area:hero}.a-timer{grid-area:timer}.a-man{grid-area:man}.a-share{grid-area:share}}
 .cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols .wide{grid-column:1/-1}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.6vw,24px)}
