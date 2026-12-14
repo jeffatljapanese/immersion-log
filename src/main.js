@@ -108,11 +108,11 @@ let tick=null,tcat='1';const tEl=()=>st.timer||{acc:0,start:0,cat:tcat};
 const segs=[...document.querySelectorAll('.seg button')];function setCat(c){tcat=String(c);segs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===tcat))}
 function tElapsed(){const t=tEl();return t.acc+(t.start?Date.now()-t.start:0)}
 function tShow(){const ms=tElapsed(),s=Math.floor(ms/1000),h=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;$('tClock').textContent=(h?h+':'+pad(mm):mm)+':'+pad(ss);
-  const t=tEl();$('timer').classList.toggle('run',!!t.start);$('tGo').textContent=t.start?'Pause':ms?'Resume':'Start';$('tStop').disabled=!ms;setCat(t.cat);$('tHint').textContent=t.start?(t.t?'Timing '+t.t+'. ':'Running. ')+'It keeps counting if your screen locks.':ms?'Paused.':'Start it when your episode, chapter or reviews begin.'}
+  const t=tEl();$('timer').classList.toggle('run',!!t.start);$('tGo').textContent=t.start?'Pause':ms?'Resume':'Start';$('tStop').disabled=!ms;setCat(t.cat);$('tHint').textContent=t.pod?(t.start?'Timing your podcast. It stops when the episode pauses.':'Podcast paused. Its time saves when you close the player.'):t.start?(t.t?'Timing '+t.t+'. ':'Running. ')+'It keeps counting if your screen locks.':ms?'Paused.':'Start it when your episode, chapter or reviews begin.'}
 function tLoop(){clearInterval(tick);if(tEl().start)tick=setInterval(tShow,1000);tShow();try{qsDraw()}catch(e){}}
-$('tGo').onclick=()=>{const t=tEl();if(t.start){t.acc+=Date.now()-t.start;t.start=0}else t.start=Date.now();t.cat=tcat;st.timer=t;save();tLoop()};
+$('tGo').onclick=()=>{if(st.timer&&st.timer.pod&&pod){pod.a.paused?pod.a.play().catch(()=>{}):pod.a.pause();return}const t=tEl();if(t.start){t.acc+=Date.now()-t.start;t.start=0}else t.start=Date.now();t.cat=tcat;st.timer=t;save();tLoop()};
 segs.forEach(b=>b.onclick=()=>{setCat(b.dataset.cat);if(st.timer){st.timer.cat=tcat;save()}});
-$('tStop').onclick=()=>{const mins=Math.round(tElapsed()/60000),cat=+tEl().cat,tt=tEl().t;st.timer=null;tLoop();
+$('tStop').onclick=()=>{if(st.timer&&st.timer.pod&&pod){pod.a.pause();podSave();$('status').textContent='Saved your listening time.';return}const mins=Math.round(tElapsed()/60000),cat=+tEl().cat,tt=tEl().t;st.timer=null;tLoop();
   if(mins<1){save();$('status').textContent='Less than a minute, so nothing was added.';return}
   setDate(today());const id=['f0','f1','f2'][cat],cur=toMin($(id).value);if(tt){const o=[...$('fT').options].find(o=>o.value&&(st.bc[+o.value]||{}).t===tt);if(o){$('fT').value=o.value;ttlShow()}}$(id).value=hm((isNaN(cur)?0:cur)+mins);$('form').requestSubmit?$('form').requestSubmit():$('form').dispatchEvent(new Event('submit',{cancelable:true}))};
 function goal(){const g=st.goal||30,s=series(),last=s[s.length-1]||{lis:0,read:0,srs:0},mn=tot(last);
@@ -240,6 +240,6 @@ tabs.forEach(b=>b.onclick=()=>show(b.dataset.tab));
 $('subnav').onclick=e=>{const b=e.target.closest('[data-sub]');if(b)show(b.dataset.sub)};
 st=load();setDate(today());try{const t=localStorage.getItem(STORE+'-tab');if(t)show(t)}catch(e){}
 new ResizeObserver(draw).observe($('svg'));new ResizeObserver(drawAll).observe($('svg2'));
-quiet=true;refresh();quiet=false;tLoop();jaInit();
+try{podTimerFix()}catch(e){}quiet=true;refresh();quiet=false;tLoop();jaInit();
 /*SYNC*/
 }

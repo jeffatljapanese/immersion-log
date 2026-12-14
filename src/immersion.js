@@ -109,7 +109,7 @@ async function ytVids(xid,more){const x=imFind(xid),box=$('yv-'+xid);if(!x||!box
   await Promise.all([work(),work(),work(),work()])}
 
 // ---- Link-outs: open in a new tab and start the timer ----
-function imTimerBar(){const bar=$('imTimer');if(!bar)return;const t=st.timer;bar.hidden=!(t&&(t.start||t.acc));if(bar.hidden)return;
+function imTimerBar(){const bar=$('imTimer');if(!bar)return;const t=st.timer;bar.hidden=!(t&&(t.start||t.acc))||!!(t.pod&&pod);if(bar.hidden)return;
   const ms=t.acc+(t.start?Date.now()-t.start:0),s=Math.floor(ms/1000);$('imTimerTxt').textContent=`Timer for ${['SRS and Grammar','Listening','Reading'][+t.cat]||'Listening'}: ${Math.floor(s/60)}:${pad(s%60)}${t.start?'':' (paused)'}`}
 setInterval(()=>{if($('imTimer')&&!$('p-read').hidden)imTimerBar()},1000);
 function imOpenOut(u,cat,name){window.open(u,'_blank','noopener');const t=st.timer;
@@ -253,23 +253,38 @@ function podPlay(id,i,link){const v=pc[id],x=imFind(id);if(!v||!v.eps[i])return;
     <div class="pbrow2"><input type="range" id="pbSeek" min="0" max="${e.s||1}" value="0" aria-label="Position"><select id="pbLink" aria-label="Count listening time toward">${lgOpts(lg,tt,ty)}</select></div>`;
   document.body.append(bar);document.body.classList.add('haspod');
   const a=new Audio();a.preload='metadata';a.src=e.u;const P=epPos()[e.g];if(P&&P.t&&!P.done)a.currentTime=P.t;
-  pod={a,e,id,lg,bar,t:setInterval(()=>{lgTick(lg);podSay();if(!a.paused)epPosSet(e.g,{t:Math.floor(a.currentTime)})},1000)};
-  a.onplay=()=>{lg.on=true;podSay()};a.onpause=()=>{lg.on=false;lgCommit(lg,false);podSay()};a.onended=()=>{lg.on=false;epPosSet(e.g,{done:1,t:0});lgCommit(lg,false);podSay();if(v.st&&v.eps[i+1]){const l=lg.link;setTimeout(()=>{if(pod&&pod.e===e)podPlay(id,i+1,l)},800)}};
+  pod={a,e,id,lg,bar,t:setInterval(()=>{podSync();podSay();if(!a.paused)epPosSet(e.g,{t:Math.floor(a.currentTime)})},1000)};
+  a.onplay=()=>{podSync();podSay()};a.onpause=()=>{podSync();podSay()};a.onended=()=>{epPosSet(e.g,{done:1,t:0});podSync();podSay();if(v.st&&v.eps[i+1]){const l=lg.link;setTimeout(()=>{if(pod&&pod.e===e)podPlay(id,i+1,l)},800)}};
   a.onloadedmetadata=()=>{if(isFinite(a.duration))$('pbSeek').max=Math.floor(a.duration);if(P&&P.t&&!P.done&&Math.abs(a.currentTime-P.t)>2)a.currentTime=P.t};
   a.onerror=()=>{$('pbSt').textContent="This episode didn't load. The podcast's host may be down. Try another episode or the show's page."};
   $('pbPlay').onclick=()=>a.paused?a.play().catch(()=>{}):a.pause();$('pbBack').onclick=()=>a.currentTime=Math.max(0,a.currentTime-15);$('pbFwd').onclick=()=>a.currentTime=a.currentTime+30;
   const rates=[1,1.25,0.75,0.9];$('pbRate').onclick=()=>{const r=rates[(rates.indexOf(a.playbackRate)+1)%rates.length];a.playbackRate=r;$('pbRate').textContent=r+'×'};
-  $('pbSeek').oninput=ev=>{a.currentTime=+ev.target.value};$('pbX').onclick=podClose;$('pbLink').onchange=ev=>lgPick(lg,ev.target,tt,ty);
+  $('pbSeek').oninput=ev=>{a.currentTime=+ev.target.value};$('pbX').onclick=podClose;$('pbLink').onchange=ev=>{lgPick(lg,ev.target,tt,ty);const t=podT();if(t){t.t=lg.link||undefined;save();tShow()}};
   if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:e.t,artist:show,artwork:v.art?[{src:v.art,sizes:'100x100'}]:[]});
     navigator.mediaSession.setActionHandler('play',()=>a.play());navigator.mediaSession.setActionHandler('pause',()=>a.pause());
     navigator.mediaSession.setActionHandler('seekbackward',()=>a.currentTime=Math.max(0,a.currentTime-15));navigator.mediaSession.setActionHandler('seekforward',()=>a.currentTime+=30)}catch(err){}}
   a.play().catch(()=>{});podSay()}
 function podSay(){if(!pod)return;const {a,lg}=pod;$('pbPlay').textContent=a.paused?'▶':'❚❚';$('pbPlay').setAttribute('aria-label',a.paused?'Play':'Pause');
   const s=$('pbSeek');if(document.activeElement!==s)s.value=Math.floor(a.currentTime||0);
-  if(!/didn't load/.test($('pbSt').textContent)||!a.paused)$('pbSt').textContent=`${lgClock(Math.floor(a.currentTime||0))}${isFinite(a.duration)?' of '+lgClock(Math.floor(a.duration)):''} · ${lg.on?(rdOpenNow()?'counting as Reading in the book':'counting toward Listening'):'paused'} · ${lgClock(lg.sec)} this session`}
+  if(!/didn't load/.test($('pbSt').textContent)||!a.paused)$('pbSt').textContent=`${lgClock(Math.floor(a.currentTime||0))}${isFinite(a.duration)?' of '+lgClock(Math.floor(a.duration)):''} · ${podT()&&podT().start?'Listening timer '+lgClock(Math.floor(tElapsed()/1000)):!a.paused&&rdOpenNow()?'counting as Reading in the book':!a.paused&&!podTimerFree()?'your timer is running':'paused'}`}
 async function azListen(id,btn){const x=imFind(id);if(!x)return;try{const v=await podLoad(x);pc[id]=v;const P=epPos();let i=v.eps.findIndex(e=>!(P[e.g]||{}).done);podPlay(id,i<0?0:i)}catch(e){banner("The recording didn't load. Check your connection and try again.",true)}}
-function podClose(){if(!pod)return;clearInterval(pod.t);pod.a.pause();if(!pod.a.ended&&pod.a.currentTime)epPosSet(pod.e.g,{t:Math.floor(pod.a.currentTime)});lgCommit(pod.lg,true);pod.a.removeAttribute('src');pod.bar.remove();document.body.classList.remove('haspod');pod=null;if(!$('p-read').hidden&&(imPref().sec||'read')==='listen')imDrawListen()}
-addEventListener('pagehide',()=>{if(pod)lgCommit(pod.lg,true);if(yt)lgCommit(yt.lg,true)});
+function podClose(){if(!pod)return;clearInterval(pod.t);pod.a.pause();if(!pod.a.ended&&pod.a.currentTime)epPosSet(pod.e.g,{t:Math.floor(pod.a.currentTime)});podSave();pod.a.removeAttribute('src');pod.bar.remove();document.body.classList.remove('haspod');pod=null;if(!$('p-read').hidden&&(imPref().sec||'read')==='listen')imDrawListen()}
+addEventListener('pagehide',()=>{const t=podT();if(t&&t.start){t.seen=Date.now();save()}if(yt)lgCommit(yt.lg,true)});
+// Podcasts run the Today timer, so it shows while an episode plays. It goes by the clock, so it keeps counting if the screen locks,
+// and the time is saved to Listening (and the linked title) when the player closes or another episode starts.
+// If the student already started the timer for something else, it's left alone and the podcast isn't counted twice.
+const podT=()=>st.timer&&st.timer.pod?st.timer:null;
+const podTimerFree=()=>{const t=st.timer;return !t||!(t.start||t.acc)||!!t.pod};
+function podSync(){if(!pod)return;const want=!pod.a.paused&&!pod.a.ended&&!rdOpenNow();let t=podT();
+  if(want){if(!podTimerFree())return;if(!t)t=st.timer={acc:0,start:0,cat:'1',pod:1};t.t=pod.lg.link||undefined;t.seen=Date.now();
+    if(t.start){if(!pod.hb||Date.now()-pod.hb>15000){pod.hb=Date.now();save()}return}t.start=Date.now()}
+  else{if(!t||!t.start)return;t.acc+=Date.now()-t.start;t.start=0}
+  save();tLoop();imTimerBar()}
+function podSave(){const t=podT();if(!t)return;const m=Math.round((t.acc+(t.start?Date.now()-t.start:0))/60000);st.timer=null;
+  if(m>=1){addToday(1,m);const x=t.t&&st.bc.find(b=>b.t===t.t&&!b.st);if(x){x.min=(x.min||0)+m;tlAdd(key(today()),x.t,m)}}
+  tLoop();imTimerBar();refresh()}
+// After the app was closed mid-episode, stop the timer where the episode was last heard playing and leave it paused to save.
+function podTimerFix(){const t=podT();if(t&&t.start){t.acc+=Math.max(0,(t.seen||t.start)-t.start);t.start=0}if(t)delete t.pod}
 
 // ---- Tadoku picture books: the book's own pages and audio from tadoku.org, unchanged, with its credit and license ----
 const TDK='https://tadoku.org/japanese/wp-content/uploads/';
