@@ -458,6 +458,9 @@ input.bad{border-color:var(--red)}
 @media(max-width:420px){.nav button b{font-size:14px}.nav button span{font-size:12px}}
 .srsnums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.srsnums div{background:var(--card2);border-radius:10px;padding:10px 6px;text-align:center}.srsnums b{display:block;font-size:24px}.srsnums span{font-size:12px;color:var(--mute)}
 .srsnums .srsacq{grid-column:1/-1;margin:0;text-align:center}
+.wllists:empty{display:none}.wllists{margin:12px 0 0;border-top:1px solid var(--line);padding-top:8px}.wlrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;font-size:14px}.wlopen{margin-top:12px}
+.wlchk{display:flex;gap:10px;align-items:center;font-size:14px;margin:12px 0}.wlchk input{width:20px;min-height:20px;flex:none;accent-color:var(--pur)}.wlpick{cursor:pointer;margin:4px 0 8px}
+.wltab{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0 4px}.wltab th{text-align:left;font-weight:500;color:var(--mute);font-size:12px;padding:4px 6px;border-bottom:1px solid var(--line)}.wltab td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}.wlcols{margin:8px 0}
 @media(max-width:420px){.srsnums{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .srsgo{width:100%;min-height:52px;font-size:17px}
 .srsl{display:block;font-size:14px;color:var(--mute);margin:10px 0}.srsl input,.srsl textarea{margin-top:4px;color:var(--ink)}
@@ -899,6 +902,8 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
       <div class="lseg" id="srsSeg" role="tablist"><button type="button" data-f="all" aria-selected="true">All</button><button type="button" data-f="new" aria-selected="false">New</button><button type="button" data-f="lrn" aria-selected="false">Learning</button><button type="button" data-f="rev" aria-selected="false">Review</button><button type="button" data-f="kan" aria-selected="false">Kanji</button><button type="button" data-f="sus" aria-selected="false">Suspended</button></div>
       <input id="srsFind" placeholder="Search your cards" autocomplete="off" aria-label="Search your cards">
       <div id="srsList" class="srslist"></div>
+      <div id="wlLists" class="wllists"></div>
+      <button type="button" class="btnlink wlopen" id="wlOpen">Add a word list</button>
     </section>
     <section class="card">
       <details class="fold" id="srsFold"><summary><span>Card settings<small>New cards a day, Jiten import</small></span></summary>
@@ -1088,7 +1093,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 135</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 136</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -3070,12 +3075,14 @@ async function srsAdd(o){await SR.ready;const now=Date.now(),c={id:sId('c'),t:''
   SR.cards.set(c.id,c);await sPutCards([c]);let ks=[];if(sPref().kf&&kjAny(c.w)){try{ks=await srsKanjiFor([c])}catch(e){}}
   banner(`Added ${c.w} to your cards.`+(ks.length?` Its kanji come first: ${ks.join('、')}.`:''));srsChanged();return c}
 // Kanji cards, made in learning order and dated just before the first card that needs them, so they come up first.
-async function srsAddKanji(list,before){await SR.ready;try{await kjLoad()}catch(e){return[]}const km=sKMap(),out=[],now=Date.now();let i=list.length;
+async function srsAddKanji(list,before,acc){await SR.ready;try{await kjLoad()}catch(e){return[]}const km=sKMap(),out=[],now=Date.now();let i=list.length;
   for(const k of list){i--;if(km.has(k)||!KJD[k])continue;const x=KJD[k],an=x[9]||'';
     const c={id:sId('k'),t:'k',w:k,r:kjRead(k),m:x[7]||'',s:'',f:'',src:'',n:'',seq:0,p:kjParts(k).join(''),an:an?an.join('|'):'',a:before-1-i,u:now,q:sQ0(),sus:0,x:0};
     SR.cards.set(c.id,c);km.set(k,c);out.push(c)}
-  if(out.length){await sPutCards(out);srsChanged()}return out.map(c=>c.w)}
-async function srsKanjiFor(cards){await kjLoad();const got=[];for(const c of cards.filter(c=>c.t!=='k'&&c.q.st===0&&!c.x).sort((a,b)=>a.a-b.a))got.push(...await srsAddKanji(kjOrder(c.w),c.a));return got}
+  if(acc)acc.push(...out);else if(out.length){await sPutCards(out);srsChanged()}return out.map(c=>c.w)}
+// Saves once at the end, so a long word list doesn't redraw the page for every kanji. New kanji cards share the word's list (c.wl).
+async function srsKanjiFor(cards){await kjLoad();const got=[],acc=[];for(const c of cards.filter(c=>c.t!=='k'&&c.q.st===0&&!c.x).sort((a,b)=>a.a-b.a)){const n=acc.length;got.push(...await srsAddKanji(kjOrder(c.w),c.a,acc));if(c.wl)for(let i=n;i<acc.length;i++)acc[i].wl=c.wl}
+  if(acc.length){await sPutCards(acc);srsChanged()}return got}
 async function srsKanjiAll(){if(!sPref().kf)return[];const cs=sLive().filter(c=>c.t!=='k'&&c.q.st===0&&kjAny(c.w));if(!cs.length)return[];try{return await srsKanjiFor(cs)}catch(e){return[]}}
 async function srsSave(c){c.u=Date.now();SR.cards.set(c.id,c);await sPutCards([c]);srsChanged()}
 
@@ -3265,7 +3272,7 @@ function srsDraw(){const p=$('p-words');if(!p||p.hidden)return;const k=srsCounts
   if(q)cs=cs.filter(c=>c.w.includes(q)||dHira(c.r).includes(qa)||c.m.toLowerCase().includes(q.toLowerCase()));
   const km=sKMap(),when=c=>c.sus===2?'acquired':c.sus?'suspended':c.q.st===0?(sLocked(c,km)?'after its kanji':'new'):c.q.due<=now?'due':c.q.st===2?'in '+sWait({st:2,ivl:Math.max(1,Math.round((sMid(c.q.due)-sMid(now))/SDAY))},now):'learning';
   $('srsList').innerHTML=cs.length?cs.slice(0,300).map(c=>`<button type="button" class="srsc" data-c="${esc(c.id)}"><span class="srscw" lang="ja">${c.t==='k'?'<i class="srsk">字</i>':''}<b>${esc(c.w)}</b>${c.r&&c.r!==c.w?` <span class="mute">${esc(c.r)}</span>`:''}</span><span class="srscm">${esc(c.m)}</span><span class="srscd mute small">${when(c)}</span></button>`).join('')+(cs.length>300?`<p class="mute small">Showing 300 of ${cs.length}. Search to find the rest.</p>`:'')
-    :`<p class="mute">${k.total?'No cards match.':'No cards yet. Tap a word in a book, manga or subtitle line, or look one up above, and press + Add.'}</p>`}
+    :`<p class="mute">${k.total?'No cards match.':'No cards yet. Tap a word in a book, manga or subtitle line, or look one up above, and press + Add. Or add a word list below.'}</p>`;try{wlDraw()}catch(e){}}
 function srsCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Word','Reading','Meaning','Sentence','Source','Notes'],...sLive().map(c=>[c.w,c.r,c.m,c.s,c.src,c.n])];
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='tsumiage-cards.csv';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 (function srsBind(){const p=$('p-words');if(!p)return;
@@ -3284,12 +3291,12 @@ function srsCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Wo
 setInterval(()=>{try{srsBadge()}catch(e){}},60e3);
 
 // Sync: the sheet's Words tab holds one row per card (the newer edit of each card wins), and the Reviews tab is an append-only log.
-const SWH=['ID','Word','Reading','Meaning','Sentence','Word in sentence','Source','Notes','Added','State','Due','Stability','Difficulty','Reviews','Lapses','Last review','Step','First studied','Suspended','Deleted','Updated','JMdict','Type','Parts','Anchor','Fast stability'],
+const SWH=['ID','Word','Reading','Meaning','Sentence','Word in sentence','Source','Notes','Added','State','Due','Stability','Difficulty','Reviews','Lapses','Last review','Step','First studied','Suspended','Deleted','Updated','JMdict','Type','Parts','Anchor','Fast stability','List'],
   SRH=['ID','Card','Word','Time','Grade','State before','Seconds','Undone'],SSTN=['new','learning','review','relearning'];
 const sIso=ms=>ms?new Date(ms).toISOString():'',sMs=v=>{if(!v)return 0;if(typeof v==='number')return v;const t=Date.parse(v);return isNaN(t)?0:t};
-const sRow=c=>[c.id,c.w,c.r,c.m,c.s,c.f||'',c.src||'',c.n||'',sIso(c.a),SSTN[c.q.st]||'new',sIso(c.q.due),c.q.S?Math.round(c.q.S*1000)/1000:'',c.q.D?Math.round(c.q.D*1000)/1000:'',c.q.reps||0,c.q.lap||0,sIso(c.q.last),c.q.step||0,sIso(c.q.first),c.sus||'',c.x?1:'',c.u,c.seq||'',c.t==='k'?'kanji':'word',c.p||'',c.an||'',c.q.Sf?Math.round(c.q.Sf*1000)/1000:''];
+const sRow=c=>[c.id,c.w,c.r,c.m,c.s,c.f||'',c.src||'',c.n||'',sIso(c.a),SSTN[c.q.st]||'new',sIso(c.q.due),c.q.S?Math.round(c.q.S*1000)/1000:'',c.q.D?Math.round(c.q.D*1000)/1000:'',c.q.reps||0,c.q.lap||0,sIso(c.q.last),c.q.step||0,sIso(c.q.first),c.sus||'',c.x?1:'',c.u,c.seq||'',c.t==='k'?'kanji':'word',c.p||'',c.an||'',c.q.Sf?Math.round(c.q.Sf*1000)/1000:'',c.wl||''];
 function sUnrow(x){const st0=SSTN.indexOf(String(x[9]||'new'));const c={id:String(x[0]),w:String(x[1]||''),r:String(x[2]||''),m:String(x[3]||''),s:String(x[4]||''),f:String(x[5]||''),src:String(x[6]||''),n:String(x[7]||''),a:sMs(x[8]),
-  q:{st:st0<0?0:st0,due:sMs(x[10]),S:+x[11]||0,D:+x[12]||0,reps:+x[13]||0,lap:+x[14]||0,last:sMs(x[15]),step:+x[16]||0,first:sMs(x[17])||0,Sf:+x[25]||0},sus:Math.min(2,+x[18]||0),x:+x[19]?1:0,u:+x[20]||0,seq:+x[21]||0,t:x[22]==='kanji'?'k':'',p:String(x[23]||''),an:String(x[24]||'')};
+  q:{st:st0<0?0:st0,due:sMs(x[10]),S:+x[11]||0,D:+x[12]||0,reps:+x[13]||0,lap:+x[14]||0,last:sMs(x[15]),step:+x[16]||0,first:sMs(x[17])||0,Sf:+x[25]||0},sus:Math.min(2,+x[18]||0),x:+x[19]?1:0,u:+x[20]||0,seq:+x[21]||0,t:x[22]==='kanji'?'k':'',p:String(x[23]||''),an:String(x[24]||''),wl:String(x[26]||'')};
   if(c.q.Sf)c.q.v=FSRS_V;
   if(c.q.st===2&&c.q.last&&c.q.due)c.q.ivl=Math.max(1,Math.round((sMid(c.q.due)-sMid(c.q.last))/SDAY));return c}
 const SK2={tab:STORE+'-srstab',rows:STORE+'-srsrows-'};
@@ -3300,7 +3307,7 @@ async function srsTabs(id){if(ls.get(SK2.tab)===id)return;const r=await api(`${S
   ls.set(SK2.tab,id)}
 async function srsSync(id){await SR.ready;
   const from=+ls.get(SK2.rows+id)||0;
-  const r=await api(`${SHEETS}/${id}/values:batchGet?ranges=Words!A2:Z&ranges=Reviews!A${from+2}:H&valueRenderOption=UNFORMATTED_VALUE`);
+  const r=await api(`${SHEETS}/${id}/values:batchGet?ranges=Words!A2:AA&ranges=Reviews!A${from+2}:H&valueRenderOption=UNFORMATTED_VALUE`);
   const [wv,rv]=r.valueRanges.map(v=>v.values||[]);
   // Cards: the newer edit wins, card by card.
   const remote=new Map();wv.forEach(x=>{if(x[0])remote.set(String(x[0]),sUnrow(x))});const got=[];
@@ -3309,7 +3316,7 @@ async function srsSync(id){await SR.ready;
   const push=[...SR.cards.values()].some(c=>{const x=remote.get(c.id);return !x||x.u<c.u});
   if(push){const rows=[...SR.cards.values()].sort((a,b)=>a.a-b.a).map(sRow);
     await api(`${SHEETS}/${id}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'RAW',data:[{range:'Words!A1',values:[SWH,...rows]}]})});
-    await api(`${SHEETS}/${id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:[`Words!A${rows.length+2}:Z`]})})}
+    await api(`${SHEETS}/${id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:[`Words!A${rows.length+2}:AA`]})})}
   // Reviews: read the rows added since last time, then add this device's new ones at the end.
   const newR=[];rv.forEach(x=>{if(!x[0])return;const k=String(x[0]),l=SR.revs.get(k);if(l){if(+x[7]){if(!l.undone||!l.sent){l.undone=1;l.sent=1;newR.push(l)}}else if(!l.sent&&!l.undone){l.sent=1;newR.push(l)}return}
     const o={id:k,c:String(x[1]||''),w:String(x[2]||''),t:sMs(x[3]),g:+x[4]||0,st:SSTN.indexOf(String(x[5])),d:+x[6]||0,undone:+x[7]?1:0,sent:1};if(o.st<0)o.st=0;SR.revs.set(k,o);newR.push(o)});
@@ -3318,6 +3325,110 @@ async function srsSync(id){await SR.ready;
   if(out.length){await api(`${SHEETS}/${id}/values/Reviews!A1:H:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`,{method:'POST',body:JSON.stringify({values:out.map(x=>[x.id,x.c,x.w,sIso(x.t),x.g,SSTN[x.st]||'new',x.d||0,x.undone?1:''])})});
     out.forEach(x=>{x.sent=1;newR.push(x)})}
   if(newR.length)await sPutRevs(newR);if(got.length||newR.length)srsChanged()}
+// ---------- word lists ----------
+// Add many words at once: the Genki word index by lesson (dict/genki.json: word, reading, lesson; meanings come from the dictionary), or a CSV the student uploads.
+// Cards from a list carry its id in c.wl, so "Remove" can take out the cards from it that were never studied.
+let WLG=null;
+async function wlGenki(){if(!WLG){const r=await fetch('dict/genki.json');if(!r.ok)throw new Error('genki '+r.status);WLG=(await r.json()).w}return WLG}
+const WLJP=/[぀-ヿ㐀-䶿一-鿿々]/,WLKANA=/^[぀-ヿー・\s]+$/;
+// Strip what a dictionary lookup can't match: ～ marks, (な) and other bracket notes, and alternates after ／.
+// Brackets: (な) and (の) go, a kana reading after kanji goes, context like (～を) or (眼鏡を) goes, and an optional part like おかえり(なさい) stays in, without the brackets.
+// wlBare drops every bracket part, for a second dictionary try.
+const WLCTX=/[～〜~]|[をがにでとはへ]$/;
+const wlClean=w=>{w=String(w||'');const hasK=/[㐀-䶿一-鿿々]/.test(w.replace(/[（(][^）)]*[）)]/g,''));
+  return w.replace(/[（(]([^）)]*)[）)]/g,(m,x)=>/^[なの]$/.test(x)||WLCTX.test(x)||(hasK&&WLKANA.test(x))?'':x).split(/[／\/]/)[0].replace(/[～〜~]/g,'').replace(/\s+/g,'').trim()},
+  wlBare=w=>String(w||'').replace(/[（(][^）)]*[）)]/g,'').split(/[／\/]/)[0].replace(/[～〜~]/g,'').replace(/\s+/g,'').trim();
+function wlParse(t){t=String(t).replace(/^﻿/,'');const first=t.split(/\r?\n/,1)[0]||'',d=['\t',',',';'].map(c=>[c,first.split(c).length]).sort((a,b)=>b[1]-a[1])[0][0];
+  const rows=[];let row=[],f='',q=false;const end=()=>{row.push(f);f='';if(row.some(x=>x.trim()))rows.push(row.map(x=>x.trim()));row=[]};
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+    else if(ch==='"'&&!f.trim())q=true;else if(ch===d){row.push(f);f=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;end()}else f+=ch}
+  if(f||row.length)end();return rows}
+// Column names the upload understands. k is a kanji spelling column, used as the word when a separate kana column holds the reading (the Genki index has both).
+const WLH=[['k',/^(kanji|漢字|漢字表記|表記)$/i],['w',/^(word|words|expression|vocab|vocabulary|term|front|japanese|単語|語彙|言葉|ことば|日本語)$/i],['r',/^(reading|readings|kana|furigana|yomi|読み|よみ|かな|ふりがな)$/i],
+  ['m',/^(meaning|meanings|english|definition|definitions|gloss|back|translation|英訳|意味|訳)$/i],['s',/^(sentence|example|example sentence|例文)$/i],['n',/^(notes?|memo|メモ|備考)$/i],['l',/^(lesson|chapter|unit|section|課|課数|章)$/i]];
+const WLF=[['w','Word'],['k','Kanji spelling'],['r','Reading'],['m','Meaning'],['s','Sentence'],['n','Notes'],['l','Lesson']];
+function wlHead(h){const c={};h.forEach((x,i)=>{const k=String(x).replace(/\s+/g,' ').trim();for(const [f,re] of WLH)if(c[f]==null&&re.test(k)){c[f]=i;break}});return c.w!=null||c.k!=null?c:null}
+function wlGuess(rows){const c={w:0},n=Math.max(...rows.slice(0,20).map(r=>r.length)),kana=i=>{const v=rows.slice(0,20).map(r=>r[i]).filter(Boolean);return v.length&&v.filter(x=>WLKANA.test(x)).length>=v.length*.7};
+  if(n>1){if(kana(1)){c.r=1;if(n>2)c.m=2}else c.m=1}return c}
+const wlLesson=v=>{const m=String(v||'').match(/\d+/);return m?+m[0]:null};
+function wlItems(rows,c,hdr){const out=[];let skip=0;for(const r of hdr?rows.slice(1):rows){const g=f=>c[f]!=null?String(r[c[f]]||'').trim():'';
+    const k=wlClean(g('k')),w0=wlClean(g('w')),w=k||w0,rd=g('r')||(k&&w0&&WLKANA.test(w0)?w0:'');
+    if(!w||!WLJP.test(w)){skip++;continue}const raw=g('k')||g('w'),n=[g('n'),/[＋+（(／\/]/.test(raw)?raw:''].filter(Boolean).join(' · ');
+    const b=wlBare(g('k')||g('w'));out.push({w,r:wlClean(rd)===w?'':wlClean(rd),b:b!==w?b:'',m:g('m'),s:g('s'),n,l:wlLesson(g('l'))})}
+  return{items:out,skip}}
+// Cards already there: same word with the same reading, or either has no reading.
+function wlHave(){const m=new Map();for(const c of sLive())if(c.t!=='k'){if(!m.has(c.w))m.set(c.w,[]);m.get(c.w).push(c)}return m}
+const wlFind=(have,it)=>(have.get(it.w)||[]).find(c=>!c.r||!it.r||dHira(c.r)===dHira(it.r)||c.r===it.w);
+function wlCount(items){const have=wlHave(),seen=new Set();let had=0,add=0;for(const it of items){const k=it.w+'|'+dHira(it.r);if(seen.has(k))continue;seen.add(k);if(wlFind(have,it))had++;else add++}return{had,add}}
+async function wlAdd(items,wl,srcOf,say){await SR.ready;const have=wlHave(),now=Date.now(),seen=new Set(),add=[],fill=[];let had=0;
+  for(const it of items){const k=it.w+'|'+dHira(it.r);if(seen.has(k))continue;seen.add(k);const c0=wlFind(have,it);
+    if(c0){had++;if(!c0.m&&it.m){c0.m=it.m;c0.u=now;fill.push(c0)}continue}add.push(it)}
+  const cards=add.map((it,i)=>({id:sId('c'),t:'',w:it.w,r:it.r||'',m:it.m||'',s:it.s||'',f:it.s&&it.s.includes(it.w)?it.w:'',src:srcOf(it),n:it.n||'',seq:0,a:now-(add.length-i)*1000,u:now,q:sQ0(),sus:0,x:0,wl}));
+  cards.forEach(c=>SR.cards.set(c.id,c));await sPutCards([...cards,...fill]);srsChanged();
+  const need=cards.filter(c=>!c.m);if(need.length){say&&say(`Adding meanings: 0 of ${need.length.toLocaleString()} words.`);await srsMeanings(need,say)}
+  // A second try without the bracket part, for words like 残念(ですね).
+  // Then without する, a polite お/ご, or a closing です(か).
+  const bare=new Map(add.map((it,i)=>[cards[i],it.b])),got=[];
+  for(const c of cards.filter(c=>!c.m)){const tries=[...new Set([bare.get(c),c.w.replace(/する$/,''),c.w.replace(/^[おご]/,''),c.w.replace(/(ですか|ですね|です)$/,'')])].filter(x=>x&&x!==c.w&&WLJP.test(x));
+    for(const f of tries){try{const es=await dGet(f),v=es.length&&dView({e:es[0],form:f});if(v){c.m=dMeaning(v);c.u=Date.now();got.push(c);break}}catch(e){}}}
+  if(got.length)await sPutCards(got);
+  let ks=[];if(sPref().kf){say&&say('Adding kanji cards…');try{ks=await srsKanjiFor(cards.filter(c=>kjAny(c.w)))}catch(e){}}
+  srsChanged();return{added:cards.length,had,kanji:ks.length}}
+async function wlRemove(wl){await SR.ready;const live=sLive(),gone=new Set(live.filter(c=>c.wl===wl&&!c.sus&&c.q.st===0&&!c.q.reps).map(c=>c.id)),keep=live.filter(c=>!gone.has(c.id));
+  // A kanji card stays when a card that isn't being removed still uses it.
+  const used=new Set();keep.forEach(c=>{for(const ch of c.w+(c.p||''))used.add(ch)});const now=Date.now(),put=[];
+  for(const c of live)if(gone.has(c.id)&&!(c.t==='k'&&used.has(c.w))){c.x=1;c.u=now;put.push(c)}
+  await sPutCards(put);srsChanged();return put.filter(c=>c.t!=='k').length}
+const wlName=(wl,cs)=>wl==='genki'?'Genki':((cs.find(c=>c.t!=='k')||cs[0]).src||'Word list');
+function wlDraw(){const el=$('wlLists');if(!el)return;const g=new Map();for(const c of sLive())if(c.wl&&c.t!=='k'){if(!g.has(c.wl))g.set(c.wl,[]);g.get(c.wl).push(c)}
+  el.innerHTML=[...g].map(([wl,cs])=>{const n=cs.filter(c=>!c.sus&&c.q.st===0&&!c.q.reps).length;
+    return`<div class="wlrow"><span><b>${esc(wlName(wl,cs))}</b> <span class="mute small">${cs.length.toLocaleString()} word${cs.length===1?'':'s'}${n?`, ${n.toLocaleString()} not started`:''}</span></span>${n?`<button type="button" class="lnk" data-wlrm="${esc(wl)}">Remove ${n===cs.length?'list':'unstarted'}</button>`:''}</div>`}).join('')}
+async function wlOpen(){await SR.ready;let tab='g',file=null,genki=null;
+  const opts=(a,b,v)=>{let h='';for(let i=a;i<=b;i++)h+=`<option value="${i}"${i===v?' selected':''}>${i}</option>`;return h};
+  const sh=lsheet(`<h3>Add a word list<button class="x" data-close aria-label="Close">×</button></h3>
+    <div class="lseg" id="wlSeg" role="tablist"><button type="button" data-k="g" aria-selected="true">Genki</button><button type="button" data-k="f" aria-selected="false">Your file</button></div>
+    <div id="wlG"><p class="mute small">Genki 3rd edition vocabulary by lesson, in lesson order. Meanings come from the built-in dictionary.</p>
+      <div class="lform2"><label>From lesson<select id="wlA">${opts(1,23,1)}</select></label><label>To lesson<select id="wlB">${opts(1,23,1)}</select></label></div>
+      <label class="wlchk"><input type="checkbox" id="wlX"> Include extra words <span class="mute small">(end of lesson and reading sections)</span></label></div>
+    <div id="wlF" hidden><p class="mute small">A CSV or tab-separated file. A header row helps: Word, Reading, Meaning, Lesson. Only the word is needed. For an Excel file, save it as CSV first.</p>
+      <label class="btnlink wlpick">Choose a file<input type="file" id="wlFile" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden></label> <span class="mute small" id="wlFn"></span>
+      <div id="wlFx"></div></div>
+    <div id="wlPv"></div><p class="mute small" id="wlSum" aria-live="polite"></p>
+    <button type="button" class="prim" id="wlGo" style="width:100%" disabled>Add</button>`),E=s=>sh.el.querySelector(s);
+  const pick=()=>{if(tab==='g'){if(!genki)return null;const a=+E('#wlA').value,b=+E('#wlB').value,lo=Math.min(a,b),hi=Math.max(a,b),x=E('#wlX').checked;
+      return{items:genki.filter(e=>e[2]>=lo&&e[2]<=hi&&(x||!e[3])).map(e=>{const w=wlClean(e[0]),r=wlClean(e[1]),b=wlBare(e[0]);return{w,r:r===w?'':r,b:b!==w?b:'',m:'',s:'',n:[w!==e[0]?e[0]:'',e[4]||''].filter(Boolean).join(' · '),l:e[2]}}),wl:'genki',src:it=>'Genki L'+it.l,what:lo===hi?`Genki lesson ${lo}`:`Genki lessons ${lo} to ${hi}`}}
+    if(!file)return null;const {items}=wlItems(file.rows,file.c,file.hdr);let its=items;
+    if(file.c.l!=null&&file.lo!=null){const a=+E('#wlLa').value,b=+E('#wlLb').value,lo=Math.min(a,b),hi=Math.max(a,b);its=items.filter(it=>it.l==null||(it.l>=lo&&it.l<=hi))}
+    return{items:its,wl:'f:'+file.name,src:()=>file.name,what:file.name}};
+  const show=()=>{const p=pick(),go=E('#wlGo'),pv=E('#wlPv');if(!p){pv.innerHTML='';E('#wlSum').textContent=tab==='g'?(genki?'':'Loading the Genki list…'):'';go.disabled=true;go.textContent='Add';return}
+    const {had,add}=wlCount(p.items);
+    pv.innerHTML=p.items.length?`<table class="wltab"><tr><th>Word</th><th>Reading</th>${p.items.some(x=>x.m)?'<th>Meaning</th>':''}</tr>${p.items.slice(0,5).map(it=>`<tr><td lang="ja">${esc(it.w)}</td><td lang="ja">${esc(it.r)}</td>${p.items.some(x=>x.m)?`<td>${esc(it.m)}</td>`:''}</tr>`).join('')}</table>`:'';
+    E('#wlSum').textContent=p.items.length?`${add.toLocaleString()} new word${add===1?'':'s'}`+(had?`, ${had.toLocaleString()} already in your cards`:'')+(file&&tab==='f'&&file.skip?`. Skipped ${file.skip} row${file.skip===1?'':'s'} with no Japanese word.`:'.'):'No words found.';
+    go.disabled=!add;go.textContent=add?`Add ${add.toLocaleString()} word${add===1?'':'s'}`:'Add'};
+  const fx=()=>{const box=E('#wlFx');if(!file){box.innerHTML='';return}const n=Math.max(...file.rows.slice(0,50).map(r=>r.length)),names=file.rows[0].map((x,i)=>file.hdr&&x?x:'Column '+(i+1));
+    const ls=wlItems(file.rows,file.c,file.hdr).items.map(it=>it.l).filter(v=>v!=null),lo=ls.length?Math.min(...ls):null,hi=ls.length?Math.max(...ls):null;file.lo=file.c.l!=null&&lo!=null&&hi>lo?lo:null;
+    box.innerHTML=(file.lo!=null?`<div class="lform2"><label>From lesson<select id="wlLa">${opts(lo,hi,lo)}</select></label><label>To lesson<select id="wlLb">${opts(lo,hi,hi)}</select></label></div>`:'')+
+      `<details class="fold wlcols"><summary><span>Columns<small>Change which column is which</small></span></summary><label class="wlchk"><input type="checkbox" id="wlHd"${file.hdr?' checked':''}> First row is a header</label><div class="lform2">${WLF.map(([f,t])=>`<label>${t}<select data-col="${f}"><option value="">None</option>${Array.from({length:n},(_,i)=>`<option value="${i}"${file.c[f]===i?' selected':''}>${esc(names[i]||'Column '+(i+1))}</option>`).join('')}</select></label>`).join('')}</div></details>`;
+    const fold=E('.wlcols');if(file.open)fold.open=true;fold.ontoggle=()=>{file.open=fold.open}};
+  sh.el.addEventListener('change',async e=>{const t=e.target;
+    if(t.id==='wlFile'){const f=t.files&&t.files[0];if(!f)return;let txt='';try{txt=await f.text()}catch(x){E('#wlSum').textContent='That file couldn\'t be read.';return}
+      if(/\.(xlsx?|numbers|ods)$/i.test(f.name)||txt.startsWith('PK')){file=null;E('#wlFn').textContent='';fx();show();E('#wlSum').textContent='That looks like a spreadsheet file. Save it as CSV first, then choose the CSV.';return}
+      const rows=wlParse(txt);if(!rows.length){E('#wlSum').textContent='That file is empty.';return}const h=wlHead(rows[0]);
+      file={name:f.name.replace(/\.[^.]+$/,''),rows,hdr:!!h,c:h||wlGuess(rows)};file.skip=wlItems(rows,file.c,file.hdr).skip;E('#wlFn').textContent=f.name;fx();show();return}
+    if(t.id==='wlHd'&&file){file.hdr=t.checked;file.skip=wlItems(file.rows,file.c,file.hdr).skip;fx();show();return}
+    if(t.dataset.col&&file){if(t.value==='')delete file.c[t.dataset.col];else file.c[t.dataset.col]=+t.value;file.skip=wlItems(file.rows,file.c,file.hdr).skip;fx();show();return}
+    show()});
+  sh.el.addEventListener('click',async e=>{const b=e.target.closest('#wlSeg [data-k]');if(b){tab=b.dataset.k;E('#wlSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));E('#wlG').hidden=tab!=='g';E('#wlF').hidden=tab!=='f';show();return}
+    if(e.target.id!=='wlGo')return;const p=pick();if(!p)return;const go=E('#wlGo'),sum=E('#wlSum');go.disabled=true;sh.el.querySelectorAll('select,input,#wlSeg button').forEach(x=>x.disabled=true);
+    const say=m=>{sum.textContent=m};say('Adding words…');
+    try{const r=await wlAdd(p.items,p.wl,p.src,say);sh.close();
+      banner(`Added ${r.added.toLocaleString()} word${r.added===1?'':'s'} from ${p.what}.`+(r.had?` ${r.had.toLocaleString()} ${r.had===1?'was':'were'} already in your cards.`:'')+(r.kanji?` ${r.kanji} kanji card${r.kanji===1?'':'s'} come first.`:''))}
+    catch(x){say('Something went wrong adding the words. Try again.');go.disabled=false;sh.el.querySelectorAll('select,input,#wlSeg button').forEach(x=>x.disabled=false)}});
+  show();try{genki=await wlGenki()}catch(x){E('#wlSum').textContent='The Genki list couldn\'t load. Check your connection.';return}show()}
+(function wlBind(){const o=$('wlOpen');if(!o)return;o.onclick=wlOpen;
+  $('wlLists').onclick=async e=>{const b=e.target.closest('[data-wlrm]');if(!b)return;const wl=b.dataset.wlrm,cs=sLive().filter(c=>c.wl===wl&&c.t!=='k'),n=cs.filter(c=>!c.sus&&c.q.st===0&&!c.q.reps).length;
+    if(!confirm(`Remove ${n.toLocaleString()} card${n===1?'':'s'} from ${wlName(wl,cs)} that you haven't started? Cards you've studied stay.`))return;const k=await wlRemove(wl);banner(`Removed ${k.toLocaleString()} card${k===1?'':'s'}.`)}})();
 
 // ---------- Tsumiage for Netflix (browser extension, in extension/) ----------
 // The extension keeps words saved and time watched on Netflix until this app is open, then its bridge script hands
