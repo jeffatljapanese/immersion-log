@@ -29,10 +29,10 @@ function imRow(x,saved){const by=x.a?` <span class="mute small">${esc(x.a)}</spa
   if(x.k==='az'){const m=saved.get('az:'+x.id),P=m&&m.fp&&(st.pos||{})[m.fp];let pct=0;if(m&&m.total){let p=m.pos||0;if(P&&(+P.t||0)>(m.pt||0))p=P.p;pct=Math.min(100,Math.floor(p/m.total*100))}
     if(pct>=99)imDoneAuto(imKey(x));
     return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<div class="rdb"><b>${esc(x.t)}${by}</b><div class="mute small">Aozora Bunko · ${esc(x.n||'')}${pct?` · ${pct}% read`:''}</div>${pct?`<div class="lbar"><i style="width:${pct}%"></i></div>`:''}</div>
-    <span class="rdbtn"><button type="button" class="prim" data-azo="${esc(x.id)}">Read</button>${lbxFor(x.id)?`<button type="button" data-azl="${esc(lbxFor(x.id).id)}">Listen</button>`:''}</span></div>`}
+    <span class="rdbtn"><button type="button" class="out" data-azo="${esc(x.id)}">Read</button>${lbxFor(x.id)?`<button type="button" data-azl="${esc(lbxFor(x.id).id)}">Listen</button>`:''}</span></div>`}
   if(x.k==='tdk'){const p=tdkPos()[x.id],c=tdkCount(x),n=c+2,pct=c&&p&&!p.done&&p.p?Math.round((p.p+1)/n*100):0;if(p&&p.done)imDoneAuto(x.id);const dn=imIsDone(x);
     return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<img class="tdkcv" src="${TDK+x.cv}" alt="" loading="lazy" referrerpolicy="no-referrer"><div class="rdb"><b>${esc(x.t)}</b><div class="mute small">${imPick(x)}Tadoku · ${esc(x.n)}${c&&!x.pg?` · ${c} pages`:''}${dn?' · Finished':pct?` · ${pct}% read`:''}</div></div>
-    <span class="rdbtn"><button type="button" class="prim" data-tdkm="${esc(x.id)}">Read</button>${x.au||x.b?`<button type="button" data-tdk="${esc(x.id)}" title="Pages with the read-aloud audio">Listen</button>`:''}</span></div>`}
+    <span class="rdbtn"><button type="button" class="out" data-tdkm="${esc(x.id)}">Read</button>${x.au||x.b?`<button type="button" data-tdk="${esc(x.id)}" title="Pages with the read-aloud audio">Listen</button>`:''}</span></div>`}
   if(x.k==='tat')return `<div class="podshow"><button type="button" class="podh" data-tat="${esc(x.id)}" aria-expanded="false"><span class="rdb"><b>${esc(x.t)}</b>${imSub(x)}</span><span class="podar" aria-hidden="true">›</span></button><div class="podeps" id="ta-${esc(x.id)}" hidden></div></div>`;
   if(x.k==='title'){const on=onList(x.t);return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<div class="rdb"><b>${esc(x.t)} <span class="mute small">${esc(x.y)}</span></b>${imSub(x)}</div>
     <span class="rdbtn">${on?'<span class="mute small">On your list</span>':`<button type="button" data-imadd="${esc(x.t)}" data-y="${esc(x.y)}">Add to Titles</button>`}</span></div>`}
@@ -99,7 +99,7 @@ async function ytTitle(id){const T=ytTitles();if(T[id])return T[id];const u='htt
   for(const api of ['https://www.youtube.com/oembed?format=json&url=','https://noembed.com/embed?url=']){try{const r=await fetch(api+encodeURIComponent(u));if(r.ok){const j=await r.json();if(j&&j.title){ytTitleSet(id,j.title);return j.title}}}catch(e){}}
   return ''}
 const ytvRow=(id,x)=>{const t=ytTitles()[id]||'',v={id:'ytv:'+id};return `<div class="rdrow imrow ytvrow${imCls(v)}" data-vid="${id}">${imCk(v)}<img class="ytth" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy"><div class="rdb"><b class="ytvt">${t?esc(t):'<span class="mute">Loading the title…</span>'}</b></div>
-  <span class="rdbtn"><button type="button" class="prim" data-ytv="${id}" data-ytn="${esc(x.id)}">Watch</button></span></div>`};
+  <span class="rdbtn"><button type="button" class="out" data-ytv="${id}" data-ytn="${esc(x.id)}">Watch</button></span></div>`};
 async function ytVids(xid,more){const x=imFind(xid),box=$('yv-'+xid);if(!x||!box)return;const list=ytListOf(x);
   if(!more){ytShown[xid]=ytShown[xid]||20;if(!box.innerHTML)box.innerHTML='<p class="mute small">Loading the videos…</p>'}else ytShown[xid]+=20;
   let ids;try{ids=await ytIds(list)}catch(e){box.innerHTML=`<p class="mute small">The video list didn't load from YouTube. Check your connection, or <button type="button" class="linkb" data-ytgo="${esc(x.id)}">open it on YouTube</button>.</p>`;return}
@@ -158,7 +158,7 @@ async function azOpen(id,btn){const x=imFind(id);if(!x)return;const bid='az:'+id
 const WP='https://ja.wikipedia.org/w/api.php?format=json&formatversion=2&origin=*&';
 async function wpSearch(q){const box=$('wpRes');if(!q.trim()){box.innerHTML='';return}box.innerHTML='<p class="mute small">Searching…</p>';
   try{const j=await(await imFetch(WP+'action=opensearch&namespace=0&limit=8&search='+encodeURIComponent(q))).json(),t=j[1]||[];
-    box.innerHTML=t.length?t.map(s=>`<div class="rdrow imrow"><div class="rdb"><b>${esc(s)}</b></div><span class="rdbtn"><button type="button" class="prim" data-wp="${esc(s)}">Read</button></span></div>`).join(''):'<p class="mute small">No articles with that name. Try other words.</p>'}
+    box.innerHTML=t.length?t.map(s=>`<div class="rdrow imrow"><div class="rdb"><b>${esc(s)}</b></div><span class="rdbtn"><button type="button" class="out" data-wp="${esc(s)}">Read</button></span></div>`).join(''):'<p class="mute small">No articles with that name. Try other words.</p>'}
   catch(e){box.innerHTML='<p class="mute small">Wikipedia didn\'t answer. Check your connection and try again.</p>'}}
 async function wpRandom(){try{const j=await(await imFetch(WP+'action=query&list=random&rnnamespace=0&rnlimit=1')).json();const t=j.query.random[0].title;wpOpen(t)}catch(e){banner("Wikipedia didn't answer. Check your connection and try again.",true)}}
 // Keeps the article's paragraphs, headings and lists. Tables, infoboxes, footnote marks, images and edit links are left out.
@@ -241,7 +241,7 @@ async function podEps(id,force){const x=imFind(id),box=$('pe-'+id);if(!x||!box)r
   try{const v=await podLoad(x,force),P=epPos();pc[id]=v;
     box.classList.toggle('long',!!v.st);
     box.innerHTML=(v.all?`<p class="mute small">The episode titles don't name a level, so this shows them all.</p>`:'')+`<p class="mute small">${esc(v.by)}${v.ap?` · <a href="${esc(v.ap)}" target="_blank" rel="noopener">Apple Podcasts</a>`:''}${x.u?` · <a href="${esc(x.u)}" target="_blank" rel="noopener">${v.st?'Recording page':'Show page'}</a>`:''}${x.az?` · <button type="button" class="linkb" data-azo="${esc(x.az)}">Read the text</button>`:''}</p>`+(v.st?v.eps:v.eps.slice(0,20)).map((e,i)=>{const p=P[e.g]||{},done=p.done,pct=!done&&e.s&&p.t?Math.min(99,Math.round(p.t/e.s*100)):0;
-      return `<div class="rdrow imrow"><div class="rdb"><b>${esc(e.t)}</b><div class="mute small">${e.d?new Date(e.d).toLocaleDateString():''}${e.s?' · '+Math.round(e.s/60)+' min':''}${done?' · Played':pct?` · ${pct}% played`:''}</div></div><span class="rdbtn"><button type="button" class="prim" data-ep="${esc(id)}|${i}">Play</button></span></div>`}).join('')}
+      return `<div class="rdrow imrow"><div class="rdb"><b>${esc(e.t)}</b><div class="mute small">${e.d?new Date(e.d).toLocaleDateString():''}${e.s?' · '+Math.round(e.s/60)+' min':''}${done?' · Played':pct?` · ${pct}% played`:''}</div></div><span class="rdbtn"><button type="button" class="out" data-ep="${esc(id)}|${i}">Play</button></span></div>`}).join('')}
   catch(e){box.innerHTML=`<p class="mute small">The episode list didn't load${e&&e.message==='notfound'?" because Apple's podcast directory didn't find this show":''}.${x.u?` You can listen on the <a href="${esc(x.u)}" target="_blank" rel="noopener">show's page</a> and use the timer.`:''} <button type="button" class="linkb" data-podr="${esc(id)}">Try again</button></p>`}}
 let pod=null;
 function podPlay(id,i,link){const v=pc[id],x=imFind(id);if(!v||!v.eps[i])return;const e=v.eps[i],tt=podTitle(x),ty=x.az?'Novel':'Podcast';

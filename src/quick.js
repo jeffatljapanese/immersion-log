@@ -24,7 +24,7 @@ $('qs').onclick=async e=>{const b=e.target.closest('[data-q]');if(!b)return;cons
   if(x.id==='kana'){kV={v:!kCur()&&kStarted()?'spell':'home'};show('kana');return}
   if(x.id==='srs'){show('words');try{await SR.ready}catch(e){}$('srsGo').click();return}
   if(x.id==='find'){show('read');return}
-  if(x.id==='log'){const c=document.querySelector('.a-man');c.scrollIntoView({behavior:'smooth',block:'start'});pop(c);return}
+  if(x.id==='log'){const c=document.querySelector('.a-man');const f=$('manFold');if(f)f.open=true;c.scrollIntoView({behavior:'smooth',block:'start'});pop(c);return}
   if(x.id==='title'){const t=st.bc[x.i];if(!t)return;
     if(x.rd){show('read');rdOpen(x.rd,null);return}
     const tm=$('timer');tm.scrollIntoView({behavior:'smooth',block:'center'});

@@ -53,7 +53,7 @@ let sDbP=null;const SR={cards:new Map(),revs:new Map(),ready:null};
 function sDb(){return sDbP||(sDbP=new Promise((ok,no)=>{const r=indexedDB.open(SDB,1);r.onupgradeneeded=()=>{const d=r.result;['cards','revs'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
 async function sIdb(s,mode,fn){const db=await sDb();return new Promise((ok,no)=>{const t=db.transaction(s,mode),q=fn(t.objectStore(s));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})}
 const sPutCards=a=>a.length?sIdb('cards','readwrite',o=>{a.forEach(c=>o.put(c))}):Promise.resolve(),sPutRevs=a=>a.length?sIdb('revs','readwrite',o=>{a.forEach(r=>o.put(r))}):Promise.resolve();
-SR.ready=(async()=>{try{(await sIdb('cards','readonly',o=>o.getAll())||[]).forEach(c=>SR.cards.set(c.id,c));(await sIdb('revs','readonly',o=>o.getAll())||[]).forEach(r=>SR.revs.set(r.id,r))}catch(e){}setTimeout(()=>{try{srsBadge()}catch(e){}},0)})();
+SR.ready=(async()=>{try{(await sIdb('cards','readonly',o=>o.getAll())||[]).forEach(c=>SR.cards.set(c.id,c));(await sIdb('revs','readonly',o=>o.getAll())||[]).forEach(r=>SR.revs.set(r.id,r))}catch(e){}setTimeout(()=>{try{srsBadge();if(!$('p-words').hidden)srsDraw()}catch(e){}},0)})();
 const sId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const sLive=()=>[...SR.cards.values()].filter(c=>!c.x);
 function srsFind(w,r){for(const c of SR.cards.values())if(!c.x&&c.t!=='k'&&c.w===w&&(c.r===r||!r))return c;return null}
@@ -89,7 +89,7 @@ function srsNextCard(now=Date.now(),ahead=false){const cs=sLive().filter(c=>!c.s
   const k=srsCounts(now);if(k.nw>0){const km=sKMap(),n=cs.filter(c=>c.q.st===0&&!sLocked(c,km)).sort((a,b)=>a.a-b.a);if(n.length)return n[0]}
   if(ahead){const la=cs.filter(c=>(c.q.st===1||c.q.st===3)&&c.q.due<=now+20*SMIN).sort((a,b)=>a.q.due-b.q.due);if(la.length)return la[0]}
   return null}
-function srsBadge(){const k=srsCounts(),n=k.lrnDue+k.rev+k.nw;document.querySelectorAll('.srsb').forEach(b=>{b.textContent=n>99?'99+':n;b.hidden=!n})}
+function srsBadge(){const k=srsCounts(),n=k.lrnDue+k.rev+k.nw;document.querySelectorAll('.srsb').forEach(b=>{b.textContent=n>999?'999+':n;b.hidden=!n;b.setAttribute('aria-label',n+' card'+(n===1?'':'s')+' due');b.title=n+' card'+(n===1?'':'s')+' due'})}
 
 // Review screen.
 let sv=null;
@@ -233,7 +233,7 @@ function srsJitenWire(){if(!sJfill){sJfill=1;SR.ready.then(()=>{srsKanjiFix().ca
 let sFilt='all',sQ='';
 function srsDraw(){const p=$('p-words');if(!p||p.hidden)return;const k=srsCounts(),pr=sPref();
   $('srsNums').innerHTML=`<div><b>${k.rev+k.lrnDue}</b><span>due now</span></div><div><b>${k.nw}</b><span>new left today</span></div><div><b>${k.total}</b><span>cards</span></div><div><b>${k.mature}</b><span>mature (3+ weeks)</span></div>`;
-  $('srsGo').textContent=k.rev+k.lrnDue+k.nw?`Review ${k.rev+k.lrnDue+k.nw}`:'Review';$('srsNw').value=pr.nw;$('srsRet').value=Math.round(pr.ret*100);$('srsLook').checked=dOn();['kf','an','tb','kp'].forEach(k=>{const e=$('srsO-'+k);if(e)e.checked=!!pr[k]});
+  {const n=k.rev+k.lrnDue+k.nw,g=$('srsGo');g.textContent=n?`Review ${n}`:'No reviews due';g.classList.toggle('prim',!!n);g.classList.toggle('off',!n);$('srsHelp').hidden=k.total>0}$('srsNw').value=pr.nw;$('srsRet').value=Math.round(pr.ret*100);$('srsLook').checked=dOn();['kf','an','tb','kp'].forEach(k=>{const e=$('srsO-'+k);if(e)e.checked=!!pr[k]});
   const t0=sMid(Date.now()),rv=[...SR.revs.values()].filter(r=>!r.undone);const td=rv.filter(r=>r.t>=t0),m30=rv.filter(r=>r.st===2&&r.t>=Date.now()-30*SDAY);
   $('srsToday').textContent=(td.length?`${td.length} review${td.length===1?'':'s'} today. `:'')+(m30.length>=20?`You remembered ${Math.round(m30.filter(r=>r.g>1).length/m30.length*100)}% of due cards in the last 30 days.`:'');
   const q=sQ.trim(),qa=dHira(q),now=Date.now();let cs=sLive().sort((a,b)=>b.a-a.a);

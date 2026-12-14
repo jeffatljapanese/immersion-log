@@ -39,7 +39,8 @@
         <h3 id="gSub">Daily goal</h3>
         <div class="week" id="week" aria-label="Daily goal met, last 7 days"></div>
         <div class="bar" id="wkBar"></div>
-        <div class="goals"><label>Daily goal <input id="gMin" inputmode="numeric"> min</label><label>Weekly goal <input id="wGoal" inputmode="decimal"> hours</label></div>
+        <button type="button" class="textbtn glink" id="gEdit" aria-expanded="false" aria-controls="gBox">Change goal</button>
+        <div class="goals" id="gBox" hidden><label>Daily goal <input id="gMin" inputmode="numeric"> min</label><label>Weekly goal <input id="wGoal" inputmode="decimal"> hours</label></div>
       </div>
     </section>
 
@@ -57,8 +58,8 @@
 
 
     <section class="card a-man">
-      <h2>Add time by hand <span class="jp">記録</span></h2>
-      <p class="mute small" style="margin:-6px 0 12px">Type minutes or hours: 45, 1:30 or 1.5h.</p>
+      <details class="fold" id="manFold"><summary><span>Add time by hand</span></summary>
+      <p class="mute small" style="margin:4px 0 12px">Type minutes or hours: 45, 1:30 or 1.5h.</p>
       <div class="datebar"><button id="prev" aria-label="Previous day">‹</button><input type="date" id="date" aria-label="Date"><button id="next" aria-label="Next day">›</button></div>
       <form id="form" autocomplete="off">
         <div class="field"><label for="f1"><i style="background:var(--pur)"></i><span>Listening<small>Anime, dramas, movies, podcasts, YouTube</small></span></label><input id="f1" placeholder="0:00"><div class="chips" data-for="f1"></div></div>
@@ -67,13 +68,12 @@
         <div class="field ttl" id="ttlRow" hidden><label for="fT"><i style="background:transparent"></i><span>Was the time you're adding one title?<small>Optional. Only the time you add since your last save goes on the title, not the whole day.</small></span></label><select id="fT" aria-label="Title this time was for"></select><p id="ttlPv" class="small" style="margin:6px 0 0;color:var(--acc2txt,var(--ink))" aria-live="polite"></p><div class="ttlp" id="ttlP" hidden><label for="fTr">Now at</label><input id="fTr" inputmode="numeric"><span id="fTu" class="mute small"></span></div></div>
         <div class="save"><button class="go" id="go" type="submit">Save day</button><span id="status" class="mute"></span></div>
       </form>
+      </details>
     </section>
     <section class="card a-share">
       <h2>Share your week <span class="jp">共有</span></h2>
-      <p class="mute small" style="margin:-6px 0 12px">Copies a short summary you can paste in Discord.</p>
       <div class="share2"><button type="button" id="shareBtn">Copy my week</button><button type="button" id="dcBtn" hidden>Post to Discord</button><span id="shareMsg" class="mute small"></span></div>
-      <p class="mute small" id="dcHint" style="margin:8px 0 0">To post with one tap, add your class's Discord link in Settings.</p>
-      <details><summary>Preview</summary><pre id="sharePrev"></pre></details>
+      <p class="mute small" id="dcHint" hidden></p><pre id="sharePrev" hidden></pre>
     </section>
 
 
@@ -91,13 +91,13 @@
     </section>
     <section class="card wide">
       <h2>Averages <span class="jp">平均</span></h2>
-      <div class="figs">
+      <div class="pempty" id="avEmpty" hidden><b>Your averages start with your first log</b><span>Time a session or add minutes on Today, and this fills in.</span><button type="button" id="avGo">Go to Today</button></div>
+      <div class="figs" id="avFigs">
         <div class="fig1"><b id="k-7">0:00</b><span>7-day average</span></div>
         <div class="fig1"><b id="k-30">0:00</b><span>30-day average</span></div>
         <div class="fig1"><b id="k-365">0:00</b><span>Past year average</span></div>
         <div class="fig1"><b id="k-all">0</b><span>All-time hours</span></div>
       </div>
-      <p class="mute small" style="margin:10px 0 0">Averages count every day, including days off. Your streak counts days in a row with any listening or reading. One day off a week doesn't break it.</p>
     </section>
     <section class="card wide" id="recCard">
       <h2>Personal records <span class="jp">ベスト</span></h2>
@@ -117,19 +117,21 @@
       <div id="stBars"></div>
       <div class="focus"><b>Focus at this stage</b><ul id="stTip"></ul></div>
       <div class="bar" id="share"></div>
+      <details class="fold sub" id="knFold"><summary><span>Update my known words and kanji</span></summary>
       <div class="nums">
         <div><label for="nWords">Known words</label><input id="nWords" inputmode="numeric"></div>
         <div><label for="nKanji">Known kanji</label><input id="nKanji" inputmode="numeric"></div>
       </div>
       <label class="chkrow"><input type="checkbox" id="nKana"><span>I can read hiragana and katakana</span></label>
       <label class="chkrow pacerow"><input type="checkbox" id="paceOn"><span>Show my pace to the next stage</span></label>
+      <p class="mute small" style="margin:8px 0 0">These fill in when you import your Jiten backup, or you can type them here.</p>
+      </details>
       <p id="pace" class="pace" hidden></p>
-      <p class="mute small" style="margin:12px 0 0">Known words and kanji fill in when you import your Jiten backup in Settings, or you can type them here. A kanji counts as known once you know at least one word that uses it.</p>
     </section>
     <div class="stack">
       <section class="card" id="mockCard">
         <h2>Practice tests <span class="jp">模試</span></h2>
-        <p class="mute small" style="margin:-6px 0 10px">Take a full JLPT practice test about once a month, timed, start to finish. Log your scores here and watch the trend.</p>
+        <p class="mute small" style="margin:-6px 0 10px">One timed JLPT practice test a month. Log your scores to see the trend.</p>
         <div id="mockList"></div>
         <button type="button" id="mockAdd" style="margin-top:10px">Add a result</button>
         <details style="margin-top:10px"><summary>Where to find practice tests</summary>
@@ -156,7 +158,7 @@
 <section class="panel" id="p-library" hidden>
   <div class="ltop"><h2>Titles <span class="jp">作品</span></h2><span class="ltopb"><button type="button" class="prim" id="libAdd">+ Add a title</button></span></div>
   <div class="lseg lmode" id="lmode" role="tablist" aria-label="Which titles"><button type="button" role="tab" data-mode="now" aria-selected="true">Now <span class="jp">途中</span></button><button type="button" role="tab" data-mode="fin" aria-selected="false">Finished <span class="jp">完了</span></button></div>
-  <div id="lm-now"><section class="card"><div class="lnowh"><h2>Reading and watching now <span class="jp">途中</span></h2></div><div id="lnow" class="lnow"></div></section></div>
+  <div id="lm-now"><section class="card"><div id="lnow" class="lnow"></div></section></div>
   <div id="lm-fin" hidden>
   <div class="lseg" id="lseg" role="tablist" aria-label="Library view"><button type="button" role="tab" data-v="shelf" aria-selected="true">Shelf</button><button type="button" role="tab" data-v="stats" aria-selected="false">Stats</button><button type="button" role="tab" data-v="year" aria-selected="false">Year</button></div>
   <section id="lv-shelf"></section><section id="lv-stats" hidden></section><section id="lv-year" hidden></section>
@@ -168,25 +170,25 @@
   <div class="card imtimer" id="imTimer" hidden><span id="imTimerTxt"></span><button type="button" class="prim" id="imTimerStop">Stop and save</button></div>
   <div id="im-read">
     <div class="ltop"><h3>My books and manga</h3><span class="ltopb"><button type="button" class="prim" id="rdDrive">Add from Google Drive</button><button type="button" id="rdUp">Upload a file</button></span></div>
-    <p class="mute small" id="rdEmpty">Add manga (CBZ, ZIP or a folder of images like JPG or PNG) and books (EPUB) from Google Drive or this device. Your Drive files show on all your devices. Each device keeps a copy the first time you open a volume, so it opens quickly after that. If the same file is on two devices, your bookmarked page carries over.</p>
+    <div class="mute small" id="rdEmpty"><p>Add books (EPUB) and manga (CBZ, ZIP or images).</p><details class="how"><summary>How it works</summary><p>Add from Google Drive or this device. Your Drive files show on all your devices. Each device keeps a copy the first time you open a volume, so it opens quickly after that. If the same file is on two devices, your bookmarked page carries over.</p></details></div>
     <div id="rdList"></div>
     <p class="mute small cvline">See how many of the words you know in a book or show before you start. <label class="btnl">Check a file<input type="file" id="cvF" accept=".epub,.srt,.vtt,.ass,.ssa,.mokuro,.txt" hidden></label></p>
     <h3 class="imh">Free to read, by level</h3>
-    <p class="mute small">Tadoku picture books, Aozora Bunko stories and Wikipedia articles open here, and time counts toward Reading. Other sites open in a new tab with the timer running for Reading.</p>
+    <p class="mute small">Tadoku picture books, Aozora Bunko stories and Wikipedia articles open here, and time counts toward Reading.</p>
     <div id="im-read-lv"></div>
   </div>
   <div id="im-watch" hidden>
     <div class="card imwp"><b>Watch a YouTube video here</b><div class="mute small">Paste a video or playlist link. Time counts toward Listening while it plays.</div>
       <div class="imwpf"><input id="ytQ" type="url" placeholder="https://www.youtube.com/watch?v=…" aria-label="YouTube link"><button type="button" class="prim" id="ytGo">Play</button></div></div>
-    <div class="card imwp"><b>Scene method <span class="jp">場面</span></b><div class="mute small">Work through a 2-minute scene one step at a time: no subtitles, Japanese subtitles, line by line, then no subtitles again. For a YouTube video, play it above and tap Scene under the player.</div>
-      <div class="imwpf"><label class="btnl prim">Video file<input type="file" id="scF" accept="video/*,.mkv,.mp4,.m4v,.webm,.mov" hidden></label></div></div>
+    <div class="card imwp"><b>Scene method <span class="jp">場面</span></b><div class="mute small">Work through one short scene, one step at a time.</div><details class="how mute small"><summary>How it works</summary><p>Watch a 2-minute scene with no subtitles, then Japanese subtitles, then line by line, then no subtitles again. For a YouTube video, play it above and tap Scene under the player.</p></details>
+      <div class="imwpf"><label class="btnl out">Video file<input type="file" id="scF" accept="video/*,.mkv,.mp4,.m4v,.webm,.mov" hidden></label></div></div>
     <h3 class="imh">By level</h3>
-    <p class="mute small">Tap a channel to see its videos, newest first. Each video plays here in YouTube's own player and gets a check when it ends, or tap the box yourself. Other sites open in a new tab with the timer running for Listening. Japanese captions are on when a video has them. You can also add a subtitle file to show each line as text under the video.</p>
+    <p class="mute small">Tap a channel to see its videos, newest first.</p>
     <div id="im-watch-lv"></div>
   </div>
   <div id="im-listen" hidden>
     <h3 class="imh">Podcasts by level</h3>
-    <p class="mute small">Tap a show to see its episodes. They play here from the podcast's own site, and time counts toward Listening while they play. LibriVox audiobooks of Aozora stories are here too, so you can listen while you read.</p>
+    <p class="mute small">Tap a show to see its episodes.</p>
     <div id="im-listen-lv"></div>
   </div>
 </section>
@@ -206,7 +208,7 @@
       <div class="srsnums" id="srsNums"></div>
       <button type="button" class="prim srsgo" id="srsGo">Review</button>
       <p class="mute small" id="srsToday"></p>
-      <p class="mute small">Tap a word in a book, manga or subtitle line to look it up, then press + Add. The card keeps the sentence you found it in. Review time counts toward SRS and Grammar.</p>
+      <p class="mute small" id="srsHelp">Tap a word in a book, manga or subtitle line to look it up, then press + Add. The card keeps the sentence you found it in. Review time counts toward SRS and Grammar.</p>
     </section>
     <section class="card">
       <h2>Shadowing <span class="jp">シャドーイング</span></h2>
@@ -240,15 +242,8 @@
       <div id="srsList" class="srslist"></div>
     </section>
     <section class="card">
-      <h2>Your Jiten cards <span class="jp">Jiten</span></h2>
-      <p class="mute small">Bring in your Jiten words and kanji with their schedules, so reviews carry on where Jiten left off.</p>
-      <ol class="small"><li>On jiten.moe, go to Settings, then Vocabulary.</li><li>Switch Mode to Export and choose Complete Backup.</li><li>Tick Include word readings. Without it the backup has only Jiten's word numbers, not the words.</li><li>Press Export Complete Vocabulary, then choose the .json it downloads here.</li></ol>
-      <input type="file" id="srsJf" accept=".json,application/json" aria-label="Jiten backup file">
-      <p class="small" id="srsJs" aria-live="polite"></p>
-      <p class="mute small">Cards you already have here keep whichever schedule was reviewed more recently. Mastered words come in as known and don't come up for review. Your own sentences and notes come too. Jiten's review history stays in Jiten.</p>
-    </section>
-    <section class="card">
-      <h2>Settings <span class="jp">設定</span></h2>
+      <details class="fold" id="srsFold"><summary><span>Card settings<small>New cards a day, Jiten import</small></span></summary>
+      <h3 class="foldh">Reviews</h3>
       <label class="srsl">New cards a day<input id="srsNw" type="number" min="0" max="200" inputmode="numeric"></label>
       <label class="srsl">Target recall, in percent (90 is the usual choice; higher means more reviews)<input id="srsRet" type="number" min="70" max="97" inputmode="numeric"></label>
       <label class="chkrow"><input type="checkbox" id="srsO-kf"><span>Learn kanji, and the kanji they're built from, before the words that use them</span></label>
@@ -260,7 +255,14 @@
         <label class="chkrow"><input type="checkbox" id="srsLook"><span>Tap words in books, manga and subtitles to look them up</span></label>
         <p class="mute small">Leave this on. Turn it off only if Yomitan, Jiten Reader or another popup dictionary already answers your taps on this page, or if taps meant to turn manga pages open the dictionary instead.</p>
       </details>
+      <h3 class="foldh">Your Jiten cards</h3>
+      <p class="mute small">Bring in your Jiten words and kanji with their schedules, so reviews carry on where Jiten left off.</p>
+      <ol class="small"><li>On jiten.moe, go to Settings, then Vocabulary.</li><li>Switch Mode to Export and choose Complete Backup.</li><li>Tick Include word readings. Without it the backup has only Jiten's word numbers, not the words.</li><li>Press Export Complete Vocabulary, then choose the .json it downloads here.</li></ol>
+      <input type="file" id="srsJf" accept=".json,application/json" aria-label="Jiten backup file">
+      <p class="small" id="srsJs" aria-live="polite"></p>
+      <p class="mute small">Cards you already have here keep whichever schedule was reviewed more recently. Mastered words come in as known and don't come up for review. Your own sentences and notes come too. Jiten's review history stays in Jiten.</p>
       <p class="mute small">Dictionary: <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a>, and kanji from <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC2</a> and <a href="https://www.edrdg.org/krad/kradinf.html" target="_blank" rel="noopener">KRADFILE</a>, by the Electronic Dictionary Research and Development Group, used under the <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">EDRDG licence</a> (CC BY-SA 4.0). Stroke order: <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a> by Ulrich Apel (CC BY-SA 3.0). Example sentences: <a href="https://tatoeba.org/" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR; each recording has its own licence, shown with it). Scheduling: FSRS-7, the open spaced repetition algorithm.</p>
+    </details>
     </section>
   </div>
 </section>
