@@ -197,8 +197,8 @@ function srsEdit(id,inReview){const c=SR.cards.get(id);if(!c)return;dClose();
   E('#seDel').onclick=()=>{if(confirm(`Delete the card for ${c.w}?`)){c.x=1;done()}}}
 
 // Jiten import: words and kanji from a Jiten Complete Backup, keeping each card's schedule (state, stability, difficulty,
-// due date, last review). Jiten's backup names words by Jiten's own ids; the word itself is there only when the backup was made
-// with "Include word readings" ticked. Meanings come from Tsumiage's own dictionary, filled in after the cards are in.
+// due date, last review). Jiten's backup names words by JMdict id and form number; the word itself is written too when the backup
+// was made with "Include word readings" ticked, and otherwise is found from the id. Meanings come from Tsumiage's own dictionary.
 // Mastered words come in as Acquired (sus 2: never reviewed); Blacklisted words are left out.
 const sJt=v=>v?(+v<1e12?+v*1000:+v):0;
 function sJq(x){const logs=Array.isArray(x.l)?x.l:[],st=+x.s,first=logs.reduce((m,l)=>Math.min(m,sJt(l.dt)||m),Infinity),q=sQ0();
@@ -209,13 +209,16 @@ function sJq(x){const logs=Array.isArray(x.l)?x.l:[],st=+x.s,first=logs.reduce((
   else if(q.st){q.S=Math.max(1,q.last?(q.due-q.last)/SDAY:30);q.D=5}
   if(st===0){q.st=0;q.due=0}if(q.st===2)q.ivl=Math.max(1,Math.round((sMid(q.due)-sMid(q.last||Date.now()))/SDAY));return q}
 async function srsJiten(j,say){await SR.ready;const cards=Array.isArray(j.cards)?j.cards:null,kc=Array.isArray(j.kanjiCards)?j.kanjiCards:[];if(!cards&&!kc.length)throw new Error('not a backup');
-  const now=Date.now(),put=[],res={add:0,upd:0,same:0,noText:0,black:0,kan:0,sent:0,notes:0},byId=new Map();
+  const now=Date.now(),put=[],res={add:0,upd:0,same:0,noText:0,byId:0,black:0,kan:0,sent:0,notes:0},byId=new Map();
+  // Backups made without "Include word readings" carry only Jiten's word ids, which are JMdict ids: find the words in the dictionary.
+  let ids=new Map();const bare=(cards||[]).filter(x=>x&&+x.s!==4&&!(typeof x.t==='string'&&x.t.trim())&&+x.w>0);
+  if(bare.length){if(say)say(`Looking up ${bare.length.toLocaleString()} words in the dictionary…`);try{ids=await dBySeq(bare.map(x=>+x.w))}catch(e){}}
   const take=(c,x)=>{const q=sJq(x),st=+x.s,sus=st===5?2:st===6?1:0;
     if(c.id&&SR.cards.has(c.id)&&(!q.reps&&!sus||c.q.reps&&(c.q.last||0)>=(q.last||0)&&c.sus===sus)){res.same++;return false}c.q=q;c.sus=sus;c.u=now;return true};
-  for(const x of cards||[]){if(!x)continue;if(+x.s===4){res.black++;continue}const w=typeof x.t==='string'?x.t.trim():'';if(!w){res.noText++;continue}
-    const r=typeof x.k==='string'?x.k.trim():'';let c=srsFind(w,r);
+  for(const x of cards||[]){if(!x)continue;if(+x.s===4){res.black++;continue}let w=typeof x.t==='string'?x.t.trim():'',r=typeof x.k==='string'?x.k.trim():'';
+    if(!w){const e=ids.get(+x.w),f=e&&dJitenForm(e,+x.r||0);if(!f){res.noText++;continue}w=f.w;r=f.r;res.byId++}let c=srsFind(w,r);
     if(c){if(take(c,x)){put.push(c);res.upd++}}
-    else{c={id:sId('c'),t:'',w,r,m:'',s:'',f:'',src:'Jiten',n:'',seq:0,a:sJt(x.ca)||now,u:now,q:sQ0(),sus:0,x:0,jw:+x.w||0};take(c,x);SR.cards.set(c.id,c);put.push(c);res.add++}
+    else{c={id:sId('c'),t:'',w,r,m:'',s:'',f:'',src:'Jiten',n:'',seq:+x.w||0,a:sJt(x.ca)||now,u:now,q:sQ0(),sus:0,x:0,jw:+x.w||0};take(c,x);SR.cards.set(c.id,c);put.push(c);res.add++}
     if(x.w)byId.set(x.w+':'+(+x.r||0),c),byId.has(String(x.w))||byId.set(String(x.w),c)}
   try{if(kc.length)await kjLoad()}catch(e){}
   for(const x of kc){if(!x||typeof x.c!=='string'||!x.c||+x.s===4)continue;const k=x.c;let c=sFindK(k);
@@ -235,7 +238,7 @@ async function srsJiten(j,say){await SR.ready;const cards=Array.isArray(j.cards)
   return res}
 // Fills in meanings from the dictionary, a few words at a time, saving as it goes.
 async function srsMeanings(list,say){let done=0,batch=[];const one=async c=>{try{const es=await dGet(c.w),rk=dHira(c.r||'');
-    const vs=es.map(e=>dView({e,form:c.w})),v=vs.find(v=>!rk||v.reads.some(x=>dHira(x)===rk))||vs[0];
+    const vs=es.map(e=>dView({e,form:c.w})),v=vs.find(v=>c.seq&&v.seq===c.seq)||vs.find(v=>!rk||v.reads.some(x=>dHira(x)===rk))||vs[0];
     if(v&&!c.m){c.m=dMeaning(v);c.seq=c.seq||v.seq;if(!c.r)c.r=v.r;c.u=Date.now();batch.push(c)}}catch(e){}done++};
   for(let i=0;i<list.length;i+=8){await Promise.all(list.slice(i,i+8).map(one));
     if(batch.length>=100||i+8>=list.length){const b=batch;batch=[];await sPutCards(b);if(say)say(`Adding meanings: ${done.toLocaleString()} of ${list.length.toLocaleString()} words.`)}}
@@ -255,7 +258,7 @@ function srsJitenWire(){if(!sJfill){sJfill=1;SR.ready.then(()=>{srsKanjiFix().ca
     try{const j=JSON.parse(await file.text()),r=await srsJiten(j,say);
       const parts=[r.add&&`${r.add.toLocaleString()} new word cards`,r.upd&&`${r.upd.toLocaleString()} word cards updated`,r.kan&&`${r.kan.toLocaleString()} kanji cards`,r.sent&&`${r.sent.toLocaleString()} of your sentences`,r.notes&&`${r.notes.toLocaleString()} notes`].filter(Boolean);
       let t=parts.length?'Brought in '+parts.join(', ')+'.':'Nothing new to bring in.';if(r.same)t+=` ${r.same.toLocaleString()} cards here were already up to date.`;
-      if(r.noText)t+=` ${r.noText.toLocaleString()} words had no text in the backup: export it again with "Include word readings" ticked.`;
+      if(r.noText)t+=` ${r.noText.toLocaleString()} words couldn't be found in the dictionary: export again with "Include word readings" ticked to bring them in.`;
       if(r.black)t+=` Left out ${r.black.toLocaleString()} blacklisted words.`;say(t);f.value=''}
     catch(e){out.classList.add('err');out.textContent="That doesn't look like a Jiten Complete Backup. On jiten.moe, go to Settings, then Vocabulary, switch Mode to Export, choose Complete Backup, tick Include word readings, and press Export Complete Vocabulary."}}}
 

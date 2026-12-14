@@ -19,6 +19,16 @@ function dShard(i){if(dMem.has(i))return Promise.resolve(dMem.get(i));if(dWait.h
     const m=dIndex(list);dMem.set(i,m);if(dMem.size>160)dMem.delete(dMem.keys().next().value);dWait.delete(i);return m})();
   p.catch(()=>dWait.delete(i));dWait.set(i,p);return p}
 async function dGet(form){const m=await dShard(dBucket(dKey(form)));return m.get(dHira(form))||[]}
+// Entries by JMdict id (a Jiten backup names its words this way): dict/seq.txt says which shard holds each id.
+let dSeqP=null;
+function dSeqIdx(){return dSeqP||(dSeqP=(async()=>{const r=await fetch('dict/seq.txt');if(!r.ok)throw new Error('seq '+r.status);const m=new Map();let p=0;
+  for(const x of (await r.text()).split(',')){if(x.length<3)continue;p+=parseInt(x.slice(0,-2),36);m.set(p,parseInt(x.slice(-2),36))}return m})().catch(e=>{dSeqP=null;throw e}))}
+async function dBySeq(ids){const ix=await dSeqIdx(),by=new Map(),out=new Map();for(const id of new Set(ids)){const b=ix.get(id);if(b==null)continue;let a=by.get(b);if(!a)by.set(b,a=new Set());a.add(id)}
+  const bs=[...by.keys()];for(let i=0;i<bs.length;i+=8)await Promise.all(bs.slice(i,i+8).map(async b=>{const want=by.get(b),m=await dShard(b);
+    for(const es of m.values())for(const e of es)if(want.has(e[0])&&!out.has(e[0]))out.set(e[0],e)}));return out}
+// A Jiten word: its JMdict id and the index of the form (kanji forms first, then kana), as Jiten numbers them.
+function dJitenForm(e,ri){const K=e[1].map(k=>k[0]),fs=[...K,...e[2].map(r=>r[0])],t=fs[ri]||fs[0];if(!t)return null;
+  return{w:t,r:ri<K.length||!fs[ri]?dView({e,form:t}).r:t}}
 
 // Deinflection: turns a conjugated form back into dictionary forms, each with the word class it must have.
 // Written for Tsumiage from the rules of Japanese conjugation. T = what the form is, so rules can chain (食べなかった → 食べない → 食べる).
