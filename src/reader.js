@@ -44,6 +44,11 @@ async function rChapter(bk,it,urls){const src=await bk.txt(it.h);if(src==null)re
 function rCount(el){let n=0;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:t=>t.parentElement.closest('rt,rp')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
   while(w.nextNode())n+=(w.currentNode.nodeValue.match(CJ)||[]).length;return n}
 let rd=null;
+// Light or dark page for the book and manga readers. Until you pick one, the readers follow the app's own look.
+const rThGet=()=>{try{return localStorage.getItem(STORE+'-rth')||''}catch(e){return ''}};
+function rTheme(wrap,btn,flip){let t=rThGet();if(flip){t=(t||(/^(day|paper)$/.test(document.documentElement.dataset.theme||'')?'l':'d'))==='l'?'d':'l';try{localStorage.setItem(STORE+'-rth',t)}catch(e){}}
+  wrap.classList.toggle('rlight',t==='l');wrap.classList.toggle('rdark',t==='d');const L=t?t==='l':/^(day|paper)$/.test(document.documentElement.dataset.theme||'');
+  btn.textContent=L?'☾':'☀';btn.setAttribute('aria-label',L?'Dark page':'Light page');btn.title=L?'Dark page':'Light page'}
 const rPref=()=>{let p={};try{p=JSON.parse(localStorage.getItem(STORE+'-rdr')||'{}')}catch(e){}return{fs:p.fs||22,v:p.v!==false}},rPrefSet=p=>{try{localStorage.setItem(STORE+'-rdr',JSON.stringify(p))}catch(e){}};
 const rClock=s=>{s=Math.floor(s);return Math.floor(s/3600)?Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60):Math.floor(s/60)+':'+pad(s%60)};
 // Reading time goes to today's Reading total and, if linked, to the title. Whole minutes are added as they build up; leftovers of 30 seconds or more round up when you close.
@@ -67,14 +72,14 @@ function rPosCheck(){if(!rd||!rd.leaves.length)return;const P=posNewer(rd.meta,r
   posTip('rJump','Your other device is further along. Go there',()=>{rd.pos=rd.hi=rd.meta.pos=P.p;rd.reb=true;rd.meta.pt=P.t;const at=[...rd.leaves].reverse().find(el=>+el.dataset.c<=P.p);if(at)at.scrollIntoView({block:'start',inline:'start'});rMetaPut(rd.meta).catch(()=>{})})}
 async function rClose(){if(!rd)return;clearInterval(rd.tick);rCommit(true);rPosWrite(true);const m=rd.meta,s=rd.sec;
   m.sec=(m.sec||0)+s;m.ch=(m.ch||0)+rd.chs;rsNote(rd);
-  await rMetaPut(m).catch(()=>{});mnClear();rd.urls.forEach(u=>URL.revokeObjectURL(u));['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.removeEventListener(ev,rd.act));$('rdr').remove();rd=null}
+  await rMetaPut(m).catch(()=>{});mnClear();rd.urls.forEach(u=>URL.revokeObjectURL(u));['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.removeEventListener(ev,rd.act));$('rdr').remove();rd=null;wcDrop(null)}
 function rLinkOpts(m){const now=st.bc.filter(b=>!b.st);const has=now.some(b=>b.t===m.link);
   return `<option value="">Don't count toward a title</option>`+now.map(b=>`<option value="${esc(b.t)}"${b.t===m.link?' selected':''}>${esc(b.t)}</option>`).join('')+(m.title&&!now.some(b=>b.t===m.title)?`<option value="+add">Add “${esc(m.title)}” to Library</option>`:'')+(m.link&&!has?`<option value="${esc(m.link)}" selected>${esc(m.link)}</option>`:'')}
 async function rOpen(id){await posFresh();const m=(await rMetaAll()).find(x=>x.id===id),f=await rFileGet(id);if(!m||!f){banner('That book is no longer saved in this browser. Open the file again.');return}
   const pref=rPref(),wrap=document.createElement('div');wrap.id='rdr';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Book reader');
-  wrap.innerHTML=`<div class="rbar"><button type="button" id="rX" aria-label="Close the book">×</button><button type="button" class="rrec" id="rRec"></button><b class="rttl">${esc(m.title||m.name)}</b>
+  wrap.innerHTML=`<div class="rbar"><button type="button" class="rrec" id="rRec"></button><b class="rttl">${esc(m.title||m.name)}</b>
     <select id="rLink" aria-label="Count reading time toward">${rLinkOpts(m)}</select>
-    <span class="rtools"><button type="button" id="rSm" aria-label="Smaller text">A−</button><button type="button" id="rLg" aria-label="Larger text">A+</button><button type="button" id="rDir">${pref.v?'横書き':'縦書き'}</button></span></div>
+    <span class="rtools"><button type="button" id="rSm" aria-label="Smaller text">A−</button><button type="button" id="rLg" aria-label="Larger text">A+</button><button type="button" id="rDir">${pref.v?'横書き':'縦書き'}</button><button type="button" id="rTh"></button></span><button type="button" class="prim rsave" id="rX" aria-label="Save your reading time and close the book">Save</button></div>
     <div class="rscr${pref.v?' v':''}" id="rScr" tabindex="0"><div class="rtxt" id="rTxt" style="--rf:${pref.fs}px"><p class="mute">Opening…</p></div></div><div class="rst" id="rSt" role="status"></div><button type="button" class="posjump" id="rJump" hidden></button>`;
   document.body.append(wrap);rd={meta:m,pref,urls:[],leaves:[],sec:0,done:0,pos:m.pos||0,p0:m.pos||0,idle:false,held:false,last:Date.now(),sid:'b'+Date.now(),d0:key(today()),chs:0,hi:m.pos||0,pgA:0,dHi:null};
   if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('rLink').innerHTML=rLinkOpts(m)}}
@@ -92,7 +97,7 @@ async function rOpen(id){await posFresh();const m=(await rMetaAll()).find(x=>x.i
   ['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,rd.act,{passive:ev!=='keydown'}));
   rd.tick=setInterval(()=>{if(!rd)return;const live=document.visibilityState==='visible'&&!rd.held;if(live&&Date.now()-rd.last>RIDLE*1000){if(!rd.idle){rd.idle=true;rd.sec=Math.max(rd.done,rd.sec-RHOLD);rStatus()}return}
     if(live){rd.sec++;if(rd.sec-rd.done>=60+RHOLD)rCommit(false);rStatus()}},1000);
-  $('rX').onclick=rClose;$('rRec').onclick=()=>{if(rd.idle){rd.idle=false;rd.last=Date.now()}else rd.held=!rd.held;rStatus()};
+  $('rX').onclick=rClose;rTheme(wrap,$('rTh'));$('rTh').onclick=()=>rTheme(wrap,$('rTh'),true);$('rRec').onclick=()=>{if(rd.idle){rd.idle=false;rd.last=Date.now()}else rd.held=!rd.held;rStatus()};
   const fs=d=>{rd.pref.fs=Math.max(14,Math.min(40,rd.pref.fs+d));rd.reb=true;$('rTxt').style.setProperty('--rf',rd.pref.fs+'px');rPrefSet(rd.pref)};$('rSm').onclick=()=>fs(-2);$('rLg').onclick=()=>fs(2);
   $('rDir').onclick=()=>{const at=rd.leaves.find(el=>+el.dataset.c>=rd.pos);rd.pref.v=!rd.pref.v;rd.reb=true;rPrefSet(rd.pref);sc.classList.toggle('v',rd.pref.v);$('rDir').textContent=rd.pref.v?'横書き':'縦書き';if(at)at.scrollIntoView({block:'start',inline:'start'})};
   $('rLink').onchange=e=>{let v=e.target.value;if(v==='+add'){st.bc.unshift({t:m.title,y:'Novel',v:0,r:0});v=m.title;refresh();banner(`Added ${m.title} to Reading now.`)}m.link=v||null;rMetaPut(m).catch(()=>{});$('rLink').innerHTML=rLinkOpts(m)};

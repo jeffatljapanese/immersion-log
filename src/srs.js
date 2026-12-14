@@ -67,7 +67,7 @@ function sLocked(c,km){const need=c.t==='k'?[...(c.p||'')]:[...new Set([...c.w])
 function srsLA(){let l=0,a=0;for(const c of sLive()){if(c.t==='k')continue;if(c.sus===2)a++;else if(!c.sus&&c.q.reps>0)l++}return{l,a}}
 function srsLAHtml(){const {l,a}=srsLA();return l||a?`In your cards: <b>${l.toLocaleString()}</b> learned · <b>${a.toLocaleString()}</b> acquired`:''}
 function srsLAShow(){try{const e=$('stLA');if(!e)return;const h=srsLAHtml();e.innerHTML=h;e.hidden=!h}catch(e){}}
-let sSyncT=null;function srsChanged(){srsLAShow();try{srsBadge();if(!$('p-words').hidden)srsDraw()}catch(e){}try{mnKnownChanged()}catch(e){}
+let sSyncT=null;function srsChanged(){srsLAShow();try{srsBadge();if(!$('p-words').hidden)srsDraw()}catch(e){}try{mnKnownChanged()}catch(e){}try{wcChanged()}catch(e){}
   try{if(window.__syncReady&&everSigned()&&tokenOk()){clearTimeout(sSyncT);sSyncT=setTimeout(()=>{if(!syncing)sync();else again=true},2000)}}catch(e){}}
 const sQ0=()=>({st:0,S:0,D:0,reps:0,lap:0,last:0,step:0,due:0});
 async function srsAdd(o){await SR.ready;const now=Date.now(),c={id:sId('c'),t:'',w:o.w,r:o.r||'',m:o.m||'',s:o.s||'',f:o.f||'',src:o.src||'',n:'',seq:o.seq||0,a:now,u:now,q:sQ0(),sus:0,x:0};
@@ -188,7 +188,7 @@ function srsEdit(id,inReview){const c=SR.cards.get(id);if(!c)return;dClose();
     <label class="srsl">Meaning<textarea id="seM" rows="3">${esc(c.m)}</textarea></label><label class="srsl">Sentence<textarea id="seS" lang="ja" rows="2">${esc(c.s)}</textarea></label>
     <label class="srsl">Notes (a mnemonic, a hint)<textarea id="seN" rows="2">${esc(c.n||'')}</textarea></label>
     <p class="mute small">${c.q.st===0?'New, not studied yet.':`Reviewed ${c.q.reps} time${c.q.reps===1?'':'s'}, forgotten ${c.q.lap}. ${c.q.st===2?'Next review '+new Date(c.q.due).toLocaleDateString()+'.':'In learning.'}`}${c.src?' From '+esc(c.src)+'.':''}</p>
-    <div class="srsrow"><button type="button" class="prim" id="seOk">Save</button><button type="button" id="seSus">${c.sus===2?'Study it again':c.sus?'Unsuspend':'Suspend'}</button>${c.q.st===0?'<button type="button" id="seKn">I know this</button>':''}<button type="button" id="seRe">Start over</button><button type="button" class="danger" id="seDel">Delete</button></div>`);
+    <div class="srsrow"><button type="button" class="prim" id="seOk">Save</button><button type="button" id="seSus">${c.sus===3?'Take off blacklist':c.sus===2?'Study it again':c.sus?'Unsuspend':'Suspend'}</button>${c.q.st===0?'<button type="button" id="seKn">I know this</button>':''}<button type="button" id="seRe">Start over</button><button type="button" class="danger" id="seDel">Delete</button></div>`);
   const E=s=>sh.el.querySelector(s),done=async()=>{await srsSave(c);sh.close();if(inReview&&sv&&sv.card&&sv.card.id===c.id){if(c.x||c.sus)sNext();else{sv.show=false;sShow(1)}}};
   E('#seOk').onclick=()=>{c.w=E('#seW').value.trim()||c.w;c.r=E('#seR').value.trim();c.m=E('#seM').value.trim();c.s=E('#seS').value.trim();c.n=E('#seN').value.trim();done()};
   E('#seSus').onclick=()=>{c.sus=c.sus?0:1;done()};
@@ -199,7 +199,7 @@ function srsEdit(id,inReview){const c=SR.cards.get(id);if(!c)return;dClose();
 // Jiten import: words and kanji from a Jiten Complete Backup, keeping each card's schedule (state, stability, difficulty,
 // due date, last review). Jiten's backup names words by JMdict id and form number; the word itself is written too when the backup
 // was made with "Include word readings" ticked, and otherwise is found from the id. Meanings come from Tsumiage's own dictionary.
-// Mastered words come in as Acquired (sus 2: never reviewed); Blacklisted words are left out.
+// Mastered words come in as Acquired (sus 2: never reviewed); Blacklisted words come in blacklisted (sus 3: never reviewed or colored).
 const sJt=v=>v?(+v<1e12?+v*1000:+v):0;
 function sJq(x){const logs=Array.isArray(x.l)?x.l:[],st=+x.s,first=logs.reduce((m,l)=>Math.min(m,sJt(l.dt)||m),Infinity),q=sQ0();
   if(st===0&&!logs.length)return q;
@@ -211,11 +211,11 @@ function sJq(x){const logs=Array.isArray(x.l)?x.l:[],st=+x.s,first=logs.reduce((
 async function srsJiten(j,say){await SR.ready;const cards=Array.isArray(j.cards)?j.cards:null,kc=Array.isArray(j.kanjiCards)?j.kanjiCards:[];if(!cards&&!kc.length)throw new Error('not a backup');
   const now=Date.now(),put=[],res={add:0,upd:0,same:0,noText:0,byId:0,black:0,kan:0,sent:0,notes:0},byId=new Map();
   // Backups made without "Include word readings" carry only Jiten's word ids, which are JMdict ids: find the words in the dictionary.
-  let ids=new Map();const bare=(cards||[]).filter(x=>x&&+x.s!==4&&!(typeof x.t==='string'&&x.t.trim())&&+x.w>0);
+  let ids=new Map();const bare=(cards||[]).filter(x=>x&&!(typeof x.t==='string'&&x.t.trim())&&+x.w>0);
   if(bare.length){if(say)say(`Looking up ${bare.length.toLocaleString()} words in the dictionary…`);try{ids=await dBySeq(bare.map(x=>+x.w))}catch(e){}}
-  const take=(c,x)=>{const q=sJq(x),st=+x.s,sus=st===5?2:st===6?1:0;
+  const take=(c,x)=>{const q=sJq(x),st=+x.s,sus=st===4?3:st===5?2:st===6?1:0;
     if(c.id&&SR.cards.has(c.id)&&(!q.reps&&!sus||c.q.reps&&(c.q.last||0)>=(q.last||0)&&c.sus===sus)){res.same++;return false}c.q=q;c.sus=sus;c.u=now;return true};
-  for(const x of cards||[]){if(!x)continue;if(+x.s===4){res.black++;continue}let w=typeof x.t==='string'?x.t.trim():'',r=typeof x.k==='string'?x.k.trim():'';
+  for(const x of cards||[]){if(!x)continue;if(+x.s===4)res.black++;let w=typeof x.t==='string'?x.t.trim():'',r=typeof x.k==='string'?x.k.trim():'';
     if(!w){const e=ids.get(+x.w),f=e&&dJitenForm(e,+x.r||0);if(!f){res.noText++;continue}w=f.w;r=f.r;res.byId++}let c=srsFind(w,r);
     if(c){if(take(c,x)){put.push(c);res.upd++}}
     else{c={id:sId('c'),t:'',w,r,m:'',s:'',f:'',src:'Jiten',n:'',seq:+x.w||0,a:sJt(x.ca)||now,u:now,q:sQ0(),sus:0,x:0,jw:+x.w||0};take(c,x);SR.cards.set(c.id,c);put.push(c);res.add++}
@@ -259,7 +259,7 @@ function srsJitenWire(){if(!sJfill){sJfill=1;SR.ready.then(()=>{srsKanjiFix().ca
       const parts=[r.add&&`${r.add.toLocaleString()} new word cards`,r.upd&&`${r.upd.toLocaleString()} word cards updated`,r.kan&&`${r.kan.toLocaleString()} kanji cards`,r.sent&&`${r.sent.toLocaleString()} of your sentences`,r.notes&&`${r.notes.toLocaleString()} notes`].filter(Boolean);
       let t=parts.length?'Brought in '+parts.join(', ')+'.':'Nothing new to bring in.';if(r.same)t+=` ${r.same.toLocaleString()} cards here were already up to date.`;
       if(r.noText)t+=` ${r.noText.toLocaleString()} words couldn't be found in the dictionary: export again with "Include word readings" ticked to bring them in.`;
-      if(r.black)t+=` Left out ${r.black.toLocaleString()} blacklisted words.`;say(t);f.value=''}
+      if(r.black)t+=` ${r.black.toLocaleString()} blacklisted word${r.black===1?'':'s'} came in blacklisted.`;say(t);f.value=''}
     catch(e){out.classList.add('err');out.textContent="That doesn't look like a Jiten Complete Backup. On jiten.moe, go to Settings, then Vocabulary, switch Mode to Export, choose Complete Backup, tick Include word readings, and press Export Complete Vocabulary."}}}
 
 // Words page.
@@ -272,7 +272,7 @@ function srsDraw(){const p=$('p-words');if(!p||p.hidden)return;const k=srsCounts
   const q=sQ.trim(),qa=dHira(q),now=Date.now();let cs=sLive().sort((a,b)=>b.a-a.a);
   if(sFilt==='kan')cs=cs.filter(c=>c.t==='k');else if(sFilt==='new')cs=cs.filter(c=>c.q.st===0&&!c.sus);else if(sFilt==='lrn')cs=cs.filter(c=>(c.q.st===1||c.q.st===3)&&!c.sus);else if(sFilt==='rev')cs=cs.filter(c=>c.q.st===2&&!c.sus);else if(sFilt==='sus')cs=cs.filter(c=>c.sus);
   if(q)cs=cs.filter(c=>c.w.includes(q)||dHira(c.r).includes(qa)||c.m.toLowerCase().includes(q.toLowerCase()));
-  const km=sKMap(),when=c=>c.sus===2?'acquired':c.sus?'suspended':c.q.st===0?(sLocked(c,km)?'after its kanji':'new'):c.q.due<=now?'due':c.q.st===2?'in '+sWait({st:2,ivl:Math.max(1,Math.round((sMid(c.q.due)-sMid(now))/SDAY))},now):'learning';
+  const km=sKMap(),when=c=>c.sus===3?'blacklisted':c.sus===2?'acquired':c.sus?'suspended':c.q.st===0?(sLocked(c,km)?'after its kanji':'new'):c.q.due<=now?'due':c.q.st===2?'in '+sWait({st:2,ivl:Math.max(1,Math.round((sMid(c.q.due)-sMid(now))/SDAY))},now):'learning';
   $('srsList').innerHTML=cs.length?cs.slice(0,300).map(c=>`<button type="button" class="srsc" data-c="${esc(c.id)}"><span class="srscw" lang="ja">${c.t==='k'?'<i class="srsk">字</i>':''}<b>${esc(c.w)}</b>${c.r&&c.r!==c.w?` <span class="mute">${esc(c.r)}</span>`:''}</span><span class="srscm">${esc(c.m)}</span><span class="srscd mute small">${when(c)}</span></button>`).join('')+(cs.length>300?`<p class="mute small">Showing 300 of ${cs.length}. Search to find the rest.</p>`:'')
     :`<p class="mute">${k.total?'No cards match.':'No cards yet. Tap a word in a book, manga or subtitle line, or look one up above, and press + Add. Or add a word list below.'}</p>`;try{wlDraw()}catch(e){}}
 function srsCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Word','Reading','Meaning','Sentence','Source','Notes'],...sLive().map(c=>[c.w,c.r,c.m,c.s,c.src,c.n])];
@@ -298,7 +298,7 @@ const SWH=['ID','Word','Reading','Meaning','Sentence','Word in sentence','Source
 const sIso=ms=>ms?new Date(ms).toISOString():'',sMs=v=>{if(!v)return 0;if(typeof v==='number')return v;const t=Date.parse(v);return isNaN(t)?0:t};
 const sRow=c=>[c.id,c.w,c.r,c.m,c.s,c.f||'',c.src||'',c.n||'',sIso(c.a),SSTN[c.q.st]||'new',sIso(c.q.due),c.q.S?Math.round(c.q.S*1000)/1000:'',c.q.D?Math.round(c.q.D*1000)/1000:'',c.q.reps||0,c.q.lap||0,sIso(c.q.last),c.q.step||0,sIso(c.q.first),c.sus||'',c.x?1:'',c.u,c.seq||'',c.t==='k'?'kanji':'word',c.p||'',c.an||'',c.q.Sf?Math.round(c.q.Sf*1000)/1000:'',c.wl||''];
 function sUnrow(x){const st0=SSTN.indexOf(String(x[9]||'new'));const c={id:String(x[0]),w:String(x[1]||''),r:String(x[2]||''),m:String(x[3]||''),s:String(x[4]||''),f:String(x[5]||''),src:String(x[6]||''),n:String(x[7]||''),a:sMs(x[8]),
-  q:{st:st0<0?0:st0,due:sMs(x[10]),S:+x[11]||0,D:+x[12]||0,reps:+x[13]||0,lap:+x[14]||0,last:sMs(x[15]),step:+x[16]||0,first:sMs(x[17])||0,Sf:+x[25]||0},sus:Math.min(2,+x[18]||0),x:+x[19]?1:0,u:+x[20]||0,seq:+x[21]||0,t:x[22]==='kanji'?'k':'',p:String(x[23]||''),an:String(x[24]||''),wl:String(x[26]||'')};
+  q:{st:st0<0?0:st0,due:sMs(x[10]),S:+x[11]||0,D:+x[12]||0,reps:+x[13]||0,lap:+x[14]||0,last:sMs(x[15]),step:+x[16]||0,first:sMs(x[17])||0,Sf:+x[25]||0},sus:Math.min(3,+x[18]||0),x:+x[19]?1:0,u:+x[20]||0,seq:+x[21]||0,t:x[22]==='kanji'?'k':'',p:String(x[23]||''),an:String(x[24]||''),wl:String(x[26]||'')};
   if(c.q.Sf)c.q.v=FSRS_V;
   if(c.q.st===2&&c.q.last&&c.q.due)c.q.ivl=Math.max(1,Math.round((sMid(c.q.due)-sMid(c.q.last))/SDAY));return c}
 const SK2={tab:STORE+'-srstab',rows:STORE+'-srsrows-'};

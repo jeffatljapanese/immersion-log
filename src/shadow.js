@@ -12,14 +12,14 @@ function shTb(s){const t=String(s&&s.text||'').trim(),au=(s&&s.audios||[])[0],tr
 const shShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 // Lists. Words: cards you have studied, most recent first, mixed a little; with no cards yet, words from the kana lists.
-function shWords(){const cs=sLive().filter(c=>c.t!=='k'&&c.sus!==1&&(c.r||c.w)),done=cs.filter(c=>c.q.reps>0||c.sus===2).sort((a,b)=>(b.q.last||0)-(a.q.last||0));
+function shWords(){const cs=sLive().filter(c=>c.t!=='k'&&c.sus!==1&&c.sus!==3&&(c.r||c.w)),done=cs.filter(c=>c.q.reps>0||c.sus===2).sort((a,b)=>(b.q.last||0)-(a.q.last||0));
   let pick=shShuf(done.slice(0,40)).slice(0,10);if(pick.length<10)pick=pick.concat(cs.filter(c=>!pick.includes(c)&&!done.includes(c)).sort((a,b)=>a.a-b.a).slice(0,10-pick.length));
   if(pick.length)return{items:pick.map(c=>({j:c.w,r:c.r&&c.r!==c.w?c.r:'',say:c.r||c.w,en:c.m})),note:''};
   const kw=Object.entries(KWROW).filter(([k])=>k===k.toLowerCase()).flatMap(([,a])=>a).filter(w=>w.j);
   return{items:shShuf(kw).slice(0,10).map(w=>({j:w.k,r:w.j,say:w.k,en:w.m})),note:'You have no word cards yet, so these come from the kana word lists.'}}
 // Sentences: short ones graded by their kanji (N5, N4), or ones that use words from your cards.
 async function shSents(lv){const got=[];
-  if(lv==='mine'){const ws=shShuf(sLive().filter(c=>c.t!=='k'&&c.sus!==1&&c.q.reps>0)).slice(0,30);if(!ws.length)return{items:[],note:'Review some word cards first. Then this finds sentences that use them.'};
+  if(lv==='mine'){const ws=shShuf(sLive().filter(c=>c.t!=='k'&&c.sus!==1&&c.sus!==3&&c.q.reps>0)).slice(0,30);if(!ws.length)return{items:[],note:'Review some word cards first. Then this finds sentences that use them.'};
     for(let i=0;i<ws.length&&got.length<10;i+=5)await Promise.all(ws.slice(i,i+5).map(async c=>{try{const j=await shGet(SHTAT+'&sort=random&limit=20&q='+encodeURIComponent(c.w));
       const s=(j.data||[]).map(shTb).filter(x=>x&&[...x.j].length<=40&&x.j.includes(c.w)).sort((a,b)=>a.j.length-b.j.length)[0];
       if(s&&got.length<10&&!got.some(g=>g.j===s.j))got.push(Object.assign(s,{f:c.w}))}catch(e){}}));

@@ -403,6 +403,38 @@ input.bad{border-color:var(--red)}
 .dlsay{min-height:34px;width:34px;padding:0!important;font-size:13px}
 .dlx{font-size:13px;color:var(--mute);margin-top:2px}.dls{margin:6px 0 0;padding-left:22px}.dls li{margin:2px 0}.dls i{color:var(--mute);font-size:12px;font-style:normal}
 .dlm{color:var(--amb);font-size:12px;font-style:normal}.dlf{font-size:11px;color:var(--mute);text-align:right;margin-top:6px}
+/* Study popup (words.js): status, frequency rank, grading and card buttons. */
+.dlst{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px;font-size:13px}
+.dltag{font-size:12px;border:1px solid var(--line2);border-radius:999px;padding:0 8px;color:var(--mute)}
+.dltag.t-nc{border-color:#a77bf0;color:#b892f5}.dltag.t-new{border-color:#5b9cf0;color:#7fb6ff}.dltag.t-lrn{border-color:#e09a2d;color:#f6b24f}.dltag.t-due{border-color:#e86a62;color:#ff8a80}.dltag.t-acq,.dltag.t-kn{border-color:var(--grn);color:var(--grn)}
+.dlfq{color:var(--mute);font-variant-numeric:tabular-nums}
+.dlst .dlx{margin:0}
+.dlalt{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin-top:6px;font-size:15px}
+.dlalt .lnk{min-height:28px;padding:0;font-size:15px}
+.dlact{border-top:1px solid var(--line);margin-top:10px;padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.dlg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.dlg button{min-height:40px;font-size:14px;background:transparent;border:1.5px solid var(--line2);border-radius:10px;padding:0 4px}
+.dlg .g1{border-color:var(--red);color:var(--red)}.dlg .g2{border-color:var(--amb);color:var(--amb)}.dlg .g3{border-color:var(--grn);color:var(--grn)}.dlg .g4{border-color:#7fb6ff;color:#7fb6ff}
+.dlrow{display:flex;flex-wrap:wrap;gap:6px}
+.dlrow button{min-height:36px;font-size:14px;padding:0 12px}
+.dlrow button[aria-pressed=true]{background:var(--card2);border-color:var(--ink);font-weight:600}
+.dlnote{font-size:13px;color:var(--mute)}
+.dlk .dls{margin-top:8px}
+/* Word colors (words.js). Dark backgrounds first, then light ones. */
+::highlight(tw-nc){color:#c8a2ff;-webkit-text-fill-color:#c8a2ff}
+::highlight(tw-new){color:#7fb6ff;-webkit-text-fill-color:#7fb6ff}
+::highlight(tw-lrn){color:#f6b24f;-webkit-text-fill-color:#f6b24f}
+::highlight(tw-due){color:#ff8a80;-webkit-text-fill-color:#ff8a80}
+:is(html[data-theme=day],html[data-theme=paper]) *::highlight(tw-nc),:is(#rdr,#mgr).rlight *::highlight(tw-nc),#mgr #mView .mblk *::highlight(tw-nc),#mgr #mView .mblk::highlight(tw-nc){color:#7a3dc8;-webkit-text-fill-color:#7a3dc8}
+:is(html[data-theme=day],html[data-theme=paper]) *::highlight(tw-new),:is(#rdr,#mgr).rlight *::highlight(tw-new),#mgr #mView .mblk *::highlight(tw-new),#mgr #mView .mblk::highlight(tw-new){color:#1c64c8;-webkit-text-fill-color:#1c64c8}
+:is(html[data-theme=day],html[data-theme=paper]) *::highlight(tw-lrn),:is(#rdr,#mgr).rlight *::highlight(tw-lrn),#mgr #mView .mblk *::highlight(tw-lrn),#mgr #mView .mblk::highlight(tw-lrn){color:#a85d00;-webkit-text-fill-color:#a85d00}
+:is(html[data-theme=day],html[data-theme=paper]) *::highlight(tw-due),:is(#rdr,#mgr).rlight *::highlight(tw-due),#mgr #mView .mblk *::highlight(tw-due),#mgr #mView .mblk::highlight(tw-due){color:#c62828;-webkit-text-fill-color:#c62828}
+:is(#rdr,#mgr).rdark *::highlight(tw-nc){color:#c8a2ff;-webkit-text-fill-color:#c8a2ff}:is(#rdr,#mgr).rdark *::highlight(tw-new){color:#7fb6ff;-webkit-text-fill-color:#7fb6ff}:is(#rdr,#mgr).rdark *::highlight(tw-lrn){color:#f6b24f;-webkit-text-fill-color:#f6b24f}:is(#rdr,#mgr).rdark *::highlight(tw-due){color:#ff8a80;-webkit-text-fill-color:#ff8a80}
+#mgr #mView .mblk:not(:hover)::highlight(tw-nc),#mgr #mView .mblk:not(:hover) *::highlight(tw-nc),#mgr #mView .mblk:not(:hover)::highlight(tw-new),#mgr #mView .mblk:not(:hover) *::highlight(tw-new),#mgr #mView .mblk:not(:hover)::highlight(tw-lrn),#mgr #mView .mblk:not(:hover) *::highlight(tw-lrn),#mgr #mView .mblk:not(:hover)::highlight(tw-due),#mgr #mView .mblk:not(:hover) *::highlight(tw-due){color:transparent;-webkit-text-fill-color:transparent}
+/* Light or dark page in the readers. */
+:is(#rdr,#mgr).rlight{color-scheme:light;--bg:#fbf8f1;--card:#f3eee3;--card2:#e9e2d4;--well:#fffdf8;--ink:#1d1b18;--mute:#5f584d;--line:#ddd3c1;--line2:#8a7f6b}
+:is(#rdr,#mgr).rdark{color-scheme:dark;--bg:#14120f;--card:#1c1915;--card2:#27231d;--well:#100e0c;--ink:#e6dfd2;--mute:#a39b8e;--line:#302b25;--line2:#5c554b}
+.rbar .rsave{margin-left:auto}
 .srv{position:fixed;inset:0;z-index:55;background:var(--bg);display:flex;flex-direction:column}
 .srvbar{display:flex;align-items:center;gap:10px;padding:10px max(4vw,12px);border-bottom:1px solid var(--line)}.srvbar button{min-height:38px;font-size:14px}
 .srvx{width:40px;padding:0;font-size:22px}.srvn{flex:1;font-size:14px;color:var(--mute)}.srvn .b{color:var(--pur)}.srvn .r{color:var(--red)}.srvn .g{color:var(--grn)}.srvt{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}

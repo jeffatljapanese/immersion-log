@@ -62,34 +62,35 @@ function mnText(el){const map=[];let t='';const w=document.createTreeWalker(el,N
 function mnSentences(t){const out=[];const re=/[^。！？!?\n]+[。！？!?」』）)]*/g;let m;while((m=re.exec(t)))if(dJa.test(m[0]))out.push([m.index,m[0]]);return out}
 // Read an element: count its sentences (when count is true and the sentence is new) and underline words ready to add.
 // When a word reaches its 3rd meeting, text already on screen is checked again so it gets its underline there too.
-function mnScan(el,count,src){if(!el||!mnPref().on)return;MN.els.add(el);MN.q=MN.q.then(async()=>{await mnScan1(el,count,src);if(MN.redo){MN.redo=false;for(const x of [...MN.els]){if(!x.isConnected){MN.els.delete(x);continue}if(x!==el)await mnScan1(x,false,src)}}}).catch(()=>{})}
+function mnScan(el,count,src){if(!el||!(mnPref().on||wcOn()))return;MN.els.add(el);MN.q=MN.q.then(async()=>{await mnScan1(el,count,src);if(MN.redo){MN.redo=false;for(const x of [...MN.els]){if(!x.isConnected){MN.els.delete(x);continue}if(x!==el)await mnScan1(x,false,src)}}}).catch(()=>{})}
 async function mnScan1(el,count,src){if(!el.isConnected)return;await mnLoad();await SR.ready;try{await mnFreq()}catch(e){}
-  if(MN.hl)MN.marks=MN.marks.filter(([r])=>{const n=r.startContainer;if(!n.isConnected||el.contains(n)){MN.hl.delete(r);return false}return true});
-  const {t,map}=mnText(el),put=[],snt=[],cut=mnCut();
-  for(const [at,s0] of mnSentences(t)){const s=s0.replace(/\s+/g,' ').trim(),toks=await mnTok(s0),h=fpHash(s),fresh=count&&!MN.snt.has(h);
+  if(MN.hl)MN.marks=MN.marks.filter(([r])=>{const n=r.startContainer;if(!n.isConnected||el.contains(n)){MN.hl.delete(r);return false}return true});wcDrop(el);
+  const {t,map}=mnText(el),put=[],snt=[],cut=mnCut(),mine=!!mnPref().on;
+  for(const [at,s0] of mnSentences(t)){const s=s0.replace(/\s+/g,' ').trim(),toks=await mnTok(s0),h=fpHash(s),fresh=mine&&count&&!MN.snt.has(h);
     if(fresh){MN.snt.add(h);snt.push(h);const once=new Set();
       for(const [p,len,it] of toks){const e=it.e;if(once.has(e[0]))continue;once.add(e[0]);let rec=MN.w.get(e[0]);
         if(!rec){const v=dView(it),cl=mnClass(e,v.w);if(cl==='g')continue;rec={id:e[0],n:0,w:v.w,r:v.r,m:dMeaning(v).slice(0,160),cl,fs:mnForms(e),t0:Date.now()};MN.w.set(e[0],rec)}
         rec.n++;rec.t=Date.now();if(rec.n===3)MN.redo=true;if(s.length<=120||!rec.s){rec.s=s.slice(0,200);rec.f=s0.substr(p,len)}
         rec.src=src||rec.src||'';put.push(rec)}}
-    for(const [p,len,it] of toks){const rec=MN.w.get(it.e[0]);if(rec&&mnGood(rec,cut))mnMark(map,at+p,len,rec.id)}}
+    for(const [p,len,it] of toks){const rec=MN.w.get(it.e[0]);if(mine&&rec&&mnGood(rec,cut))mnMark(map,at+p,len,rec.id);
+      if((rec?rec.cl:mnClass(it.e,dView(it).w))!=='g')wcMark(map,at+p,len,it)}}
   if(put.length)mnIdb('w','readwrite',o=>{put.forEach(r=>o.put(r))}).catch(()=>{});
   if(snt.length)mnIdb('snt','readwrite',o=>{snt.forEach(h=>o.put(1,h))}).catch(()=>{})}
 // Underlines use the CSS Highlight API, so the page's own text is never changed.
 function mnMark(map,i,len,id){try{if(!window.CSS||!CSS.highlights||!window.Highlight||!map[i]||!map[i+len-1])return;if(!MN.hl){MN.hl=new Highlight();CSS.highlights.set('tsmine',MN.hl)}
   const r=document.createRange(),a=map[i],b=map[i+len-1];r.setStart(a[0],a[1]);r.setEnd(b[0],b[1]+1);MN.hl.add(r);MN.marks.push([r,id])}catch(e){}}
 function mnUnmark(id){if(!MN.hl)return;MN.marks=MN.marks.filter(([r,x])=>{if(id==null||x===id||!r.startContainer.isConnected){MN.hl.delete(r);return false}return true})}
-const mnClear=()=>{mnUnmark(null);MN.els.clear()};
+const mnClear=()=>{mnUnmark(null);MN.els.clear();wcDrop(null)};
 // After cards change: the known-word list is rebuilt and words now known lose their underline.
 function mnKnownChanged(){MN.kw=null;if(!MN.marks.length)return;const gone=new Set();for(const [,id] of MN.marks){const rec=MN.w.get(id);if(rec&&!mnGood(rec))gone.add(id)}gone.forEach(mnUnmark);try{if(!$('p-words').hidden)mnDraw()}catch(e){}}
 // Book reader: the paragraphs on screen. Manga: the text boxes on a page. Subtitles: the line showing.
-function mnBook(){if(!rd||!mnPref().on)return;const sc=$('rScr'),R=sc.getBoundingClientRect(),live=!rd.held&&!rd.idle,src=rd.meta.title||rd.meta.name;let any=false;
+function mnBook(){if(!rd||!(mnPref().on||wcOn()))return;const mine=!!mnPref().on;const sc=$('rScr'),R=sc.getBoundingClientRect(),live=!rd.held&&!rd.idle,src=rd.meta.title||rd.meta.name;let any=false;
   for(const el of rd.leaves){const b=el.getBoundingClientRect(),vis=rd.pref.v?(b.left<R.right&&b.right>R.left):(b.bottom>R.top&&b.top<R.bottom);if(!vis){if(any)break;continue}any=true;
-    if(live&&el._mn!=='c'){el._mn='c';mnScan(el,true,src)}else if(!el._mn){el._mn='m';mnScan(el,false,src)}}}
-function mnManga(i,count){if(!mg||!mnPref().on)return;document.querySelectorAll(`#mView .mpg[data-i="${i}"] .mblk`).forEach(el=>mnScan(el,count&&!mg.held&&!mg.idle,mg.meta.title||mg.meta.name))}
+    if(live&&mine&&el._mn!=='c'){el._mn='c';mnScan(el,true,src)}else if(!el._mn){el._mn='m';mnScan(el,false,src)}}}
+function mnManga(i,count){if(!mg||!(mnPref().on||wcOn()))return;document.querySelectorAll(`#mView .mpg[data-i="${i}"] .mblk`).forEach(el=>mnScan(el,count&&!mg.held&&!mg.idle,mg.meta.title||mg.meta.name))}
 function mnSub(){const el=$('ytSub');if(!el||!yt)return;MN.q=MN.q.then(()=>{mnClear()});mnScan(el,true,yt.title||'YouTube')}
 
-// The lookup popup: one line on what the guide says about this word, and Master where the guide says to.
+// The lookup popup: one line on what the guide says about this word. Its Acquired button is in the popup itself (words.js).
 const MNSAY={g:'Grammar word. Learn it with your grammar, not as a card.',o:'Old or rare word. Skip it.',l:'Loanword. Mark it Acquired if you know the English.',a:'Prefix or suffix. Mark it Acquired.',
   p:'Set phrase. If its parts already tell you the meaning, Mark it Acquired.',c:'Compound verb. Mark it Acquired if you know both verbs.'};
 async function mnHint(box,it,v,full,ctx){if(!mnPref().on||!box)return;await mnLoad();await SR.ready;try{await mnFreq()}catch(e){}if(!box.isConnected)return;
@@ -97,14 +98,13 @@ async function mnHint(box,it,v,full,ctx){if(!mnPref().on||!box)return;await mnLo
   const r=mnRank(e[0]),cut=mnCut(),inCut=cut===Infinity||r&&r<=cut,seen=`Seen ${rec.n} time${rec.n===1?'':'s'}`,top=mnTop(r);let txt,good=false;
   if(!full&&!'lapc'.includes(cl))return;
   if(MNSAY[cl])txt=MNSAY[cl];
-  else if(!ctx)txt=r?`Rank ${r.toLocaleString()} by frequency (${mnTop(r)}).`:'Rare word, outside the top 25,000.';
+  else if(!ctx)return; // The popup already shows the frequency rank.
   else if(!inCut)txt=`${seen} · ${top}. Outside your top ${mnK(cut)}, so skip it for now.`;
   else if(rec.n<3)txt=`${seen} · ${top}. Add it once you've seen it 3 times.`;
   else{good=true;txt=`${seen} · ${top}. Good one to add.`+(mnAddedToday()>=10?' You have added 10 today already.':'')}
   if(cl==='w'&&inCut)txt='Made-in-Japan English, so it needs a card. '+txt;
   box.className='dlmn'+(good?' good':'');box.textContent=txt;
-  if('lapc'.includes(cl)){const b=document.createElement('button');b.type='button';b.className='dlms';b.textContent='Acquired';b.title="You understand it without studying it. It won't come up for review.";
-    b.onclick=async ev=>{ev.stopPropagation();await mnMaster(rec,v,ctx);b.replaceWith(Object.assign(document.createElement('span'),{className:'dlmk',textContent:'Acquired'}));const a=box.closest('.dle').querySelector('[data-add]');if(a){a.textContent='In your cards';a.classList.remove('prim')}};box.append(' ',b)}}
+}
 async function mnMaster(rec,v,ctx){await SR.ready;const now=Date.now(),c={id:sId('c'),t:'',w:v?v.w:rec.w,r:v?v.r:rec.r,m:v?dMeaning(v):rec.m,s:ctx&&ctx.sentence||rec.s||'',f:ctx&&ctx.f||rec.f||'',src:ctx&&ctx.src||rec.src||'',n:'',seq:rec.id||0,a:now,u:now,q:sQ0(),sus:2,x:0};
   SR.cards.set(c.id,c);await sPutCards([c]);banner(`Marked ${c.w} as acquired.`);srsChanged()}
 function mnAddedToday(){const t0=sMid(Date.now());let n=0;for(const c of SR.cards.values())if(!c.x&&c.t!=='k'&&!c.sus&&c.a>=t0&&c.src!=='Jiten')n++;return n}

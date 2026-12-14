@@ -421,6 +421,38 @@ input.bad{border-color:var(--red)}
 .dlsay{min-height:34px;width:34px;padding:0!important;font-size:13px}
 .dlx{font-size:13px;color:var(--mute);margin-top:2px}.dls{margin:6px 0 0;padding-left:22px}.dls li{margin:2px 0}.dls i{color:var(--mute);font-size:12px;font-style:normal}
 .dlm{color:var(--amb);font-size:12px;font-style:normal}.dlf{font-size:11px;color:var(--mute);text-align:right;margin-top:6px}
+/* Study popup (words.js): status, frequency rank, grading and card buttons. */
+.dlst{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px;font-size:13px}
+.dltag{font-size:12px;border:1px solid var(--line2);border-radius:999px;padding:0 8px;color:var(--mute)}
+.dltag.t-nc{border-color:#a77bf0;color:#b892f5}.dltag.t-new{border-color:#5b9cf0;color:#7fb6ff}.dltag.t-lrn{border-color:#e09a2d;color:#f6b24f}.dltag.t-due{border-color:#e86a62;color:#ff8a80}.dltag.t-acq,.dltag.t-kn{border-color:var(--grn);color:var(--grn)}
+.dlfq{color:var(--mute);font-variant-numeric:tabular-nums}
+.dlst .dlx{margin:0}
+.dlalt{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin-top:6px;font-size:15px}
+.dlalt .lnk{min-height:28px;padding:0;font-size:15px}
+.dlact{border-top:1px solid var(--line);margin-top:10px;padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.dlg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.dlg button{min-height:40px;font-size:14px;background:transparent;border:1.5px solid var(--line2);border-radius:10px;padding:0 4px}
+.dlg .g1{border-color:var(--red);color:var(--red)}.dlg .g2{border-color:var(--amb);color:var(--amb)}.dlg .g3{border-color:var(--grn);color:var(--grn)}.dlg .g4{border-color:#7fb6ff;color:#7fb6ff}
+.dlrow{display:flex;flex-wrap:wrap;gap:6px}
+.dlrow button{min-height:36px;font-size:14px;padding:0 12px}
+.dlrow button[aria-pressed=true]{background:var(--card2);border-color:var(--ink);font-weight:600}
+.dlnote{font-size:13px;color:var(--mute)}
+.dlk .dls{margin-top:8px}
+/* Word colors (words.js). Dark backgrounds first, then light ones. */
+::highlight(tw-nc){color:#c8a2ff;-webkit-text-fill-color:#c8a2ff}
+::highlight(tw-new){color:#7fb6ff;-webkit-text-fill-color:#7fb6ff}
+::highlight(tw-lrn){color:#f6b24f;-webkit-text-fill-color:#f6b24f}
+::highlight(tw-due){color:#ff8a80;-webkit-text-fill-color:#ff8a80}
+:is(html[data-theme=day],html[data-theme=paper]) *::highlight(tw-nc),:is(#rdr,#mgr).rlight *::highlight(tw-nc),#mgr #mView .mblk *::highlight(tw-nc),#mgr #mView .mblk::highlight(tw-nc){color:#7a3dc8;-webkit-text-fill-color:#7a3dc8}
+:is(html[data-theme=day],html[data-theme=paper]) *::highlight(tw-new),:is(#rdr,#mgr).rlight *::highlight(tw-new),#mgr #mView .mblk *::highlight(tw-new),#mgr #mView .mblk::highlight(tw-new){color:#1c64c8;-webkit-text-fill-color:#1c64c8}
+:is(html[data-theme=day],html[data-theme=paper]) *::highlight(tw-lrn),:is(#rdr,#mgr).rlight *::highlight(tw-lrn),#mgr #mView .mblk *::highlight(tw-lrn),#mgr #mView .mblk::highlight(tw-lrn){color:#a85d00;-webkit-text-fill-color:#a85d00}
+:is(html[data-theme=day],html[data-theme=paper]) *::highlight(tw-due),:is(#rdr,#mgr).rlight *::highlight(tw-due),#mgr #mView .mblk *::highlight(tw-due),#mgr #mView .mblk::highlight(tw-due){color:#c62828;-webkit-text-fill-color:#c62828}
+:is(#rdr,#mgr).rdark *::highlight(tw-nc){color:#c8a2ff;-webkit-text-fill-color:#c8a2ff}:is(#rdr,#mgr).rdark *::highlight(tw-new){color:#7fb6ff;-webkit-text-fill-color:#7fb6ff}:is(#rdr,#mgr).rdark *::highlight(tw-lrn){color:#f6b24f;-webkit-text-fill-color:#f6b24f}:is(#rdr,#mgr).rdark *::highlight(tw-due){color:#ff8a80;-webkit-text-fill-color:#ff8a80}
+#mgr #mView .mblk:not(:hover)::highlight(tw-nc),#mgr #mView .mblk:not(:hover) *::highlight(tw-nc),#mgr #mView .mblk:not(:hover)::highlight(tw-new),#mgr #mView .mblk:not(:hover) *::highlight(tw-new),#mgr #mView .mblk:not(:hover)::highlight(tw-lrn),#mgr #mView .mblk:not(:hover) *::highlight(tw-lrn),#mgr #mView .mblk:not(:hover)::highlight(tw-due),#mgr #mView .mblk:not(:hover) *::highlight(tw-due){color:transparent;-webkit-text-fill-color:transparent}
+/* Light or dark page in the readers. */
+:is(#rdr,#mgr).rlight{color-scheme:light;--bg:#fbf8f1;--card:#f3eee3;--card2:#e9e2d4;--well:#fffdf8;--ink:#1d1b18;--mute:#5f584d;--line:#ddd3c1;--line2:#8a7f6b}
+:is(#rdr,#mgr).rdark{color-scheme:dark;--bg:#14120f;--card:#1c1915;--card2:#27231d;--well:#100e0c;--ink:#e6dfd2;--mute:#a39b8e;--line:#302b25;--line2:#5c554b}
+.rbar .rsave{margin-left:auto}
 .srv{position:fixed;inset:0;z-index:55;background:var(--bg);display:flex;flex-direction:column}
 .srvbar{display:flex;align-items:center;gap:10px;padding:10px max(4vw,12px);border-bottom:1px solid var(--line)}.srvbar button{min-height:38px;font-size:14px}
 .srvx{width:40px;padding:0;font-size:22px}.srvn{flex:1;font-size:14px;color:var(--mute)}.srvn .b{color:var(--pur)}.srvn .r{color:var(--red)}.srvn .g{color:var(--grn)}.srvt{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px}
@@ -1094,7 +1126,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 140</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 141</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -1820,6 +1852,11 @@ async function rChapter(bk,it,urls){const src=await bk.txt(it.h);if(src==null)re
 function rCount(el){let n=0;const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:t=>t.parentElement.closest('rt,rp')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
   while(w.nextNode())n+=(w.currentNode.nodeValue.match(CJ)||[]).length;return n}
 let rd=null;
+// Light or dark page for the book and manga readers. Until you pick one, the readers follow the app's own look.
+const rThGet=()=>{try{return localStorage.getItem(STORE+'-rth')||''}catch(e){return ''}};
+function rTheme(wrap,btn,flip){let t=rThGet();if(flip){t=(t||(/^(day|paper)$/.test(document.documentElement.dataset.theme||'')?'l':'d'))==='l'?'d':'l';try{localStorage.setItem(STORE+'-rth',t)}catch(e){}}
+  wrap.classList.toggle('rlight',t==='l');wrap.classList.toggle('rdark',t==='d');const L=t?t==='l':/^(day|paper)$/.test(document.documentElement.dataset.theme||'');
+  btn.textContent=L?'☾':'☀';btn.setAttribute('aria-label',L?'Dark page':'Light page');btn.title=L?'Dark page':'Light page'}
 const rPref=()=>{let p={};try{p=JSON.parse(localStorage.getItem(STORE+'-rdr')||'{}')}catch(e){}return{fs:p.fs||22,v:p.v!==false}},rPrefSet=p=>{try{localStorage.setItem(STORE+'-rdr',JSON.stringify(p))}catch(e){}};
 const rClock=s=>{s=Math.floor(s);return Math.floor(s/3600)?Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60):Math.floor(s/60)+':'+pad(s%60)};
 // Reading time goes to today's Reading total and, if linked, to the title. Whole minutes are added as they build up; leftovers of 30 seconds or more round up when you close.
@@ -1843,14 +1880,14 @@ function rPosCheck(){if(!rd||!rd.leaves.length)return;const P=posNewer(rd.meta,r
   posTip('rJump','Your other device is further along. Go there',()=>{rd.pos=rd.hi=rd.meta.pos=P.p;rd.reb=true;rd.meta.pt=P.t;const at=[...rd.leaves].reverse().find(el=>+el.dataset.c<=P.p);if(at)at.scrollIntoView({block:'start',inline:'start'});rMetaPut(rd.meta).catch(()=>{})})}
 async function rClose(){if(!rd)return;clearInterval(rd.tick);rCommit(true);rPosWrite(true);const m=rd.meta,s=rd.sec;
   m.sec=(m.sec||0)+s;m.ch=(m.ch||0)+rd.chs;rsNote(rd);
-  await rMetaPut(m).catch(()=>{});mnClear();rd.urls.forEach(u=>URL.revokeObjectURL(u));['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.removeEventListener(ev,rd.act));$('rdr').remove();rd=null}
+  await rMetaPut(m).catch(()=>{});mnClear();rd.urls.forEach(u=>URL.revokeObjectURL(u));['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.removeEventListener(ev,rd.act));$('rdr').remove();rd=null;wcDrop(null)}
 function rLinkOpts(m){const now=st.bc.filter(b=>!b.st);const has=now.some(b=>b.t===m.link);
   return `<option value="">Don't count toward a title</option>`+now.map(b=>`<option value="${esc(b.t)}"${b.t===m.link?' selected':''}>${esc(b.t)}</option>`).join('')+(m.title&&!now.some(b=>b.t===m.title)?`<option value="+add">Add “${esc(m.title)}” to Library</option>`:'')+(m.link&&!has?`<option value="${esc(m.link)}" selected>${esc(m.link)}</option>`:'')}
 async function rOpen(id){await posFresh();const m=(await rMetaAll()).find(x=>x.id===id),f=await rFileGet(id);if(!m||!f){banner('That book is no longer saved in this browser. Open the file again.');return}
   const pref=rPref(),wrap=document.createElement('div');wrap.id='rdr';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Book reader');
-  wrap.innerHTML=`<div class="rbar"><button type="button" id="rX" aria-label="Close the book">×</button><button type="button" class="rrec" id="rRec"></button><b class="rttl">${esc(m.title||m.name)}</b>
+  wrap.innerHTML=`<div class="rbar"><button type="button" class="rrec" id="rRec"></button><b class="rttl">${esc(m.title||m.name)}</b>
     <select id="rLink" aria-label="Count reading time toward">${rLinkOpts(m)}</select>
-    <span class="rtools"><button type="button" id="rSm" aria-label="Smaller text">A−</button><button type="button" id="rLg" aria-label="Larger text">A+</button><button type="button" id="rDir">${pref.v?'横書き':'縦書き'}</button></span></div>
+    <span class="rtools"><button type="button" id="rSm" aria-label="Smaller text">A−</button><button type="button" id="rLg" aria-label="Larger text">A+</button><button type="button" id="rDir">${pref.v?'横書き':'縦書き'}</button><button type="button" id="rTh"></button></span><button type="button" class="prim rsave" id="rX" aria-label="Save your reading time and close the book">Save</button></div>
     <div class="rscr${pref.v?' v':''}" id="rScr" tabindex="0"><div class="rtxt" id="rTxt" style="--rf:${pref.fs}px"><p class="mute">Opening…</p></div></div><div class="rst" id="rSt" role="status"></div><button type="button" class="posjump" id="rJump" hidden></button>`;
   document.body.append(wrap);rd={meta:m,pref,urls:[],leaves:[],sec:0,done:0,pos:m.pos||0,p0:m.pos||0,idle:false,held:false,last:Date.now(),sid:'b'+Date.now(),d0:key(today()),chs:0,hi:m.pos||0,pgA:0,dHi:null};
   if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('rLink').innerHTML=rLinkOpts(m)}}
@@ -1868,7 +1905,7 @@ async function rOpen(id){await posFresh();const m=(await rMetaAll()).find(x=>x.i
   ['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,rd.act,{passive:ev!=='keydown'}));
   rd.tick=setInterval(()=>{if(!rd)return;const live=document.visibilityState==='visible'&&!rd.held;if(live&&Date.now()-rd.last>RIDLE*1000){if(!rd.idle){rd.idle=true;rd.sec=Math.max(rd.done,rd.sec-RHOLD);rStatus()}return}
     if(live){rd.sec++;if(rd.sec-rd.done>=60+RHOLD)rCommit(false);rStatus()}},1000);
-  $('rX').onclick=rClose;$('rRec').onclick=()=>{if(rd.idle){rd.idle=false;rd.last=Date.now()}else rd.held=!rd.held;rStatus()};
+  $('rX').onclick=rClose;rTheme(wrap,$('rTh'));$('rTh').onclick=()=>rTheme(wrap,$('rTh'),true);$('rRec').onclick=()=>{if(rd.idle){rd.idle=false;rd.last=Date.now()}else rd.held=!rd.held;rStatus()};
   const fs=d=>{rd.pref.fs=Math.max(14,Math.min(40,rd.pref.fs+d));rd.reb=true;$('rTxt').style.setProperty('--rf',rd.pref.fs+'px');rPrefSet(rd.pref)};$('rSm').onclick=()=>fs(-2);$('rLg').onclick=()=>fs(2);
   $('rDir').onclick=()=>{const at=rd.leaves.find(el=>+el.dataset.c>=rd.pos);rd.pref.v=!rd.pref.v;rd.reb=true;rPrefSet(rd.pref);sc.classList.toggle('v',rd.pref.v);$('rDir').textContent=rd.pref.v?'横書き':'縦書き';if(at)at.scrollIntoView({block:'start',inline:'start'})};
   $('rLink').onchange=e=>{let v=e.target.value;if(v==='+add'){st.bc.unshift({t:m.title,y:'Novel',v:0,r:0});v=m.title;refresh();banner(`Added ${m.title} to Reading now.`)}m.link=v||null;rMetaPut(m).catch(()=>{});$('rLink').innerHTML=rLinkOpts(m)};
@@ -2114,9 +2151,9 @@ async function mOcr(w,r){const i=+w.dataset.i,im=w.querySelector('img'),nm=mg.na
   catch(e){if(mg)mg.ocrMsg="Couldn't load the text reader. It needs an internet connection the first time.";}mStatus()}
 async function mOpen(id){await posFresh();const m=(await mMetaAll()).find(x=>x.id===id),f=await mFileGet(id);if(!m||!f){banner('That manga is no longer saved in this browser. Open the file again.');return}
   const pref=mPref(),wrap=document.createElement('div');wrap.id='mgr';wrap.className='rdrlike';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Manga reader');
-  wrap.innerHTML=`<div class="rbar"><button type="button" id="mX" aria-label="Close">×</button><button type="button" class="rrec" id="mRec"></button><b class="rttl">${esc(m.title||m.name)}</b>
+  wrap.innerHTML=`<div class="rbar"><button type="button" class="rrec" id="mRec"></button><b class="rttl">${esc(m.title||m.name)}</b>
     <select id="mLink" aria-label="Count reading time toward">${rLinkOpts(m)}</select>
-    <span class="rtools"><button type="button" id="mAuto" aria-pressed="${pref.auto?'true':'false'}" title="Find and read every speech bubble on each page">Scan all pages</button><button type="button" id="mOcrB" aria-pressed="false" title="Drag a box around a speech bubble to read its text">Scan a box</button><button type="button" id="mQ8" aria-pressed="${pref.q8?'true':'false'}" title="Read text with the smaller 8-bit model: faster, but it may miss some rare kanji. Switching rescans the page on screen so you can compare.">8-bit</button><button type="button" id="mScr" title="Switch between turning pages and scrolling sideways through them">${pref.scroll?'Page flip':'Scroll'}</button><button type="button" id="mTwo"${pref.scroll?' hidden':''}>${pref.two?'One page':'Two pages'}</button><button type="button" id="mDir">${pref.rtl?'Left to right':'Right to left'}</button><button type="button" id="mFull" aria-pressed="false" title="Fill the screen and hide the bars. Move the mouse to the top or bottom edge to see them again (F)">Full screen</button></span></div>
+    <span class="rtools"><button type="button" id="mAuto" aria-pressed="${pref.auto?'true':'false'}" title="Find and read every speech bubble on each page">Scan all pages</button><button type="button" id="mOcrB" aria-pressed="false" title="Drag a box around a speech bubble to read its text">Scan a box</button><button type="button" id="mQ8" aria-pressed="${pref.q8?'true':'false'}" title="Read text with the smaller 8-bit model: faster, but it may miss some rare kanji. Switching rescans the page on screen so you can compare.">8-bit</button><button type="button" id="mScr" title="Switch between turning pages and scrolling sideways through them">${pref.scroll?'Page flip':'Scroll'}</button><button type="button" id="mTwo"${pref.scroll?' hidden':''}>${pref.two?'One page':'Two pages'}</button><button type="button" id="mDir">${pref.rtl?'Left to right':'Right to left'}</button><button type="button" id="mFull" aria-pressed="false" title="Fill the screen and hide the bars. Move the mouse to the top or bottom edge to see them again (F)">Full screen</button><button type="button" id="mTh"></button></span><button type="button" class="prim rsave" id="mX" aria-label="Save your reading time and close the manga">Save</button></div>
     <div class="mview" id="mView" tabindex="0"></div><div class="rst" id="mSt" role="status"></div><button type="button" class="posjump" id="mJump" hidden></button>`;
   document.body.append(wrap);const z=await rUnzip(f.buf);mg={meta:m,pref,z,names:mNames(z),urls:[],seen:new Set(),sec:0,done:0,ch:0,idle:false,held:false,last:Date.now(),seq:0,ocrMode:false,viewed:new Set(),counted:new Map(),q:[],qRun:false,sid:'m'+Date.now(),d0:key(today()),tp:0};
   if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('mLink').innerHTML=rLinkOpts(m)}}
@@ -2138,7 +2175,7 @@ async function mOpen(id){await posFresh();const m=(await mMetaAll()).find(x=>x.i
   ['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,mg.act,{passive:ev!=='keydown'}));
   mg.tick=setInterval(()=>{if(!mg)return;const live=document.visibilityState==='visible'&&!mg.held;if(live&&Date.now()-mg.last>RIDLE*1000){if(!mg.idle){mg.idle=true;mg.sec=Math.max(mg.done,mg.sec-RHOLD);mStatus()}return}
     if(live){mg.sec++;if(mg.sec-mg.done>=60+RHOLD)mCommit(false);rRecPill(mg,$('mRec'))}},1000);
-  $('mX').onclick=mClose;$('mRec').onclick=()=>{if(mg.idle){mg.idle=false;mg.last=Date.now()}else mg.held=!mg.held;mStatus()};
+  $('mX').onclick=mClose;rTheme(wrap,$('mTh'));$('mTh').onclick=()=>rTheme(wrap,$('mTh'),true);$('mRec').onclick=()=>{if(mg.idle){mg.idle=false;mg.last=Date.now()}else mg.held=!mg.held;mStatus()};
   $('mOcrB').onclick=()=>{mg.ocrMode=!mg.ocrMode;$('mOcrB').setAttribute('aria-pressed',mg.ocrMode);wrap.classList.toggle('ocr',mg.ocrMode);mg.ocrMsg=mg.ocrMode?'Drag a box around a speech bubble.':'';mStatus()};
   $('mAuto').onclick=()=>{mg.pref.auto=!mg.pref.auto;mPrefSet(mg.pref);$('mAuto').setAttribute('aria-pressed',mg.pref.auto);if(mg.pref.auto){mg.ocrMsg=mDetP?'':'Getting ready to read pages. The first time this downloads about 130 MB, then it is saved in this browser.';mShow()}else{mg.q=[];mg.ocrMsg='';mStatus()}};
   // 8-bit switch: the next read loads the other model, and the page on screen is read again so the two can be compared.
@@ -2515,14 +2552,14 @@ function ytParse(u){u=String(u||'').trim();let m=u.match(/(?:youtu\.be\/|[?&]v=|
   if(m)return{v:m[1],list:l&&l[1]};if(l)return{list:l[1]};if(/^[A-Za-z0-9_-]{11}$/.test(u))return{v:u};return null}
 async function ytOpen(o,name,addName){ytClose();const lg=lgNew(name,(st.bc.find(b=>!b.st&&addName&&b.t===addName)||{}).t);lg.vid=true;
   const w=document.createElement('div');w.id='ytw';w.setAttribute('role','dialog');w.setAttribute('aria-label','YouTube player');
-  w.innerHTML=`<div class="rbar"><button type="button" id="ytX" aria-label="Close the player">×</button><b class="rttl">${esc(name)}</b><select id="ytLink" aria-label="Count listening time toward">${lgOpts(lg,addName,'YouTube')}</select></div>
+  w.innerHTML=`<div class="rbar"><b class="rttl">${esc(name)}</b><select id="ytLink" aria-label="Count listening time toward">${lgOpts(lg,addName,'YouTube')}</select><button type="button" class="prim rsave" id="ytX" aria-label="Save your watching time and close the player">Save</button></div>
     <div class="ytbox"><div class="ytfr"><div id="ytP"></div></div><p class="mute small" id="ytSt" role="status">Loading the player…</p>
     <div id="ytSub" class="ytsub" lang="ja"></div>
     <div class="ytsubf"><button type="button" id="ytScene" title="Work through a short scene step by step">Scene</button><button type="button" id="ytSubPrev" hidden aria-label="Back one line">‹ Line</button><button type="button" id="ytSubRe" hidden>Replay line</button><button type="button" id="ytSubNext" hidden aria-label="Next line">Line ›</button>
       <label class="btnl" id="ytSubAdd">Add subtitles<input type="file" id="ytSubF" accept=".srt,.vtt,.ass,.ssa" hidden></label><button type="button" id="ytSubX" hidden>Remove subtitles</button>
       <label class="mute small ythov"><input type="checkbox" id="ytHov" checked> Pause while I point at the line</label></div>
     <p class="mute small" id="ytSubNote">Japanese captions show in the player when the video has them. To read each line as text and tap words to look them up, add a subtitle file for this video (.srt, .vtt or .ass).</p></div>`;
-  document.body.append(w);yt={lg,w,o,name,add:addName,t:setInterval(()=>{lgTick(lg);ytSay()},1000),sub:setInterval(subSync,250)};
+  document.body.append(w);yt={lg,w,o,name,add:addName,t:setInterval(()=>{lgTick(lg);ytSay()},1000),sub:setInterval(subTick,250)};
   $('ytX').onclick=ytClose;$('ytScene').onclick=scFromYt;subBind();$('ytLink').onchange=e=>lgPick(lg,e.target,addName,'YouTube');
   try{const YT=await ytLoad();if(!yt||yt.w!==w)return;const pv={rel:0,playsinline:1,hl:'ja',cc_lang_pref:'ja',cc_load_policy:1};if(o.list&&!o.v){pv.listType='playlist';pv.list=o.list}else if(o.list)pv.list=o.list;
     yt.p=new YT.Player('ytP',{width:'100%',height:'100%',videoId:o.v||undefined,playerVars:pv,events:{onReady:()=>ytSay(),onStateChange:e=>{lg.on=e.data===1;if(e.data===0||e.data===2)lgCommit(lg,false);if(e.data===0){try{const v=yt.p.getVideoData().video_id;if(v){imDoneSet('ytv:'+v,true);imDoneUi('ytv:'+v,true)}}catch(_){}}ytSay()},onError:()=>{$('ytSt').textContent="YouTube can't play this here. The owner may have turned off playing on other sites. Use the YouTube button to watch it there."}}})}
@@ -2725,16 +2762,16 @@ const ytVid=()=>{try{return yt.p.getVideoData().video_id||yt.o.v||''}catch(e){re
 function subBind(){const f=$('ytSubF');f.onchange=async()=>{const file=f.files[0];f.value='';if(!file||!yt)return;let cues=[];
     try{cues=subParse(await file.text())}catch(e){}
     if(!cues.length){banner("That file has no subtitle lines Tsumiage can read. Use an .srt, .vtt or .ass file.",true);return}
-    const v=ytVid();yt.cues=cues;yt.ci=-1;yt.subName=file.name;if(v)subSave(v,{name:file.name,cues});subUi();subSync(true);banner(`Added ${cues.length} subtitle lines from ${file.name}.`)};
+    const v=ytVid();yt.cues=cues;yt.ci=-1;yt.subName=file.name;if(v)subSave(v,{name:file.name,cues});subUi();subTick(true);banner(`Added ${cues.length} subtitle lines from ${file.name}.`)};
   $('ytSubX').onclick=()=>{const v=ytVid();if(v)subSave(v,null);yt.cues=null;yt.ci=-1;$('ytSub').textContent='';subUi()};
-  const go=d=>{if(!yt||!yt.cues||!yt.p)return;let i=yt.ci;if(i<0){const t=yt.p.getCurrentTime();i=yt.cues.findIndex(c=>c.s>t)-1}i=Math.max(0,Math.min(yt.cues.length-1,i+d));yt.p.seekTo(yt.cues[i].s,true);yt.ci=-1;subSync(true)};
+  const go=d=>{if(!yt||!yt.cues||!yt.p)return;let i=yt.ci;if(i<0){const t=yt.p.getCurrentTime();i=yt.cues.findIndex(c=>c.s>t)-1}i=Math.max(0,Math.min(yt.cues.length-1,i+d));yt.p.seekTo(yt.cues[i].s,true);yt.ci=-1;subTick(true)};
   $('ytSubPrev').onclick=()=>go(-1);$('ytSubRe').onclick=()=>go(0);$('ytSubNext').onclick=()=>go(1);
   const sub=$('ytSub');sub.onmouseenter=()=>{if($('ytHov').checked&&yt&&yt.p&&yt.lg.on){yt.p.pauseVideo();yt.hp=true}};sub.onmouseleave=()=>{if(yt&&yt.hp){yt.hp=false;yt.p.playVideo()}}}
 function subUi(){const on=!!(yt&&yt.cues);['ytSubPrev','ytSubRe','ytSubNext','ytSubX'].forEach(i=>$(i).hidden=!on);$('ytSubAdd').firstChild.textContent=on?'Change subtitles':'Add subtitles';
   $('ytSubNote').innerHTML=on?`${esc(yt.subName)} · ${yt.cues.length} lines. Tap a word in the line to look it up. `+cvSubs():'Japanese captions show in the player when the video has them. To read each line as text and tap words to look them up, add a subtitle file for this video (.srt, .vtt or .ass).'}
 // How many of the subtitles' words the student knows, kept by video.
 function cvSubs(){const v=ytVid(),c=yt&&yt.cues;if(!v||!c)return '';cvReady().then(()=>{const n=$('ytSubNote');if(n&&!n.querySelector('.cvp')&&yt&&yt.cues===c)n.insertAdjacentHTML('beforeend',cvTag({key:'y:'+v,sig:'y'+c.length,t:yt.title||yt.subName,k:'y',get:async()=>c.map(x=>x.t).join('\n')}))});return ''}
-function subSync(force){if(!yt||!yt.p||!yt.p.getCurrentTime)return;const v=ytVid();
+function subTick(force){if(!yt||!yt.p||!yt.p.getCurrentTime)return;const v=ytVid();
   if(v&&v!==yt.vid){yt.vid=v;const s=subAll()[v];yt.cues=s?s.cues:null;yt.subName=s?s.name:'';yt.ci=-1;$('ytSub').textContent='';subUi()}
   if(!yt.cues)return;const t=yt.p.getCurrentTime(),c=yt.cues;let i=-1;for(let k=0;k<c.length;k++){if(c[k].s>t)break;if(t<c[k].e)i=k}
   const el=$('ytSub');if(i<0){el.classList.add('old');return}el.classList.remove('old');if(i!==yt.ci||force){yt.ci=i;el.textContent=c[i].t;mnSub()}}
@@ -2887,11 +2924,18 @@ function dPoint(x,y){let n,o;if(document.caretPositionFromPoint){const p=documen
   // The caret lands between characters; use the character under the pointer.
   if(o>=n.nodeValue.length)o=n.nodeValue.length-1;if(o<0)return null;
   try{const r=document.createRange();r.setStart(n,o);r.setEnd(n,o+1);const b=r.getBoundingClientRect();if(b.width&&!(x>=b.left-2&&x<=b.right+2&&y>=b.top-2&&y<=b.bottom+2)){if(o>0){r.setStart(n,o-1);r.setEnd(n,o);const c=r.getBoundingClientRect();if(x>=c.left-2&&x<=c.right+2&&y>=c.top-2&&y<=c.bottom+2)o--;else return null}else return null}}catch(e){}
-  const zone=n.parentElement.closest(DZONE);if(!zone)return null;const blk=n.parentElement.closest('p,li,h1,h2,h3,h4,h5,h6,blockquote,td,th,.mblk,.ytsub,.srvs,.tslook')||zone;
-  const map=[];let txt='';const w=document.createTreeWalker(blk,NodeFilter.SHOW_TEXT,{acceptNode:t=>t.parentElement.closest('rt,rp')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
-  let before='',on=false;while(w.nextNode()){const t=w.currentNode;if(t===n){before+=t.nodeValue.slice(0,o);on=true;for(let i=o;i<t.nodeValue.length;i++){map.push([t,i]);txt+=t.nodeValue[i]}continue}
-    if(on){for(let i=0;i<t.nodeValue.length&&txt.length<40;i++){map.push([t,i]);txt+=t.nodeValue[i]}}else before+=t.nodeValue}
-  return{txt,map,before,blk}}
+  const zone=n.parentElement.closest(DZONE);if(!zone)return null;const blk=n.parentElement.closest(zone.id==='rTxt'?'p,div,li,h1,h2,h3,h4,h5,h6,blockquote,td,th,figcaption':'p,li,h1,h2,h3,h4,h5,h6,blockquote,td,th,.mblk,.ytsub,.srvs,.tslook')||zone;
+  const map=[];let full='',i0=-1;const w=document.createTreeWalker(blk,NodeFilter.SHOW_TEXT,{acceptNode:t=>t.parentElement.closest('rt,rp')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  while(w.nextNode()){const t=w.currentNode;if(t===n)i0=full.length+o;for(let i=0;i<t.nodeValue.length;i++){map.push([t,i]);full+=t.nodeValue[i]}}
+  return i0<0?null:dCut({full,all:map,blk},i0)}
+// The same spot, starting from character i of its block instead.
+const dCut=(P,i)=>Object.assign({},P,{i,txt:P.full.slice(i,i+80),map:P.all.slice(i,i+80),before:P.full.slice(0,i)});
+// The word around the tapped character, from the same split the word colors use, so a tap anywhere in a word finds the whole word.
+async function dWord(p){try{for(const [at,s] of mnSentences(p.full)){if(p.i<at||p.i>=at+s.length)continue;
+  for(const [q,len,it] of await mnTok(s))if(p.i>=at+q&&p.i<at+q+len)return{i:at+q,len,it};return null}}catch(e){}return null}
+// Put the word that the split found first, with its own length.
+function dPrefer(res,w){if(!res||!w)return res;const all=res.all||res.items,top=all.find(it=>it.e[0]===w.it.e[0]&&it.len===w.len)||w.it;
+  return Object.assign({},res,{len:w.len,items:[top,...res.items.filter(it=>it.e[0]!==top.e[0])].slice(0,8)})}
 // The sentence the word sits in, for its card.
 function dSentence(p,len){const b=p.before,a=p.txt,s=b.search(/[^。！？!?\n」』]*$/),head=b.slice(s<0?0:s).replace(/^[\s「『（(]+/,'');
   const m=a.slice(len).match(/^[^。！？!?\n]*[。！？!?]?[」』]?/),tail=m?m[0]:'';return(head+a.slice(0,len)+tail).replace(/\s+/g,' ').trim().slice(0,200)}
@@ -2900,28 +2944,11 @@ function dMark(p,len){try{if(window.CSS&&CSS.highlights&&window.Highlight){const
 function dClose(){if(dPop){dPop.remove();dPop=null}try{CSS.highlights&&CSS.highlights.delete('tslook')}catch(e){}}
 const dSay=t=>{try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
 function dSrc(){try{if(rd)return rd.meta.title||rd.meta.name;if(mg)return mg.meta.title||mg.meta.name;if(yt)return yt.title||'YouTube';if(sc)return sc.title}catch(e){}return ''}
-// The popup. ctx: {x,y,sentence,src} or null for a search from the Words page.
-function dShow(res,ctx,host){dClose();const el=document.createElement('div');el.className='dlk';el.setAttribute('role','dialog');el.setAttribute('aria-label','Dictionary');el.lang='ja';
-  const views=res.items.map(it=>Object.assign(dView(it),{why:it.why,sv:it.sv}));
-  el.innerHTML=`<button type="button" class="dlkx" aria-label="Close">×</button>`+views.map((v,i)=>{const c=srsFind(v.w,v.r);
-    return `<div class="dle"><div class="dlh"><b class="dlw">${esc(v.w)}</b>${v.r!==v.w?`<span class="dlr">${esc(v.r)}</span>`:''}${v.com?'<span class="dlc">common</span>':''}
-      <span class="dlb"><button type="button" class="dlsay" data-say="${esc(v.r)}" aria-label="Say it">▶</button><button type="button" class="${c?'':'prim '}dladd" data-add="${i}">${c?'In your cards':'+ Add'}</button></span></div>
-      <div class="dlmn" data-mni="${i}"></div>
-      ${v.why&&v.why.length?`<div class="dlx">${esc(v.why.join(' · '))}${v.sv?' · with する':''}</div>`:v.sv?'<div class="dlx">with する</div>':''}
-      <ol class="dls">${v.senses.slice(0,6).map(s=>{const pt=dPosTxt(s[0]),mt=s[1].split(',').map(x=>DMISC[x]).filter(Boolean).join(', ');return `<li>${pt?`<i>${esc(pt)}</i> `:''}${esc(s[2])}${mt?` <em class="dlm">${esc(mt)}</em>`:''}${s[5]?` <em class="dlm">${esc(s[5])}</em>`:''}</li>`}).join('')}</ol>
-      ${v.alt.length?`<div class="dlx">Also ${esc(v.alt.join('、'))}</div>`:''}</div>`}).join('')+`<div class="dlf">JMdict, CC BY-SA 4.0</div>`;
-  (host||document.fullscreenElement||document.body).append(el);dPop=el;
-  if(!(ctx&&ctx.noMine))el.querySelectorAll('[data-mni]').forEach(b=>{const i=+b.dataset.mni;mnHint(b,res.items[i],views[i],i===0,ctx).catch(()=>{})});
-  if(ctx&&ctx.x!=null){const W=innerWidth,H=innerHeight;if(W<640){el.classList.add('sheet')}else{const w=Math.min(420,W-16);el.style.width=w+'px';const r=el.getBoundingClientRect();
-    let L=ctx.x+12,Tp=ctx.y+16;if(L+w>W-8)L=Math.max(8,ctx.x-w-12);if(Tp+r.height>H-8)Tp=Math.max(8,ctx.y-r.height-16);el.style.left=L+'px';el.style.top=Tp+'px'}}
-  el.onclick=e=>{e.stopPropagation();if(e.target.closest('.dlkx'))return dClose();const s=e.target.closest('[data-say]');if(s)return dSay(s.dataset.say);
-    const a=e.target.closest('[data-add]');if(a){const v=views[+a.dataset.add],c=srsFind(v.w,v.r);if(c){srsEdit(c.id);return}
-      srsAdd({w:v.w,r:v.r,m:dMeaning(v),s:ctx&&ctx.sentence||'',f:ctx&&ctx.f||'',src:ctx&&ctx.src||'',seq:v.seq});a.textContent='Added';a.classList.remove('prim');setTimeout(()=>{if(a.isConnected)a.textContent='In your cards'},900)}};
-  return el}
+// The popup itself, dShow, is in words.js.
 function dOn(){try{return localStorage.getItem(STORE+'-look')!=='0'}catch(e){return true}}
-async function dAt(x,y,ev){const p=dPoint(x,y);if(!p||!dJa.test(p.txt[0]||''))return false;const key0=p.map[0];if(dLast&&dLast.n===key0[0]&&dLast.o===key0[1]&&dPop)return true;
+async function dAt(x,y,ev){let p=dPoint(x,y);if(!p||!dJa.test(p.txt[0]||''))return false;const w=await dWord(p);if(w&&w.i!==p.i)p=dCut(p,w.i);const key0=p.map[0];if(dLast&&dLast.n===key0[0]&&dLast.o===key0[1]&&dPop)return true;
   dLast={n:key0[0],o:key0[1]};let res=null;try{res=await dLookup(p.txt)}catch(e){banner("The dictionary couldn't load. Check your connection and try again.",true);return true}
-  if(!res){dClose();return true}dMark(p,res.len);
+  if(!res){dClose();return true}res=dPrefer(res,w);dMark(p,res.len);
   if(yt&&yt.p&&p.blk.closest('#ytSub')){try{yt.p.pauseVideo();yt.hp=false}catch(e){}}
   if(sc&&p.blk.closest('#scSub'))scPause();
   dShow(res,{x,y,sentence:dSentence(p,res.len),src:dSrc(),f:p.txt.slice(0,res.len)});return true}
@@ -3094,7 +3121,7 @@ function sLocked(c,km){const need=c.t==='k'?[...(c.p||'')]:[...new Set([...c.w])
 function srsLA(){let l=0,a=0;for(const c of sLive()){if(c.t==='k')continue;if(c.sus===2)a++;else if(!c.sus&&c.q.reps>0)l++}return{l,a}}
 function srsLAHtml(){const {l,a}=srsLA();return l||a?`In your cards: <b>${l.toLocaleString()}</b> learned · <b>${a.toLocaleString()}</b> acquired`:''}
 function srsLAShow(){try{const e=$('stLA');if(!e)return;const h=srsLAHtml();e.innerHTML=h;e.hidden=!h}catch(e){}}
-let sSyncT=null;function srsChanged(){srsLAShow();try{srsBadge();if(!$('p-words').hidden)srsDraw()}catch(e){}try{mnKnownChanged()}catch(e){}
+let sSyncT=null;function srsChanged(){srsLAShow();try{srsBadge();if(!$('p-words').hidden)srsDraw()}catch(e){}try{mnKnownChanged()}catch(e){}try{wcChanged()}catch(e){}
   try{if(window.__syncReady&&everSigned()&&tokenOk()){clearTimeout(sSyncT);sSyncT=setTimeout(()=>{if(!syncing)sync();else again=true},2000)}}catch(e){}}
 const sQ0=()=>({st:0,S:0,D:0,reps:0,lap:0,last:0,step:0,due:0});
 async function srsAdd(o){await SR.ready;const now=Date.now(),c={id:sId('c'),t:'',w:o.w,r:o.r||'',m:o.m||'',s:o.s||'',f:o.f||'',src:o.src||'',n:'',seq:o.seq||0,a:now,u:now,q:sQ0(),sus:0,x:0};
@@ -3215,7 +3242,7 @@ function srsEdit(id,inReview){const c=SR.cards.get(id);if(!c)return;dClose();
     <label class="srsl">Meaning<textarea id="seM" rows="3">${esc(c.m)}</textarea></label><label class="srsl">Sentence<textarea id="seS" lang="ja" rows="2">${esc(c.s)}</textarea></label>
     <label class="srsl">Notes (a mnemonic, a hint)<textarea id="seN" rows="2">${esc(c.n||'')}</textarea></label>
     <p class="mute small">${c.q.st===0?'New, not studied yet.':`Reviewed ${c.q.reps} time${c.q.reps===1?'':'s'}, forgotten ${c.q.lap}. ${c.q.st===2?'Next review '+new Date(c.q.due).toLocaleDateString()+'.':'In learning.'}`}${c.src?' From '+esc(c.src)+'.':''}</p>
-    <div class="srsrow"><button type="button" class="prim" id="seOk">Save</button><button type="button" id="seSus">${c.sus===2?'Study it again':c.sus?'Unsuspend':'Suspend'}</button>${c.q.st===0?'<button type="button" id="seKn">I know this</button>':''}<button type="button" id="seRe">Start over</button><button type="button" class="danger" id="seDel">Delete</button></div>`);
+    <div class="srsrow"><button type="button" class="prim" id="seOk">Save</button><button type="button" id="seSus">${c.sus===3?'Take off blacklist':c.sus===2?'Study it again':c.sus?'Unsuspend':'Suspend'}</button>${c.q.st===0?'<button type="button" id="seKn">I know this</button>':''}<button type="button" id="seRe">Start over</button><button type="button" class="danger" id="seDel">Delete</button></div>`);
   const E=s=>sh.el.querySelector(s),done=async()=>{await srsSave(c);sh.close();if(inReview&&sv&&sv.card&&sv.card.id===c.id){if(c.x||c.sus)sNext();else{sv.show=false;sShow(1)}}};
   E('#seOk').onclick=()=>{c.w=E('#seW').value.trim()||c.w;c.r=E('#seR').value.trim();c.m=E('#seM').value.trim();c.s=E('#seS').value.trim();c.n=E('#seN').value.trim();done()};
   E('#seSus').onclick=()=>{c.sus=c.sus?0:1;done()};
@@ -3226,7 +3253,7 @@ function srsEdit(id,inReview){const c=SR.cards.get(id);if(!c)return;dClose();
 // Jiten import: words and kanji from a Jiten Complete Backup, keeping each card's schedule (state, stability, difficulty,
 // due date, last review). Jiten's backup names words by JMdict id and form number; the word itself is written too when the backup
 // was made with "Include word readings" ticked, and otherwise is found from the id. Meanings come from Tsumiage's own dictionary.
-// Mastered words come in as Acquired (sus 2: never reviewed); Blacklisted words are left out.
+// Mastered words come in as Acquired (sus 2: never reviewed); Blacklisted words come in blacklisted (sus 3: never reviewed or colored).
 const sJt=v=>v?(+v<1e12?+v*1000:+v):0;
 function sJq(x){const logs=Array.isArray(x.l)?x.l:[],st=+x.s,first=logs.reduce((m,l)=>Math.min(m,sJt(l.dt)||m),Infinity),q=sQ0();
   if(st===0&&!logs.length)return q;
@@ -3238,11 +3265,11 @@ function sJq(x){const logs=Array.isArray(x.l)?x.l:[],st=+x.s,first=logs.reduce((
 async function srsJiten(j,say){await SR.ready;const cards=Array.isArray(j.cards)?j.cards:null,kc=Array.isArray(j.kanjiCards)?j.kanjiCards:[];if(!cards&&!kc.length)throw new Error('not a backup');
   const now=Date.now(),put=[],res={add:0,upd:0,same:0,noText:0,byId:0,black:0,kan:0,sent:0,notes:0},byId=new Map();
   // Backups made without "Include word readings" carry only Jiten's word ids, which are JMdict ids: find the words in the dictionary.
-  let ids=new Map();const bare=(cards||[]).filter(x=>x&&+x.s!==4&&!(typeof x.t==='string'&&x.t.trim())&&+x.w>0);
+  let ids=new Map();const bare=(cards||[]).filter(x=>x&&!(typeof x.t==='string'&&x.t.trim())&&+x.w>0);
   if(bare.length){if(say)say(`Looking up ${bare.length.toLocaleString()} words in the dictionary…`);try{ids=await dBySeq(bare.map(x=>+x.w))}catch(e){}}
-  const take=(c,x)=>{const q=sJq(x),st=+x.s,sus=st===5?2:st===6?1:0;
+  const take=(c,x)=>{const q=sJq(x),st=+x.s,sus=st===4?3:st===5?2:st===6?1:0;
     if(c.id&&SR.cards.has(c.id)&&(!q.reps&&!sus||c.q.reps&&(c.q.last||0)>=(q.last||0)&&c.sus===sus)){res.same++;return false}c.q=q;c.sus=sus;c.u=now;return true};
-  for(const x of cards||[]){if(!x)continue;if(+x.s===4){res.black++;continue}let w=typeof x.t==='string'?x.t.trim():'',r=typeof x.k==='string'?x.k.trim():'';
+  for(const x of cards||[]){if(!x)continue;if(+x.s===4)res.black++;let w=typeof x.t==='string'?x.t.trim():'',r=typeof x.k==='string'?x.k.trim():'';
     if(!w){const e=ids.get(+x.w),f=e&&dJitenForm(e,+x.r||0);if(!f){res.noText++;continue}w=f.w;r=f.r;res.byId++}let c=srsFind(w,r);
     if(c){if(take(c,x)){put.push(c);res.upd++}}
     else{c={id:sId('c'),t:'',w,r,m:'',s:'',f:'',src:'Jiten',n:'',seq:+x.w||0,a:sJt(x.ca)||now,u:now,q:sQ0(),sus:0,x:0,jw:+x.w||0};take(c,x);SR.cards.set(c.id,c);put.push(c);res.add++}
@@ -3286,7 +3313,7 @@ function srsJitenWire(){if(!sJfill){sJfill=1;SR.ready.then(()=>{srsKanjiFix().ca
       const parts=[r.add&&`${r.add.toLocaleString()} new word cards`,r.upd&&`${r.upd.toLocaleString()} word cards updated`,r.kan&&`${r.kan.toLocaleString()} kanji cards`,r.sent&&`${r.sent.toLocaleString()} of your sentences`,r.notes&&`${r.notes.toLocaleString()} notes`].filter(Boolean);
       let t=parts.length?'Brought in '+parts.join(', ')+'.':'Nothing new to bring in.';if(r.same)t+=` ${r.same.toLocaleString()} cards here were already up to date.`;
       if(r.noText)t+=` ${r.noText.toLocaleString()} words couldn't be found in the dictionary: export again with "Include word readings" ticked to bring them in.`;
-      if(r.black)t+=` Left out ${r.black.toLocaleString()} blacklisted words.`;say(t);f.value=''}
+      if(r.black)t+=` ${r.black.toLocaleString()} blacklisted word${r.black===1?'':'s'} came in blacklisted.`;say(t);f.value=''}
     catch(e){out.classList.add('err');out.textContent="That doesn't look like a Jiten Complete Backup. On jiten.moe, go to Settings, then Vocabulary, switch Mode to Export, choose Complete Backup, tick Include word readings, and press Export Complete Vocabulary."}}}
 
 // Words page.
@@ -3299,7 +3326,7 @@ function srsDraw(){const p=$('p-words');if(!p||p.hidden)return;const k=srsCounts
   const q=sQ.trim(),qa=dHira(q),now=Date.now();let cs=sLive().sort((a,b)=>b.a-a.a);
   if(sFilt==='kan')cs=cs.filter(c=>c.t==='k');else if(sFilt==='new')cs=cs.filter(c=>c.q.st===0&&!c.sus);else if(sFilt==='lrn')cs=cs.filter(c=>(c.q.st===1||c.q.st===3)&&!c.sus);else if(sFilt==='rev')cs=cs.filter(c=>c.q.st===2&&!c.sus);else if(sFilt==='sus')cs=cs.filter(c=>c.sus);
   if(q)cs=cs.filter(c=>c.w.includes(q)||dHira(c.r).includes(qa)||c.m.toLowerCase().includes(q.toLowerCase()));
-  const km=sKMap(),when=c=>c.sus===2?'acquired':c.sus?'suspended':c.q.st===0?(sLocked(c,km)?'after its kanji':'new'):c.q.due<=now?'due':c.q.st===2?'in '+sWait({st:2,ivl:Math.max(1,Math.round((sMid(c.q.due)-sMid(now))/SDAY))},now):'learning';
+  const km=sKMap(),when=c=>c.sus===3?'blacklisted':c.sus===2?'acquired':c.sus?'suspended':c.q.st===0?(sLocked(c,km)?'after its kanji':'new'):c.q.due<=now?'due':c.q.st===2?'in '+sWait({st:2,ivl:Math.max(1,Math.round((sMid(c.q.due)-sMid(now))/SDAY))},now):'learning';
   $('srsList').innerHTML=cs.length?cs.slice(0,300).map(c=>`<button type="button" class="srsc" data-c="${esc(c.id)}"><span class="srscw" lang="ja">${c.t==='k'?'<i class="srsk">字</i>':''}<b>${esc(c.w)}</b>${c.r&&c.r!==c.w?` <span class="mute">${esc(c.r)}</span>`:''}</span><span class="srscm">${esc(c.m)}</span><span class="srscd mute small">${when(c)}</span></button>`).join('')+(cs.length>300?`<p class="mute small">Showing 300 of ${cs.length}. Search to find the rest.</p>`:'')
     :`<p class="mute">${k.total?'No cards match.':'No cards yet. Tap a word in a book, manga or subtitle line, or look one up above, and press + Add. Or add a word list below.'}</p>`;try{wlDraw()}catch(e){}}
 function srsCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Word','Reading','Meaning','Sentence','Source','Notes'],...sLive().map(c=>[c.w,c.r,c.m,c.s,c.src,c.n])];
@@ -3325,7 +3352,7 @@ const SWH=['ID','Word','Reading','Meaning','Sentence','Word in sentence','Source
 const sIso=ms=>ms?new Date(ms).toISOString():'',sMs=v=>{if(!v)return 0;if(typeof v==='number')return v;const t=Date.parse(v);return isNaN(t)?0:t};
 const sRow=c=>[c.id,c.w,c.r,c.m,c.s,c.f||'',c.src||'',c.n||'',sIso(c.a),SSTN[c.q.st]||'new',sIso(c.q.due),c.q.S?Math.round(c.q.S*1000)/1000:'',c.q.D?Math.round(c.q.D*1000)/1000:'',c.q.reps||0,c.q.lap||0,sIso(c.q.last),c.q.step||0,sIso(c.q.first),c.sus||'',c.x?1:'',c.u,c.seq||'',c.t==='k'?'kanji':'word',c.p||'',c.an||'',c.q.Sf?Math.round(c.q.Sf*1000)/1000:'',c.wl||''];
 function sUnrow(x){const st0=SSTN.indexOf(String(x[9]||'new'));const c={id:String(x[0]),w:String(x[1]||''),r:String(x[2]||''),m:String(x[3]||''),s:String(x[4]||''),f:String(x[5]||''),src:String(x[6]||''),n:String(x[7]||''),a:sMs(x[8]),
-  q:{st:st0<0?0:st0,due:sMs(x[10]),S:+x[11]||0,D:+x[12]||0,reps:+x[13]||0,lap:+x[14]||0,last:sMs(x[15]),step:+x[16]||0,first:sMs(x[17])||0,Sf:+x[25]||0},sus:Math.min(2,+x[18]||0),x:+x[19]?1:0,u:+x[20]||0,seq:+x[21]||0,t:x[22]==='kanji'?'k':'',p:String(x[23]||''),an:String(x[24]||''),wl:String(x[26]||'')};
+  q:{st:st0<0?0:st0,due:sMs(x[10]),S:+x[11]||0,D:+x[12]||0,reps:+x[13]||0,lap:+x[14]||0,last:sMs(x[15]),step:+x[16]||0,first:sMs(x[17])||0,Sf:+x[25]||0},sus:Math.min(3,+x[18]||0),x:+x[19]?1:0,u:+x[20]||0,seq:+x[21]||0,t:x[22]==='kanji'?'k':'',p:String(x[23]||''),an:String(x[24]||''),wl:String(x[26]||'')};
   if(c.q.Sf)c.q.v=FSRS_V;
   if(c.q.st===2&&c.q.last&&c.q.due)c.q.ivl=Math.max(1,Math.round((sMid(c.q.due)-sMid(c.q.last))/SDAY));return c}
 const SK2={tab:STORE+'-srstab',rows:STORE+'-srsrows-'};
@@ -3595,34 +3622,35 @@ function mnText(el){const map=[];let t='';const w=document.createTreeWalker(el,N
 function mnSentences(t){const out=[];const re=/[^。！？!?\n]+[。！？!?」』）)]*/g;let m;while((m=re.exec(t)))if(dJa.test(m[0]))out.push([m.index,m[0]]);return out}
 // Read an element: count its sentences (when count is true and the sentence is new) and underline words ready to add.
 // When a word reaches its 3rd meeting, text already on screen is checked again so it gets its underline there too.
-function mnScan(el,count,src){if(!el||!mnPref().on)return;MN.els.add(el);MN.q=MN.q.then(async()=>{await mnScan1(el,count,src);if(MN.redo){MN.redo=false;for(const x of [...MN.els]){if(!x.isConnected){MN.els.delete(x);continue}if(x!==el)await mnScan1(x,false,src)}}}).catch(()=>{})}
+function mnScan(el,count,src){if(!el||!(mnPref().on||wcOn()))return;MN.els.add(el);MN.q=MN.q.then(async()=>{await mnScan1(el,count,src);if(MN.redo){MN.redo=false;for(const x of [...MN.els]){if(!x.isConnected){MN.els.delete(x);continue}if(x!==el)await mnScan1(x,false,src)}}}).catch(()=>{})}
 async function mnScan1(el,count,src){if(!el.isConnected)return;await mnLoad();await SR.ready;try{await mnFreq()}catch(e){}
-  if(MN.hl)MN.marks=MN.marks.filter(([r])=>{const n=r.startContainer;if(!n.isConnected||el.contains(n)){MN.hl.delete(r);return false}return true});
-  const {t,map}=mnText(el),put=[],snt=[],cut=mnCut();
-  for(const [at,s0] of mnSentences(t)){const s=s0.replace(/\s+/g,' ').trim(),toks=await mnTok(s0),h=fpHash(s),fresh=count&&!MN.snt.has(h);
+  if(MN.hl)MN.marks=MN.marks.filter(([r])=>{const n=r.startContainer;if(!n.isConnected||el.contains(n)){MN.hl.delete(r);return false}return true});wcDrop(el);
+  const {t,map}=mnText(el),put=[],snt=[],cut=mnCut(),mine=!!mnPref().on;
+  for(const [at,s0] of mnSentences(t)){const s=s0.replace(/\s+/g,' ').trim(),toks=await mnTok(s0),h=fpHash(s),fresh=mine&&count&&!MN.snt.has(h);
     if(fresh){MN.snt.add(h);snt.push(h);const once=new Set();
       for(const [p,len,it] of toks){const e=it.e;if(once.has(e[0]))continue;once.add(e[0]);let rec=MN.w.get(e[0]);
         if(!rec){const v=dView(it),cl=mnClass(e,v.w);if(cl==='g')continue;rec={id:e[0],n:0,w:v.w,r:v.r,m:dMeaning(v).slice(0,160),cl,fs:mnForms(e),t0:Date.now()};MN.w.set(e[0],rec)}
         rec.n++;rec.t=Date.now();if(rec.n===3)MN.redo=true;if(s.length<=120||!rec.s){rec.s=s.slice(0,200);rec.f=s0.substr(p,len)}
         rec.src=src||rec.src||'';put.push(rec)}}
-    for(const [p,len,it] of toks){const rec=MN.w.get(it.e[0]);if(rec&&mnGood(rec,cut))mnMark(map,at+p,len,rec.id)}}
+    for(const [p,len,it] of toks){const rec=MN.w.get(it.e[0]);if(mine&&rec&&mnGood(rec,cut))mnMark(map,at+p,len,rec.id);
+      if((rec?rec.cl:mnClass(it.e,dView(it).w))!=='g')wcMark(map,at+p,len,it)}}
   if(put.length)mnIdb('w','readwrite',o=>{put.forEach(r=>o.put(r))}).catch(()=>{});
   if(snt.length)mnIdb('snt','readwrite',o=>{snt.forEach(h=>o.put(1,h))}).catch(()=>{})}
 // Underlines use the CSS Highlight API, so the page's own text is never changed.
 function mnMark(map,i,len,id){try{if(!window.CSS||!CSS.highlights||!window.Highlight||!map[i]||!map[i+len-1])return;if(!MN.hl){MN.hl=new Highlight();CSS.highlights.set('tsmine',MN.hl)}
   const r=document.createRange(),a=map[i],b=map[i+len-1];r.setStart(a[0],a[1]);r.setEnd(b[0],b[1]+1);MN.hl.add(r);MN.marks.push([r,id])}catch(e){}}
 function mnUnmark(id){if(!MN.hl)return;MN.marks=MN.marks.filter(([r,x])=>{if(id==null||x===id||!r.startContainer.isConnected){MN.hl.delete(r);return false}return true})}
-const mnClear=()=>{mnUnmark(null);MN.els.clear()};
+const mnClear=()=>{mnUnmark(null);MN.els.clear();wcDrop(null)};
 // After cards change: the known-word list is rebuilt and words now known lose their underline.
 function mnKnownChanged(){MN.kw=null;if(!MN.marks.length)return;const gone=new Set();for(const [,id] of MN.marks){const rec=MN.w.get(id);if(rec&&!mnGood(rec))gone.add(id)}gone.forEach(mnUnmark);try{if(!$('p-words').hidden)mnDraw()}catch(e){}}
 // Book reader: the paragraphs on screen. Manga: the text boxes on a page. Subtitles: the line showing.
-function mnBook(){if(!rd||!mnPref().on)return;const sc=$('rScr'),R=sc.getBoundingClientRect(),live=!rd.held&&!rd.idle,src=rd.meta.title||rd.meta.name;let any=false;
+function mnBook(){if(!rd||!(mnPref().on||wcOn()))return;const mine=!!mnPref().on;const sc=$('rScr'),R=sc.getBoundingClientRect(),live=!rd.held&&!rd.idle,src=rd.meta.title||rd.meta.name;let any=false;
   for(const el of rd.leaves){const b=el.getBoundingClientRect(),vis=rd.pref.v?(b.left<R.right&&b.right>R.left):(b.bottom>R.top&&b.top<R.bottom);if(!vis){if(any)break;continue}any=true;
-    if(live&&el._mn!=='c'){el._mn='c';mnScan(el,true,src)}else if(!el._mn){el._mn='m';mnScan(el,false,src)}}}
-function mnManga(i,count){if(!mg||!mnPref().on)return;document.querySelectorAll(`#mView .mpg[data-i="${i}"] .mblk`).forEach(el=>mnScan(el,count&&!mg.held&&!mg.idle,mg.meta.title||mg.meta.name))}
+    if(live&&mine&&el._mn!=='c'){el._mn='c';mnScan(el,true,src)}else if(!el._mn){el._mn='m';mnScan(el,false,src)}}}
+function mnManga(i,count){if(!mg||!(mnPref().on||wcOn()))return;document.querySelectorAll(`#mView .mpg[data-i="${i}"] .mblk`).forEach(el=>mnScan(el,count&&!mg.held&&!mg.idle,mg.meta.title||mg.meta.name))}
 function mnSub(){const el=$('ytSub');if(!el||!yt)return;MN.q=MN.q.then(()=>{mnClear()});mnScan(el,true,yt.title||'YouTube')}
 
-// The lookup popup: one line on what the guide says about this word, and Master where the guide says to.
+// The lookup popup: one line on what the guide says about this word. Its Acquired button is in the popup itself (words.js).
 const MNSAY={g:'Grammar word. Learn it with your grammar, not as a card.',o:'Old or rare word. Skip it.',l:'Loanword. Mark it Acquired if you know the English.',a:'Prefix or suffix. Mark it Acquired.',
   p:'Set phrase. If its parts already tell you the meaning, Mark it Acquired.',c:'Compound verb. Mark it Acquired if you know both verbs.'};
 async function mnHint(box,it,v,full,ctx){if(!mnPref().on||!box)return;await mnLoad();await SR.ready;try{await mnFreq()}catch(e){}if(!box.isConnected)return;
@@ -3630,14 +3658,13 @@ async function mnHint(box,it,v,full,ctx){if(!mnPref().on||!box)return;await mnLo
   const r=mnRank(e[0]),cut=mnCut(),inCut=cut===Infinity||r&&r<=cut,seen=`Seen ${rec.n} time${rec.n===1?'':'s'}`,top=mnTop(r);let txt,good=false;
   if(!full&&!'lapc'.includes(cl))return;
   if(MNSAY[cl])txt=MNSAY[cl];
-  else if(!ctx)txt=r?`Rank ${r.toLocaleString()} by frequency (${mnTop(r)}).`:'Rare word, outside the top 25,000.';
+  else if(!ctx)return; // The popup already shows the frequency rank.
   else if(!inCut)txt=`${seen} · ${top}. Outside your top ${mnK(cut)}, so skip it for now.`;
   else if(rec.n<3)txt=`${seen} · ${top}. Add it once you've seen it 3 times.`;
   else{good=true;txt=`${seen} · ${top}. Good one to add.`+(mnAddedToday()>=10?' You have added 10 today already.':'')}
   if(cl==='w'&&inCut)txt='Made-in-Japan English, so it needs a card. '+txt;
   box.className='dlmn'+(good?' good':'');box.textContent=txt;
-  if('lapc'.includes(cl)){const b=document.createElement('button');b.type='button';b.className='dlms';b.textContent='Acquired';b.title="You understand it without studying it. It won't come up for review.";
-    b.onclick=async ev=>{ev.stopPropagation();await mnMaster(rec,v,ctx);b.replaceWith(Object.assign(document.createElement('span'),{className:'dlmk',textContent:'Acquired'}));const a=box.closest('.dle').querySelector('[data-add]');if(a){a.textContent='In your cards';a.classList.remove('prim')}};box.append(' ',b)}}
+}
 async function mnMaster(rec,v,ctx){await SR.ready;const now=Date.now(),c={id:sId('c'),t:'',w:v?v.w:rec.w,r:v?v.r:rec.r,m:v?dMeaning(v):rec.m,s:ctx&&ctx.sentence||rec.s||'',f:ctx&&ctx.f||rec.f||'',src:ctx&&ctx.src||rec.src||'',n:'',seq:rec.id||0,a:now,u:now,q:sQ0(),sus:2,x:0};
   SR.cards.set(c.id,c);await sPutCards([c]);banner(`Marked ${c.w} as acquired.`);srsChanged()}
 function mnAddedToday(){const t0=sMid(Date.now());let n=0;for(const c of SR.cards.values())if(!c.x&&c.t!=='k'&&!c.sus&&c.a>=t0&&c.src!=='Jiten')n++;return n}
@@ -3669,6 +3696,83 @@ async function mnDraw(){const box=$('mnList');if(!box)return;const pr=mnPref();$
   $('mnCut').onchange=e=>{st.mine=Object.assign({},st.mine,{cut:e.target.value});save();MN.kw=null;mnClear();mnDraw()};
   $('mnReset').onclick=async()=>{if(!confirm('Clear your skipped words, so they can come back to this list?'))return;await mnLoad();const ch=[];MN.w.forEach(r=>{if(r.sk){delete r.sk;ch.push(r)}});
     if(ch.length)await mnIdb('w','readwrite',o=>{ch.forEach(r=>o.put(r))}).catch(()=>{});banner(ch.length?`${ch.length} skipped word${ch.length===1?'':'s'} can come back.`:'No skipped words.');mnDraw()}})();
+// ---------- Word colors and the study popup ----------
+// Like Jiten Reader: in the book reader, manga text and subtitle lines, each word is colored by where it stands in your cards
+// (not in your cards, new, learning, due). Known, acquired, suspended and blacklisted words and grammar stay plain.
+// Words are found by the same split the mining rules use (mine.js mnTok), and colors use the CSS Highlight API,
+// so the page's own text is never changed and Yomitan or Jiten Reader still work on it.
+// Blacklisted words are cards with sus 3: never reviewed and never colored, like a Jiten blacklist.
+const WC={marks:[],hl:{},idx:null};
+const wcOn=()=>!(st.wc&&st.wc.off);
+function wcIdx(){if(WC.idx)return WC.idx;const s=new Map(),f=new Map();
+  for(const c of SR.cards.values()){if(c.x||c.t==='k')continue;if(c.seq&&!s.has(+c.seq))s.set(+c.seq,c);if(c.w&&!f.has(c.w))f.set(c.w,c)}return WC.idx={s,f}}
+function wcCard(seq,w){const I=wcIdx();return seq&&I.s.get(+seq)||w&&I.f.get(w)||null}
+// nc not in your cards, new, lrn learning, due, kn studied and not due, acq acquired, sus suspended, bl blacklisted.
+function wcStat(c,now=Date.now()){if(!c)return 'nc';if(c.sus===3)return 'bl';if(c.sus===2)return 'acq';if(c.sus)return 'sus';
+  if(c.q.st===0)return 'new';if(c.q.st!==2)return 'lrn';return c.q.due<=now?'due':'kn'}
+const WCL={nc:'Not in your cards',new:'New',lrn:'Learning',due:'Due',kn:'Known',acq:'Acquired',sus:'Suspended',bl:'Blacklisted'},WCC={nc:1,new:1,lrn:1,due:1};
+// A word with no card that is among your most common known words (when your cards live in Jiten, say) counts as known.
+function wcKind(m,now){if(!wcOn())return null;let k=wcStat(wcCard(m.s,m.w),now);
+  if(k==='nc'){try{const r=mnRank(m.s),fl=mnFloor();if(fl&&r&&r<=fl)k='kn'}catch(e){}}return WCC[k]?k:null}
+const wcCan=()=>!!(window.CSS&&CSS.highlights&&window.Highlight);
+function wcH(k){if(!WC.hl[k]){WC.hl[k]=new Highlight();CSS.highlights.set('tw-'+k,WC.hl[k])}return WC.hl[k]}
+function wcPut(m,now){const k=wcKind(m,now);if(k===m.c)return;if(m.c)WC.hl[m.c].delete(m.r);m.c=k;if(k)wcH(k).add(m.r)}
+function wcMark(map,i,len,it){if(!wcCan()||!map[i]||!map[i+len-1])return;try{const r=document.createRange(),a=map[i],b=map[i+len-1];r.setStart(a[0],a[1]);r.setEnd(b[0],b[1]+1);
+  const m={r,s:it.e[0],w:dView(it).w,c:null};WC.marks.push(m);wcPut(m,Date.now())}catch(e){}}
+// Marks in an element (or, with none, marks whose text has left the page) are taken off.
+function wcDrop(el){WC.marks=WC.marks.filter(m=>{const n=m.r.startContainer;if(!n.isConnected||m.r.collapsed||el&&el.contains(n)){if(m.c)WC.hl[m.c].delete(m.r);return false}return true})}
+function wcChanged(){WC.idx=null;wcDrop(null);const now=Date.now();WC.marks.forEach(m=>wcPut(m,now))}
+// Words in reviews still due now become due while you read; check once a minute.
+setInterval(()=>{if(WC.marks.length)wcChanged()},60000);
+
+// Study buttons in the popup. Grading here counts as a review, the same as on the review screen.
+async function wcGrade(c,g){const now=Date.now(),r={id:sId('r'),c:c.id,w:c.w,t:now,g,st:c.q.st,d:0,sent:0};c.q=fNext(c.q,g,now,Math.random());c.u=now;
+  SR.revs.set(r.id,r);await sPutCards([c]);await sPutRevs([r]);srsChanged();return sWait(c.q,now)}
+async function wcNew(v,ctx,sus){await SR.ready;const now=Date.now(),c={id:sId('c'),t:'',w:v.w,r:v.r,m:dMeaning(v),s:ctx&&ctx.sentence||'',f:ctx&&ctx.f||'',src:ctx&&ctx.src||'',n:'',seq:v.seq||0,a:now,u:now,q:sQ0(),sus,x:0,wn:1};
+  SR.cards.set(c.id,c);await sPutCards([c]);srsChanged();return c}
+// A card made only by Acquired or Blacklist, and never studied, goes away again when the button is turned off,
+// so the word goes back to not being in your cards instead of turning up as a new card.
+async function wcSus(c,v,ctx,sus){if(!c){await wcNew(v,ctx,sus);return}c.sus=c.sus===sus?0:sus;if(!c.sus&&c.wn&&c.q.st===0&&!c.q.reps)c.x=1;await srsSave(c)}
+
+// The popup: one word at a time, with where it stands in your cards, its frequency rank and study buttons.
+// ctx: {x,y,sentence,src,f} for a tap, or null for a search from the Words page.
+function dShow(res,ctx,host){dClose();const el=document.createElement('div');el.className='dlk';el.setAttribute('role','dialog');el.setAttribute('aria-label','Dictionary');el.lang='ja';
+  const views=res.items.map(it=>Object.assign(dView(it),{why:it.why,sv:it.sv,it}));let ix=0,more=false,note='';
+  const card=v=>wcCard(v.seq,v.w)||srsFind(v.w,v.r);
+  const draw=()=>{const v=views[ix],c=card(v),k=wcStat(c),r=mnRank(v.seq),why=[...(v.why||[]),...(v.sv?['with する']:[])].join(' · ');
+    const pr=(x,on)=>`aria-pressed="${on?'true':'false'}"`;
+    // After a tap, Also lists only other dictionary entries for the same text, not shorter pieces of it.
+    const alt=views.map((x,i)=>i).filter(i=>i!==ix&&(!ctx||views[i].it.len===views[0].it.len));
+    el.innerHTML=`<button type="button" class="dlkx" aria-label="Close">×</button>
+      <div class="dlh"><b class="dlw">${esc(v.w)}</b>${v.r!==v.w?`<span class="dlr">${esc(v.r)}</span>`:''}<button type="button" class="dlsay" data-say="${esc(v.r)}" aria-label="Say it">▶</button></div>
+      <div class="dlst" lang="en"><span class="dltag t-${k}">${WCL[k]}</span>${r?`<span class="dlfq" title="Frequency rank: ${r.toLocaleString()} of the most common words">#${r.toLocaleString()}</span>`:''}${why?`<span class="dlx">${esc(why)}</span>`:''}</div>
+      <ol class="dls" lang="en">${v.senses.slice(0,3).map(s=>{const pt=dPosTxt(s[0]),mt=s[1].split(',').map(x=>DMISC[x]).filter(Boolean).join(', ');return `<li>${pt?`<i>${esc(pt)}</i> `:''}${esc(s[2])}${mt?` <em class="dlm">${esc(mt)}</em>`:''}</li>`}).join('')}</ol>
+      ${c?'':'<div class="dlmn" lang="en"></div>'}
+      ${alt.length?`<div class="dlalt"><span class="mute small" lang="en">Also</span>${alt.map(i=>{const x=views[i],dup=views.filter(y=>y.w===x.w).length>1;return `<button type="button" class="lnk" data-v="${i}">${esc(x.w)}${dup&&x.r!==x.w?` <span class="small">${esc(x.r)}</span>`:''}</button>`}).join('')}</div>`:''}
+      <div class="dlact" lang="en">${c&&k!=='bl'?`<div class="dlg">${['Again','Hard','Good','Easy'].map((t,i)=>`<button type="button" class="g${i+1}" data-g="${i+1}">${t}</button>`).join('')}</div>`:''}
+        <div class="dlrow">${c?'':'<button type="button" class="prim" data-do="add">+ Add</button>'}<button type="button" data-do="acq" ${pr(0,k==='acq')} title="You understand it without studying it. It stays out of reviews.">Acquired</button><button type="button" data-do="bl" ${pr(0,k==='bl')} title="Never color or review this word">Blacklist</button>${c?`<button type="button" data-do="more" aria-expanded="${more}" aria-label="More">⋯</button>`:''}</div>
+        ${c&&more?`<div class="dlrow"><button type="button" data-do="sus" ${pr(0,k==='sus')}>Suspend</button><button type="button" data-do="fg" title="Start this card over as new">Forget</button><button type="button" data-do="ed">Edit card</button></div>`:''}
+        ${note?`<div class="dlnote" role="status">${esc(note)}</div>`:''}</div>
+      <div class="dlf" lang="en">JMdict, CC BY-SA 4.0</div>`;note='';
+    const mb=el.querySelector('.dlmn');if(mb&&!(ctx&&ctx.noMine))mnHint(mb,v.it,v,true,ctx).catch(()=>{})};
+  draw();if(!MN.fq)mnFreq().then(()=>{if(dPop===el)draw()}).catch(()=>{});
+  (host||document.fullscreenElement||document.body).append(el);dPop=el;
+  if(ctx&&ctx.x!=null){const W=innerWidth,H=innerHeight;if(W<640){el.classList.add('sheet')}else{const w=Math.min(420,W-16);el.style.width=w+'px';const r=el.getBoundingClientRect();
+    let L=ctx.x+12,Tp=ctx.y+16;if(L+w>W-8)L=Math.max(8,ctx.x-w-12);if(Tp+r.height>H-8)Tp=Math.max(8,ctx.y-r.height-16);el.style.left=L+'px';el.style.top=Tp+'px'}}
+  el.onclick=async e=>{e.stopPropagation();if(e.target.closest('.dlkx'))return dClose();const s=e.target.closest('[data-say]');if(s)return dSay(s.dataset.say);
+    const a=e.target.closest('[data-v]');if(a){ix=+a.dataset.v;more=false;return draw()}
+    const v=views[ix],c=card(v),g=e.target.closest('[data-g]');
+    if(g&&c){const at=await wcGrade(c,+g.dataset.g);note=`Next review in ${at}.`;return draw()}
+    const b=e.target.closest('[data-do]');if(!b)return;const d=b.dataset.do;
+    if(d==='more'){more=!more;return draw()}
+    if(d==='add'){await srsAdd({w:v.w,r:v.r,m:dMeaning(v),s:ctx&&ctx.sentence||'',f:ctx&&ctx.f||'',src:ctx&&ctx.src||'',seq:v.seq});return draw()}
+    if(d==='acq'){await wcSus(c,v,ctx,2);note=wcStat(card(v))==='acq'?'Acquired: it stays out of your reviews.':'Back in your reviews.';return draw()}
+    if(d==='bl'){await wcSus(c,v,ctx,3);note=wcStat(card(v))==='bl'?'Blacklisted: it won\'t be colored or reviewed.':'Taken off the blacklist.';return draw()}
+    if(!c)return;
+    if(d==='sus'){await wcSus(c,v,ctx,1);note=c.sus===1?'Suspended.':'Back in your reviews.';return draw()}
+    if(d==='fg'){if(!confirm(`Start ${c.w} over as a new card?`))return;c.q=sQ0();c.sus=0;await srsSave(c);note='Starts over as a new card.';return draw()}
+    if(d==='ed')srsEdit(c.id)};
+  return el}
 // ---------- Comprehension score ----------
 // How many of a title's words you already know, like Jiten's coverage and Migaku's comprehension score.
 // Words are found the way the tap lookup finds them (JMdict, longest match first, conjugations undone), across samples
@@ -4262,14 +4366,14 @@ function shTb(s){const t=String(s&&s.text||'').trim(),au=(s&&s.audios||[])[0],tr
 const shShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 // Lists. Words: cards you have studied, most recent first, mixed a little; with no cards yet, words from the kana lists.
-function shWords(){const cs=sLive().filter(c=>c.t!=='k'&&c.sus!==1&&(c.r||c.w)),done=cs.filter(c=>c.q.reps>0||c.sus===2).sort((a,b)=>(b.q.last||0)-(a.q.last||0));
+function shWords(){const cs=sLive().filter(c=>c.t!=='k'&&c.sus!==1&&c.sus!==3&&(c.r||c.w)),done=cs.filter(c=>c.q.reps>0||c.sus===2).sort((a,b)=>(b.q.last||0)-(a.q.last||0));
   let pick=shShuf(done.slice(0,40)).slice(0,10);if(pick.length<10)pick=pick.concat(cs.filter(c=>!pick.includes(c)&&!done.includes(c)).sort((a,b)=>a.a-b.a).slice(0,10-pick.length));
   if(pick.length)return{items:pick.map(c=>({j:c.w,r:c.r&&c.r!==c.w?c.r:'',say:c.r||c.w,en:c.m})),note:''};
   const kw=Object.entries(KWROW).filter(([k])=>k===k.toLowerCase()).flatMap(([,a])=>a).filter(w=>w.j);
   return{items:shShuf(kw).slice(0,10).map(w=>({j:w.k,r:w.j,say:w.k,en:w.m})),note:'You have no word cards yet, so these come from the kana word lists.'}}
 // Sentences: short ones graded by their kanji (N5, N4), or ones that use words from your cards.
 async function shSents(lv){const got=[];
-  if(lv==='mine'){const ws=shShuf(sLive().filter(c=>c.t!=='k'&&c.sus!==1&&c.q.reps>0)).slice(0,30);if(!ws.length)return{items:[],note:'Review some word cards first. Then this finds sentences that use them.'};
+  if(lv==='mine'){const ws=shShuf(sLive().filter(c=>c.t!=='k'&&c.sus!==1&&c.sus!==3&&c.q.reps>0)).slice(0,30);if(!ws.length)return{items:[],note:'Review some word cards first. Then this finds sentences that use them.'};
     for(let i=0;i<ws.length&&got.length<10;i+=5)await Promise.all(ws.slice(i,i+5).map(async c=>{try{const j=await shGet(SHTAT+'&sort=random&limit=20&q='+encodeURIComponent(c.w));
       const s=(j.data||[]).map(shTb).filter(x=>x&&[...x.j].length<=40&&x.j.includes(c.w)).sort((a,b)=>a.j.length-b.j.length)[0];
       if(s&&got.length<10&&!got.some(g=>g.j===s.j))got.push(Object.assign(s,{f:c.w}))}catch(e){}}));

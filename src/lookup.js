@@ -127,11 +127,18 @@ function dPoint(x,y){let n,o;if(document.caretPositionFromPoint){const p=documen
   // The caret lands between characters; use the character under the pointer.
   if(o>=n.nodeValue.length)o=n.nodeValue.length-1;if(o<0)return null;
   try{const r=document.createRange();r.setStart(n,o);r.setEnd(n,o+1);const b=r.getBoundingClientRect();if(b.width&&!(x>=b.left-2&&x<=b.right+2&&y>=b.top-2&&y<=b.bottom+2)){if(o>0){r.setStart(n,o-1);r.setEnd(n,o);const c=r.getBoundingClientRect();if(x>=c.left-2&&x<=c.right+2&&y>=c.top-2&&y<=c.bottom+2)o--;else return null}else return null}}catch(e){}
-  const zone=n.parentElement.closest(DZONE);if(!zone)return null;const blk=n.parentElement.closest('p,li,h1,h2,h3,h4,h5,h6,blockquote,td,th,.mblk,.ytsub,.srvs,.tslook')||zone;
-  const map=[];let txt='';const w=document.createTreeWalker(blk,NodeFilter.SHOW_TEXT,{acceptNode:t=>t.parentElement.closest('rt,rp')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
-  let before='',on=false;while(w.nextNode()){const t=w.currentNode;if(t===n){before+=t.nodeValue.slice(0,o);on=true;for(let i=o;i<t.nodeValue.length;i++){map.push([t,i]);txt+=t.nodeValue[i]}continue}
-    if(on){for(let i=0;i<t.nodeValue.length&&txt.length<40;i++){map.push([t,i]);txt+=t.nodeValue[i]}}else before+=t.nodeValue}
-  return{txt,map,before,blk}}
+  const zone=n.parentElement.closest(DZONE);if(!zone)return null;const blk=n.parentElement.closest(zone.id==='rTxt'?'p,div,li,h1,h2,h3,h4,h5,h6,blockquote,td,th,figcaption':'p,li,h1,h2,h3,h4,h5,h6,blockquote,td,th,.mblk,.ytsub,.srvs,.tslook')||zone;
+  const map=[];let full='',i0=-1;const w=document.createTreeWalker(blk,NodeFilter.SHOW_TEXT,{acceptNode:t=>t.parentElement.closest('rt,rp')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  while(w.nextNode()){const t=w.currentNode;if(t===n)i0=full.length+o;for(let i=0;i<t.nodeValue.length;i++){map.push([t,i]);full+=t.nodeValue[i]}}
+  return i0<0?null:dCut({full,all:map,blk},i0)}
+// The same spot, starting from character i of its block instead.
+const dCut=(P,i)=>Object.assign({},P,{i,txt:P.full.slice(i,i+80),map:P.all.slice(i,i+80),before:P.full.slice(0,i)});
+// The word around the tapped character, from the same split the word colors use, so a tap anywhere in a word finds the whole word.
+async function dWord(p){try{for(const [at,s] of mnSentences(p.full)){if(p.i<at||p.i>=at+s.length)continue;
+  for(const [q,len,it] of await mnTok(s))if(p.i>=at+q&&p.i<at+q+len)return{i:at+q,len,it};return null}}catch(e){}return null}
+// Put the word that the split found first, with its own length.
+function dPrefer(res,w){if(!res||!w)return res;const all=res.all||res.items,top=all.find(it=>it.e[0]===w.it.e[0]&&it.len===w.len)||w.it;
+  return Object.assign({},res,{len:w.len,items:[top,...res.items.filter(it=>it.e[0]!==top.e[0])].slice(0,8)})}
 // The sentence the word sits in, for its card.
 function dSentence(p,len){const b=p.before,a=p.txt,s=b.search(/[^。！？!?\n」』]*$/),head=b.slice(s<0?0:s).replace(/^[\s「『（(]+/,'');
   const m=a.slice(len).match(/^[^。！？!?\n]*[。！？!?]?[」』]?/),tail=m?m[0]:'';return(head+a.slice(0,len)+tail).replace(/\s+/g,' ').trim().slice(0,200)}
@@ -140,28 +147,11 @@ function dMark(p,len){try{if(window.CSS&&CSS.highlights&&window.Highlight){const
 function dClose(){if(dPop){dPop.remove();dPop=null}try{CSS.highlights&&CSS.highlights.delete('tslook')}catch(e){}}
 const dSay=t=>{try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
 function dSrc(){try{if(rd)return rd.meta.title||rd.meta.name;if(mg)return mg.meta.title||mg.meta.name;if(yt)return yt.title||'YouTube';if(sc)return sc.title}catch(e){}return ''}
-// The popup. ctx: {x,y,sentence,src} or null for a search from the Words page.
-function dShow(res,ctx,host){dClose();const el=document.createElement('div');el.className='dlk';el.setAttribute('role','dialog');el.setAttribute('aria-label','Dictionary');el.lang='ja';
-  const views=res.items.map(it=>Object.assign(dView(it),{why:it.why,sv:it.sv}));
-  el.innerHTML=`<button type="button" class="dlkx" aria-label="Close">×</button>`+views.map((v,i)=>{const c=srsFind(v.w,v.r);
-    return `<div class="dle"><div class="dlh"><b class="dlw">${esc(v.w)}</b>${v.r!==v.w?`<span class="dlr">${esc(v.r)}</span>`:''}${v.com?'<span class="dlc">common</span>':''}
-      <span class="dlb"><button type="button" class="dlsay" data-say="${esc(v.r)}" aria-label="Say it">▶</button><button type="button" class="${c?'':'prim '}dladd" data-add="${i}">${c?'In your cards':'+ Add'}</button></span></div>
-      <div class="dlmn" data-mni="${i}"></div>
-      ${v.why&&v.why.length?`<div class="dlx">${esc(v.why.join(' · '))}${v.sv?' · with する':''}</div>`:v.sv?'<div class="dlx">with する</div>':''}
-      <ol class="dls">${v.senses.slice(0,6).map(s=>{const pt=dPosTxt(s[0]),mt=s[1].split(',').map(x=>DMISC[x]).filter(Boolean).join(', ');return `<li>${pt?`<i>${esc(pt)}</i> `:''}${esc(s[2])}${mt?` <em class="dlm">${esc(mt)}</em>`:''}${s[5]?` <em class="dlm">${esc(s[5])}</em>`:''}</li>`}).join('')}</ol>
-      ${v.alt.length?`<div class="dlx">Also ${esc(v.alt.join('、'))}</div>`:''}</div>`}).join('')+`<div class="dlf">JMdict, CC BY-SA 4.0</div>`;
-  (host||document.fullscreenElement||document.body).append(el);dPop=el;
-  if(!(ctx&&ctx.noMine))el.querySelectorAll('[data-mni]').forEach(b=>{const i=+b.dataset.mni;mnHint(b,res.items[i],views[i],i===0,ctx).catch(()=>{})});
-  if(ctx&&ctx.x!=null){const W=innerWidth,H=innerHeight;if(W<640){el.classList.add('sheet')}else{const w=Math.min(420,W-16);el.style.width=w+'px';const r=el.getBoundingClientRect();
-    let L=ctx.x+12,Tp=ctx.y+16;if(L+w>W-8)L=Math.max(8,ctx.x-w-12);if(Tp+r.height>H-8)Tp=Math.max(8,ctx.y-r.height-16);el.style.left=L+'px';el.style.top=Tp+'px'}}
-  el.onclick=e=>{e.stopPropagation();if(e.target.closest('.dlkx'))return dClose();const s=e.target.closest('[data-say]');if(s)return dSay(s.dataset.say);
-    const a=e.target.closest('[data-add]');if(a){const v=views[+a.dataset.add],c=srsFind(v.w,v.r);if(c){srsEdit(c.id);return}
-      srsAdd({w:v.w,r:v.r,m:dMeaning(v),s:ctx&&ctx.sentence||'',f:ctx&&ctx.f||'',src:ctx&&ctx.src||'',seq:v.seq});a.textContent='Added';a.classList.remove('prim');setTimeout(()=>{if(a.isConnected)a.textContent='In your cards'},900)}};
-  return el}
+// The popup itself, dShow, is in words.js.
 function dOn(){try{return localStorage.getItem(STORE+'-look')!=='0'}catch(e){return true}}
-async function dAt(x,y,ev){const p=dPoint(x,y);if(!p||!dJa.test(p.txt[0]||''))return false;const key0=p.map[0];if(dLast&&dLast.n===key0[0]&&dLast.o===key0[1]&&dPop)return true;
+async function dAt(x,y,ev){let p=dPoint(x,y);if(!p||!dJa.test(p.txt[0]||''))return false;const w=await dWord(p);if(w&&w.i!==p.i)p=dCut(p,w.i);const key0=p.map[0];if(dLast&&dLast.n===key0[0]&&dLast.o===key0[1]&&dPop)return true;
   dLast={n:key0[0],o:key0[1]};let res=null;try{res=await dLookup(p.txt)}catch(e){banner("The dictionary couldn't load. Check your connection and try again.",true);return true}
-  if(!res){dClose();return true}dMark(p,res.len);
+  if(!res){dClose();return true}res=dPrefer(res,w);dMark(p,res.len);
   if(yt&&yt.p&&p.blk.closest('#ytSub')){try{yt.p.pauseVideo();yt.hp=false}catch(e){}}
   if(sc&&p.blk.closest('#scSub'))scPause();
   dShow(res,{x,y,sentence:dSentence(p,res.len),src:dSrc(),f:p.txt.slice(0,res.len)});return true}
