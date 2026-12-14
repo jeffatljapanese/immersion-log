@@ -6073,17 +6073,17 @@ $('swAdd').onclick=async()=>{try{if(!tokenOk())await requestToken(false);await l
 #uxTag{position:fixed;left:8px;bottom:8px;z-index:9999;background:#efcd6e;color:#1b1640;font:600 12px system-ui;padding:4px 8px;border-radius:4px}
 /* Fix 1: one-line header */
 @media(max-width:759px){html .brand .bk{display:none!important}
- html #sync>span{display:none!important} html #sync{padding:0 12px!important;min-width:44px}}
+ html #sync{display:none!important} html .gear{position:relative} html .gear::after{content:'';position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--acc2)}}
 html .streak.zero{display:none!important}
 /* Fix 6: no page title that repeats the tab, Japanese twin labels off when English labels are on */
 html .card h2 .jp,html .panel>.ltop h2 .jp,html .lnowh{display:none!important}
 html #p-grammar>.ltop,html #p-kana>.ltop,html #p-read>.ltop:first-child,html #p-library>.ltop>h2{display:none!important}
 html #p-library>.ltop{justify-content:flex-end}
 /* Fix 4: one selected style everywhere: soft fill, gold underline, text stays readable */
-html .lseg button[aria-selected=true],html .tabs button[aria-pressed=true],html .seg button[aria-pressed=true],html .knsteps button.on{background:var(--soft2)!important;border-color:transparent!important;color:var(--ink)!important;box-shadow:inset 0 -3px 0 var(--acc)!important}
-html .lseg button[aria-selected=true] .jp{color:var(--jp)!important}
+html[data-theme] body .lseg button[aria-selected=true],html[data-theme] body .tabs button[aria-pressed=true],html[data-theme] body .seg button[aria-pressed=true],html[data-theme] body .knsteps button.on,html[data-theme] body .lopt button[aria-pressed=true]{background:var(--soft2)!important;border-color:transparent!important;color:var(--ink)!important;box-shadow:inset 0 -3px 0 var(--acc)!important}
+html[data-theme] body .lseg button[aria-selected=true] .jp{color:var(--jp)!important}
 /* Fix 3: one gold button per screen */
-html .mnb .prim{background:transparent!important;color:var(--acc)!important;border:1px solid var(--acc)!important}
+html .mnb .prim,html label.btnl.prim{background:transparent!important;color:var(--acc)!important;border:1px solid var(--acc)!important}
 html #srsGo.uxoff{background:var(--card2)!important;color:var(--mute)!important;border:1px solid var(--line2)!important;box-shadow:none!important}
 .uxrow{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;background:transparent;border:1px solid var(--line2);border-radius:6px;color:var(--ink);font-size:16px;padding:0 16px;margin:4px 0}
 .uxrow small{color:var(--mute);font-size:13px;margin-left:8px}
