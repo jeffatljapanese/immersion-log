@@ -6,30 +6,36 @@
 
 // Words: reading in brackets after kanji | meaning | type. Types: ru, u, iku (行く), aru, suru, kuru, i, ii (いい), na.
 // A trailing * marks a verb that describes a state, so forms like let's, can and command are left out for it.
-const GWORDS=`食[た]べる|eat|ru;見[み]る|see, watch|ru;起[お]きる|get up|ru;寝[ね]る|sleep|ru;出[で]かける|go out|ru;開[あ]ける|open|ru;閉[し]める|close|ru;
-教[おし]える|teach|ru;忘[わす]れる|forget|ru;降[お]りる|get off|ru;借[か]りる|borrow|ru;着[き]る|put on (clothes)|ru;覚[おぼ]える|memorize|ru;始[はじ]める|start|ru;
-出[で]る|leave, attend|ru;いる|be (people, animals)|ru;決[き]める|decide|ru;見[み]せる|show|ru;考[かんが]える|think about|ru;答[こた]える|answer|ru;疲[つか]れる|get tired|ru*;
-行[い]く|go|iku;帰[かえ]る|go home|u;聞[き]く|listen, ask|u;飲[の]む|drink|u;話[はな]す|speak|u;読[よ]む|read|u;会[あ]う|meet|u;買[か]う|buy|u;書[か]く|write|u;
-撮[と]る|take (a photo)|u;待[ま]つ|wait|u;分[わ]かる|understand|u*;泳[およ]ぐ|swim|u;乗[の]る|ride|u;遊[あそ]ぶ|play, hang out|u;急[いそ]ぐ|hurry|u;返[かえ]す|give back|u;
-消[け]す|turn off|u;死[し]ぬ|die|u;座[すわ]る|sit|u;立[た]つ|stand|u;使[つか]う|use|u;手伝[てつだ]う|help|u;入[はい]る|enter|u;持[も]つ|hold, carry|u;休[やす]む|rest|u;
-歌[うた]う|sing|u;住[す]む|live|u;働[はたら]く|work|u;知[し]る|get to know|u;洗[あら]う|wash|u;言[い]う|say|u;作[つく]る|make|u;切[き]る|cut|u;頑張[がんば]る|do your best|u;
-終[お]わる|end|u;弾[ひ]く|play (an instrument)|u;習[なら]う|learn|u;走[はし]る|run|u;登[のぼ]る|climb|u;出[だ]す|take out|u;呼[よ]ぶ|call|u;笑[わら]う|laugh|u;
-泣[な]く|cry|u;歩[ある]く|walk|u;送[おく]る|send|u;貸[か]す|lend|u;払[はら]う|pay|u;押[お]す|push|u;飛[と]ぶ|fly|u;要[い]る|need|u*;
-ある|be (things)|aru*;する|do|suru;来[く]る|come|kuru;勉強[べんきょう]する|study|suru;電話[でんわ]する|call (on the phone)|suru;料理[りょうり]する|cook|suru;掃除[そうじ]する|clean|suru;
-高[たか]い|expensive, tall|i;安[やす]い|cheap|i;大[おお]きい|big|i;小[ちい]さい|small|i;新[あたら]しい|new|i;古[ふる]い|old (things)|i;暑[あつ]い|hot (weather)|i;
-寒[さむ]い|cold (weather)|i;面白[おもしろ]い|interesting|i;つまらない|boring|i;難[むずか]しい|difficult|i;忙[いそが]しい|busy|i;楽[たの]しい|fun|i;怖[こわ]い|scary|i;
-優[やさ]しい|kind|i;早[はや]い|early|i;長[なが]い|long|i;短[みじか]い|short|i;悪[わる]い|bad|i;おいしい|delicious|i;若[わか]い|young|i;甘[あま]い|sweet|i;
-辛[から]い|spicy|i;痛[いた]い|painful|i;眠[ねむ]い|sleepy|i;いい|good|ii;かっこいい|cool, good-looking|ii;
-静[しず]か|quiet|na;元気[げんき]|healthy, energetic|na;暇[ひま]|free (time)|na;好[す]き|liked|na;嫌[きら]い|disliked|na;きれい|pretty, clean|na;有名[ゆうめい]|famous|na;
-便利[べんり]|convenient|na;大丈夫[だいじょうぶ]|okay|na;上手[じょうず]|good at|na;下手[へた]|bad at|na;簡単[かんたん]|easy|na;大変[たいへん]|tough|na;親切[しんせつ]|kind|na;
-賑[にぎ]やか|lively|na;大切[たいせつ]|important|na;不便[ふべん]|inconvenient|na;真面目[まじめ]|serious|na`;
+const GWORDS=`高[たか]い|expensive, tall|i|2;おいしい|delicious|i|2;食[た]べる|eat|ru|3;見[み]る|see, watch|ru|3;起[お]きる|get up|ru|3;寝[ね]る|sleep|ru|3;
+行[い]く|go|iku|3;帰[かえ]る|go home|u|3;聞[き]く|listen, ask|u|3;飲[の]む|drink|u|3;話[はな]す|speak|u|3;読[よ]む|read|u|3;
+する|do|suru|3;来[く]る|come|kuru|3;勉強[べんきょう]する|study|suru|3;早[はや]い|early|i|3;いい|good|ii|3;いる|be (people, animals)|ru|4;
+会[あ]う|meet|u|4;買[か]う|buy|u|4;書[か]く|write|u|4;撮[と]る|take (a photo)|u|4;待[ま]つ|wait|u|4;分[わ]かる|understand|u*|4;
+ある|be (things)|aru*|4;出[で]かける|go out|ru|5;泳[およ]ぐ|swim|u|5;乗[の]る|ride|u|5;安[やす]い|cheap|i|5;大[おお]きい|big|i|5;
+小[ちい]さい|small|i|5;新[あたら]しい|new|i|5;古[ふる]い|old (things)|i|5;暑[あつ]い|hot (weather)|i|5;寒[さむ]い|cold (weather)|i|5;面白[おもしろ]い|interesting|i|5;
+つまらない|boring|i|5;難[むずか]しい|difficult|i|5;忙[いそが]しい|busy|i|5;楽[たの]しい|fun|i|5;怖[こわ]い|scary|i|5;優[やさ]しい|kind|i|5;
+かっこいい|cool, good-looking|ii|5;静[しず]か|quiet|na|5;元気[げんき]|healthy, energetic|na|5;暇[ひま]|free (time)|na|5;好[す]き|liked|na|5;嫌[きら]い|disliked|na|5;
+きれい|pretty, clean|na|5;賑[にぎ]やか|lively|na|5;開[あ]ける|open|ru|6;閉[し]める|close|ru|6;教[おし]える|teach|ru|6;忘[わす]れる|forget|ru|6;
+降[お]りる|get off|ru|6;借[か]りる|borrow|ru|6;遊[あそ]ぶ|play, hang out|u|6;急[いそ]ぐ|hurry|u|6;返[かえ]す|give back|u|6;消[け]す|turn off|u|6;
+死[し]ぬ|die|u|6;座[すわ]る|sit|u|6;立[た]つ|stand|u|6;使[つか]う|use|u|6;手伝[てつだ]う|help|u|6;入[はい]る|enter|u|6;
+持[も]つ|hold, carry|u|6;休[やす]む|rest|u|6;電話[でんわ]する|call (on the phone)|suru|6;大変[たいへん]|tough|na|6;着[き]る|put on (clothes)|ru|7;歌[うた]う|sing|u|7;
+住[す]む|live|u|7;働[はたら]く|work|u|7;知[し]る|get to know|u|7;長[なが]い|long|i|7;短[みじか]い|short|i|7;便利[べんり]|convenient|na|7;
+親切[しんせつ]|kind|na|7;太[ふと]る|gain weight|u|7;結婚[けっこん]する|get married|suru|7;始[はじ]める|start|ru|8;洗[あら]う|wash|u|8;言[い]う|say|u|8;
+作[つく]る|make|u|8;切[き]る|cut|u|8;要[い]る|need|u*|8;料理[りょうり]する|cook|suru|8;掃除[そうじ]する|clean|suru|8;有名[ゆうめい]|famous|na|8;
+上手[じょうず]|good at|na|8;下手[へた]|bad at|na|8;思[おも]う|think|u|8;捨[す]てる|throw away|ru|8;運転[うんてん]する|drive|suru|8;洗濯[せんたく]する|do laundry|suru|8;
+覚[おぼ]える|memorize|ru|9;出[で]る|leave, attend|ru|9;終[お]わる|end|u|9;弾[ひ]く|play (an instrument)|u|9;若[わか]い|young|i|9;踊[おど]る|dance|u|9;
+始[はじ]まる|begin|u*|9;決[き]める|decide|ru|10;眠[ねむ]い|sleepy|i|10;簡単[かんたん]|easy|na|10;泊[と]まる|stay (at a hotel)|u|10;練習[れんしゅう]する|practice|suru|10;
+旅行[りょこう]する|travel|suru|10;遅[おそ]い|slow, late|i|10;冷[つめ]たい|cold (things)|i|10;暖[あたた]かい|warm|i|10;涼[すず]しい|cool (weather)|i|10;疲[つか]れる|get tired|ru*|11;
+習[なら]う|learn|u|11;走[はし]る|run|u|11;登[のぼ]る|climb|u|11;留学[りゅうがく]する|study abroad|suru|11;飼[か]う|own (a pet)|u|11;歩[ある]く|walk|u|12;
+払[はら]う|pay|u|12;悪[わる]い|bad|i|12;甘[あま]い|sweet|i|12;痛[いた]い|painful|i|12;心配[しんぱい]する|worry|suru|12;別[わか]れる|break up|ru|12;
+広[ひろ]い|wide, spacious|i|12;狭[せま]い|narrow, cramped|i|12;頑張[がんば]る|do your best|u|13;泣[な]く|cry|u|13;辛[から]い|spicy|i|13;悲[かな]しい|sad|i|13;
+厳[きび]しい|strict|i|13;近[ちか]い|close, near|i|13;送[おく]る|send|u|14;あげる|give|ru|14;似合[にあ]う|look good on|u*|14`;
 const GRB=/([々㐀-鿿豈-﫿]+)\[([^\]]+)\]/g;
 const gPlain=s=>s.replace(GRB,'$1'),gKana=s=>s.replace(GRB,'$2');
 const gRuby=s=>esc(s).replace(GRB,(m,k,r)=>`<ruby>${k}<rt>${r}</rt></ruby>`);
-const GW=GWORDS.split(';').map(x=>x.trim()).filter(Boolean).map(x=>{const[f,m,t0]=x.split('|'),st8=t0.endsWith('*'),t=t0.replace('*','');
+const GW=GWORDS.split(';').map(x=>x.trim()).filter(Boolean).map(x=>{const[f,m,t0,l0]=x.split('|'),st8=t0.endsWith('*'),t=t0.replace('*','');
   const k=gPlain(f),r=gKana(f);let kp='',rp='';const re=new RegExp(GRB.source,'g');let mm,last=0;
   while(mm=re.exec(f)){kp+=f.slice(last,mm.index)+mm[1];rp+=gKana(f.slice(last,mm.index))+mm[2];last=re.lastIndex}
-  return{f,k,r,m,t,st:st8,kp,rp,v:!/^(i|ii|na)$/.test(t)}});
+  return{f,k,r,m,t,l:+l0||99,st:st8,kp,rp,v:!/^(i|ii|na)$/.test(t)}});
 
 // Forms in the order Genki teaches them. p: v verbs, a adjectives. l: Genki lesson (99 = not a Genki form).
 const GFORMS=[
@@ -124,7 +130,7 @@ const GRK=(()=>{const m={a:'あ',i:'い',u:'う',e:'え',o:'お'},v='aiueo';
   for(const c in y)[['a','ゃ'],['u','ゅ'],['o','ょ']].forEach(([x,s])=>{if(!m[c+x])m[c+x]=y[c]+s});
   return m})();
 // Converts the romaji in s. Letters that could still become kana stay as they are, unless end is set.
-function gToKana(s,end){s=s.toLowerCase();let o='',i=0;
+function gToKana(s,end){s=s.normalize('NFKC').replace(/[‘’ʼ`]/g,"'").toLowerCase();let o='',i=0;
   while(i<s.length){const c=s[i];
     if(!/[a-z'\-]/.test(c)){o+=c;i++;continue}
     if(c==='n'&&s[i+1]==='n'){if(i+2>=s.length&&!end){o+=s.slice(i);break}o+='ん';i+=/[aiueoy]/.test(s[i+2]||'')?1:2;continue}
@@ -143,7 +149,7 @@ const gCf=()=>Object.assign({up:12,forms:null,types:['ru','u','irr','i','na'],fu
 const gTypeOf=w=>/^(suru|kuru|iku|aru)$/.test(w.t)?'irr':w.t==='ii'?'i':w.t;
 function gForms(){const c=gCf();return c.forms?c.forms.filter(f=>GFORM[f]):GFORMS.filter(f=>f.l<=c.up&&f.l<99).map(f=>f.id)}
 function gPool(){const fs=gForms(),ty=new Set(gCf().types),out=[];
-  GW.forEach((w,wi)=>{if(!ty.has(gTypeOf(w)))return;fs.forEach(f=>{if(gFits(w,f))out.push([wi,f])})});return out}
+  const up=gCf().up;GW.forEach((w,wi)=>{if(w.l>up||!ty.has(gTypeOf(w)))return;fs.forEach(f=>{if(gFits(w,f))out.push([wi,f])})});return out}
 const gDay=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 // Picks the next item. Each chosen form gets the same share, and within it, forms you missed and forms you haven't seen come up more.
 let gS=null,gV={v:'home'};
@@ -169,13 +175,13 @@ function grDraw(){const p=$('p-grammar');if(!p||p.hidden)return;const v=gV.v;let
 const gPid=i=>'g'+i;
 function gNextPoint(){const L=GL();return GDRILLS.findIndex((d,i)=>!L.g[gPid(i)])}
 function gHome(){const c=gCf(),fs=gForms(),np=gNextPoint(),L=GL(),done=GDRILLS.filter((d,i)=>L.g[gPid(i)]).length;
-  const upTxt=c.forms?`${fs.length} forms you picked`:`Forms up to Genki lesson ${c.up}, ${fs.length} forms`;
+  const upTxt=c.forms?`${fs.length} forms you picked`:`Words and forms up to Genki lesson ${c.up}`;
   const P=np>=0?GDRILLS[np]:null;
   return`<section class="card grhero"><h2>Conjugation <span class="jp">活用</span></h2>
    <p class="mute small">Type the form of a verb or adjective. Missed forms come back sooner.</p>
    <p class="small">${esc(upTxt)}</p>
    <button type="button" class="prim knwide" data-gg="conj">Start</button>
-   <button type="button" class="knlink" data-gg="forms">Change forms</button></section>
+   <button type="button" class="knlink" data-gg="forms">Change lesson</button></section>
   <section class="card"><h2>Grammar drills <span class="jp">文型</span></h2>
    <p class="mute small">Fill in the blank, one grammar point at a time, in Genki order.</p>
    ${P?`<div class="knnext"><div><p class="mute small">Next · Lesson ${P.l}</p><h3>${gRuby(P.t)}</h3></div><button type="button" class="prim" data-gp="${np}">Start</button></div>`
@@ -190,10 +196,11 @@ function gConjView(){const S=gS,w=GW[S.wi],F=GFORM[S.f],ans=S.ans,ty={ru:'ru-ver
     ${S.ok&&S.ranuki?`<span class="mute small">Textbooks write ${esc(ans.kanji)}. Dropping ら is common in speech.</span>`:''}
     <span class="small">${esc(gRule(w,S.f))}</span></div>`:'';
   return`<div class="grtop"><span class="mute small">${S.right} right${S.row>1?` · ${S.row} in a row`:''}</span><button type="button" data-gc="stop">Stop</button></div>
-   <section class="card grcard"><span class="grtype">${esc(ty)}</span>
+   <section class="card grcard"><span class="grtype">${esc(ty)} · L${w.l}</span>
     <div class="grword" lang="ja">${gRuby(w.f)}</div><p class="mute small grmean">${esc(w.m)}</p>
     <p class="grform">${esc(F.n)}</p>
-    <form id="grForm" autocomplete="off"><input id="grIn" lang="ja" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer" placeholder="Type it in kana" ${S.done?'readonly':''} value="${esc(S.typed||'')}">
+    <form id="grForm" autocomplete="off"><input id="grIn" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer" placeholder="Type it in kana" ${S.done?'readonly':''} value="${esc(S.typed||'')}">
+    <p id="grPrev" class="grprev" lang="ja" aria-hidden="true"></p>
     ${S.done?`<button type="button" class="prim knwide" data-gc="next">Next</button>`:`<button type="submit" class="prim knwide">Check</button>`}</form>
     ${res}</section>
    ${S.n<2&&!S.done?'<p class="mute small kncenter">Romaji turns into kana as you type. Press Enter with nothing typed to see the answer.</p>':''}`}
@@ -202,7 +209,7 @@ function gFormsView(){const c=gCf(),on=new Set(gForms());
   const tys=[['ru','ru-verbs'],['u','u-verbs'],['irr','する, くる, 行く, ある'],['i','い-adjectives'],['na','な-adjectives']];
   return`<div class="grtop"><b>Forms</b><button type="button" class="prim" data-gg="home">Done</button></div>
   <section class="card"><label class="grup">Up to Genki lesson <select id="grUp">${GLESSONS.map(n=>`<option value="${n}" ${!c.forms&&c.up===n?'selected':''}>${n}</option>`).join('')}${c.forms?'<option selected>Your own pick</option>':''}</select></label>
-   <p class="mute small">This picks every form Genki has taught by that lesson. You can also tick forms one by one.</p>
+   <p class="mute small">This picks every word and form Genki has taught by that lesson. You can also tick forms one by one.</p>
    ${grp('v','Verbs')}${grp('a','Adjectives')}</section>
   <section class="card"><h3 class="grh">Words</h3>${tys.map(([k,n])=>`<label class="chkrow"><input type="checkbox" data-gt="${k}" ${c.types.includes(k)?'checked':''}><span>${esc(n)}</span></label>`).join('')}
    <label class="chkrow"><input type="checkbox" id="grFuri" ${c.furi?'checked':''}><span>Show furigana</span></label>
@@ -253,7 +260,14 @@ function gCheck(){const S=gS;if(!S||S.done)return;const i=$('grIn');let v=gToKan
       if(a==='go'){gD.k=0;gD.t=Date.now();grDraw()}else if(a==='on')gOn();else if(a==='quit'){gD=null;go({v:'home'})}
       else if(a==='again')gStartPoint(gD.i);else if(a==='next'){const np=gNextPoint();if(np>=0)gStartPoint(np);else{gD=null;go({v:'home'})}}}});
   p.addEventListener('submit',e=>{if(e.target.id==='grForm'){e.preventDefault();gCheck()}});
-  p.addEventListener('input',e=>{const i=e.target;if(i.id!=='grIn'||e.isComposing)return;if(!/[a-zA-Z']/.test(i.value))return;const v=gToKana(i.value,false);if(v!==i.value){i.value=v;i.setSelectionRange(v.length,v.length)}});
+  // Phone keyboards build each word before they hand it over, so changing the box while they type can garble it.
+  // Once a keyboard does that, the box keeps your letters and the kana show just under it. Check reads them as kana.
+  let ime=false;const prev=i=>{const o=$('grPrev');if(o)o.textContent=ime&&/[a-zA-Z\uFF21-\uFF3A\uFF41-\uFF5A]/.test(i.value)?gToKana(i.value,true):''};
+  p.addEventListener('compositionstart',e=>{if(e.target.id==='grIn')ime=true});
+  p.addEventListener('compositionend',e=>{if(e.target.id==='grIn')prev(e.target)});
+  p.addEventListener('input',e=>{const i=e.target;if(i.id!=='grIn')return;
+    if(!ime&&!e.isComposing&&/[a-zA-Z'\uFF01-\uFF5E]/.test(i.value)){const v=gToKana(i.value,false);if(v!==i.value){i.value=v;i.setSelectionRange(v.length,v.length)}}
+    prev(i)});
   p.addEventListener('change',e=>{const t=e.target,L=GL(),c=gCf();
     if(t.id==='grUp'){if(/^\d+$/.test(t.value)){L.cf=Object.assign(c,{up:+t.value,forms:null});save();grDraw()}return}
     if(t.dataset.gf){const s=new Set(gForms());t.checked?s.add(t.dataset.gf):s.delete(t.dataset.gf);L.cf=Object.assign(c,{forms:GFORMS.map(f=>f.id).filter(f=>s.has(f))});save();grDraw();return}
