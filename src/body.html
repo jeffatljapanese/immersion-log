@@ -227,7 +227,7 @@
       <p class="mute small" id="mnFloor" hidden></p>
       <div id="mnList" class="mnlist"></div>
       <details class="srsmore"><summary>Mining rules</summary>
-        <p class="mute small">As you read books, manga and subtitles here, Tsumiage counts each word you meet. A word shows up in this list, and gets a dotted underline in the reader, once you have met it 3 times and it's inside your frequency cutoff. Grammar, old or rare words and words past your cutoff are left out. Easy loanwords, prefixes and suffixes, set phrases and compound verbs get a Master button in the word popup instead.</p>
+        <p class="mute small">As you read books, manga and subtitles here, Tsumiage counts each word you meet. A word shows up in this list, and gets a dotted underline in the reader, once you have met it 3 times and it's inside your frequency cutoff. Grammar, old or rare words and words past your cutoff are left out. Easy loanwords, prefixes and suffixes, set phrases and compound verbs get an Acquired button in the word popup instead.</p>
         <label class="chkrow"><input type="checkbox" id="mnOn"><span>Count words as I read and underline the ones ready to add</span></label>
         <label class="srsl">Frequency cutoff<select id="mnCut"><option value="auto">Auto, from your known words</option><option value="1000">Top 1,000 words</option><option value="3000">Top 3,000 words</option><option value="6000">Top 6,000 words</option><option value="10000">Top 10,000 words</option><option value="none">No limit</option></select></label>
         <p class="mute small" id="mnCutNow"></p>
@@ -250,6 +250,7 @@
       <label class="chkrow"><input type="checkbox" id="srsO-an"><span>Show an anchor word on kanji cards</span></label>
       <label class="chkrow"><input type="checkbox" id="srsO-tb"><span>Show a Tatoeba example sentence on word cards</span></label>
       <label class="chkrow"><input type="checkbox" id="srsO-kp"><span>Show kanji buttons on word cards</span></label>
+      <label class="chkrow"><input type="checkbox" id="srsO-au"><span>Play the word when the answer shows</span></label>
       <div class="srsrow"><button type="button" id="srsCsv">Download cards (CSV)</button></div>
       <details class="srsmore"><summary>If another lookup tool is in the way</summary>
         <label class="chkrow"><input type="checkbox" id="srsLook"><span>Tap words in books, manga and subtitles to look them up</span></label>
@@ -260,7 +261,7 @@
       <ol class="small"><li>On jiten.moe, go to Settings, then Vocabulary.</li><li>Switch Mode to Export and choose Complete Backup.</li><li>Tick Include word readings. Without it the backup has only Jiten's word numbers, not the words.</li><li>Press Export Complete Vocabulary, then choose the .json it downloads here.</li></ol>
       <input type="file" id="srsJf" accept=".json,application/json" aria-label="Jiten backup file">
       <p class="small" id="srsJs" aria-live="polite"></p>
-      <p class="mute small">Cards you already have here keep whichever schedule was reviewed more recently. Mastered words come in as known and don't come up for review. Your own sentences and notes come too. Jiten's review history stays in Jiten.</p>
+      <p class="mute small">Cards you already have here keep whichever schedule was reviewed more recently. Words marked Mastered in Jiten come in as Acquired and don't come up for review. Your own sentences and notes come too. Jiten's review history stays in Jiten.</p>
       <p class="mute small">Dictionary: <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a>, and kanji from <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC2</a> and <a href="https://www.edrdg.org/krad/kradinf.html" target="_blank" rel="noopener">KRADFILE</a>, by the Electronic Dictionary Research and Development Group, used under the <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">EDRDG licence</a> (CC BY-SA 4.0). Stroke order: <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a> by Ulrich Apel (CC BY-SA 3.0). Example sentences: <a href="https://tatoeba.org/" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR; each recording has its own licence, shown with it). Scheduling: FSRS-7, the open spaced repetition algorithm.</p>
     </details>
     </section>

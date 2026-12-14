@@ -90,8 +90,8 @@ function mnManga(i,count){if(!mg||!mnPref().on)return;document.querySelectorAll(
 function mnSub(){const el=$('ytSub');if(!el||!yt)return;MN.q=MN.q.then(()=>{mnClear()});mnScan(el,true,yt.title||'YouTube')}
 
 // The lookup popup: one line on what the guide says about this word, and Master where the guide says to.
-const MNSAY={g:'Grammar word. Learn it with your grammar, not as a card.',o:'Old or rare word. Skip it.',l:'Loanword. Master it if you know the English.',a:'Prefix or suffix. Master it.',
-  p:'Set phrase. If its parts already tell you the meaning, Master it.',c:'Compound verb. Master it if you know both verbs.'};
+const MNSAY={g:'Grammar word. Learn it with your grammar, not as a card.',o:'Old or rare word. Skip it.',l:'Loanword. Mark it Acquired if you know the English.',a:'Prefix or suffix. Mark it Acquired.',
+  p:'Set phrase. If its parts already tell you the meaning, Mark it Acquired.',c:'Compound verb. Mark it Acquired if you know both verbs.'};
 async function mnHint(box,it,v,full,ctx){if(!mnPref().on||!box)return;await mnLoad();await SR.ready;try{await mnFreq()}catch(e){}if(!box.isConnected)return;
   const e=it.e,cl=mnClass(e,v.w),rec=MN.w.get(e[0])||{id:e[0],n:0,w:v.w,r:v.r,m:dMeaning(v).slice(0,160),cl,fs:mnForms(e)};if(mnIsKnown(rec))return;
   const r=mnRank(e[0]),cut=mnCut(),inCut=cut===Infinity||r&&r<=cut,seen=`Seen ${rec.n} time${rec.n===1?'':'s'}`,top=mnTop(r);let txt,good=false;
@@ -103,10 +103,10 @@ async function mnHint(box,it,v,full,ctx){if(!mnPref().on||!box)return;await mnLo
   else{good=true;txt=`${seen} · ${top}. Good one to add.`+(mnAddedToday()>=10?' You have added 10 today already.':'')}
   if(cl==='w'&&inCut)txt='Made-in-Japan English, so it needs a card. '+txt;
   box.className='dlmn'+(good?' good':'');box.textContent=txt;
-  if('lapc'.includes(cl)){const b=document.createElement('button');b.type='button';b.className='dlms';b.textContent='Master';b.title="Mark as known. It won't come up for review.";
-    b.onclick=async ev=>{ev.stopPropagation();await mnMaster(rec,v,ctx);b.replaceWith(Object.assign(document.createElement('span'),{className:'dlmk',textContent:'Known'}));const a=box.closest('.dle').querySelector('[data-add]');if(a){a.textContent='In your cards';a.classList.remove('prim')}};box.append(' ',b)}}
+  if('lapc'.includes(cl)){const b=document.createElement('button');b.type='button';b.className='dlms';b.textContent='Acquired';b.title="You understand it without studying it. It won't come up for review.";
+    b.onclick=async ev=>{ev.stopPropagation();await mnMaster(rec,v,ctx);b.replaceWith(Object.assign(document.createElement('span'),{className:'dlmk',textContent:'Acquired'}));const a=box.closest('.dle').querySelector('[data-add]');if(a){a.textContent='In your cards';a.classList.remove('prim')}};box.append(' ',b)}}
 async function mnMaster(rec,v,ctx){await SR.ready;const now=Date.now(),c={id:sId('c'),t:'',w:v?v.w:rec.w,r:v?v.r:rec.r,m:v?dMeaning(v):rec.m,s:ctx&&ctx.sentence||rec.s||'',f:ctx&&ctx.f||rec.f||'',src:ctx&&ctx.src||rec.src||'',n:'',seq:rec.id||0,a:now,u:now,q:sQ0(),sus:2,x:0};
-  SR.cards.set(c.id,c);await sPutCards([c]);banner(`Marked ${c.w} as known.`);srsChanged()}
+  SR.cards.set(c.id,c);await sPutCards([c]);banner(`Marked ${c.w} as acquired.`);srsChanged()}
 function mnAddedToday(){const t0=sMid(Date.now());let n=0;for(const c of SR.cards.values())if(!c.x&&c.t!=='k'&&!c.sus&&c.a>=t0&&c.src!=='Jiten')n++;return n}
 
 // Words page: the words ready to add, most met first; words that use kanji you know come before others met as often.
@@ -124,7 +124,7 @@ async function mnDraw(){const box=$('mnList');if(!box)return;const pr=mnPref();$
   const show=mnMore?list.slice(0,200):list.slice(0,12);
   box.innerHTML=show.map(r=>`<div class="mnr" data-id="${r.id}"><div class="mnw"><b lang="ja">${esc(r.w)}</b>${r.r&&r.r!==r.w?` <span class="mute" lang="ja">${esc(r.r)}</span>`:''} <span class="mnn">${r.n}×</span>${kn(r)?'<span class="mnkk">known kanji</span>':''}</div>
     <div class="mnm small">${esc(r.m)}</div>${r.s?`<div class="mns small mute" lang="ja">${sHl(r.s,r.f||'',r.w)}</div>`:''}
-    <div class="mnb"><button type="button" class="out" data-mn="add">+ Add</button><button type="button" data-mn="ms">Master</button><button type="button" data-mn="sk" aria-label="Skip ${esc(r.w)}">Skip</button></div></div>`).join('')+
+    <div class="mnb"><button type="button" class="out" data-mn="add">+ Add</button><button type="button" data-mn="ms">Acquired</button><button type="button" data-mn="sk" aria-label="Skip ${esc(r.w)}">Skip</button></div></div>`).join('')+
     (list.length>show.length?`<button type="button" class="lnk" id="mnMoreB">Show ${Math.min(200,list.length)-show.length} more</button>`:'')}
 (function mnBind(){const box=$('mnList');if(!box)return;
   box.onclick=async e=>{if(e.target.id==='mnMoreB'){mnMore=true;return mnDraw()}const b=e.target.closest('[data-mn]');if(!b)return;const rec=MN.w.get(+b.closest('.mnr').dataset.id);if(!rec)return;
