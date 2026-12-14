@@ -6073,7 +6073,7 @@ $('swAdd').onclick=async()=>{try{if(!tokenOk())await requestToken(false);await l
 #uxTag{position:fixed;left:8px;bottom:8px;z-index:9999;background:#efcd6e;color:#1b1640;font:600 12px system-ui;padding:4px 8px;border-radius:4px}
 /* Fix 1: one-line header */
 @media(max-width:759px){html .brand .bk{display:none!important}
- html #sync{display:none!important} html .gear{position:relative} html .gear::after{content:'';position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--acc2)}}
+ html #sync{display:none!important} html .gear{position:relative;margin-left:auto} html .gear::after{content:'';position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--acc2)}}
 html .streak.zero{display:none!important}
 /* Fix 6: no page title that repeats the tab, Japanese twin labels off when English labels are on */
 html .card h2 .jp,html .panel>.ltop h2 .jp,html .lnowh{display:none!important}
@@ -6119,6 +6119,7 @@ function run(){
  const re=$('rdEmpty');if(re&&once(re,'r')){re.innerHTML='Add books (EPUB) and manga (CBZ, ZIP, images). <a href="#" style="color:var(--acc)">How it works</a>'}
  const imr=$('im-read');if(imr&&once(imr,'i')){const t=q('.ltop',imr);if(t){t.style.flexDirection='column';t.style.alignItems='stretch';qa('.ltopb',t).forEach(b=>{b.style.display='flex';b.style.gap='8px';b.style.marginTop='10px'});qa('.ltopb button',t).forEach(b=>b.style.flex='1')}
    const ps=qa(':scope>p.mute.small',imr);ps.forEach(p=>{if(/^Tadoku picture books/.test(p.textContent))p.textContent='These open right here and count toward Reading.'})}
+ qa('h3.imh+p.mute.small').forEach(p=>{if(once(p,'h')){const m=p.textContent.match(/^[^.]*\./);if(m)p.textContent=m[0]}});
  // Fix 7 + 6: Progress empty state, stage controls tucked away
  const pr=$('p-progress'),all=$('k-all');
  if(pr&&all&&once(pr,'p')&&(all.textContent==='0')){const av=$('k-7').closest('.card');av.innerHTML='<div class="uxempty"><b>Your averages start with your first log</b><span class="uxnote">Time a session or add minutes on Today, and this fills in.</span><div style="margin-top:12px"><button type="button" class="prim" style="padding:0 22px;min-height:46px">Start the timer</button></div></div>';
