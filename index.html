@@ -3376,7 +3376,10 @@ async function wlEntry(form,rd,pick,aux){if(!form||!WLJP.test(form))return null;
   const ax=i=>{const g=String(es[i][3][0][0]).split(',').some(p=>/^(aux|suf|prt|cop|conj)/.test(p));return aux?(g?0:1):(g?1:0)};
   return vs[c.sort((a,b)=>ax(a)-ax(b)||pri(a)-pri(b)||uk(a)-uk(b)||rank(a)-rank(b)||a-b)[0]]}
 async function wlWhole(form){if(!form||!WLJP.test(form))return null;const res=await dLookup(form).catch(()=>null);return res&&res.len===form.length?dView(res.items[0]):null}
-async function wlMatch(it){const w=it.w,E=(f,r,p)=>wlEntry(f,r,p,it.loose||/^[～〜~]/.test(it.o||''));let v=await E(w,it.r);if(v)return{v,same:1};
+async function wlMatch(it){const w=it.w,E=(f,r,p)=>wlEntry(f,r,p,it.loose||/^[～〜~]/.test(it.o||''));
+  // The Genki list names the entry for words that share a spelling (なす: eggplant, not 成す).
+  if(it.q)for(const f of [w,it.b])if(f){const e=(await dGet(f).catch(()=>[])).find(e=>e[0]===it.q);if(e)return{v:dView({e,form:f}),same:f===w}}
+  let v=await E(w,it.r);if(v)return{v,same:1};
   // A grammar pattern with a gap (もし～たら) is matched only as written.
   if(/[^～〜~][～〜~][^～〜~]/.test(it.o||''))return null;
   // Noun + する (勉強する → 勉強).
@@ -3443,7 +3446,7 @@ async function wlOpen(){await SR.ready;let tab='g',file=null,genki=null;
     <div id="wlPv"></div><p class="mute small" id="wlSum" aria-live="polite"></p>
     <button type="button" class="prim" id="wlGo" style="width:100%" disabled>Add</button>`),E=s=>sh.el.querySelector(s);
   const pick=()=>{if(tab==='g'){if(!genki)return null;const a=+E('#wlA').value,b=+E('#wlB').value,lo=Math.min(a,b),hi=Math.max(a,b),x=E('#wlX').checked;
-      return{items:genki.filter(e=>e[2]>=lo&&e[2]<=hi&&(x||!e[3])).map(e=>{const w=wlClean(e[0]),r=wlClean(e[1]),b=wlBare(e[0]);return{w,r:r===w?'':r,b:b!==w?b:'',m:'',s:'',o:e[0],x:e[4]||'',l:e[2]}}),wl:'genki',src:it=>'Genki L'+it.l,what:lo===hi?`Genki lesson ${lo}`:`Genki lessons ${lo} to ${hi}`}}
+      return{items:genki.filter(e=>e[2]>=lo&&e[2]<=hi&&(x||!e[3])).map(e=>{const w=wlClean(e[0]),r=wlClean(e[1]),b=wlBare(e[0]);return{w,r:r===w?'':r,b:b!==w?b:'',m:'',s:'',o:e[0],x:e[4]||'',l:e[2],q:e[5]||0}}),wl:'genki',src:it=>'Genki L'+it.l,what:lo===hi?`Genki lesson ${lo}`:`Genki lessons ${lo} to ${hi}`}}
     if(!file)return null;const {items}=wlItems(file.rows,file.c,file.hdr);let its=items;
     if(file.c.l!=null&&file.lo!=null){const a=+E('#wlLa').value,b=+E('#wlLb').value,lo=Math.min(a,b),hi=Math.max(a,b);its=items.filter(it=>it.l==null||(it.l>=lo&&it.l<=hi))}
     return{items:its,wl:'f:'+file.name,src:()=>file.name,what:file.name}};
