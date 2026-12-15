@@ -255,15 +255,70 @@
    "lv": 2
   },
   {
+   "id": "yomujp6",
+   "k": "link",
+   "t": "YomuJP: N6",
+   "a": "yomujp.com",
+   "lv": 6,
+   "c": 2,
+   "j": 1,
+   "u": "https://yomujp.com/n5l/",
+   "n": "Short graded articles with audio, from the site's N6 section."
+  },
+  {
    "id": "yomujp",
    "k": "link",
-   "t": "YomuJP",
+   "t": "YomuJP: N5",
    "a": "yomujp.com",
    "lv": 5,
    "c": 2,
    "j": 1,
-   "u": "https://yomujp.com/",
-   "n": "Short graded articles with audio, from below N5 up to N1. Start at the easiest level."
+   "u": "https://yomujp.com/n5/",
+   "n": "Short graded articles with audio, from the site's N5 section."
+  },
+  {
+   "id": "yomujp4",
+   "k": "link",
+   "t": "YomuJP: N4",
+   "a": "yomujp.com",
+   "lv": 4,
+   "c": 2,
+   "j": 1,
+   "u": "https://yomujp.com/n4/",
+   "n": "Short graded articles with audio, from the site's N4 section."
+  },
+  {
+   "id": "yomujp3",
+   "k": "link",
+   "t": "YomuJP: N3",
+   "a": "yomujp.com",
+   "lv": 3,
+   "c": 2,
+   "j": 1,
+   "u": "https://yomujp.com/n3/",
+   "n": "Short graded articles with audio, from the site's N3 section."
+  },
+  {
+   "id": "yomujp2",
+   "k": "link",
+   "t": "YomuJP: N2",
+   "a": "yomujp.com",
+   "lv": 2,
+   "c": 2,
+   "j": 1,
+   "u": "https://yomujp.com/n2/",
+   "n": "Short graded articles with audio, from the site's N2 section."
+  },
+  {
+   "id": "yomujp1",
+   "k": "link",
+   "t": "YomuJP: N1",
+   "a": "yomujp.com",
+   "lv": 1,
+   "c": 2,
+   "j": 1,
+   "u": "https://yomujp.com/n1/",
+   "n": "Short graded articles with audio, from the site's N1 section."
   },
   {
    "id": "sakura",
@@ -2649,7 +2704,7 @@
    "id": "cij5",
    "k": "yt",
    "t": "Natural Japanese: Complete Beginner",
-   "lv": 5,
+   "lv": 6,
    "j": 1,
    "ch": "UCXo8kuCtqLjL1EH6m4FJJNA",
    "u": "https://www.youtube.com/playlist?list=PLPdNX2arS9Mb1iiA0xHkxj3KVwssHQxYP",
@@ -2660,7 +2715,7 @@
    "id": "cij4",
    "k": "yt",
    "t": "Natural Japanese: Beginner",
-   "lv": 4,
+   "lv": 5,
    "j": 1,
    "ch": "UCXo8kuCtqLjL1EH6m4FJJNA",
    "u": "https://www.youtube.com/playlist?list=PLPdNX2arS9MZ70r0Vi6d6dUazHb_3z2sd",
@@ -2675,13 +2730,58 @@
    "j": 1,
    "u": "https://www.youtube.com/channel/UC6Xtu6v_op552SsOr5_jWrg",
    "n": "Short monologues on different subjects.",
-   "ch": "UC6Xtu6v_op552SsOr5_jWrg"
+   "ch": "UC6Xtu6v_op552SsOr5_jWrg",
+   "ex": [
+    "PLrJEjmOZPOfrdO9x49nLYQbbw-yB5PZii",
+    "PLrJEjmOZPOfp-LeGlGKON0pe8jTWMWmwA",
+    "PLrJEjmOZPOfrpEwedPQOVCj7kkpTDt7uU",
+    "PLrJEjmOZPOfox1hU-8VgbmafEeJV0PJmt",
+    "PLrJEjmOZPOfoD-hn9mdIUS0O6sq5HAbz8",
+    "PLrJEjmOZPOfpbFqiAxwKnxNOUWDDEMt6V",
+    "PLrJEjmOZPOfqQjrTwlO5xra07dwWnIfb2"
+   ]
+  },
+  {
+   "id": "nlearn5",
+   "k": "yt",
+   "t": "Nihongo Learning: Beginner",
+   "lv": 5,
+   "j": 1,
+   "ch": "UC6Xtu6v_op552SsOr5_jWrg",
+   "pls": [
+    "PLrJEjmOZPOfrdO9x49nLYQbbw-yB5PZii",
+    "PLrJEjmOZPOfp-LeGlGKON0pe8jTWMWmwA"
+   ],
+   "u": "https://www.youtube.com/playlist?list=PLrJEjmOZPOfrdO9x49nLYQbbw-yB5PZii",
+   "n": "The Comprehensible Japanese Beginner and JLPT N5 playlists."
+  },
+  {
+   "id": "nlearn2",
+   "k": "yt",
+   "t": "Nihongo Learning: JLPT N2",
+   "lv": 2,
+   "j": 1,
+   "ch": "UC6Xtu6v_op552SsOr5_jWrg",
+   "pl": "PLrJEjmOZPOfpbFqiAxwKnxNOUWDDEMt6V",
+   "u": "https://www.youtube.com/playlist?list=PLrJEjmOZPOfpbFqiAxwKnxNOUWDDEMt6V",
+   "n": "Grammar in Japanese."
+  },
+  {
+   "id": "nlearn1",
+   "k": "yt",
+   "t": "Nihongo Learning: JLPT N1",
+   "lv": 1,
+   "j": 1,
+   "ch": "UC6Xtu6v_op552SsOr5_jWrg",
+   "pl": "PLrJEjmOZPOfqQjrTwlO5xra07dwWnIfb2",
+   "u": "https://www.youtube.com/playlist?list=PLrJEjmOZPOfqQjrTwlO5xra07dwWnIfb2",
+   "n": "Grammar in Japanese."
   },
   {
    "id": "akane4",
    "k": "yt",
    "t": "Akane: intermediate playlist",
-   "lv": 4,
+   "lv": 3,
    "j": 1,
    "u": "https://www.youtube.com/results?search_query=Akane%20Japanese%20intermediate%20playlist",
    "n": "Monologues on different subjects."
@@ -2703,7 +2803,65 @@
    "j": 1,
    "u": "https://www.youtube.com/channel/UCgG7oz-Oq-7Etn0_bz0WimQ",
    "n": "Mostly reads manga aloud, and has a comprehensible input playlist.",
-   "ch": "UCgG7oz-Oq-7Etn0_bz0WimQ"
+   "ch": "UCgG7oz-Oq-7Etn0_bz0WimQ",
+   "ex": [
+    "PLES8uqUGlnvbv9ZqoLOgx5Tob8bSRfK3c",
+    "PLES8uqUGlnvZ1dcj82TjyKcQhiM-cmuJu",
+    "PLES8uqUGlnvavRY1g1UjU_sSAqTUHIbd7",
+    "PLES8uqUGlnvZAgSUaN1DjoyvdfSvWg4wD",
+    "PLES8uqUGlnvZ0pcyN-oTkLxSstEzSaWgE",
+    "PLES8uqUGlnvayAhDX_XbF3mwIH88VNxpK",
+    "PLES8uqUGlnvasYsw8RTJ6_p82dpqRIoYZ",
+    "PLES8uqUGlnvb_9FY-pVLuqf6NSU5hyZWz",
+    "PLES8uqUGlnvZpmr-URklGkY-Kezs9PxSy",
+    "PLES8uqUGlnvYXbkCTkqOHczAiVz1eguGP"
+   ]
+  },
+  {
+   "id": "iroirona6",
+   "k": "yt",
+   "t": "Iroirona Nihongo: Complete Beginners",
+   "lv": 6,
+   "j": 1,
+   "ch": "UCgG7oz-Oq-7Etn0_bz0WimQ",
+   "pls": [
+    "PLES8uqUGlnvbv9ZqoLOgx5Tob8bSRfK3c",
+    "PLES8uqUGlnvZ1dcj82TjyKcQhiM-cmuJu",
+    "PLES8uqUGlnvavRY1g1UjU_sSAqTUHIbd7"
+   ],
+   "u": "https://www.youtube.com/playlist?list=PLES8uqUGlnvbv9ZqoLOgx5Tob8bSRfK3c",
+   "n": "The playlists marked Complete Beginners."
+  },
+  {
+   "id": "iroirona5",
+   "k": "yt",
+   "t": "Iroirona Nihongo: Beginners",
+   "lv": 5,
+   "j": 1,
+   "ch": "UCgG7oz-Oq-7Etn0_bz0WimQ",
+   "pls": [
+    "PLES8uqUGlnvZAgSUaN1DjoyvdfSvWg4wD",
+    "PLES8uqUGlnvZ0pcyN-oTkLxSstEzSaWgE",
+    "PLES8uqUGlnvayAhDX_XbF3mwIH88VNxpK",
+    "PLES8uqUGlnvasYsw8RTJ6_p82dpqRIoYZ",
+    "PLES8uqUGlnvb_9FY-pVLuqf6NSU5hyZWz"
+   ],
+   "u": "https://www.youtube.com/playlist?list=PLES8uqUGlnvZAgSUaN1DjoyvdfSvWg4wD",
+   "n": "The playlists marked Beginner and Beginner/Intermediate."
+  },
+  {
+   "id": "iroirona3",
+   "k": "yt",
+   "t": "Iroirona Nihongo: Intermediate",
+   "lv": 3,
+   "j": 1,
+   "ch": "UCgG7oz-Oq-7Etn0_bz0WimQ",
+   "pls": [
+    "PLES8uqUGlnvZpmr-URklGkY-Kezs9PxSy",
+    "PLES8uqUGlnvYXbkCTkqOHczAiVz1eguGP"
+   ],
+   "u": "https://www.youtube.com/playlist?list=PLES8uqUGlnvZpmr-URklGkY-Kezs9PxSy",
+   "n": "The playlists marked Intermediate and Intermediate/Advanced."
   },
   {
    "id": "supernative",
@@ -2769,18 +2927,23 @@
   {
    "id": "nlearn3",
    "k": "yt",
-   "t": "Nihongo Learning: intermediate",
+   "t": "Nihongo Learning: Intermediate",
    "lv": 3,
    "j": 1,
-   "u": "https://www.youtube.com/channel/UC6Xtu6v_op552SsOr5_jWrg",
-   "n": "Short monologues, intermediate.",
-   "ch": "UC6Xtu6v_op552SsOr5_jWrg"
+   "ch": "UC6Xtu6v_op552SsOr5_jWrg",
+   "pls": [
+    "PLrJEjmOZPOfrpEwedPQOVCj7kkpTDt7uU",
+    "PLrJEjmOZPOfox1hU-8VgbmafEeJV0PJmt",
+    "PLrJEjmOZPOfoD-hn9mdIUS0O6sq5HAbz8"
+   ],
+   "u": "https://www.youtube.com/playlist?list=PLrJEjmOZPOfrpEwedPQOVCj7kkpTDt7uU",
+   "n": "The Comprehensible Japanese Intermediate, Intermediate Japanese and JLPT N3 playlists."
   },
   {
    "id": "cij2",
    "k": "yt",
    "t": "Natural Japanese: Advanced",
-   "lv": 2,
+   "lv": 1,
    "j": 1,
    "ch": "UCXo8kuCtqLjL1EH6m4FJJNA",
    "u": "https://www.youtube.com/playlist?list=PLPdNX2arS9MZR0hs4qV9fSZu7FSjj9vPE",
@@ -2825,7 +2988,21 @@
    "src": "Tofugu",
    "k": "yt",
    "lv": 5,
-   "ch": "UCIciBLpZ6BP2XNYTFXb6eRQ"
+   "ch": "UCIciBLpZ6BP2XNYTFXb6eRQ",
+   "ex": [
+    "PLt4c6vHCiki0kC-X_PHF_6WYOEd1qhSZS"
+   ]
+  },
+  {
+   "id": "asami6",
+   "k": "yt",
+   "t": "Asami: Complete Beginners",
+   "lv": 6,
+   "ch": "UCIciBLpZ6BP2XNYTFXb6eRQ",
+   "pl": "PLt4c6vHCiki0kC-X_PHF_6WYOEd1qhSZS",
+   "u": "https://www.youtube.com/playlist?list=PLt4c6vHCiki0kC-X_PHF_6WYOEd1qhSZS",
+   "n": "Slow, clear stories with pictures.",
+   "src": "Tofugu"
   },
   {
    "id": "peppa",
@@ -2845,7 +3022,45 @@
    "src": "Tofugu",
    "k": "yt",
    "lv": 4,
-   "u": "https://www.youtube.com/channel/UC0ujXryUUwILURRKt9Eh7Nw"
+   "u": "https://www.youtube.com/channel/UC0ujXryUUwILURRKt9Eh7Nw",
+   "ex": [
+    "PLyJCUas37mqdqXNpexRhgAsKTcdHVkUcs",
+    "PLyJCUas37mqc7MVQaKXvZET15p0uPTx8S",
+    "PLyJCUas37mqd3TM9OM4ZEqzr9YrXRxUOr"
+   ]
+  },
+  {
+   "id": "sambon3",
+   "k": "yt",
+   "t": "三本塾 Sambon Juku: N3 grammar",
+   "lv": 3,
+   "ch": "UC0ujXryUUwILURRKt9Eh7Nw",
+   "pl": "PLyJCUas37mqdqXNpexRhgAsKTcdHVkUcs",
+   "u": "https://www.youtube.com/playlist?list=PLyJCUas37mqdqXNpexRhgAsKTcdHVkUcs",
+   "n": "Grammar explained in Japanese.",
+   "src": "Tofugu"
+  },
+  {
+   "id": "sambon2",
+   "k": "yt",
+   "t": "三本塾 Sambon Juku: N2 grammar",
+   "lv": 2,
+   "ch": "UC0ujXryUUwILURRKt9Eh7Nw",
+   "pl": "PLyJCUas37mqc7MVQaKXvZET15p0uPTx8S",
+   "u": "https://www.youtube.com/playlist?list=PLyJCUas37mqc7MVQaKXvZET15p0uPTx8S",
+   "n": "Grammar explained in Japanese.",
+   "src": "Tofugu"
+  },
+  {
+   "id": "sambon1",
+   "k": "yt",
+   "t": "三本塾 Sambon Juku: N1 grammar",
+   "lv": 1,
+   "ch": "UC0ujXryUUwILURRKt9Eh7Nw",
+   "pl": "PLyJCUas37mqd3TM9OM4ZEqzr9YrXRxUOr",
+   "u": "https://www.youtube.com/playlist?list=PLyJCUas37mqd3TM9OM4ZEqzr9YrXRxUOr",
+   "n": "Grammar explained in Japanese.",
+   "src": "Tofugu"
   },
   {
    "id": "onomappu",
@@ -2875,7 +3090,45 @@
    "src": "ciciswann list",
    "k": "yt",
    "lv": 4,
-   "u": "https://www.youtube.com/channel/UCJUQG9V0DuccWVOw8ovzTsQ"
+   "u": "https://www.youtube.com/channel/UCJUQG9V0DuccWVOw8ovzTsQ",
+   "ex": [
+    "PLCLBHbUvkRGrkA7_-DquG6g3KZSBSFVA7",
+    "PLCLBHbUvkRGp8sO_kydYNhUoxMlKxjZfY",
+    "PLCLBHbUvkRGpEuX7DyMmJaIwcFmrZ1wfD"
+   ]
+  },
+  {
+   "id": "tabi3",
+   "k": "yt",
+   "t": "Nihongo to Tabi: JLPT N3 grammar",
+   "lv": 3,
+   "ch": "UCJUQG9V0DuccWVOw8ovzTsQ",
+   "pl": "PLCLBHbUvkRGrkA7_-DquG6g3KZSBSFVA7",
+   "u": "https://www.youtube.com/playlist?list=PLCLBHbUvkRGrkA7_-DquG6g3KZSBSFVA7",
+   "n": "Grammar explained in Japanese.",
+   "src": "ciciswann list"
+  },
+  {
+   "id": "tabi2",
+   "k": "yt",
+   "t": "Nihongo to Tabi: JLPT N2 grammar",
+   "lv": 2,
+   "ch": "UCJUQG9V0DuccWVOw8ovzTsQ",
+   "pl": "PLCLBHbUvkRGp8sO_kydYNhUoxMlKxjZfY",
+   "u": "https://www.youtube.com/playlist?list=PLCLBHbUvkRGp8sO_kydYNhUoxMlKxjZfY",
+   "n": "Grammar explained in Japanese.",
+   "src": "ciciswann list"
+  },
+  {
+   "id": "tabi1",
+   "k": "yt",
+   "t": "Nihongo to Tabi: JLPT N1 grammar",
+   "lv": 1,
+   "ch": "UCJUQG9V0DuccWVOw8ovzTsQ",
+   "pl": "PLCLBHbUvkRGpEuX7DyMmJaIwcFmrZ1wfD",
+   "u": "https://www.youtube.com/playlist?list=PLCLBHbUvkRGpEuX7DyMmJaIwcFmrZ1wfD",
+   "n": "Grammar explained in Japanese.",
+   "src": "ciciswann list"
   },
   {
    "id": "maruko",
@@ -2895,7 +3148,21 @@
    "src": "Tofugu, ciciswann list",
    "k": "yt",
    "lv": 3,
-   "u": "https://www.youtube.com/channel/UCsQCbl3a9FtYvA55BxdzYiQ"
+   "u": "https://www.youtube.com/channel/UCsQCbl3a9FtYvA55BxdzYiQ",
+   "ex": [
+    "PLP6jQzrtQ718MfJthddI8Gv74SDb5Na64"
+   ]
+  },
+  {
+   "id": "miku5",
+   "k": "yt",
+   "t": "Miku: N5/N4 grammar",
+   "lv": 5,
+   "ch": "UCsQCbl3a9FtYvA55BxdzYiQ",
+   "pl": "PLP6jQzrtQ718MfJthddI8Gv74SDb5Na64",
+   "u": "https://www.youtube.com/playlist?list=PLP6jQzrtQ718MfJthddI8Gv74SDb5Na64",
+   "n": "Grammar lessons for beginners.",
+   "src": "Tofugu, ciciswann list"
   },
   {
    "id": "yuyuyt",
@@ -2905,7 +3172,33 @@
    "src": "Tofugu, ciciswann list",
    "k": "yt",
    "lv": 3,
-   "u": "https://www.youtube.com/channel/UC8dWfySP_cKDMFj6aFfQbFA"
+   "u": "https://www.youtube.com/channel/UC8dWfySP_cKDMFj6aFfQbFA",
+   "ex": [
+    "PLIae7hNhSRrPUHabkO9KPicLW3j6mq6cA",
+    "PLIae7hNhSRrP0ph8Lv3Bg0Yo7did4t6Gr"
+   ]
+  },
+  {
+   "id": "yuyu4",
+   "k": "yt",
+   "t": "YUYU: おやすみPodcast (N3-N4)",
+   "lv": 4,
+   "ch": "UC8dWfySP_cKDMFj6aFfQbFA",
+   "pl": "PLIae7hNhSRrPUHabkO9KPicLW3j6mq6cA",
+   "u": "https://www.youtube.com/playlist?list=PLIae7hNhSRrPUHabkO9KPicLW3j6mq6cA",
+   "n": "Short stories to fall asleep to.",
+   "src": "Tofugu, ciciswann list"
+  },
+  {
+   "id": "yuyu0",
+   "k": "yt",
+   "t": "YUYU: 会話のPodcast (native conversation)",
+   "lv": 0,
+   "ch": "UC8dWfySP_cKDMFj6aFfQbFA",
+   "pl": "PLIae7hNhSRrP0ph8Lv3Bg0Yo7did4t6Gr",
+   "u": "https://www.youtube.com/playlist?list=PLIae7hNhSRrP0ph8Lv3Bg0Yo7did4t6Gr",
+   "n": "Conversations between native speakers.",
+   "src": "Tofugu, ciciswann list"
   },
   {
    "id": "quizknock",
@@ -3050,7 +3343,7 @@
    "n": "Closer to natural speed, longer episodes.",
    "src": "Tofugu",
    "k": "pod",
-   "lv": 4
+   "lv": 5
   },
   {
    "id": "sayuri",

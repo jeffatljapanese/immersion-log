@@ -7,12 +7,13 @@
 // unchanged and credited (CC BY-NC-ND 4.0). The list of recommendations is src/catalog.json.
 const IMM=__CATALOG__;
 const AZ_RAW='https://raw.githubusercontent.com/aozorahack/aozorabunko_text/0984f7dc18a2270bdfd2ff99bf14fd1b3ebb4f65/';
-// Every item has a JLPT level, 5 for N5 down to 1 for N1. Each section lists N5 first and N1 last, and opens the levels that fit
+// Every item has a JLPT level, 5 for N5 down to 1 for N1, plus 6 (N6) for titles marked below N5 or complete beginner and 0 (N0) for
+// titles marked native. Levels come from what the video, playlist or site title says. Each section lists N6 first and N0 last, and opens the levels that fit
 // the student's stage. Jeff's own picks come first in each level; the rest are extras from Tofugu and other lists.
 // Tadoku books are ordered by their Natively level (nl), easiest first.
 function imPref(){let p={};try{p=JSON.parse(localStorage.getItem(STORE+'-imm')||'{}')}catch(e){}return p}
 function imPrefSet(o){try{localStorage.setItem(STORE+'-imm',JSON.stringify(Object.assign(imPref(),o)))}catch(e){}}
-const imMine=()=>{const s=curStage();return s<=0?[5]:s===1?[5,4]:s===2?[3]:s===3?[2]:[1]};
+const imMine=()=>{const s=curStage();return s<=0?[6,5]:s===1?[5,4]:s===2?[3]:s===3?[2]:[1]};
 const onList=t=>st.bc.some(b=>b.t===t)||(st.finished||[]).some(f=>f[2]===t);
 function imAddTitle(t,y){if(onList(t)){banner(`${t} is already on your list.`);return}st.bc.unshift({t,y,v:0,r:0});refresh();banner(`Added ${t} to Reading now on the Titles tab.`);imDraw()}
 const imPick=x=>x.j?'<span class="impick">Jeff-sensei\'s pick</span> ':'';
@@ -48,7 +49,7 @@ async function imLevels(sec){const box=$('im-'+sec+'-lv');if(!box)return;const l
   const wq=$('wpQ')&&$('wpQ').value;
   const grp=imPref().grp||[],gOpen=g=>grp.includes(g)?' open':'';
   const cnt=pre=>`<span class="mute small imcnt" data-pre="${pre}">${pre}</span>`;
-  box.innerHTML=[5,4,3,2,1].map(lv=>{const all=list.filter(x=>x.lv===lv).sort((a,b)=>(b.j||0)-(a.j||0)||(a.nl??99)-(b.nl??99)),me=mine.includes(lv),open=openSet?openSet.includes(lv):me;
+  box.innerHTML=[6,5,4,3,2,1,0].map(lv=>{const all=list.filter(x=>x.lv===lv).sort((a,b)=>(b.j||0)-(a.j||0)||(a.nl??99)-(b.nl??99)),me=mine.includes(lv),open=openSet?openSet.includes(lv):me;
     if(!all.length&&!(sec==='read'&&lv===1))return '';
     const td=all.filter(x=>x.k==='tdk'),pick=all.filter(x=>x.k!=='tdk'&&x.j),rest=all.filter(x=>x.k!=='tdk'&&!x.j);
     const nls=[...new Set(td.map(x=>x.nl))];
@@ -86,8 +87,14 @@ const ytLists=()=>{try{return JSON.parse(localStorage.getItem(STORE+'-ytl')||'{}
 const ytTitles=()=>{try{return JSON.parse(localStorage.getItem(STORE+'-ytt')||'{}')}catch(e){return{}}};
 function ytTitleSet(id,t){const o=ytTitles();o[id]=t;const k=Object.keys(o);if(k.length>3000)k.slice(0,500).forEach(z=>delete o[z]);try{localStorage.setItem(STORE+'-ytt',JSON.stringify(o))}catch(e){}}
 const ytListOf=x=>x.pl||('UU'+x.ch.slice(2));
-const ytShown={};
-function ytCount(box){const x=imFind(box.id.slice(3)),c=x&&ytLists()[ytListOf(x)],el=box.querySelector('.ytcnt');if(!c||!el)return;const n=c.v.filter(v=>imIsDone({id:'ytv:'+v})).length;el.textContent=c.v.length+' videos'+(n?` · ${n} done`:'')}
+const ytShown={},ytMerged={};
+// A row can join several playlists (pls), and a channel row can leave out the videos of its playlists that sit at another level (ex).
+const ytPlain=x=>!x.pls&&!(x.ex&&x.ex.length);
+async function ytItemIds(x){if(ytPlain(x))return ytIds(ytListOf(x));let ids=[],ok=0;
+  for(const l of x.pls||[ytListOf(x)]){try{ids=ids.concat(await ytIds(l));ok++}catch(e){}}if(!ok)throw new Error('none');ids=[...new Set(ids)];
+  if(x.ex)for(const l of x.ex){try{const o=new Set(await ytIds(l));ids=ids.filter(v=>!o.has(v))}catch(e){}}
+  ytMerged[x.id]=ids;return ids}
+function ytCount(box){const x=imFind(box.id.slice(3)),c=x&&(ytPlain(x)?(ytLists()[ytListOf(x)]||{}).v:ytMerged[x.id]),el=box.querySelector('.ytcnt');if(!c||!el)return;const n=c.filter(v=>imIsDone({id:'ytv:'+v})).length;el.textContent=c.length+' videos'+(n?` · ${n} done`:'')}
 async function ytIds(list){const c=ytLists()[list];if(c&&Date.now()-c.t<864e5&&c.v.length)return c.v;
   const YT=await ytLoad();const host=document.createElement('div');host.style.cssText='position:fixed;left:-9999px;top:0;width:200px;height:120px';const inner=document.createElement('div');host.append(inner);document.body.append(host);
   try{const v=await new Promise((ok,no)=>{let p,n=0;const tm=setTimeout(()=>no(new Error('time')),15000);
@@ -100,9 +107,9 @@ async function ytTitle(id){const T=ytTitles();if(T[id])return T[id];const u='htt
   return ''}
 const ytvRow=(id,x)=>{const t=ytTitles()[id]||'',v={id:'ytv:'+id};return `<div class="rdrow imrow ytvrow${imCls(v)}" data-vid="${id}">${imCk(v)}<img class="ytth" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy"><div class="rdb"><b class="ytvt">${t?esc(t):'<span class="mute">Loading the title…</span>'}</b></div>
   <span class="rdbtn"><button type="button" class="out" data-ytv="${id}" data-ytn="${esc(x.id)}">Watch</button></span></div>`};
-async function ytVids(xid,more){const x=imFind(xid),box=$('yv-'+xid);if(!x||!box)return;const list=ytListOf(x);
+async function ytVids(xid,more){const x=imFind(xid),box=$('yv-'+xid);if(!x||!box)return;
   if(!more){ytShown[xid]=ytShown[xid]||20;if(!box.innerHTML)box.innerHTML='<p class="mute small">Loading the videos…</p>'}else ytShown[xid]+=20;
-  let ids;try{ids=await ytIds(list)}catch(e){box.innerHTML=`<p class="mute small">The video list didn't load from YouTube. Check your connection, or <button type="button" class="linkb" data-ytgo="${esc(x.id)}">open it on YouTube</button>.</p>`;return}
+  let ids;try{ids=await ytItemIds(x)}catch(e){box.innerHTML=`<p class="mute small">The video list didn't load from YouTube. Check your connection, or <button type="button" class="linkb" data-ytgo="${esc(x.id)}">open it on YouTube</button>.</p>`;return}
   const n=Math.min(ids.length,ytShown[xid]),shown=ids.slice(0,n),done=ids.filter(v=>imIsDone({id:'ytv:'+v})).length;
   box.innerHTML=`<p class="mute small"><span class="ytcnt">${ids.length} videos${done?` · ${done} done`:''}</span> · <button type="button" class="linkb" data-yt="${esc(x.id)}">Play all here</button> · <button type="button" class="linkb" data-ytgo="${esc(x.id)}">YouTube</button></p>`+shown.map(v=>ytvRow(v,x)).join('')+(n<ids.length?`<button type="button" class="linkb" data-ytmore="${esc(x.id)}">Show ${Math.min(20,ids.length-n)} more</button>`:'');
   const need=shown.filter(v=>!ytTitles()[v]);let i=0;const work=async()=>{while(i<need.length){const v=need[i++],t=await ytTitle(v);box.querySelectorAll(`.ytvrow[data-vid="${v}"] .ytvt`).forEach(b=>b.textContent=t||'Untitled video')}};
@@ -211,7 +218,7 @@ async function ytOpen(o,name,addName){ytClose();const lg=lgNew(name,(st.bc.find(
       <button type="button" id="ytSubX" hidden>Remove subtitles</button></details></div>`;
   document.body.append(w);yt={lg,w,o,name,add:addName,t:setInterval(()=>{lgTick(lg);ytSay()},1000),sub:setInterval(subTick,200),kd:ytKey};
   $('ytX').onclick=ytClose;$('ytFs').onclick=ytFull;$('ytFsX').onclick=ytFull;subBind();subUi();document.addEventListener('keydown',ytKey);$('ytLink').onchange=e=>lgPick(lg,e.target,addName,'YouTube');
-  try{const YT=await ytLoad();if(!yt||yt.w!==w)return;const pv={rel:0,playsinline:1,fs:0,iv_load_policy:3,hl:'ja',cc_lang_pref:'ja',cc_load_policy:1};if(o.list&&!o.v){pv.listType='playlist';pv.list=o.list}else if(o.list)pv.list=o.list;
+  try{const YT=await ytLoad();if(!yt||yt.w!==w)return;const pv={rel:0,playsinline:1,fs:0,iv_load_policy:3,hl:'ja',cc_lang_pref:'ja',cc_load_policy:1};if(o.list&&!o.v){pv.listType='playlist';pv.list=o.list}else if(o.list)pv.list=o.list;if(o.ids&&o.ids.length)pv.playlist=o.ids.join(',');
     yt.p=new YT.Player('ytP',{width:'100%',height:'100%',videoId:o.v||undefined,playerVars:pv,events:{onReady:()=>ytSay(),onStateChange:e=>{lg.on=e.data===1;if(e.data===0||e.data===2)lgCommit(lg,false);if(e.data===0){try{const v=yt.p.getVideoData().video_id;if(v){imDoneSet('ytv:'+v,true);imDoneUi('ytv:'+v,true)}}catch(_){}}ytSay()},onError:()=>{$('ytSt').textContent="YouTube can't play this here. The owner may have turned off playing on other sites. Use the YouTube button to watch it there."}}})}
   catch(e){$('ytSt').textContent="The YouTube player didn't load. Check your connection and try again."}}
 function ytSay(){if(!yt)return;const el=$('ytSt');if(!el||/can't|didn't/.test(el.textContent)&&!yt.lg.on)return;el.textContent=(yt.lg.on?'Counting toward Listening while it plays':'Paused. Time counts only while a video plays')+` · ${lgClock(yt.lg.sec)} this session`}
@@ -469,7 +476,7 @@ if($('p-read')){
   $('p-read').addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
     if(d.done!==undefined)imDoneTap(t);else if(d.azo)azOpen(d.azo,t);else if(d.wp)wpOpen(d.wp);else if(d.imadd)imAddTitle(d.imadd,d.y);
     else if(d.imgo){const x=imFind(d.imgo);if(x)imOpenOut(x.u,x.c,x.t)}
-    else if(d.yt){const x=imFind(d.yt);if(x)ytOpen({list:ytListOf(x)},x.t,x.t)}
+    else if(d.yt){const x=imFind(d.yt);if(x){if(ytPlain(x))ytOpen({list:ytListOf(x)},x.t,x.t);else{const v=ytMerged[x.id];if(v&&v.length)ytOpen({v:v[0],ids:v.slice(1,150)},x.t,x.t)}}}
     else if(d.ytch){const open=imPref().ytch===d.ytch?'':d.ytch;imPrefSet({ytch:open});document.querySelectorAll('[data-ytch]').forEach(b=>b.setAttribute('aria-expanded',b.dataset.ytch===open));document.querySelectorAll('.ytvs').forEach(b=>b.hidden=b.id!=='yv-'+open);if(open)ytVids(open)}
     else if(d.ytmore)ytVids(d.ytmore,true);
     else if(d.ytv){const x=imFind(d.ytn),row=t.closest('.ytvrow'),tt=row&&row.querySelector('.ytvt').textContent;ytOpen({v:d.ytv},tt&&!/Loading/.test(tt)?tt:(x?x.t:'YouTube video'),x?x.t:undefined)}
