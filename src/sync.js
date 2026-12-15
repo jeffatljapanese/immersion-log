@@ -149,7 +149,7 @@ $('tchOn').onchange=async()=>{const on=$('tchOn').checked,id=ls.get(K.sid);if(!i
     else{const p=await tchFind(id);if(p)await api(`${DRV}${id}/permissions/${p.id}`,{method:'DELETE'});$('tchSt').textContent='Stopped sharing.'}}
   catch(e){$('tchOn').checked=!on;$('tchSt').textContent=e&&e.auth?'Reconnect to Google and try again.':"Couldn't change sharing. Try again in a moment."}
   $('tchOn').disabled=false};
-function openSettings(){acct();$('settings').hidden=false;$('setClose').focus();tchCheck();pshDraw(true)}
+function openSettings(){acct();$('settings').hidden=false;$('setClose').focus();tchCheck();pshDraw(true);gvDraw()}
 function closeSettings(){$('settings').hidden=true}
 $('sync').onclick=()=>{if(!everSigned())openSettings();else if(!tokenOk())connect(false);else{setSync('busy','Saving…');sync()}};
 $('gear').onclick=openSettings;$('setClose').onclick=closeSettings;

@@ -317,7 +317,12 @@ function mAhead(){const from=mg.meta.page||0,end=matchMedia('(pointer:coarse)').
   for(let j=from;j<end;j++){if(mHasMk(j))continue;if(!(mg.meta.auto&&mg.meta.auto[mg.names[j]]>=MAUTO))return j}return -1}
 async function mRunQ(){if(!mg)return;mg.qRun=true;const me=mg;
   try{while(me===mg&&mg.pref.auto){if(!mg.q.length){const j=mAhead();if(j<0)break;mg.q.push(j)}const i=mg.q.shift(),nm=mg.names[i];if(mg.meta.auto&&mg.meta.auto[nm]>=MAUTO)continue;
-      const t0=performance.now(),img=new Image();img.src=await mUrl(i);await img.decode();mg.ocrMsg=`Finding text on page ${i+1}…`;mStatus();const boxes=await mDetect(img);if(me!==mg)return;
+      const t0=performance.now(),img=new Image();img.src=await mUrl(i);await img.decode();
+      // Google reading (opt-in): only for the page on screen and the next two, so read-ahead doesn't use up the month's pages.
+      if(gvOn()&&i>=(mg.meta.page||0)-1&&i<=(mg.meta.page||0)+2){mg.ocrMsg=`Reading page ${i+1} with Google…`;mStatus();const gv=await gvPage(img);if(me!==mg||!mg.pref.auto)return;
+        if(gv){mg.meta.ocr=mg.meta.ocr||{};mg.meta.ocr[nm]=((mg.meta.ocr[nm])||[]).filter(x=>!x.a).concat(gv);(mg.meta.auto=mg.meta.auto||{})[nm]=MAUTO;mMetaPut(mg.meta).catch(()=>{});mRedraw(i);mCount(i);
+          mg.ocrMsg=`Read page ${i+1} with Google in ${Math.round((performance.now()-t0)/1000)} s`+(gvLeft!==null?` (${gvLeft} pages left this month)`:'');mStatus();continue}}
+      mg.ocrMsg=`Finding text on page ${i+1}…`+(gvWhy?` ${gvWhy}`:'');mStatus();const boxes=await mDetect(img);if(me!==mg)return;
       mg.step='loading manga-ocr';const pipe=await mOcrLoad(),res=[];let k=0;mg.step='reading bubbles';const outs=new Array(boxes.length);let nx=0;
       const one=async()=>{while(nx<boxes.length){const j=nx++,b=boxes[j];if(me!==mg||!mg.pref.auto)return;mg.ocrMsg=`Reading page ${i+1}: ${++k} of ${boxes.length} bubbles`;mStatus();
         const c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.w));c.height=Math.max(1,Math.round(b.h));c.getContext('2d').drawImage(img,b.x,b.y,b.w,b.h,0,0,c.width,c.height);
@@ -344,3 +349,32 @@ async function mZip(files){const te=new TextEncoder(),parts=[],cen=[],used=new S
     c.setUint16(28,nm.length,true);c.setUint32(42,off,true);cen.push(c.buffer,nm);off+=30+nm.length+d.length}
   const cs=cen.reduce((a,b)=>a+(b.byteLength||b.length),0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
   return new Blob([...parts,...cen,e.buffer])}
+
+// ---------- Google page reading (opt-in, approved students only) ----------
+// GV_URL is the Cloudflare Worker from cloud/ocr-worker.js. It holds the Vision key, checks the student's Google sign-in
+// against the list the teacher approves, and keeps the monthly and daily limits. Empty hides the setting.
+const GV_URL='',GV_K=STORE+'-gv';
+let gvStop=0,gvWhy='',gvLeft=null;
+const gvBase=()=>{const h=(location.hash.match(/gvurl=([^&]+)/)||[])[1];return h?decodeURIComponent(h):GV_URL};
+const gvOn=()=>!!gvBase()&&ls.get(GV_K)==='1'&&tokenOk()&&Date.now()>=gvStop;
+async function gvCall(path,opt={}){const r=await fetch(gvBase()+path,Object.assign({},opt,{headers:{Authorization:'Bearer '+tok.t,'Content-Type':'application/json'}}));let j={};try{j=await r.json()}catch(e){}return{s:r.status,j}}
+// Sends one page and returns its bubbles, or null to read it on the device instead.
+async function gvPage(img){const W=img.naturalWidth,H=img.naturalHeight,k=Math.min(1,2400/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);const b64=c.toDataURL('image/jpeg',0.85).split(',')[1];
+  try{const {s,j}=await gvCall('/ocr',{method:'POST',body:JSON.stringify({img:b64})});
+    if(s===200&&Array.isArray(j.boxes)){gvWhy='';gvLeft=j.cap!=null?Math.max(0,j.cap-j.used):null;
+      return j.boxes.map(b=>({x:+b.x||0,y:+b.y||0,w:+b.w||0,h:+b.h||0,v:!!b.v,t:mClean(String(b.t||'')),a:1})).filter(b=>b.t)}
+    gvWhy=j.err==='cap'?"You've used this month's Google pages, so pages are read on this device.":j.err==='day'?'Google reading is full for today, so pages are read on this device.':
+      j.err==='not approved'?"Google reading isn't turned on for this account yet, so pages are read on this device.":"Google reading didn't answer, so pages are read on this device.";
+    gvStop=Date.now()+(s===429?36e5:s===401||s===403?6e5:6e4)}
+  catch(e){gvWhy="Google reading didn't answer, so pages are read on this device.";gvStop=Date.now()+6e4}return null}
+async function gvDraw(){const box=$('gvSet');box.hidden=!gvBase();if(box.hidden)return;const cb=$('gvOn'),stx=$('gvSt');cb.checked=ls.get(GV_K)==='1';
+  if(!everSigned()||!tokenOk()){cb.disabled=true;stx.textContent=everSigned()?'Reconnect to Google under Sync to use this.':'Sign in with Google under Sync to use this.';$('gvAdm').hidden=true;return}
+  cb.disabled=false;stx.textContent='Checking…';try{const {s,j}=await gvCall('/status');if(s!==200)throw new Error(s);$('gvCapTx').textContent=j.cap;
+    stx.textContent=j.approved?`${j.used} of ${j.cap} pages used this month.`:`Your teacher hasn't approved ${j.email} yet.`;if(!j.approved){cb.checked=false;cb.disabled=true}
+    $('gvAdm').hidden=!j.admin;if(j.admin)gvList()}catch(e){stx.textContent="Couldn't reach Google reading. Try again later."}}
+async function gvList(body){const {s,j}=await gvCall('/students',body?{method:'POST',body:JSON.stringify(body)}:{});const ul=$('gvList');if(s!==200){ul.textContent="Couldn't load the list.";return}
+  ul.innerHTML=j.students.length?j.students.map(x=>`<li>${esc(x.email)}, ${x.used} of ${j.cap} pages this month <button type="button" data-gvrm="${esc(x.email)}">Remove</button></li>`).join('')+`<li class="mute">Everyone together today: ${j.dayUsed} of ${j.dayCap} pages</li>`:'<li class="mute">No students approved yet.</li>'}
+$('gvOn').onchange=()=>{ls.set(GV_K,$('gvOn').checked?'1':'0');gvStop=0;gvWhy=''};
+$('gvAddB').onclick=async()=>{const add=$('gvAdd').value.split(/[\s,;]+/).filter(Boolean);if(!add.length)return;$('gvAddB').disabled=true;try{await gvList({add});$('gvAdd').value=''}finally{$('gvAddB').disabled=false}};
+$('gvList').onclick=e=>{const b=e.target.closest('[data-gvrm]');if(b)gvList({remove:[b.dataset.gvrm]})};
