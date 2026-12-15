@@ -248,18 +248,27 @@
       <div id="mnList" class="mnlist"></div>
     </section>
     <section class="card">
-      <details class="fold" id="srsCardsFold"><summary><span>Your cards<small>Search, filters, word lists</small></span></summary>
-      <div class="lseg" id="srsSeg" role="tablist"><button type="button" data-f="all" aria-selected="true">All</button><button type="button" data-f="new" aria-selected="false">New</button><button type="button" data-f="lrn" aria-selected="false">Learning</button><button type="button" data-f="rev" aria-selected="false">Review</button><button type="button" data-f="kan" aria-selected="false">Kanji</button><button type="button" data-f="sus" aria-selected="false">Suspended</button></div>
-      <input id="srsFind" placeholder="Search your cards" autocomplete="off" aria-label="Search your cards">
-      <div id="srsList" class="srslist"></div>
+      <details class="fold" id="srsDeckFold"><summary><span>Decks<small>Which new cards come up, and in what order</small></span></summary>
+      <p class="mute small">New cards come from the top deck first. Turn a deck off to stop its new cards for now. Cards you've started stay in your reviews either way.</p>
       <div id="wlLists" class="wllists"></div>
       <button type="button" class="btnlink wlopen" id="wlOpen">Add a word list</button>
       </details>
     </section>
     <section class="card">
-      <details class="fold" id="srsFold"><summary><span>Card settings<small>New cards a day, Jiten import</small></span></summary>
+      <details class="fold" id="srsCardsFold"><summary><span>Your cards<small>Search, filters, card history</small></span></summary>
+      <div class="srsfl"><label class="srsl">Show<select id="srsSeg"><option value="all">All cards</option><option value="new">New</option><option value="lrn">Learning</option><option value="rev">Review</option><option value="kan">Kanji</option><option value="sus">Suspended</option><option value="lch">Leeches</option></select></label>
+        <label class="srsl">Deck<select id="srsDk"><option value="">All decks</option></select></label></div>
+      <input id="srsFind" placeholder="Search your cards" autocomplete="off" aria-label="Search your cards">
+      <p class="mute small">Tap a card to edit it or see its review history.</p>
+      <div id="srsList" class="srslist"></div>
+      </details>
+    </section>
+    <section class="card">
+      <details class="fold" id="srsFold"><summary><span>Card settings<small>Daily limits, leeches, Jiten import</small></span></summary>
       <h3 class="foldh">Reviews</h3>
       <label class="srsl">New cards a day<input id="srsNw" type="number" min="0" max="200" inputmode="numeric"></label>
+      <label class="srsl">Most reviews a day (0 for no limit; the rest wait until the next day)<input id="srsMx" type="number" min="0" max="9999" inputmode="numeric"></label>
+      <label class="srsl">Leech limit: suspend a card after you forget it this many times (0 turns it off)<input id="srsLc" type="number" min="0" max="99" inputmode="numeric"></label>
       <label class="srsl">Target recall, in percent (90 is the usual choice; higher means more reviews)<input id="srsRet" type="number" min="70" max="97" inputmode="numeric"></label>
       <label class="chkrow"><input type="checkbox" id="srsO-kf"><span>Learn kanji, and the kanji they're built from, before the words that use them</span></label>
       <label class="chkrow"><input type="checkbox" id="srsO-an"><span>Show an anchor word on kanji cards</span></label>
