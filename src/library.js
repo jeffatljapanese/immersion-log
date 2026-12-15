@@ -35,9 +35,9 @@ const LV=false;
 const serOf=(t,m)=>(m&&m.s)||String(t).replace(/[\s　]*[「【［\[][^」】］\]]*[」】］\]]\s*$/,'').replace(/[\s　]*[(（]?\s*\d+\s*[)）]?\s*(巻|<完>|＜完＞)?\s*$/,'').trim()||t;
 // Edition words dropped when looking up a series cover: DRAGON BALL 完全版 is still DRAGON BALL.
 const edBase=s=>String(s).replace(/[\s　]*(完全版|新装版|愛蔵版|文庫版|ワイド版|カラー版|デラックス版|豪華版)[\s　]*/g,' ').trim();
-let libView='shelf',libMode='now',libFilt='all',libGroup=true,libYear=String(today().getFullYear());
-try{const o=JSON.parse(localStorage.getItem(STORE+'-lib')||'{}');if(o.v)libView=o.v;if(o.m==='fin')libMode='fin';if(o.g===false)libGroup=false}catch(e){}
-const libSave=()=>{try{localStorage.setItem(STORE+'-lib',JSON.stringify({v:libView,m:libMode,g:libGroup}))}catch(e){}};
+let libMode='now',libFilt='all',libGroup=true,libYear=String(today().getFullYear());
+try{const o=JSON.parse(localStorage.getItem(STORE+'-lib')||'{}');if(o.m==='fin')libMode='fin';if(o.g===false)libGroup=false}catch(e){}
+const libSave=()=>{try{localStorage.setItem(STORE+'-lib',JSON.stringify({m:libMode,g:libGroup}))}catch(e){}};
 function hue(s){let h=0;for(const c of String(s))h=(h*31+c.codePointAt(0))%360;return h}
 // Book covers: Amazon by ISBN-10 (sharper, and it has most Japanese editions). Google Books sends a gray 128x184 "no image" picture instead of an error, so that one is hidden.
 function isbn10(i){i=String(i||'').replace(/[^0-9X]/gi,'').toUpperCase();if(i.length===10)return i;if(i.length!==13||!i.startsWith('978'))return null;const b=i.slice(3,12);let s=0;for(let k=0;k<9;k++)s+=(10-k)*+b[k];const c=(11-s%11)%11;return b+(c===10?'X':String(c))}
@@ -265,7 +265,7 @@ async function findCovers(){if(covRun)return;const todo=st.finished.filter(needs
   const say=t=>{const e=$('lfindMsg');if(e)e.textContent=t};
   for(const f of todo){n++;say(`Finding covers… ${n} of ${todo.length}`);const k=KIND(f[1]),ck=k+'|'+f[2];
     if(!cache.has(ck))cache.set(ck,await coverFor(f));const c=cache.get(ck),m=meta(f);if(c){m.c=c;delete m.nc;found++}else if(c===null){delete m.c;m.nc=1}else{delete m.c;cache.delete(ck);covFailed.add(f);fails++}f[3]=m;
-    if(n%8===0){save();if(libView==='shelf'&&!$('p-library').hidden)drawShelf()}}
+    if(n%8===0){save();if(!$('p-library').hidden)drawShelf()}}
   covRun=false;say(fails?`Couldn't reach the cover search for ${fails} ${fails===1?'title':'titles'}. They'll be tried again next time you open the app.`:'');save();refresh()}
 // ---------- stats and year ----------
 const libYears=()=>[...new Set(st.finished.map(f=>f[0].slice(0,4)).filter(y=>/^\d{4}$/.test(y)))].sort();
@@ -322,17 +322,16 @@ function drawLYear(){const ys=anyYears();if(!ys.length){$('lv-year').innerHTML='
     top=Object.entries(ser).sort((a,b)=>b[1].length-a[1].length)[0];const mon={};f.forEach(x=>{const mo=finMo(x[0]);if(mo>=0)mon[mo+1]=(mon[mo+1]||0)+1});const bm=Object.entries(mon).sort((a,b)=>b[1]-a[1])[0];
     const kinds={};f.forEach(x=>{const k=KIND(x[1]);kinds[k]=(kinds[k]||0)+1});ktxt=Object.entries(kinds).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${n} ${k==='book'?(n===1?'book':'books'):k==='movie'?(n===1?'movie':'movies'):k==='show'?'dorama':k==='anime'?'anime series':k==='game'?(n===1?'game':'games'):k}`).join(', ');
     const mname=bm?new Date(2026,+bm[0]-1,1).toLocaleDateString('en-US',{month:'long'}):'';
-    titles=`<div class="card lcard"><h3>Titles</h3><div class="lnums"><div><b>${f.length}</b><span>titles finished</span></div><div><b>${pages?pages.toLocaleString():'–'}</b><span>pages in finished books</span></div></div>
+    titles=`<div class="card lcard"><h3>Titles</h3><div class="lnums"><div><b>${f.length}</b><span>${f.length===1?'title':'titles'} finished</span></div><div><b>${pages?pages.toLocaleString():'–'}</b><span>pages in finished books</span></div></div>
    <p>${ktxt}.${bm?` Busiest month: ${mname}, with ${bm[1]} finished.`:''}</p>
    ${top&&top[1].length>1?`<div class="lhl">${coverHTML(top[0],(top[1].find(x=>meta(x).c)||[])[3]&&meta(top[1].find(x=>meta(x).c)).c)}<div><div class="small mute">Most read series</div><b>${esc(top[0])}</b><div class="small mute">${top[1].length} volumes</div></div></div>`:''}</div>`;
   }
-  const txt=[`My ${libYear} in Japanese`,T?`⏱️ ${H(T).toLocaleString()} hours${vs}: listening ${H(L)}, reading ${H(R)}, SRS and grammar ${H(S)}`:'',T?`📅 ${dn} ${dn===1?'day':'days'} with study, longest streak ${sk} ${sk===1?'day':'days'}`:'',f.length?`📚 ${f.length} titles finished (${ktxt})`:'',top&&top[1].length>1?`Most read: ${top[0]}, ${top[1].length} volumes`:''].filter(Boolean).join('\n');
+  const txt=[`My ${libYear} in Japanese`,T?`⏱️ ${H(T).toLocaleString()} hours${vs}: listening ${H(L)}, reading ${H(R)}, SRS and grammar ${H(S)}`:'',T?`📅 ${dn} ${dn===1?'day':'days'} with study, longest streak ${sk} ${sk===1?'day':'days'}`:'',f.length?`📚 ${f.length} ${f.length===1?'title':'titles'} finished (${ktxt})`:'',top&&top[1].length>1?`Most read: ${top[0]}, ${top[1].length} volumes`:''].filter(Boolean).join('\n');
   $('lv-year').innerHTML=chips+(T||f.length?timeCard+titles+`<button class="prim" id="lyshare" style="margin-top:8px">Copy for Discord</button><pre class="small mute" style="white-space:pre-wrap;margin:12px 0 0;font-family:inherit">${esc(txt)}</pre>`:'<p class="mute small">Nothing logged this year yet.</p>');
   const sb=$('lyshare');if(sb)sb.onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>banner('Copied. Paste it in Discord.'),()=>banner('Copy the text below the button.',true))}}
-function libDraw(){$('lm-now').hidden=libMode!=='now';$('lm-fin').hidden=libMode!=='fin';document.querySelectorAll('#lmode button').forEach(b=>b.setAttribute('aria-selected',b.dataset.mode===libMode));['shelf','stats','year'].forEach(v=>{$('lv-'+v).hidden=v!==libView});document.querySelectorAll('#lseg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===libView));({shelf:drawShelf,stats:drawLStats,year:drawLYear})[libView]()}
-document.querySelectorAll('#lseg button').forEach(b=>b.onclick=()=>{libView=b.dataset.v;libSave();libDraw()});
+function libDraw(){$('lm-now').hidden=libMode!=='now';$('lm-fin').hidden=libMode!=='fin';document.querySelectorAll('#lmode button').forEach(b=>b.setAttribute('aria-selected',b.dataset.mode===libMode));drawShelf()}
 document.querySelectorAll('#lmode button').forEach(b=>b.onclick=()=>{libMode=b.dataset.mode;libSave();libDraw()});
-['lv-stats','lv-year'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){libYear=b.dataset.y;libDraw()}}));
+$('lv-stats').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){libYear=b.dataset.y;drawLStats()}});$('lv-year').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){libYear=b.dataset.y;drawLYear()}});
 // ---------- search ----------
 async function alSearch(q,type){const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({query:'query($q:String,$t:MediaType){Page(perPage:8){media(search:$q,type:$t,sort:SEARCH_MATCH){type format episodes volumes countryOfOrigin title{native romaji english} synonyms coverImage{large}}}}',variables:{q,t:type||null}})});
   if(!r.ok)throw new Error('anilist '+r.status);const j=await r.json();if(j.errors&&!j.data)throw new Error('anilist');return((j.data&&j.data.Page&&j.data.Page.media)||[]).filter(m=>!m.countryOfOrigin||m.countryOfOrigin==='JP').map(m=>{const y=m.type==='ANIME'?(m.format==='MOVIE'?'Movie':'Anime'):m.format==='NOVEL'?'Novel':'Manga';

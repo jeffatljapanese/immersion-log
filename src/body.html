@@ -12,8 +12,8 @@
   <nav class="nav" role="tablist" aria-label="Sections">
     <button role="tab" data-tab="today" aria-selected="true"><b>今日</b><span>Today</span></button>
     <button role="tab" data-tab="study" aria-selected="false"><b>勉強</b><span>Study</span><i class="nbadge srsb" id="srsBadge" hidden></i></button>
-    <button role="tab" data-tab="library" aria-selected="false"><b>作品</b><span>Titles</span></button>
     <button role="tab" data-tab="read" aria-selected="false"><b>多読多聴</b><span>Immersion</span></button>
+    <button role="tab" data-tab="library" aria-selected="false"><b>作品</b><span>Titles</span></button>
     <button role="tab" data-tab="stats" aria-selected="false"><b>記録</b><span>Stats</span></button>
   </nav>
 </header>
@@ -27,6 +27,8 @@
   <button type="button" role="tab" data-sub="shadow" aria-selected="false"><b lang="ja">話す</b><span>Shadowing</span></button>
   <button type="button" role="tab" data-sub="progress" aria-selected="false"><b lang="ja">成長</b><span>Progress</span></button>
   <button type="button" role="tab" data-sub="charts" aria-selected="false"><b lang="ja">グラフ</b><span>Charts</span></button>
+  <button type="button" role="tab" data-sub="tstats" aria-selected="false"><b lang="ja">作品</b><span>Titles</span></button>
+  <button type="button" role="tab" data-sub="year" aria-selected="false"><b lang="ja">年間</b><span>Year</span></button>
 </div>
 
 <section class="panel" id="p-today">
@@ -176,10 +178,11 @@
   <div class="lseg lmode" id="lmode" role="tablist" aria-label="Which titles"><button type="button" role="tab" data-mode="now" aria-selected="true">Now <span class="jp">途中</span></button><button type="button" role="tab" data-mode="fin" aria-selected="false">Finished <span class="jp">完了</span></button></div>
   <div id="lm-now"><section class="card"><div id="lnow" class="lnow"></div></section></div>
   <div id="lm-fin" hidden>
-  <div class="lseg" id="lseg" role="tablist" aria-label="Library view"><button type="button" role="tab" data-v="shelf" aria-selected="true">Shelf</button><button type="button" role="tab" data-v="stats" aria-selected="false">Stats</button><button type="button" role="tab" data-v="year" aria-selected="false">Year</button></div>
-  <section id="lv-shelf"></section><section id="lv-stats" hidden></section><section id="lv-year" hidden></section>
+  <section id="lv-shelf"></section>
   </div>
 </section>
+<section class="panel" id="p-tstats" hidden><section id="lv-stats"></section></section>
+<section class="panel" id="p-year" hidden><section id="lv-year"></section></section>
 <section class="panel" id="p-read" hidden>
   <div class="ltop"><h2>Immersion <span class="jp">多読多聴</span></h2></div>
   <div class="lseg" id="imSeg" role="tablist" aria-label="Immersion sections"><button type="button" role="tab" data-s="read" aria-selected="true">Read 読む</button><button type="button" role="tab" data-s="watch" aria-selected="false">Watch 見る</button><button type="button" role="tab" data-s="listen" aria-selected="false">Listen 聴く</button></div>
