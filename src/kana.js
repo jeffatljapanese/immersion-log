@@ -382,7 +382,7 @@ const kNameH=c=>c.sec==='b'||c.sec==='dk'||c.sec==='hk'?`the <span lang="ja">${c
 function knKnown(){const sec=Object.keys(KSECS);
   const tile=c=>`<button type="button" class="kntile${kDone(c.id)?' done':''}" data-kn="${c.id}" aria-pressed="${kDone(c.id)}" lang="ja"><b>${esc(c.t&&c.sec!=='b'?c.t:c.ks.slice(0,c.sec==='yo'?3:5).join(''))}</b><span>${kDone(c.id)?'✓ known':c.s==='h'?'hiragana':c.s==='k'?'katakana':'both'}</span></button>`;
   return kBack('Done')+`<section class="card"><h3>Columns you already know</h3><p class="small">Tap each column you can already read and write. The lessons skip them. Tap again to undo.</p></section>`+
-   sec.map(s=>`<section class="card"><h4 class="knh4">${KSECS[s]}</h4><div class="kntiles">${KALL.filter(c=>c.sec===s).map(tile).join('')}</div></section>`).join('')}
+   sec.map(s=>`<section class="card"><h4 class="knh4">${KSECS[s]}</h4><div class="kntiles kn2col">${KALL.filter(c=>c.sec===s).map(tile).join('')}</div></section>`).join('')}
 
 // ---------- One column: listen, write, drill, read ----------
 function knColView(id,step,review){const c=KNC[id],R=c.R,b=c.sec==='b',h=c.s==='h',cc=kCol(id),steps=kStepsOf(c);
@@ -482,7 +482,7 @@ function knGrad(){const L=kLr(),pool=kWordPool();if(!kRW||!kRW.w)kRW={w:pool[Mat
   <nav class="knmore" aria-label="More kana"><button type="button" data-go="intro">About kana</button><button type="button" data-go="part">Particles</button></nav>`}
 function knChartView(){const tile=c=>`<button type="button" class="kntile" data-col="${c.id}" lang="ja"><b>${esc(c.sec!=='b'&&c.t?c.t:c.ks.slice(0,c.sec==='yo'?3:5).join(''))}</b><span>${c.s==='h'?'hiragana':c.s==='k'?'katakana':'both'}</span></button>`;
   return kBack()+`<section class="card"><h3>Review a column</h3><p class="small">Pick a column to go through listen, write, drill and read again.</p></section>`+
-   Object.keys(KSECS).map(s=>`<section class="card"><h4 class="knh4">${KSECS[s]}</h4><div class="kntiles">${KALL.filter(c=>c.sec===s).map(tile).join('')}</div></section>`).join('')}
+   Object.keys(KSECS).map(s=>`<section class="card"><h4 class="knh4">${KSECS[s]}</h4><div class="kntiles kn2col">${KALL.filter(c=>c.sec===s).map(tile).join('')}</div></section>`).join('')}
 
 // ---------- Flashcard drill ----------
 // Three rounds. Each round shows every kana about three times (15 cards for a column of five), shuffled, never the same card twice in a row.
