@@ -234,18 +234,18 @@
       <p class="mute small" id="srsHelp">Tap a word in a book, manga or subtitle line to look it up, then press + Add. The card keeps the sentence you found it in. Review time counts toward SRS and Grammar.</p>
     </section>
     <section class="card" id="mnCard">
-      <h2>To mine <span class="jp">採掘</span></h2>
-      <p class="small" id="mnHead"></p>
-      <p class="mute small" id="mnFloor" hidden></p>
-      <div id="mnList" class="mnlist"></div>
-      <details class="srsmore"><summary>Mining rules</summary>
+      <h2>Ready to mine <span class="jp">採掘</span></h2>
+      <details class="srsmore mntop"><summary>Mining rules</summary>
         <p class="mute small">As you read books, manga and subtitles here, Tsumiage counts each word you meet. A word shows up in this list, and gets a dotted underline in the reader, once you have met it 3 times and it's inside your frequency cutoff. Grammar, old or rare words and words past your cutoff are left out. Easy loanwords, prefixes and suffixes, set phrases and compound verbs get an Acquired button in the word popup instead.</p>
         <label class="chkrow"><input type="checkbox" id="mnOn"><span>Count words as I read and underline the ones ready to add</span></label>
-        <label class="srsl">Frequency cutoff<select id="mnCut"><option value="auto">Auto, from your known words</option><option value="1000">Top 1,000 words</option><option value="3000">Top 3,000 words</option><option value="6000">Top 6,000 words</option><option value="10000">Top 10,000 words</option><option value="none">No limit</option></select></label>
+        <label class="srsl">Frequency cutoff<select id="mnCut"><option value="auto">Auto, from your known words</option><option value="1000">Top 1,000 words</option><option value="3000">Top 3,000 words</option><option value="6000">Top 6,000 words</option><option value="10000">Top 10,000 words</option><option value="15000">Top 15,000 words</option><option value="20000">Top 20,000 words</option><option value="25000">Top 25,000 words</option><option value="30000">Top 30,000 words</option><option value="none">No limit</option></select></label>
         <p class="mute small" id="mnCutNow"></p>
         <p class="mute small">Counts stay in this browser. The first time you read here, the reader downloads the parts of the dictionary it needs, a little at a time. Word ranks: <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq</a> (CC BY-SA 4.0).</p>
         <div class="srsrow"><button type="button" id="mnReset">Bring back skipped words</button></div>
       </details>
+      <p class="small" id="mnHead"></p>
+      <p class="mute small" id="mnFloor" hidden></p>
+      <div id="mnList" class="mnlist"></div>
     </section>
     <section class="card">
       <details class="fold" id="srsCardsFold"><summary><span>Your cards<small>Search, filters, word lists</small></span></summary>

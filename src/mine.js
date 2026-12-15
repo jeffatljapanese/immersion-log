@@ -1,12 +1,12 @@
 
 // ---------- Mining rules ----------
 // From the ATLJapanese mining guide: add a word once you've met it 3 times, and only inside your frequency cutoff
-// (top 1k, 3k, 6k, then 10k words, rolling up as you learn more). Skip grammar, old or rare words, and words past the cutoff.
+// (top 1k, 3k, 6k, 10k, then on up to 30k words, rolling up as you learn more). Skip grammar, old or rare words, and words past the cutoff.
 // Easy loanwords, prefixes and suffixes, plain set phrases and compound verbs made of verbs you know get one tap: Master.
 // The readers count each word as its sentence comes on screen (a sentence counts once, even if you read it again), and
 // underline the words that are ready to add. Counts live in this browser. Ranks: dict/freq.json, built by tools/freq.py.
-const MNDB='tsumiage-mine',MNCUT=[1000,3000,6000,10000],MNKEEP=25000;
-const MN={els:new Set(),redo:false,w:new Map(),snt:new Set(),ready:null,fq:null,fqP:null,wasei:new Set(),kw:null,hl:null,marks:[],memo:new Map(),q:Promise.resolve()};
+const MNDB='tsumiage-mine',MNCUT=[1000,3000,6000,10000,15000,20000,25000,30000],MNKEEP=35000;
+const MN={fresh:new Set(),els:new Set(),redo:false,w:new Map(),snt:new Set(),ready:null,fq:null,fqP:null,wasei:new Set(),kw:null,hl:null,marks:[],memo:new Map(),q:Promise.resolve()};
 const mnPref=()=>Object.assign({on:1,cut:'auto'},st.mine||{});
 let mnDbP=null;
 function mnDb(){return mnDbP||(mnDbP=new Promise((ok,no)=>{const r=indexedDB.open(MNDB,1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('w',{keyPath:'id'});d.createObjectStore('snt');d.createObjectStore('meta')};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
@@ -14,16 +14,16 @@ async function mnIdb(s,mode,fn){const db=await mnDb();return new Promise((ok,no)
 function mnLoad(){return MN.ready||(MN.ready=(async()=>{try{(await mnIdb('w','readonly',o=>o.getAll())||[]).forEach(r=>MN.w.set(r.id,r));(await mnIdb('snt','readonly',o=>o.getAllKeys())||[]).forEach(k=>MN.snt.add(k))}catch(e){}})())}
 // Word ranks: entry id to its place in the frequency list. Saved in this browser after the first download.
 function mnFreq(){return MN.fqP||(MN.fqP=(async()=>{let j=null;try{j=await mnIdb('meta','readonly',o=>o.get('freq'))}catch(e){}
-  if(!j||j.v!==1){const r=await fetch('dict/freq.json');if(!r.ok)throw new Error('freq '+r.status);j={v:1,d:await r.json()};mnIdb('meta','readwrite',o=>o.put(j,'freq')).catch(()=>{})}
+  if(!j||j.v!==2){const r=await fetch('dict/freq.json');if(!r.ok)throw new Error('freq '+r.status);j={v:2,d:await r.json()};mnIdb('meta','readwrite',o=>o.put(j,'freq')).catch(()=>{})}
   const m=new Map();j.d.r.forEach((s,i)=>m.set(s,i+1));MN.fq=m;MN.wasei=new Set(j.d.w||[]);return m})().catch(e=>{MN.fqP=null;throw e}))}
 const mnRank=seq=>MN.fq?MN.fq.get(seq)||0:0;
 // Known words: everything in your cards, mastered and Jiten words included.
 function mnKw(){if(MN.kw)return MN.kw;const s=new Set();for(const c of SR.cards.values())if(!c.x&&c.t!=='k')s.add(c.w);return MN.kw=s}
 function mnKnownN(){return Math.max(st.words||0,mnKw().size)}
-function mnCut(){const p=mnPref().cut;if(p==='none')return Infinity;if(p&&p!=='auto')return +p;const k=mnKnownN();return k>=10000?Infinity:MNCUT.find(c=>c>k)}
+function mnCut(){const p=mnPref().cut;if(p==='none')return Infinity;if(p&&p!=='auto')return +p;const k=mnKnownN();return k>=MNCUT[MNCUT.length-1]?Infinity:MNCUT.find(c=>c>k)}
 const mnK=n=>n===Infinity?'no limit':n>=1000?n/1000+'k':String(n);
-const mnBand=r=>!r?0:r<=1000?1000:r<=3000?3000:r<=6000?6000:r<=10000?10000:MNKEEP;
-const mnTop=r=>{const b=mnBand(r);return !b?'rare':b>10000?'past the top 10k':'top '+mnK(b)};
+const mnBand=r=>!r?0:MNCUT.find(c=>r<=c)||MNKEEP;
+const mnTop=r=>{const b=mnBand(r);return !b?'rare':b>MNCUT[MNCUT.length-1]?'past the top '+mnK(MNCUT[MNCUT.length-1]):'top '+mnK(b)};
 // What kind of word an entry is, for the guide's skip and Master rules.
 const MNG=new Set(['prt','aux','aux-v','aux-adj','cop','conj']),MNAF=new Set(['pref','suf','n-suf','n-pref']),MNOLD=['arch','obs','obsc','rare','dated'];
 function mnClass(e,w){const ss=e[3]||[],pos=s=>s[0].split(','),misc=s=>s[1].split(',');if(!ss.length)return 'n';
@@ -83,7 +83,7 @@ async function mnScan1(el,count,src){if(!el.isConnected)return;await mnLoad();aw
     if(fresh){MN.snt.add(h);snt.push(h);const once=new Set();
       for(const [p,len,it] of toks){const e=it.e;if(once.has(e[0]))continue;once.add(e[0]);let rec=MN.w.get(e[0]);
         if(!rec){const v=dView(it),cl=mnClass(e,v.w);if(cl==='g')continue;rec={id:e[0],n:0,w:v.w,r:v.r,m:dMeaning(v).slice(0,160),cl,fs:mnForms(e),t0:Date.now()};MN.w.set(e[0],rec)}
-        rec.n++;rec.t=Date.now();if(rec.n===3)MN.redo=true;if(s.length<=120||!rec.s){rec.s=s.slice(0,200);rec.f=s0.substr(p,len)}
+        rec.n++;rec.t=Date.now();if(rec.n===3){MN.redo=true;if(mnGood(rec,cut))MN.fresh.add(rec.id)}if(s.length<=120||!rec.s){rec.s=s.slice(0,200);rec.f=s0.substr(p,len)}
         rec.src=src||rec.src||'';put.push(rec)}}
     for(const [p,len,it] of toks){const rec=MN.w.get(it.e[0]);if(mine&&rec&&mnGood(rec,cut))mnMark(map,at+p,len,rec.id);
       if((rec?rec.cl:mnClass(it.e,dView(it).w))!=='g')wcMark(map,at+p,len,it)}}
@@ -94,6 +94,13 @@ function mnMark(map,i,len,id){try{if(!window.CSS||!CSS.highlights||!window.Highl
   const r=document.createRange(),a=map[i],b=map[i+len-1];r.setStart(a[0],a[1]);r.setEnd(b[0],b[1]+1);MN.hl.add(r);MN.marks.push([r,id])}catch(e){}}
 function mnUnmark(id){if(!MN.hl)return;MN.marks=MN.marks.filter(([r,x])=>{if(id==null||x===id||!r.startContainer.isConnected){MN.hl.delete(r);return false}return true})}
 const mnClear=()=>{mnUnmark(null);MN.els.clear();wcDrop(null)};
+// After a book, manga or video closes: if words reached their 3rd meeting there, say how many are ready to mine, with a way to the list.
+function mnAfter(){if(!mnPref().on)return;MN.q=MN.q.then(()=>{const n=[...MN.fresh].filter(id=>mnGood(MN.w.get(id))).length;MN.fresh.clear();if(!n)return;
+  document.querySelectorAll('.mnnote').forEach(x=>x.remove());const el=document.createElement('div');el.className='svnote mnnote';el.setAttribute('role','status');
+  el.innerHTML=`<span>${n} new word${n===1?'':'s'} ready to mine</span><button type="button" class="prim">See them</button><button type="button" class="x" aria-label="Close">×</button>`;
+  const go=()=>{clearTimeout(t);el.remove()},t=setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),700)},12000);
+  el.querySelector('.prim').onclick=()=>{go();show('words');setTimeout(()=>{const c=$('mnCard');if(c)c.scrollIntoView({block:'start',behavior:'smooth'})},50)};el.querySelector('.x').onclick=go;
+  document.body.append(el)}).catch(()=>{})}
 // After cards change: the known-word list is rebuilt and words now known lose their underline.
 function mnKnownChanged(){MN.kw=null;if(!MN.marks.length)return;const gone=new Set();for(const [,id] of MN.marks){const rec=MN.w.get(id);if(rec&&!mnGood(rec))gone.add(id)}gone.forEach(mnUnmark);try{if(!$('p-words').hidden)mnDraw()}catch(e){}}
 // Book reader: the paragraphs on screen. Manga: the text boxes on a page. Subtitles: the line showing.

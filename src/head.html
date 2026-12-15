@@ -385,7 +385,9 @@ input.bad{border-color:var(--red)}
 #rdr #rStx{font-variant-numeric:tabular-nums;text-align:right;margin-left:auto}
 #rdr.focus .rbar,#rdr.focus .rst{position:absolute;left:0;right:0;z-index:5;opacity:0;pointer-events:none;transition:opacity .25s}#rdr.focus .rbar{top:0}#rdr.focus .rst{bottom:0}#rdr.focus.peek .rbar,#rdr.focus.peek .rst,#rdr.focus .rbar:focus-within,#rdr.focus .rst:focus-within{opacity:1;pointer-events:auto}
 @media (prefers-reduced-motion:reduce){#rdr.focus .rbar,#rdr.focus .rst{transition:none}}
-.svnote{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:99;max-width:calc(100% - 32px);background:var(--card);color:var(--ink);border:1px solid var(--grn);border-radius:10px;padding:10px 16px;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.4);transition:opacity .6s}.svnote.out{opacity:0}@media(min-width:760px){.svnote{bottom:24px}}
+.svnote{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:99;max-width:calc(100% - 32px);background:var(--card);color:var(--ink);border:1px solid var(--grn);border-radius:10px;padding:10px 16px;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.4);transition:opacity .6s}.svnote.out{opacity:0}
+.mnnote{display:flex;align-items:center;gap:10px;border-color:#fbbf24;padding:8px 8px 8px 16px}.mnnote button{margin:0;padding:6px 12px;font-size:14px}.mnnote button.x{background:none;border:0;color:var(--ink);padding:4px 8px}
+#mnCard .mntop{margin:0 0 10px}#mnCard .mntop summary{margin-top:4px}.mnnote{bottom:calc(144px + env(safe-area-inset-bottom))}@media(min-width:760px){.mnnote{bottom:84px}}@media(min-width:760px){.svnote{bottom:24px}}
 .rbk{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.rbk>span{display:flex;gap:6px;flex:none}
 .ltopb{display:flex;gap:8px;flex-wrap:wrap}
 .rrec{display:inline-flex!important;align-items:center;gap:8px;font-weight:600;border:2px solid #e5484d!important;padding:0 12px!important;min-height:38px}

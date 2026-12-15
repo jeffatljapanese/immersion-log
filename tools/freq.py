@@ -12,7 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WF = wordfreq.get_frequency_dict('ja')
 G = {'u': 'わいえおっ', 'k': 'かきけこい', 'g': 'がぎげごい', 's': 'さしせそし', 't': 'たちてとっ', 'n': 'なにねのん', 'b': 'ばびべぼん',
      'm': 'まみめもん', 'r': 'らりれろっ'}
-KEEP = 25000
+KEEP = 35000
 
 
 def stems(form, pos):
