@@ -103,7 +103,7 @@ async function wlRemove(wl){await SR.ready;const live=sLive(),gone=new Set(live.
   for(const c of live)if(gone.has(c.id)&&!(c.t==='k'&&used.has(c.w))){c.x=1;c.u=now;put.push(c)}
   await sPutCards(put);srsChanged();return put.filter(c=>c.t!=='k').length}
 const wlName=(wl,cs)=>wl==='genki'?'Genki':((cs.find(c=>c.t!=='k')||cs[0]).src||'Word list');
-function wlDraw(){const el=$('wlLists');if(!el)return;const g=new Map();for(const c of sLive())if(c.wl&&c.t!=='k'){if(!g.has(c.wl))g.set(c.wl,[]);g.get(c.wl).push(c)}
+function wlDraw(){if(typeof sDkDraw==='function'){sDkDraw();return}const el=$('wlLists');if(!el)return;const g=new Map();for(const c of sLive())if(c.wl&&c.t!=='k'){if(!g.has(c.wl))g.set(c.wl,[]);g.get(c.wl).push(c)}
   el.innerHTML=[...g].map(([wl,cs])=>{const n=cs.filter(c=>!c.sus&&c.q.st===0&&!c.q.reps).length;
     return`<div class="wlrow"><span><b>${esc(wlName(wl,cs))}</b> <span class="mute small">${cs.length.toLocaleString()} word${cs.length===1?'':'s'}${n?`, ${n.toLocaleString()} not started`:''}</span></span>${n?`<button type="button" class="lnk" data-wlrm="${esc(wl)}">Remove ${n===cs.length?'list':'unstarted'}</button>`:''}</div>`}).join('')}
 async function wlOpen(){await SR.ready;let tab='g',file=null,genki=null;

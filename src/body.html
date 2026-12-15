@@ -255,18 +255,27 @@
       <div id="mnList" class="mnlist"></div>
     </section>
     <section class="card">
-      <details class="fold" id="srsCardsFold"><summary><span>Your cards<small>Search, filters, word lists</small></span></summary>
-      <div class="lseg" id="srsSeg" role="tablist"><button type="button" data-f="all" aria-selected="true">All</button><button type="button" data-f="new" aria-selected="false">New</button><button type="button" data-f="lrn" aria-selected="false">Learning</button><button type="button" data-f="rev" aria-selected="false">Review</button><button type="button" data-f="kan" aria-selected="false">Kanji</button><button type="button" data-f="sus" aria-selected="false">Suspended</button></div>
-      <input id="srsFind" placeholder="Search your cards" autocomplete="off" aria-label="Search your cards">
-      <div id="srsList" class="srslist"></div>
+      <details class="fold" id="srsDeckFold"><summary><span>Decks<small>Which new cards come up, and in what order</small></span></summary>
+      <p class="mute small">New cards come from the top deck first. Turn a deck off to stop its new cards for now. Cards you've started stay in your reviews either way.</p>
       <div id="wlLists" class="wllists"></div>
       <button type="button" class="btnlink wlopen" id="wlOpen">Add a word list</button>
       </details>
     </section>
     <section class="card">
-      <details class="fold" id="srsFold"><summary><span>Card settings<small>New cards a day, Jiten import</small></span></summary>
+      <details class="fold" id="srsCardsFold"><summary><span>Your cards<small>Search, filters, card history</small></span></summary>
+      <div class="srsfl"><label class="srsl">Show<select id="srsSeg"><option value="all">All cards</option><option value="new">New</option><option value="lrn">Learning</option><option value="rev">Review</option><option value="kan">Kanji</option><option value="sus">Suspended</option><option value="lch">Leeches</option></select></label>
+        <label class="srsl">Deck<select id="srsDk"><option value="">All decks</option></select></label></div>
+      <input id="srsFind" placeholder="Search your cards" autocomplete="off" aria-label="Search your cards">
+      <p class="mute small">Tap a card to edit it or see its review history.</p>
+      <div id="srsList" class="srslist"></div>
+      </details>
+    </section>
+    <section class="card">
+      <details class="fold" id="srsFold"><summary><span>Card settings<small>Daily limits, leeches, Jiten import</small></span></summary>
       <h3 class="foldh">Reviews</h3>
       <label class="srsl">New cards a day<input id="srsNw" type="number" min="0" max="200" inputmode="numeric"></label>
+      <label class="srsl">Most reviews a day (0 for no limit; the rest wait until the next day)<input id="srsMx" type="number" min="0" max="9999" inputmode="numeric"></label>
+      <label class="srsl">Leech limit: suspend a card after you forget it this many times (0 turns it off)<input id="srsLc" type="number" min="0" max="99" inputmode="numeric"></label>
       <label class="srsl">Target recall, in percent (90 is the usual choice; higher means more reviews)<input id="srsRet" type="number" min="70" max="97" inputmode="numeric"></label>
       <label class="chkrow"><input type="checkbox" id="srsO-kf"><span>Learn kanji, and the kanji they're built from, before the words that use them</span></label>
       <label class="chkrow"><input type="checkbox" id="srsO-an"><span>Show an anchor word on kanji cards</span></label>
@@ -284,7 +293,7 @@
       <input type="file" id="srsJf" accept=".json,application/json" aria-label="Jiten backup file">
       <p class="small" id="srsJs" aria-live="polite"></p>
       <p class="mute small">Cards you already have here keep whichever schedule was reviewed more recently. Words marked Mastered in Jiten come in as Acquired and don't come up for review. Your own sentences and notes come too. Jiten's review history stays in Jiten.</p>
-      <p class="mute small">Dictionary: <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a>, and kanji from <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC2</a> and <a href="https://www.edrdg.org/krad/kradinf.html" target="_blank" rel="noopener">KRADFILE</a>, by the Electronic Dictionary Research and Development Group, used under the <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">EDRDG licence</a> (CC BY-SA 4.0). Stroke order: <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a> by Ulrich Apel (CC BY-SA 3.0). Kana picture hints: Dr. Kazumi Hatasa. Example sentences: <a href="https://tatoeba.org/" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR; each recording has its own licence, shown with it). Scheduling: FSRS-7, the open spaced repetition algorithm.</p>
+      <p class="mute small">Dictionary: <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a>, and kanji from <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC2</a> and <a href="https://www.edrdg.org/krad/kradinf.html" target="_blank" rel="noopener">KRADFILE</a>, by the Electronic Dictionary Research and Development Group, used under the <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">EDRDG licence</a> (CC BY-SA 4.0). Stroke order: <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a> by Ulrich Apel (CC BY-SA 3.0). Kana picture hints: Dr. Kazumi Hatasa. Manga text reading: <a href="https://huggingface.co/kha-white/manga-ocr-base" target="_blank" rel="noopener">manga-ocr</a> by Maciej Budyś (Apache 2.0), as converted by onnx-community and kimchireader. Example sentences: <a href="https://tatoeba.org/" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR; each recording has its own licence, shown with it). Scheduling: FSRS-7, the open spaced repetition algorithm. Word audio: <a href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noopener">VOICEVOX</a>:四国めたん.</p>
     </details>
     </section>
   </div>

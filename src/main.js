@@ -5,6 +5,10 @@ const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
 const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const hm=m=>{m=Math.round(m||0);return Math.floor(m/60)+':'+pad(m%60)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Where the last press started. Popups close on a click outside only when the press also started outside,
+// so dragging to select text and letting go past the edge doesn't close them.
+let downAt=null;document.addEventListener('pointerdown',e=>{downAt=e.target},true);
+const bgTap=(e,el)=>e.target===el&&(!e.detail||downAt===el);
 const STORE='tsumiage-v1';
 // Data saved under the app's earlier storage name moves to the current one the first time the new version opens.
 try{if(!localStorage.getItem(STORE)){const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));

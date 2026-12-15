@@ -170,7 +170,19 @@ function dClose(){if(dPop){dPop.remove();dPop=null}try{CSS.highlights&&CSS.highl
 // A kana-only word with one of those is spoken in katakana, which voices read sound by sound. Set phrases ending in particle は (こんにちは, では) keep "wa".
 function dSpeak(t){t=String(t||'').trim();if(!/^[ぁ-ゖァ-ヺー]+$/.test(t)||!/[はへを]/.test(t))return t;
   const wa=/(にち|ばん|で|と|に|て)は$/.test(t),k=t.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));return wa?k.slice(0,-1)+'ワ':k}
-const dSay=t=>{try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(dSpeak(t));u.lang='ja-JP';u.rate=.9;const v=typeof kBestVoice==='function'&&kBestVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}};
+// VOICEVOX recordings (VOICEVOX:四国めたん): one mp3 per kana reading in audio/v, made by tools/voicevox_make.py.
+// audio/v.txt lists the readings that have one. A word with no recording uses the device's Japanese voice.
+let vvSet=null,vvP=null,vvA=null;
+function vvLoad(){return vvP||(vvP=fetch('audio/v.txt').then(r=>r.ok?r.text():'').then(t=>vvSet=new Set(t.split('\n').filter(Boolean))).catch(()=>{vvP=null;return null}))}
+const vvKey=t=>dHira(String(t||'').trim()),vvUrl=k=>'audio/v/'+encodeURIComponent(k)+'.mp3';
+// Is there a recording for this reading? (Kana only, hiragana or katakana.)
+const vvHas=t=>{const k=vvKey(t);return !!(vvSet&&/^[ぁ-ゖゔー]+$/.test(k)&&vvSet.has(k))};
+// Plays the recording, or calls fall() when there is none or it can't play. Returns the Audio element when it plays.
+function vvPlay(t,fall){if(!vvHas(t)){fall&&fall();return null}try{if(vvA)vvA.pause();try{speechSynthesis.cancel()}catch(e){}
+  const a=vvA=new Audio(vvUrl(vvKey(t)));const p=a.play();if(p&&p.catch)p.catch(()=>{if(vvA===a)fall&&fall()});return a}catch(e){fall&&fall();return null}}
+function dDevSay(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(dSpeak(t));u.lang='ja-JP';u.rate=.9;const v=typeof kBestVoice==='function'&&kBestVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+const dSay=t=>{vvLoad();vvPlay(t,()=>dDevSay(t))};
+setTimeout(vvLoad,1500);
 function dSrc(){try{if(rd)return rd.meta.title||rd.meta.name;if(mg)return mg.meta.title||mg.meta.name;if(yt)return yt.title||'YouTube';if(sc)return sc.title}catch(e){}return ''}
 // The popup itself, dShow, is in words.js.
 function dOn(){try{return localStorage.getItem(STORE+'-look')!=='0'}catch(e){return true}}
@@ -181,7 +193,7 @@ async function dAt(x,y,ev){let p=dPoint(x,y);if(!p||!dJa.test(p.txt[0]||''))retu
   if(sc&&p.blk.closest('#scSub'))scPause();
   dShow(res,{x,y,sentence:dSentence(p,res.len),src:dSrc(),f:p.txt.slice(0,res.len)});return true}
 // Taps: capture first, so the manga reader's page turn doesn't also happen. A tap off a word closes the popup.
-document.addEventListener('click',e=>{if(dPop&&!dPop.contains(e.target)){const z=e.target.closest&&e.target.closest(DZONE);dClose();dLast=null;if((!z||!dOn())&&!(e.target.closest&&e.target.closest('#srv .srvbar,#srv .srvf,.lscrim'))){e.stopPropagation();e.preventDefault();return}}
+document.addEventListener('click',e=>{if(dPop&&!dPop.contains(e.target)&&!(e.detail&&downAt&&dPop.contains(downAt))){const z=e.target.closest&&e.target.closest(DZONE);dClose();dLast=null;if((!z||!dOn())&&!(e.target.closest&&e.target.closest('#srv .srvbar,#srv .srvf,.lscrim'))){e.stopPropagation();e.preventDefault();return}}
   if(!dOn()||e.button!==0||!e.target.closest||!e.target.closest(DZONE)||(getSelection()+'').length)return;
   const p=dPoint(e.clientX,e.clientY);if(!p||!dJa.test(p.txt[0]||''))return;e.stopPropagation();e.preventDefault();dAt(e.clientX,e.clientY,e)},true);
 // On a computer, holding Shift while pointing looks words up without clicking.

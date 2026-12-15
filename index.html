@@ -538,6 +538,15 @@ html[data-theme=night] .brand .wm{text-shadow:2px 2px 0 #c0397a}
 #wcToday{margin:10px 0 0}#wcToday:empty{display:none}#srsToday:empty{display:none}
 .dictov{place-items:start center;padding:max(16px,env(safe-area-inset-top)) 12px 16px}.dictcard{max-width:560px;max-height:calc(100dvh - 32px);overflow:auto;padding:16px 18px 20px}
 .dictcard #srsQ{width:100%;font-size:18px}.dictcard .shead{margin-bottom:10px}
+.srsfl{display:flex;gap:10px}.srsfl .srsl{flex:1;min-width:0}.srsfl select{width:100%}
+.dkrow{padding:10px 0;border-bottom:1px solid var(--line)}.dkrow:last-child{border-bottom:0}.dkrow.off .dkn{color:var(--mute)}
+.dkhd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.dkn{font-weight:600;text-align:left}
+.dkctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}.dkctl .chkrow{margin:0;flex:1}
+.dkmv{min-width:40px;min-height:36px;padding:0}.dkmv:disabled{opacity:.35}
+.sehist{margin:8px 0}.sehf{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:8px 0}.sehf span{display:block;color:var(--mute);font-size:12px}
+.sehtab{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}.sehtab th{text-align:left;color:var(--mute);font-weight:500}.sehtab td,.sehtab th{padding:4px 6px 4px 0;border-bottom:1px solid var(--line)}
+.sehtab .g1{color:var(--red,#f87171)}
+.srvmsg{margin:8px 16px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:14px}
 .wllists:empty{display:none}.wllists{margin:12px 0 0;border-top:1px solid var(--line);padding-top:8px}.wlrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;font-size:14px}.wlopen{margin-top:12px}
 .wlchk{display:flex;gap:10px;align-items:center;font-size:14px;margin:12px 0}.wlchk input{width:20px;min-height:20px;flex:none;accent-color:var(--pur)}.wlpick{cursor:pointer;margin:4px 0 8px}
 .wltab{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0 4px}.wltab th{text-align:left;font-weight:500;color:var(--mute);font-size:12px;padding:4px 6px;border-bottom:1px solid var(--line)}.wltab td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}.wlcols{margin:8px 0}
@@ -567,7 +576,7 @@ html[data-theme=night] .brand .wm{text-shadow:2px 2px 0 #c0397a}
 #knBody details>summary{cursor:pointer;list-style:none}#knBody details>summary::-webkit-details-marker{display:none}
 #knBody details>summary h3{display:inline}#knBody details>summary::before{content:'▸ ';color:var(--mute)}#knBody details[open]>summary::before{content:'▾ '}
 .kidots{display:flex;gap:6px;margin:4px 0 14px}.kidots i{flex:1;height:4px;border-radius:2px;background:var(--line)}.kidots i.ok{background:var(--pur);opacity:.45}.kidots i.on{background:var(--pur)}
-.kintro .knh{margin-top:0;font-size:21px}.kintro p{line-height:1.55}
+.kintro .knh{margin-top:0;font-size:21px}.kintro p{line-height:1.55}.kintro p span[lang="ja"],.kintro li span[lang="ja"]{white-space:nowrap}
 .kinav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}.kinav>button{min-height:48px;min-width:110px;font-size:16px}
 .kisent{font-size:30px;font-weight:500;margin:6px 0 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .kitop{font-size:36px;font-weight:500;margin:4px 0 10px;letter-spacing:.04em}
@@ -1041,18 +1050,27 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
       <div id="mnList" class="mnlist"></div>
     </section>
     <section class="card">
-      <details class="fold" id="srsCardsFold"><summary><span>Your cards<small>Search, filters, word lists</small></span></summary>
-      <div class="lseg" id="srsSeg" role="tablist"><button type="button" data-f="all" aria-selected="true">All</button><button type="button" data-f="new" aria-selected="false">New</button><button type="button" data-f="lrn" aria-selected="false">Learning</button><button type="button" data-f="rev" aria-selected="false">Review</button><button type="button" data-f="kan" aria-selected="false">Kanji</button><button type="button" data-f="sus" aria-selected="false">Suspended</button></div>
-      <input id="srsFind" placeholder="Search your cards" autocomplete="off" aria-label="Search your cards">
-      <div id="srsList" class="srslist"></div>
+      <details class="fold" id="srsDeckFold"><summary><span>Decks<small>Which new cards come up, and in what order</small></span></summary>
+      <p class="mute small">New cards come from the top deck first. Turn a deck off to stop its new cards for now. Cards you've started stay in your reviews either way.</p>
       <div id="wlLists" class="wllists"></div>
       <button type="button" class="btnlink wlopen" id="wlOpen">Add a word list</button>
       </details>
     </section>
     <section class="card">
-      <details class="fold" id="srsFold"><summary><span>Card settings<small>New cards a day, Jiten import</small></span></summary>
+      <details class="fold" id="srsCardsFold"><summary><span>Your cards<small>Search, filters, card history</small></span></summary>
+      <div class="srsfl"><label class="srsl">Show<select id="srsSeg"><option value="all">All cards</option><option value="new">New</option><option value="lrn">Learning</option><option value="rev">Review</option><option value="kan">Kanji</option><option value="sus">Suspended</option><option value="lch">Leeches</option></select></label>
+        <label class="srsl">Deck<select id="srsDk"><option value="">All decks</option></select></label></div>
+      <input id="srsFind" placeholder="Search your cards" autocomplete="off" aria-label="Search your cards">
+      <p class="mute small">Tap a card to edit it or see its review history.</p>
+      <div id="srsList" class="srslist"></div>
+      </details>
+    </section>
+    <section class="card">
+      <details class="fold" id="srsFold"><summary><span>Card settings<small>Daily limits, leeches, Jiten import</small></span></summary>
       <h3 class="foldh">Reviews</h3>
       <label class="srsl">New cards a day<input id="srsNw" type="number" min="0" max="200" inputmode="numeric"></label>
+      <label class="srsl">Most reviews a day (0 for no limit; the rest wait until the next day)<input id="srsMx" type="number" min="0" max="9999" inputmode="numeric"></label>
+      <label class="srsl">Leech limit: suspend a card after you forget it this many times (0 turns it off)<input id="srsLc" type="number" min="0" max="99" inputmode="numeric"></label>
       <label class="srsl">Target recall, in percent (90 is the usual choice; higher means more reviews)<input id="srsRet" type="number" min="70" max="97" inputmode="numeric"></label>
       <label class="chkrow"><input type="checkbox" id="srsO-kf"><span>Learn kanji, and the kanji they're built from, before the words that use them</span></label>
       <label class="chkrow"><input type="checkbox" id="srsO-an"><span>Show an anchor word on kanji cards</span></label>
@@ -1070,7 +1088,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
       <input type="file" id="srsJf" accept=".json,application/json" aria-label="Jiten backup file">
       <p class="small" id="srsJs" aria-live="polite"></p>
       <p class="mute small">Cards you already have here keep whichever schedule was reviewed more recently. Words marked Mastered in Jiten come in as Acquired and don't come up for review. Your own sentences and notes come too. Jiten's review history stays in Jiten.</p>
-      <p class="mute small">Dictionary: <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a>, and kanji from <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC2</a> and <a href="https://www.edrdg.org/krad/kradinf.html" target="_blank" rel="noopener">KRADFILE</a>, by the Electronic Dictionary Research and Development Group, used under the <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">EDRDG licence</a> (CC BY-SA 4.0). Stroke order: <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a> by Ulrich Apel (CC BY-SA 3.0). Kana picture hints: Dr. Kazumi Hatasa. Example sentences: <a href="https://tatoeba.org/" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR; each recording has its own licence, shown with it). Scheduling: FSRS-7, the open spaced repetition algorithm.</p>
+      <p class="mute small">Dictionary: <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a>, and kanji from <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC2</a> and <a href="https://www.edrdg.org/krad/kradinf.html" target="_blank" rel="noopener">KRADFILE</a>, by the Electronic Dictionary Research and Development Group, used under the <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">EDRDG licence</a> (CC BY-SA 4.0). Stroke order: <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a> by Ulrich Apel (CC BY-SA 3.0). Kana picture hints: Dr. Kazumi Hatasa. Manga text reading: <a href="https://huggingface.co/kha-white/manga-ocr-base" target="_blank" rel="noopener">manga-ocr</a> by Maciej Budyś (Apache 2.0), as converted by onnx-community and kimchireader. Example sentences: <a href="https://tatoeba.org/" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR; each recording has its own licence, shown with it). Scheduling: FSRS-7, the open spaced repetition algorithm. Word audio: <a href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noopener">VOICEVOX</a>:四国めたん.</p>
     </details>
     </section>
   </div>
@@ -1250,7 +1268,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 159</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 163</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -1347,6 +1365,10 @@ const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
 const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const hm=m=>{m=Math.round(m||0);return Math.floor(m/60)+':'+pad(m%60)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Where the last press started. Popups close on a click outside only when the press also started outside,
+// so dragging to select text and letting go past the edge doesn't close them.
+let downAt=null;document.addEventListener('pointerdown',e=>{downAt=e.target},true);
+const bgTap=(e,el)=>e.target===el&&(!e.detail||downAt===el);
 const STORE='tsumiage-v1';
 // Data saved under the app's earlier storage name moves to the current one the first time the new version opens.
 try{if(!localStorage.getItem(STORE)){const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));
@@ -1534,7 +1556,7 @@ function fixC(c){const m=String(c||'').match(/books\.google\.com\/books\/content
 function coverHTML(t,c,lv,extra){c=fixC(c);return `<div class="lcv"><div class="lgen" style="background:hsl(${hue(t)} 36% 30%)"><span>${esc(t)}</span></div>${c?`<img src="${esc(c)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="window.__lcf&amp;&amp;__lcf(this.src);this.remove()" onload="if(this.naturalWidth<10||(this.naturalWidth===128&amp;&amp;this.naturalHeight===184&amp;&amp;this.src.includes('books.google'))){window.__lcf&amp;&amp;__lcf(this.src);this.remove()}">`:''}${LV&&lv?`<span class="llv">Lv ${lv}</span>`:''}${extra||''}</div>`}
 function lsheet(html,onclick){const s=document.createElement('div');s.className='lscrim';s.innerHTML=`<div class="lsheet" role="dialog" aria-modal="true">${html}</div>`;
   const close=()=>{s.remove();document.removeEventListener('keydown',esck)},esck=e=>{if(e.key!=='Escape')return;const v=[...document.querySelectorAll('.lscrim:not([hidden])')];if(v[v.length-1]===s)close()};document.addEventListener('keydown',esck);
-  s.onclick=e=>{if(e.target===s||e.target.closest('[data-close]'))return close();onclick&&onclick(e,close)};document.body.append(s);const f=s.querySelector('input,button.prim');if(f&&f.tagName==='INPUT')setTimeout(()=>f.focus(),30);return{el:s,close}}
+  s.onclick=e=>{if(bgTap(e,s)||e.target.closest('[data-close]'))return close();if(e.target===s)return;onclick&&onclick(e,close)};document.body.append(s);const f=s.querySelector('input,button.prim');if(f&&f.tagName==='INPUT')setTimeout(()=>f.focus(),30);return{el:s,close}}
 const lt=m=>{banner(m)};
 // ---------- now ----------
 // Logging time against a title: the "What was it?" picker under Log time manually. The time added counts toward the title (x.min), and "Now at" moves its progress.
@@ -2268,23 +2290,25 @@ function mWork(cmd,data={},tr=[]){if(!mW){mW=new Worker(URL.createObjectURL(new 
     mW.onmessage=e=>{const c=mWcb.get(e.data.id);if(!c)return;mWcb.delete(e.data.id);e.data.err?c[1](new Error(e.data.err)):c[0](e.data.res)};
     mW.onerror=e=>{const m=new Error('The model worker stopped: '+(e.message||'unknown error'));mWcb.forEach(c=>c[1](m));mWcb.clear();mW=null;mDetP=null;mOcrP=null}}
   return new Promise((ok,no)=>{const id=++mWid;mWcb.set(id,[ok,no]);mW.postMessage({id,cmd,...data},tr)})}
-// manga-ocr (kha-white/manga-ocr-base, the model mokuro uses) as ONNX. Standard: the 4-bit files. 8-bit scan (a reader setting): the 8-bit files,
-// which run on the processor and were about twice as fast in testing. Both use the decoder that keeps past keys where it loads, and fall back step by step
-// (8-bit to standard, then the plain 4-bit decoder) if a file won't download, load or run in this browser.
-// From the model's config: decoder starts at token 2 and stops at 3; images grayscale, 224x224, scaled to -1..1.
-const MOCR='https://huggingface.co/onnx-community/manga-ocr-base-ONNX/resolve/main/onnx/',MVOC='https://huggingface.co/kha-white/manga-ocr-base/resolve/main/vocab.txt';
-const MSETS={q8:{e:'encoder_model_quantized.onnx',d:'decoder_model_merged_quantized.onnx',cpu:true,nm:'8-bit'},std:{e:'encoder_model_q4.onnx',d:'decoder_model_merged_q4.onnx',nm:'standard'},old:{e:'encoder_model_q4.onnx',d:'decoder_model_q4.onnx',nm:'standard'}};
+// manga-ocr (kha-white/manga-ocr-base, the model mokuro uses) as ONNX. Standard: the 4-bit files from onnx-community, on the graphics card where
+// the browser allows it. 8-bit (a reader setting): kimchireader's export, both halves 8-bit, on the processor. In testing on a processor it read a
+// bubble in about half the time (1.2 s against 2.6 s) with the same text. onnx-community's own 8-bit picture half can't load in the browser
+// (it uses a step onnxruntime-web doesn't have), and no export has a decoder that keeps past keys, so each character rereads the line so far.
+// If the 8-bit files won't download, load or run, the standard files are used. Model config: decoder starts at token 2 and stops at 3;
+// images grayscale, 224x224, scaled to -1..1.
+const MOCR='https://huggingface.co/onnx-community/manga-ocr-base-ONNX/resolve/main/onnx/',MOCR8='https://huggingface.co/kimchireader/manga-ocr-onnx-q8/resolve/main/onnx/',MVOC='https://huggingface.co/kha-white/manga-ocr-base/resolve/main/vocab.txt';
+const MSETS={q8:{e:MOCR8+'encoder_model_quantized.onnx',d:MOCR8+'decoder_model_merged_quantized.onnx',cpu:true,nm:'8-bit'},std:{e:MOCR+'encoder_model_q4.onnx',d:MOCR+'decoder_model_q4.onnx',nm:'standard'}};
 let mOcrSet='';
 async function mOcrTry(k){const S=MSETS[k];mg&&(mg.step='downloading manga-ocr ('+S.nm+', about 100 MB the first time)');
-  const [eb,db,vt]=await Promise.all([mCached(MOCR+S.e),mCached(MOCR+S.d),mCached(MVOC)]);const voc=new TextDecoder().decode(vt).split(/\r?\n/);
+  const [eb,db,vt]=await Promise.all([mCached(S.e),mCached(S.d),mCached(MVOC)]);const voc=new TextDecoder().decode(vt).split(/\r?\n/);
   mg&&(mg.step='starting manga-ocr');const g1=await mWork('loadEnc',{buf:eb,cpu:!!S.cpu},[eb.buffer]),g2=await mWork('loadDec',{buf:db,cpu:!!S.cpu},[db.buffer]);mOcrGpu=g1&&g2;
   const run=async c=>{const N=224,t=document.createElement('canvas');t.width=t.height=N;const g=t.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,N,N);
     const d=g.getImageData(0,0,N,N).data,n=N*N,px=new Float32Array(3*n);for(let k2=0;k2<n;k2++){const y=(0.299*d[k2*4]+0.587*d[k2*4+1]+0.114*d[k2*4+2])/255*2-1;px[k2]=px[n+k2]=px[2*n+k2]=y}
     const ids=await mWork('ocr',{px},[px.buffer]);return[{generated_text:ids.slice(1).filter(i=>i>4).map(i=>voc[i]||'').join('')}]};
   // One test read on a blank square, so a file that loads but can't run is found now and not halfway through a page.
   const z=document.createElement('canvas');z.width=z.height=32;const zg=z.getContext('2d');zg.fillStyle='#fff';zg.fillRect(0,0,32,32);await run(z);
-  console.log('Tsumiage manga-ocr',S.nm,k==='old'?'(plain decoder)':'(decoder with past keys)','on',g1?'graphics card':'processor');mOcrSet=k;return run}
-async function mOcrLoad(){if(!mOcrP)mOcrP=(async()=>{const want=mPref().q8?'q8':'std',order=want==='q8'?['q8','std','old']:['std','old'];let err;
+  console.log('Tsumiage manga-ocr',S.nm,'on',g1?'graphics card':'processor');mOcrSet=k;return run}
+async function mOcrLoad(){if(!mOcrP)mOcrP=(async()=>{const want=mPref().q8?'q8':'std',order=want==='q8'?['q8','std']:['std'];let err;
     for(const k of order){try{const r=await mOcrTry(k);if(k!==want&&want==='q8'&&mg){mg.q8fail=true}return r}catch(e){err=e;console.warn('Tsumiage manga-ocr',MSETS[k].nm,MSETS[k].d,'failed:',e)}}throw err})();
   try{return await mOcrP}catch(e){mOcrP=null;throw e}}
 async function mOcr(w,r){const i=+w.dataset.i,im=w.querySelector('img'),nm=mg.names[i],W=im.naturalWidth,H=im.naturalHeight,sx=W/im.clientWidth,sy=H/im.clientHeight;
@@ -2299,7 +2323,7 @@ async function mOpen(id){await posFresh();const m=(await mMetaAll()).find(x=>x.i
   const pref=mPref(),wrap=document.createElement('div');wrap.id='mgr';wrap.className='rdrlike';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Manga reader');
   wrap.innerHTML=`<div class="rbar"><button type="button" class="rrec" id="mRec"></button><b class="rttl">${esc(m.title||m.name)}</b>
     <select id="mLink" aria-label="Count reading time toward">${rLinkOpts(m)}</select>
-    <span class="rtools"><button type="button" id="mAuto" aria-pressed="${pref.auto?'true':'false'}" title="Find and read every speech bubble on each page">Scan all pages</button><button type="button" id="mOcrB" aria-pressed="false" title="Drag a box around a speech bubble to read its text">Scan a box</button><button type="button" id="mQ8" aria-pressed="${pref.q8?'true':'false'}" title="Read text with the smaller 8-bit model: faster, but it may miss some rare kanji. Switching rescans the page on screen so you can compare.">8-bit</button><button type="button" id="mScr" title="Switch between turning pages and scrolling sideways through them">${pref.scroll?'Page flip':'Scroll'}</button><button type="button" id="mTwo"${pref.scroll?' hidden':''}>${pref.two?'One page':'Two pages'}</button><button type="button" id="mDir">${pref.rtl?'Left to right':'Right to left'}</button><button type="button" id="mFull" aria-pressed="false" title="Fill the screen and hide the bars. Move the mouse to the top or bottom edge to see them again (F)">Full screen</button><button type="button" id="mTh"></button></span><button type="button" class="prim rsave" id="mX" aria-label="Save your reading time and close the manga">Save</button></div>
+    <span class="rtools"><button type="button" id="mAuto" aria-pressed="${pref.auto?'true':'false'}" title="Find and read every speech bubble on each page">Scan all pages</button><button type="button" id="mOcrB" aria-pressed="false" title="Drag a box around a speech bubble to read its text">Scan a box</button><button type="button" id="mQ8" aria-pressed="${pref.q8?'true':'false'}" title="Read text with the smaller 8-bit model. On the processor it reads about twice as fast, but it may miss some rare kanji. Switching rescans the page on screen so you can compare.">8-bit</button><button type="button" id="mScr" title="Switch between turning pages and scrolling sideways through them">${pref.scroll?'Page flip':'Scroll'}</button><button type="button" id="mTwo"${pref.scroll?' hidden':''}>${pref.two?'One page':'Two pages'}</button><button type="button" id="mDir">${pref.rtl?'Left to right':'Right to left'}</button><button type="button" id="mFull" aria-pressed="false" title="Fill the screen and hide the bars. Move the mouse to the top or bottom edge to see them again (F)">Full screen</button><button type="button" id="mTh"></button></span><button type="button" class="prim rsave" id="mX" aria-label="Save your reading time and close the manga">Save</button></div>
     <div class="mview" id="mView" tabindex="0"></div><div class="rst" id="mSt" role="status"></div><button type="button" class="posjump" id="mJump" hidden></button>`;
   document.body.append(wrap);const z=await rUnzip(f.buf);mg={meta:m,pref,z,names:mNames(z),urls:[],seen:new Set(),sec:0,done:0,ch:0,idle:false,held:false,last:Date.now(),seq:0,ocrMode:false,viewed:new Set(),counted:new Map(),q:[],qRun:false,sid:'m'+Date.now(),d0:key(today()),tp:0};
   if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('mLink').innerHTML=rLinkOpts(m)}}
@@ -2370,7 +2394,7 @@ async function mRunQ(){if(!mg)return;mg.qRun=true;const me=mg;
         if(t)res.push({x:b.x/img.naturalWidth,y:b.y/img.naturalHeight,w:b.w/img.naturalWidth,h:b.h/img.naturalHeight,v:b.w<=b.h*1.6,t,a:1})}
       if(me!==mg)return;mg.meta.ocr=mg.meta.ocr||{};mg.meta.ocr[nm]=((mg.meta.ocr[nm])||[]).filter(x=>!x.a).concat(res);(mg.meta.auto=mg.meta.auto||{})[nm]=1;
       mMetaPut(mg.meta).catch(()=>{});mRedraw(i);mCount(i);
-      mg.ocrMsg=`Read page ${i+1} (${boxes.length} bubbles) in ${Math.round((performance.now()-t0)/1000)} s with the ${mOcrSet==='q8'?'8-bit':'standard'} model`+(mg.q8fail?'. The 8-bit files didn\'t work in this browser, so the standard model was used':'');mStatus()}
+      mg.ocrMsg=`Read page ${i+1} (${boxes.length} bubbles) in ${Math.round((performance.now()-t0)/1000)} s with the ${mOcrSet==='q8'?'8-bit':'standard'} model on the ${mOcrGpu?'graphics card':'processor'}`+(mg.q8fail?'. The 8-bit files didn\'t work in this browser, so the standard model was used':'');mStatus()}
     if(me===mg)mStatus()}
   catch(e){console.error('Tsumiage page reading failed while '+(me.step||'starting'),e);if(me===mg){mg.ocrMsg=`Couldn't read the pages. It failed while ${mg.step||'starting'}: ${String((e&&e.message)||e).slice(0,160)}`;mStatus()}}
   finally{if(me===mg)mg.qRun=false}}
@@ -3150,7 +3174,19 @@ function dClose(){if(dPop){dPop.remove();dPop=null}try{CSS.highlights&&CSS.highl
 // A kana-only word with one of those is spoken in katakana, which voices read sound by sound. Set phrases ending in particle は (こんにちは, では) keep "wa".
 function dSpeak(t){t=String(t||'').trim();if(!/^[ぁ-ゖァ-ヺー]+$/.test(t)||!/[はへを]/.test(t))return t;
   const wa=/(にち|ばん|で|と|に|て)は$/.test(t),k=t.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));return wa?k.slice(0,-1)+'ワ':k}
-const dSay=t=>{try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(dSpeak(t));u.lang='ja-JP';u.rate=.9;const v=typeof kBestVoice==='function'&&kBestVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}};
+// VOICEVOX recordings (VOICEVOX:四国めたん): one mp3 per kana reading in audio/v, made by tools/voicevox_make.py.
+// audio/v.txt lists the readings that have one. A word with no recording uses the device's Japanese voice.
+let vvSet=null,vvP=null,vvA=null;
+function vvLoad(){return vvP||(vvP=fetch('audio/v.txt').then(r=>r.ok?r.text():'').then(t=>vvSet=new Set(t.split('\n').filter(Boolean))).catch(()=>{vvP=null;return null}))}
+const vvKey=t=>dHira(String(t||'').trim()),vvUrl=k=>'audio/v/'+encodeURIComponent(k)+'.mp3';
+// Is there a recording for this reading? (Kana only, hiragana or katakana.)
+const vvHas=t=>{const k=vvKey(t);return !!(vvSet&&/^[ぁ-ゖゔー]+$/.test(k)&&vvSet.has(k))};
+// Plays the recording, or calls fall() when there is none or it can't play. Returns the Audio element when it plays.
+function vvPlay(t,fall){if(!vvHas(t)){fall&&fall();return null}try{if(vvA)vvA.pause();try{speechSynthesis.cancel()}catch(e){}
+  const a=vvA=new Audio(vvUrl(vvKey(t)));const p=a.play();if(p&&p.catch)p.catch(()=>{if(vvA===a)fall&&fall()});return a}catch(e){fall&&fall();return null}}
+function dDevSay(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(dSpeak(t));u.lang='ja-JP';u.rate=.9;const v=typeof kBestVoice==='function'&&kBestVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+const dSay=t=>{vvLoad();vvPlay(t,()=>dDevSay(t))};
+setTimeout(vvLoad,1500);
 function dSrc(){try{if(rd)return rd.meta.title||rd.meta.name;if(mg)return mg.meta.title||mg.meta.name;if(yt)return yt.title||'YouTube';if(sc)return sc.title}catch(e){}return ''}
 // The popup itself, dShow, is in words.js.
 function dOn(){try{return localStorage.getItem(STORE+'-look')!=='0'}catch(e){return true}}
@@ -3161,7 +3197,7 @@ async function dAt(x,y,ev){let p=dPoint(x,y);if(!p||!dJa.test(p.txt[0]||''))retu
   if(sc&&p.blk.closest('#scSub'))scPause();
   dShow(res,{x,y,sentence:dSentence(p,res.len),src:dSrc(),f:p.txt.slice(0,res.len)});return true}
 // Taps: capture first, so the manga reader's page turn doesn't also happen. A tap off a word closes the popup.
-document.addEventListener('click',e=>{if(dPop&&!dPop.contains(e.target)){const z=e.target.closest&&e.target.closest(DZONE);dClose();dLast=null;if((!z||!dOn())&&!(e.target.closest&&e.target.closest('#srv .srvbar,#srv .srvf,.lscrim'))){e.stopPropagation();e.preventDefault();return}}
+document.addEventListener('click',e=>{if(dPop&&!dPop.contains(e.target)&&!(e.detail&&downAt&&dPop.contains(downAt))){const z=e.target.closest&&e.target.closest(DZONE);dClose();dLast=null;if((!z||!dOn())&&!(e.target.closest&&e.target.closest('#srv .srvbar,#srv .srvf,.lscrim'))){e.stopPropagation();e.preventDefault();return}}
   if(!dOn()||e.button!==0||!e.target.closest||!e.target.closest(DZONE)||(getSelection()+'').length)return;
   const p=dPoint(e.clientX,e.clientY);if(!p||!dJa.test(p.txt[0]||''))return;e.stopPropagation();e.preventDefault();dAt(e.clientX,e.clientY,e)},true);
 // On a computer, holding Shift while pointing looks words up without clicking.
@@ -3294,7 +3330,30 @@ function fStep(q,t,g){if(!q.S){const S=fCS(FW[g-1]);return{S,Sf:fCS(S*.8),D:fD0(
 function fDays(m,r){r=Math.min(.9999,Math.max(1e-4,r));let lo=0,hi=Math.max(m.S,m.Sf,1);while(fR(hi,m)>r&&hi<36500)hi=Math.min(36500,hi*2);for(let i=0;i<50;i++){const mid=(lo+hi)/2;if(fR(mid,m)>r)lo=mid;else hi=mid}return(lo+hi)/2}
 const SLS=[1,10],SRS_RL=[10];
 // kf: kanji and their parts before the words that use them. an: anchor words on kanji cards. tb: Tatoeba sentences. kp: kanji buttons on word cards.
-const sPref=()=>Object.assign({nw:10,ret:.9,kf:1,an:1,tb:1,kp:1,au:1},st.srs||{});
+const sPref=()=>Object.assign({nw:10,ret:.9,kf:1,an:1,tb:1,kp:1,au:1,mx:0,lc:8},st.srs||{});
+// Decks: each word card belongs to one deck, from where it came: a word list, Jiten, mined from reading or watching, or added by hand.
+// Decks only decide which new cards come up and in what order; every card you've started stays in your reviews.
+const sDeckOf=c=>c.wl||(c.src==='Jiten'?'jiten':/^Genki L\d/.test(c.src||'')?'genki':c.src?'mined':'own');
+const SDKN={genki:'Genki',jiten:'From Jiten',mined:'Mined from reading and watching',own:'Added by you'};
+function sDeckName(k){if(SDKN[k])return SDKN[k];if(k.startsWith('f:'))return k.slice(2)||'Word list';return k}
+// Every deck that has word cards, in priority order: the student's order first, then the rest by when they were added.
+function sDecks(){const m=new Map();for(const c of sLive()){if(c.t==='k')continue;const k=sDeckOf(c);let d=m.get(k);if(!d){d={k,a:c.a,n:0,nw:0,lrn:0,due:0,lch:0};m.set(k,d)}
+    d.n++;if(c.a<d.a)d.a=c.a;if(c.sus)continue;if(c.q.st===0)d.nw++;else if(c.q.st!==2)d.lrn++;else if(c.q.due<=Date.now())d.due++}
+  const pr=sPref(),o=pr.dko||[],off=new Set(pr.dkx||[]),ds=[...m.values()];ds.forEach(d=>{d.off=off.has(d.k);const i=o.indexOf(d.k);d.i=i<0?1e9:i});
+  return ds.sort((a,b)=>a.i-b.i||a.a-b.a)}
+// New cards that can come up today, in order: deck priority, then when the card was added. A kanji card follows the decks of the
+// new words that use it, so it still comes before them; a kanji card no new word needs follows its own deck.
+function sNewList(cs,km){const ds=sDecks(),rk=new Map(ds.map((d,i)=>[d.k,d.off?-1:i])),kr=new Map(),wr=c=>{const r=rk.get(sDeckOf(c));return r==null?ds.length:r};
+  const used=new Set();for(const c of cs)if(c.t!=='k'&&c.q.st===0){const r=wr(c);for(const ch of new Set([...c.w]))if(km.has(ch)){used.add(ch);if(r<0)continue;const v=kr.get(ch);if(v==null||r<v)kr.set(ch,r)}}
+  // A kanji's parts follow the kanji built from them (本 brings 木), a few levels down.
+  const nk=cs.filter(c=>c.t==='k'&&c.q.st===0&&c.p);for(let n=0;n<4;n++){let ch=false;for(const k of nk){if(!used.has(k.w))continue;const r=kr.get(k.w);
+    for(const p of k.p){if(p===k.w||!km.has(p))continue;if(!used.has(p)){used.add(p);ch=true}if(r!=null){const v=kr.get(p);if(v==null||r<v){kr.set(p,r);ch=true}}}}if(!ch)break}
+  const out=[];for(const c of cs){if(c.q.st!==0||sLocked(c,km))continue;let r;if(c.t==='k'){r=kr.get(c.w);if(r==null)r=used.has(c.w)?-1:wr(c)}else r=wr(c);
+    if(r>=0)out.push([r,c])}
+  return out.sort((a,b)=>a[0]-b[0]||a[1].a-b[1].a).map(x=>x[1])}
+// A leech is a card forgotten again and again. At the limit it's suspended, and again every half limit after that if you bring it back.
+const sLeech=c=>{const T=sPref().lc;return !!T&&(c.q.lap||0)>=T};
+const sLeechNow=(c,before)=>{const T=sPref().lc,l=c.q.lap||0;return !!T&&l>(before.lap||0)&&l>=T&&(l-T)%Math.max(1,Math.ceil(T/2))===0};
 // Whole days until the next review at the chosen retention, with a little spread so cards added together don't stay together.
 function fIvl(m,fz){let n=Math.max(1,Math.round(fDays(m,sPref().ret)));if(fz&&n>=3){const f=Math.max(1,Math.round(n*.05));n+=Math.round((fz-.5)*2*f)}return Math.min(36500,Math.max(1,n))}
 const sMid=ms=>{const d=new Date(ms);d.setHours(0,0,0,0);return d.getTime()};
@@ -3363,14 +3422,17 @@ async function srsKanjiAll(){if(!sPref().kf)return[];const cs=sLive().filter(c=>
 async function srsSave(c){c.u=Date.now();SR.cards.set(c.id,c);await sPutCards([c]);srsChanged()}
 
 // Today's queue: cards in learning that are due, then reviews, then new cards up to the daily limit.
-function srsCounts(now=Date.now()){const cs=sLive().filter(c=>!c.sus),t0=sMid(now),tk=key(today()),km=sKMap();
-  const lrn=cs.filter(c=>(c.q.st===1||c.q.st===3)),rev=cs.filter(c=>c.q.st===2&&c.q.due<=now),nwToday=cs.filter(c=>c.q.first&&c.q.first>=t0).length,nw=cs.filter(c=>c.q.st===0),nwOpen=nw.filter(c=>!sLocked(c,km));
-  const left=Math.max(0,sPref().nw-nwToday);return{lrnDue:lrn.filter(c=>c.q.due<=now).length,lrn:lrn.length,rev:rev.length,nw:Math.min(left,nwOpen.length),nwAll:nw.length,kanji:cs.filter(c=>c.t==='k').length,nwToday,total:cs.length,
+// Reviews done today of cards that were already in review (learning steps don't count toward the daily review limit).
+const sRevToday=now=>{const t0=sMid(now);let n=0;for(const r of SR.revs.values())if(!r.undone&&r.st===2&&r.t>=t0)n++;return n};
+function srsCounts(now=Date.now()){const cs=sLive().filter(c=>!c.sus),t0=sMid(now),tk=key(today()),km=sKMap(),pr=sPref();
+  const lrn=cs.filter(c=>(c.q.st===1||c.q.st===3)),rev=cs.filter(c=>c.q.st===2&&c.q.due<=now),nwToday=cs.filter(c=>c.q.first&&c.q.first>=t0).length,nw=cs.filter(c=>c.q.st===0),nwOpen=sNewList(cs,km);
+  const left=Math.max(0,pr.nw-nwToday),rl=pr.mx?Math.max(0,pr.mx-sRevToday(now)):Infinity;
+  return{lrnDue:lrn.filter(c=>c.q.due<=now).length,lrn:lrn.length,rev:Math.min(rev.length,rl),revAll:rev.length,nw:Math.min(left,nwOpen.length),nwAll:nw.length,nwOpen,kanji:cs.filter(c=>c.t==='k').length,nwToday,total:cs.length,
     mature:cs.filter(c=>c.q.st===2&&(c.q.ivl||0)>=21).length,tk}}
 function srsNextCard(now=Date.now(),ahead=false){const cs=sLive().filter(c=>!c.sus);
   const l=cs.filter(c=>(c.q.st===1||c.q.st===3)&&c.q.due<=now).sort((a,b)=>a.q.due-b.q.due);if(l.length)return l[0];
-  const r=cs.filter(c=>c.q.st===2&&c.q.due<=now).sort((a,b)=>a.q.due-b.q.due||a.a-b.a);if(r.length)return r[0];
-  const k=srsCounts(now);if(k.nw>0){const km=sKMap(),n=cs.filter(c=>c.q.st===0&&!sLocked(c,km)).sort((a,b)=>a.a-b.a);if(n.length)return n[0]}
+  const k=srsCounts(now);if(k.rev>0){const r=cs.filter(c=>c.q.st===2&&c.q.due<=now).sort((a,b)=>a.q.due-b.q.due||a.a-b.a);if(r.length)return r[0]}
+  if(k.nw>0&&k.nwOpen.length)return k.nwOpen[0];
   if(ahead){const la=cs.filter(c=>(c.q.st===1||c.q.st===3)&&c.q.due<=now+20*SMIN).sort((a,b)=>a.q.due-b.q.due);if(la.length)return la[0]}
   return null}
 function srsBadge(){const k=srsCounts(),n=k.lrnDue+k.rev+k.nw;document.querySelectorAll('.srsb').forEach(b=>{b.textContent=n>999?'999+':n;b.hidden=!n;b.setAttribute('aria-label',n+' card'+(n===1?'':'s')+' due');b.title=n+' card'+(n===1?'':'s')+' due'})}
@@ -3383,7 +3445,7 @@ function srsCommit(final){if(!sv)return;const left=sv.ms-sv.done*SMIN,m=Math.flo
 function srsClose(){if(!sv)return;srsCommit(true);clearInterval(sv.tick);document.removeEventListener('keydown',sv.kd,true);sv.el.remove();sv=null;dClose();srsChanged()}
 function srsReview(){if(sv)return;const el=document.createElement('div');el.id='srv';el.className='srv';el.setAttribute('role','dialog');el.setAttribute('aria-label','Review');
   el.innerHTML=`<div class="srvbar"><button type="button" class="srvx" aria-label="Close reviews">×</button><span class="srvn" id="srvN"></span><span class="srvt" id="srvT"></span><button type="button" id="srvU" disabled>Undo</button></div>
-    <div class="srvp" aria-hidden="true"><i id="srvP"></i></div><div class="srvc" id="srvC"></div><div class="srvf" id="srvF"></div>`;document.body.append(el);
+    <div class="srvp" aria-hidden="true"><i id="srvP"></i></div><p class="srvmsg" id="srvM" role="status" hidden></p><div class="srvc" id="srvC"></div><div class="srvf" id="srvF"></div>`;document.body.append(el);
   sv={el,card:null,show:false,ms:0,done:0,last:Date.now(),seen:Date.now(),undo:null,n:0,kn:0};
   sv.tick=setInterval(()=>{if(!sv)return;const now=Date.now();if(document.visibilityState==='visible'&&now-sv.last<90e3){sv.ms+=1000;if(sv.ms-sv.done*SMIN>=SMIN*2)srsCommit(false)}
     const s=Math.floor(sv.ms/1000);$('srvT').textContent=Math.floor(s/60)+':'+pad(s%60)},1000);
@@ -3397,7 +3459,7 @@ function srsReview(){if(sv)return;const el=document.createElement('div');el.id='
 function sNext(){if(!sv)return;dClose();const now=Date.now(),c=srsNextCard(now,true),k=srsCounts(now);sv.card=c;sv.show=false;sv.seen=now;sv.fz=Math.random();
   sHead(k);
   if(!c){const later=sLive().filter(x=>!x.sus&&(x.q.st===1||x.q.st===3)).sort((a,b)=>a.q.due-b.q.due)[0];
-    $('srvC').innerHTML=`<div class="srvdone"><b>${sv.n?'Done for now':'Nothing to review'}</b><p class="mute">${sv.n?`You reviewed ${sv.n} card${sv.n===1?'':'s'}.`:''}${later?` A card in learning comes back ${new Date(later.q.due).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}.`:k.nwAll&&!k.nw?' You have reached today\'s new cards. You can change the number on the Words page.':''}</p></div>`;
+    $('srvC').innerHTML=`<div class="srvdone"><b>${sv.n?'Done for now':'Nothing to review'}</b><p class="mute">${sv.n?`You reviewed ${sv.n} card${sv.n===1?'':'s'}.`:''}${later?` A card in learning comes back ${new Date(later.q.due).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}.`:k.revAll>k.rev?` You've reached today's review limit. ${k.revAll-k.rev} more wait until tomorrow.`:k.nwAll&&!k.nw?' You have reached today\'s new cards. You can change the number on the Words page.':''}</p></div>`;
     $('srvF').innerHTML=`<button type="button" class="prim" id="srvEnd">Close</button>`;$('srvEnd').onclick=srsClose;return}
   sFront(c)}
 function sFront(c){const tag=(c.t==='k'?'<span class="srvtag k">Kanji</span>':'')+(c.q.st===0?'<span class="srvtag b">New</span>':c.q.st===2?'':'<span class="srvtag r">Learning</span>');
@@ -3433,8 +3495,9 @@ function sSwipe(el){let x0=0,y0=0,dx=0,on=false,drag=false,pid=null;const W=()=>
 async function sGrade(g){if(!sv||!sv.card||!sv.show)return;const c=sv.card,now=Date.now(),before=JSON.parse(JSON.stringify(c));
   const r={id:sId('r'),c:c.id,w:c.w,t:now,g,st:c.q.st,d:Math.min(120,Math.round((now-sv.seen)/1000)),sent:0};
   c.q=fNext(c.q,g,now,sv.fz);c.u=now;SR.revs.set(r.id,r);sv.undo={before,r};sv.n++;$('srvU').disabled=false;$('srvF').onclick=null;
+  const m=$('srvM');m.hidden=true;if(sLeechNow(c,before.q)){c.sus=1;m.textContent=`You've forgotten ${c.w} ${c.q.lap} times, so it's suspended for now. It's under Leeches in Your cards, where you can edit it and bring it back.`;m.hidden=false}
   await sPutCards([c]);await sPutRevs([r]);srsChanged();sNext()}
-async function sUndo(){if(!sv||!sv.undo)return;const {before,r,known}=sv.undo;sv.undo=null;$('srvU').disabled=true;before.u=Date.now();SR.cards.set(before.id,before);
+async function sUndo(){if(!sv||!sv.undo)return;const {before,r,known}=sv.undo;sv.undo=null;$('srvU').disabled=true;$('srvM').hidden=true;before.u=Date.now();SR.cards.set(before.id,before);
   if(known){await sPutCards([before]);sv.kn=Math.max(0,sv.kn-1);srsChanged();
     sv.card=before;sv.show=false;sv.seen=Date.now();sHead(srsCounts());sFront(before);return}
   SR.revs.delete(r.id);await sPutCards([before]);try{await sIdb('revs','readwrite',o=>o.delete(r.id))}catch(e){}
@@ -3460,13 +3523,22 @@ function sBack(c){const pr=sPref();
 function sBackWire(b,c,inReview){b.onclick=e=>{const s=e.target.closest('[data-say]');if(s){dSay(s.dataset.say);return}const sw=e.target.closest('[data-shw]');if(sw){shWBtnSet(sw,shToggleW({w:c.w,r:c.r,m:c.m,seq:c.seq}));return}const k=e.target.closest('[data-kj]');if(k){kjOpen(k.dataset.kj);return}
     if(e.target.closest('[data-ed]'))srsEdit(c.id,inReview)};const tb=b.querySelector('.srvtb');if(tb)tbBox(tb,c)}
 
+// A card's review history, newest first, with its schedule. Shown in the edit sheet.
+function sHist(c){const L=['Again','Hard','Good','Easy'],ST=['New','Learning','Review','Relearning'],rs=[...SR.revs.values()].filter(r=>r.c===c.id&&!r.undone).sort((a,b)=>b.t-a.t),q=c.q,dt=t=>new Date(t).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
+  const jt=c.src==='Jiten'||c.jw?'<p class="mute small">Reviews you did in Jiten aren\'t included, only the ones here.</p>':'';
+  const f=q.st===2||q.S?`<div class="sehf"><div><span>Next review</span><b>${q.st===0?'Not yet':dt(q.due)}</b></div><div><span>Stability</span><b>${q.S?Math.round(q.S*10)/10+' days':'Not yet'}</b></div><div><span>Difficulty</span><b>${q.D?Math.round(q.D*10)/10+' of 10':'Not yet'}</b></div><div><span>First studied</span><b>${q.first?dt(q.first):'Not here'}</b></div></div>
+    <p class="mute small">Stability is about how long you'd remember it with a 90% chance. Difficulty goes up when you forget it and down when it's easy.</p>`:'';
+  return `<details class="srsmore sehist"><summary>Review history${rs.length?` (${rs.length})`:''}</summary>${f}
+    ${rs.length?`<table class="sehtab"><tr><th>Date</th><th>Answer</th><th>Was</th><th>Time</th></tr>${rs.slice(0,100).map(r=>`<tr><td>${dt(r.t)}</td><td class="g${r.g}">${L[r.g-1]||''}</td><td>${ST[r.st]||''}</td><td>${r.d?r.d+'s':''}</td></tr>`).join('')}</table>${rs.length>100?`<p class="mute small">Showing the latest 100 of ${rs.length}.</p>`:''}`:'<p class="mute small">No reviews here yet.</p>'}${jt}</details>`}
+
 // Edit a card.
 function srsEdit(id,inReview){const c=SR.cards.get(id);if(!c)return;dClose();
   const sh=lsheet(`<h3>${c.t==='k'?'Edit kanji card':'Edit card'}<button class="x" data-close aria-label="Close">×</button></h3>
     <label class="srsl">Word<input id="seW" lang="ja" value="${esc(c.w)}"></label><label class="srsl">Reading<input id="seR" lang="ja" value="${esc(c.r)}"></label>
     <label class="srsl">Meaning<textarea id="seM" rows="3">${esc(c.m)}</textarea></label><label class="srsl">Sentence<textarea id="seS" lang="ja" rows="2">${esc(c.s)}</textarea></label>
     <label class="srsl">Notes (a mnemonic, a hint)<textarea id="seN" rows="2">${esc(c.n||'')}</textarea></label>
-    <p class="mute small">${c.q.st===0?'New, not studied yet.':`Reviewed ${c.q.reps} time${c.q.reps===1?'':'s'}, forgotten ${c.q.lap}. ${c.q.st===2?'Next review '+new Date(c.q.due).toLocaleDateString()+'.':'In learning.'}`}${sMined(c)?' Mined from '+esc(c.src)+'.':''}</p>
+    <p class="mute small">${c.q.st===0?'New, not studied yet.':`Reviewed ${c.q.reps} time${c.q.reps===1?'':'s'}, forgotten ${c.q.lap}. ${c.q.st===2?'Next review '+new Date(c.q.due).toLocaleDateString()+'.':'In learning.'}`}${sMined(c)?' Mined from '+esc(c.src)+'.':''}${c.t!=='k'?' Deck: '+esc(sDeckName(sDeckOf(c)))+'.':''}${sLeech(c)?' This card is a leech.':''}</p>
+    ${sHist(c)}
     <div class="srsrow"><button type="button" class="prim" id="seOk">Save</button><button type="button" id="seSus">${c.sus===3?'Take off blacklist':c.sus===2?'Study it again':c.sus?'Unsuspend':'Suspend'}</button>${c.q.st===0?'<button type="button" id="seKn">I know this</button>':''}<button type="button" id="seRe">Start over</button><button type="button" class="danger" id="seDel">Delete</button></div>`);
   const E=s=>sh.el.querySelector(s),done=async()=>{await srsSave(c);sh.close();if(inReview&&sv&&sv.card&&sv.card.id===c.id){if(c.x||c.sus)sNext();else{sv.show=false;sShow(1)}}};
   E('#seOk').onclick=()=>{c.w=E('#seW').value.trim()||c.w;c.r=E('#seR').value.trim();c.m=E('#seM').value.trim();c.s=E('#seS').value.trim();c.n=E('#seN').value.trim();done()};
@@ -3542,31 +3614,48 @@ function srsJitenWire(){if(!sJfill){sJfill=1;SR.ready.then(()=>{srsKanjiFix().ca
     catch(e){out.classList.add('err');out.textContent="That doesn't look like a Jiten Complete Backup. On jiten.moe, go to Settings, then Vocabulary, switch Mode to Export, choose Complete Backup, tick Include word readings, and press Export Complete Vocabulary."}}}
 
 // Words page.
-let sFilt='all',sQ='';
+let sFilt='all',sQ='',sDkF='';
+// Deck rows: name, counts, new cards on or off, move up or down, show its cards, and for word lists, remove the unstarted cards.
+function sDkDraw(){const el=$('wlLists');if(!el)return;const ds=sDecks(),f=v=>v.toLocaleString();
+  el.innerHTML=ds.length?ds.map((d,i)=>`<div class="dkrow${d.off?' off':''}"><div class="dkhd"><button type="button" class="lnk dkn" data-dks="${esc(d.k)}" title="Show its cards">${esc(sDeckName(d.k))}</button>
+      <span class="mute small">${f(d.n)} word${d.n===1?'':'s'}${d.nw?` · ${f(d.nw)} new`:''}${d.lrn?` · ${f(d.lrn)} learning`:''}${d.due?` · ${f(d.due)} due`:''}</span></div>
+    <div class="dkctl"><label class="chkrow"><input type="checkbox" data-dko="${esc(d.k)}"${d.off?'':' checked'}><span>New cards</span></label>
+      <button type="button" class="dkmv" data-dkm="-1" data-dk="${esc(d.k)}" aria-label="Move ${esc(sDeckName(d.k))} up"${i?'':' disabled'}>↑</button><button type="button" class="dkmv" data-dkm="1" data-dk="${esc(d.k)}" aria-label="Move ${esc(sDeckName(d.k))} down"${i<ds.length-1?'':' disabled'}>↓</button>
+      ${(d.k==='genki'||d.k.startsWith('f:'))&&d.nw?`<button type="button" class="lnk" data-wlrm="${esc(d.k)}">Remove ${d.nw===d.n?'list':'unstarted'}</button>`:''}</div></div>`).join('')
+    :'<p class="mute small">No decks yet. Your decks show up here as you add cards: each word list is a deck, and so are words you mine, words from Jiten and words you add yourself.</p>';
+  const sel=$('srsDk');if(sel){const v=sDkF;sel.innerHTML='<option value="">All decks</option>'+ds.map(d=>`<option value="${esc(d.k)}">${esc(sDeckName(d.k))}</option>`).join('');sel.value=ds.some(d=>d.k===v)?v:'';sDkF=sel.value}}
+function sDkSet(o){st.srs=Object.assign({},st.srs,o);save();srsDraw();srsBadge()}
 function srsDraw(){const p=$('p-words');if(!p||p.hidden)return;const k=srsCounts(),pr=sPref();
-  {const n=k.rev+k.lrnDue+k.nw,g=$('srsGo');g.textContent=n?`Review ${n}`:'No reviews due';g.classList.toggle('prim',!!n);g.classList.toggle('off',!n);$('srsHelp').hidden=k.total>0}$('srsNw').value=pr.nw;$('srsRet').value=Math.round(pr.ret*100);$('srsLook').checked=dOn();['kf','an','tb','kp','au'].forEach(k=>{const e=$('srsO-'+k);if(e)e.checked=!!pr[k]});
-  $('srsToday').textContent=k.nw?`${k.nw} new card${k.nw===1?'':'s'} left today.`:k.nwAll?'No new cards left today.':'';
+  {const n=k.rev+k.lrnDue+k.nw,g=$('srsGo');g.textContent=n?`Review ${n}`:'No reviews due';g.classList.toggle('prim',!!n);g.classList.toggle('off',!n);$('srsHelp').hidden=k.total>0}$('srsNw').value=pr.nw;$('srsMx').value=pr.mx||0;$('srsLc').value=pr.lc||0;$('srsRet').value=Math.round(pr.ret*100);$('srsLook').checked=dOn();['kf','an','tb','kp','au'].forEach(k=>{const e=$('srsO-'+k);if(e)e.checked=!!pr[k]});
+  $('srsToday').textContent=(k.nw?`${k.nw} new card${k.nw===1?'':'s'} left today.`:k.nwAll?(k.nwOpen.length?'No new cards left today.':'No new cards can come up right now. Their decks may be off.'):'')+(k.revAll>k.rev?` ${k.revAll-k.rev} due review${k.revAll-k.rev===1?' is':'s are'} over today's limit and will wait until tomorrow.`:'');
   const q=sQ.trim(),qa=dHira(q),now=Date.now();let cs=sLive().sort((a,b)=>b.a-a.a);
-  if(sFilt==='kan')cs=cs.filter(c=>c.t==='k');else if(sFilt==='new')cs=cs.filter(c=>c.q.st===0&&!c.sus);else if(sFilt==='lrn')cs=cs.filter(c=>(c.q.st===1||c.q.st===3)&&!c.sus);else if(sFilt==='rev')cs=cs.filter(c=>c.q.st===2&&!c.sus);else if(sFilt==='sus')cs=cs.filter(c=>c.sus);
+  if(sDkF)cs=cs.filter(c=>sDeckOf(c)===sDkF);
+  if(sFilt==='kan')cs=cs.filter(c=>c.t==='k');else if(sFilt==='lch')cs=cs.filter(sLeech);else if(sFilt==='new')cs=cs.filter(c=>c.q.st===0&&!c.sus);else if(sFilt==='lrn')cs=cs.filter(c=>(c.q.st===1||c.q.st===3)&&!c.sus);else if(sFilt==='rev')cs=cs.filter(c=>c.q.st===2&&!c.sus);else if(sFilt==='sus')cs=cs.filter(c=>c.sus);
   if(q)cs=cs.filter(c=>c.w.includes(q)||dHira(c.r).includes(qa)||c.m.toLowerCase().includes(q.toLowerCase()));
   const km=sKMap(),when=c=>c.sus===3?'blacklisted':c.sus===2?'acquired':c.sus?'suspended':c.q.st===0?(sLocked(c,km)?'after its kanji':'new'):c.q.due<=now?'due':c.q.st===2?'in '+sWait({st:2,ivl:Math.max(1,Math.round((sMid(c.q.due)-sMid(now))/SDAY))},now):'learning';
   $('srsList').innerHTML=cs.length?cs.slice(0,300).map(c=>`<button type="button" class="srsc" data-c="${esc(c.id)}"><span class="srscw" lang="ja">${c.t==='k'?'<i class="srsk">字</i>':''}<b>${esc(c.w)}</b>${c.r&&c.r!==c.w?` <span class="mute">${esc(c.r)}</span>`:''}</span><span class="srscm">${esc(c.m)}</span><span class="srscd mute small">${when(c)}</span></button>`).join('')+(cs.length>300?`<p class="mute small">Showing 300 of ${cs.length}. Search to find the rest.</p>`:'')
-    :`<p class="mute">${k.total?'No cards match.':'No cards yet. Tap a word in a book, manga or subtitle line, or look one up above, and press + Add. Or add a word list below.'}</p>`;try{wlDraw()}catch(e){}}
+    :`<p class="mute">${k.total?'No cards match.':'No cards yet. Tap a word in a book, manga or subtitle line, or look one up above, and press + Add. Or add a word list under Decks.'}</p>`;try{wlDraw()}catch(e){}}
 function srsCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Word','Reading','Meaning','Sentence','Source','Notes'],...sLive().map(c=>[c.w,c.r,c.m,c.s,c.src,c.n])];
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='tsumiage-cards.csv';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 (function srsBind(){const p=$('p-words');if(!p)return;
   $('srsGo').onclick=async()=>{await SR.ready;await srsKanjiAll();srsReview()};
-  $('srsSeg').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;sFilt=b.dataset.f;$('srsSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));srsDraw()};
+  $('srsSeg').onchange=e=>{sFilt=e.target.value;srsDraw()};$('srsDk').onchange=e=>{sDkF=e.target.value;srsDraw()};
+  $('wlLists').addEventListener('click',e=>{const s=e.target.closest('[data-dks]');if(s){sDkF=s.dataset.dks;sFilt='all';$('srsSeg').value='all';const f=$('srsCardsFold');f.open=true;srsDraw();if(f.scrollIntoView)f.scrollIntoView({behavior:'smooth',block:'start'});return}
+    const m=e.target.closest('[data-dkm]');if(m){const ks=sDecks().map(d=>d.k),i=ks.indexOf(m.dataset.dk),j=i+ +m.dataset.dkm;if(i<0||j<0||j>=ks.length)return;[ks[i],ks[j]]=[ks[j],ks[i]];sDkSet({dko:ks});
+      const b=[...$('wlLists').querySelectorAll('[data-dkm]')].find(x=>x.dataset.dk===m.dataset.dk&&x.dataset.dkm===m.dataset.dkm);if(b&&!b.disabled)b.focus()}});
+  $('wlLists').addEventListener('change',e=>{const c=e.target.closest('[data-dko]');if(!c)return;const off=new Set(sPref().dkx||[]);c.checked?off.delete(c.dataset.dko):off.add(c.dataset.dko);sDkSet({dkx:[...off]})});
   let qt;$('srsFind').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{sQ=e.target.value;srsDraw()},200)};
   $('srsList').onclick=e=>{const b=e.target.closest('[data-c]');if(b)srsEdit(b.dataset.c)};
   window.dLookFor=w=>{$('dictOv').hidden=false;const q=$('srsQ');q.value=w;q.dispatchEvent(new Event('input'))};
   const dOpen=()=>{$('dictOv').hidden=false;const q=$('srsQ');q.focus();q.select()},dShut=()=>{$('dictOv').hidden=true;dClose()};
-  $('dictBtn').onclick=dOpen;$('dictClose').onclick=dShut;$('dictOv').addEventListener('click',e=>{if(e.target===$('dictOv'))dShut()});
+  $('dictBtn').onclick=dOpen;$('dictClose').onclick=dShut;$('dictOv').addEventListener('click',e=>{if(bgTap(e,$('dictOv')))dShut()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dictOv').hidden&&!document.querySelector('.lscrim')){e.stopImmediatePropagation();if(dPop)dClose();else dShut()}});
   let lt2,ln=0;$('srsQ').oninput=e=>{clearTimeout(lt2);lt2=setTimeout(async()=>{const v=e.target.value.trim(),n=++ln,out=$('srsRes');if(!v){out.innerHTML='';return}
     const kv=dRomaji(v);let res=null;try{res=await dLookup(kv||v)}catch(x){out.innerHTML='<p class="mute small">The dictionary couldn\'t load. Check your connection.</p>';return}if(n!==ln)return;
     out.innerHTML=kv?`<p class="mute small dlrom">Looking up <span lang="ja">${esc(kv)}</span></p>`:'';if(!res){out.innerHTML=`<p class="mute small">No match${kv?' for <span lang="ja">'+esc(kv)+'</span>':''}. Type the word in Japanese (kana or kanji) or in romaji.</p>`;return}const el=dShow(res,null,out);el.classList.add('inline');dPop=null},300)};
   $('srsNw').onchange=e=>{const v=Math.max(0,Math.min(200,Math.round(+e.target.value||0)));st.srs=Object.assign({},st.srs,{nw:v});save();srsDraw();srsBadge()};
+  $('srsMx').onchange=e=>{const v=Math.max(0,Math.min(9999,Math.round(+e.target.value||0)));sDkSet({mx:v})};
+  $('srsLc').onchange=e=>{const v=Math.max(0,Math.min(99,Math.round(+e.target.value||0)));sDkSet({lc:v})};
   $('srsRet').onchange=e=>{const v=Math.max(70,Math.min(97,Math.round(+e.target.value||90)));st.srs=Object.assign({},st.srs,{ret:v/100});save();srsDraw()};
   $('srsLook').onchange=e=>{try{localStorage.setItem(STORE+'-look',e.target.checked?'1':'0')}catch(x){}};
   $('srsCsv').onclick=srsCsv;srsJitenWire();
@@ -3713,7 +3802,7 @@ async function wlRemove(wl){await SR.ready;const live=sLive(),gone=new Set(live.
   for(const c of live)if(gone.has(c.id)&&!(c.t==='k'&&used.has(c.w))){c.x=1;c.u=now;put.push(c)}
   await sPutCards(put);srsChanged();return put.filter(c=>c.t!=='k').length}
 const wlName=(wl,cs)=>wl==='genki'?'Genki':((cs.find(c=>c.t!=='k')||cs[0]).src||'Word list');
-function wlDraw(){const el=$('wlLists');if(!el)return;const g=new Map();for(const c of sLive())if(c.wl&&c.t!=='k'){if(!g.has(c.wl))g.set(c.wl,[]);g.get(c.wl).push(c)}
+function wlDraw(){if(typeof sDkDraw==='function'){sDkDraw();return}const el=$('wlLists');if(!el)return;const g=new Map();for(const c of sLive())if(c.wl&&c.t!=='k'){if(!g.has(c.wl))g.set(c.wl,[]);g.get(c.wl).push(c)}
   el.innerHTML=[...g].map(([wl,cs])=>{const n=cs.filter(c=>!c.sus&&c.q.st===0&&!c.q.reps).length;
     return`<div class="wlrow"><span><b>${esc(wlName(wl,cs))}</b> <span class="mute small">${cs.length.toLocaleString()} word${cs.length===1?'':'s'}${n?`, ${n.toLocaleString()} not started`:''}</span></span>${n?`<button type="button" class="lnk" data-wlrm="${esc(wl)}">Remove ${n===cs.length?'list':'unstarted'}</button>`:''}</div>`}).join('')}
 async function wlOpen(){await SR.ready;let tab='g',file=null,genki=null;
@@ -4168,7 +4257,7 @@ const KVG={"あ":["M31.0,33c0.8,0.8,2.7,1.8,5.2,1.7c8.6-0.2,20-2.1,29.5-4.2c1.5-
 // Progress lives in st.kanaL and syncs with the profile. Each card's id is the kana itself, and kanaL.k keeps its history,
 // so a spaced-repetition scheduler (like the FSRS one in srs.js) could take over reviews later.
 const KROWS=[
- {id:'a',h:'あいうえお',k:'アイウエオ',r:['a','i','u','e','o'],snd:['"a" in father','"i" in machine','"oo" in food','"e" in egg','"o" in go'],note:'Japanese has only these five vowel sounds. Every other kana is a consonant plus one of them.'},
+ {id:'a',h:'あいうえお',k:'アイウエオ',r:['a','i','u','e','o'],snd:['"a" in father','"i" in machine','"oo" in food','"e" in egg','"o" in go'],note:'Japanese has only these five vowel sounds. Every other kana except ん is a consonant plus one of them.'},
  {id:'k',h:'かきくけこ',k:'カキクケコ',r:['ka','ki','ku','ke','ko'],snd:['"ka" in karma','"key"','"coo"','"ke" in kelp','"co" in coat']},
  {id:'s',h:'さしすせそ',k:'サシスセソ',r:['sa','shi','su','se','so'],snd:['"sa" in salsa','"shee" in sheep','"sue"','"se" in sell','"so" in soda'],note:'し is spelled shi, not si.'},
  {id:'t',h:'たちつてと',k:'タチツテト',r:['ta','chi','tsu','te','to'],snd:['"ta" in taco','"chee" in cheese','"tsu" in tsunami','"te" in telescope','"to" in toe'],note:'つ is new for English speakers. Say it as one beat. ち is spelled chi and つ is spelled tsu.'},
@@ -4466,42 +4555,33 @@ const KINTRO=[
   <div class="knparts">
    <div><b lang="ja">漢字</b><span><i>Kanji</i> carry meaning and sound. Nouns like <span lang="ja">山</span> (mountain), and the stems of verbs, like <span lang="ja">見</span> in <span lang="ja">見ます</span>.</span></div>
    <div><b lang="ja">ひらがな</b><span><i>Hiragana</i> carry sound only. Particles, word endings, and words usually not written in kanji, like <span lang="ja">いいえ</span> (no). Any word can be written in hiragana, so beginners read a lot of it.</span></div>
-   <div><b lang="ja">カタカナ</b><span><i>Katakana</i> carry sound only. Loan words like <span lang="ja">カメラ</span> (camera), foreign names like <span lang="ja">アメリカ</span>, sound effects and emphasis.</span></div>
+   <div><b lang="ja">カタカナ</b><span><i>Katakana</i> carry sound only. Loan words like <span lang="ja">カメラ</span> (camera), foreign names like <span lang="ja">アメリカ</span> (America), sound effects and emphasis.</span></div>
   </div>
   <p>Hiragana looks round. Katakana has straight lines and sharp corners.</p>`,
  ()=>`<h3 class="knh">Where kana came from</h3>
-  <p>Chinese characters reached Japan from the mainland, and scholars from the Korean kingdom of Baekje helped bring writing to Japan. Japanese was first written with kanji chosen only for their sound. <span lang="ja">やま</span> (mountain) could be written <span lang="ja">也末</span>, ya + ma. This system is called man'yōgana.</p>
-  <p><b>Hiragana</b> grew out of cursive, simplified forms of those kanji in the Heian period (794 to 1185). Women at court wrote much of their poetry and prose in it, including The Tale of Genji.</p>
-  <p><b>Katakana</b> came from parts of those kanji. In the 800s, Buddhist monks used them as shorthand notes for reading Chinese texts in Japanese. <span lang="ja">エ</span> comes from <span lang="ja">江</span>, and <span lang="ja">え</span> from <span lang="ja">衣</span>.</p>`,
- ()=>`<h3 class="knh">Kana spell beats</h3>
-  <p>An English syllable can hold a lot of sounds: "strength" is one syllable. Japanese is counted in short, even beats instead. A beat is called a mora.</p>
-  <p>Most kana are one beat: a vowel, or a consonant plus a vowel. <span lang="ja">か</span> is "ka" in one character, where English needs two letters. <span lang="ja">ん</span>, small <span lang="ja">っ</span>, and the second half of a long vowel each get a beat of their own. Small <span lang="ja">ゃ ゅ ょ</span> join the kana before them, so <span lang="ja">きゃ</span> is one beat.</p>
-  <div class="knbeats" lang="ja"><div><b>さ・け</b><span>sake, 2 beats</span>${kPlay('さけ')}</div><div><b>ほ・ん</b><span>hon (book), 2 beats</span>${kPlay('ほん')}</div><div><b>に・っ・ぽ・ん</b><span>Nippon, 4 beats</span>${kPlay('にっぽん')}</div></div>
-  <p>There are 46 basic hiragana and 46 basic katakana, and they cover the same sounds. Think of them like lowercase and uppercase: same sounds, two shapes. That's why you learn them in pairs.</p>`,
- ()=>`<h3 class="knh">The chart</h3>
-  <p>The kana chart is called the <span lang="ja">五十音</span> (gojūon), "fifty sounds", even though only 46 are used now. It's read like Japanese books: top to bottom, starting from the right.</p>
-  ${kChart()}
-  <p>The vowels <span lang="ja">あいうえお</span> run down the right side. Every column after that is a consonant plus the same five vowels. You may also see the chart turned on its side, with the vowels across the top.</p>
-  <p class="small mute">Highlighted: spellings that break the pattern. More on those in two screens.</p>`,
- ()=>`<h3 class="knh">Five vowels</h3>
-  <p><b>Romaji</b> is Japanese written in the Roman alphabet, the one English uses. It's how you'll check your answers here.</p>
+  <p>Japan first borrowed kanji from China and used some of them just for their sounds. Over time, those kanji were simplified into kana.</p>
+  <p><b>Hiragana</b> came from flowing, handwritten forms of whole kanji. Women at the imperial court wrote poetry and stories in it, like The Tale of Genji, and it was once called "women's hand." <span lang="ja">あ</span> comes from <span lang="ja">安</span>.</p>
+  <p><b>Katakana</b> came from parts of kanji. Buddhist monks used it as shorthand, writing notes on how to read Chinese texts in Japanese. <span lang="ja">ア</span> comes from the left side of <span lang="ja">阿</span>.</p>`,
+ ()=>`<h3 class="knh">Romaji</h3>
+  <p><b>Romaji</b> is Japanese written in the Roman alphabet, the one English uses. It's how you'll check your answers here. Once you can read the kana, you won't need it.</p>
   <p>Japanese has only five vowel sounds. English has well over a dozen. In romaji, each vowel always sounds the same.</p>
   <div class="knrows">${[['あ','a','"a" in father'],['い','i','"i" in machine'],['う','u','"oo" in food'],['え','e','"e" in egg'],['お','o','"o" in go']].map(([k,r,s])=>`<div class="knrow"><b lang="ja">${k}</b><div><span class="knr">${r}</span><br><span class="mute small">${s}</span></div>${kPlay(k)}</div>`).join('')}</div>
   <p>Keep each vowel short and steady. English vowels often slide into another sound at the end, like the "w" at the end of "go". Japanese vowels don't. There are no silent letters: sake is sa-ke. In everyday speech, i and u can go quiet between some consonants, like the u in <span lang="ja">です</span>. You'll hear it in the audio.</p>`,
- ()=>`<h3 class="knh">Six spellings to know</h3>
-  <p>Most kana are spelled the way the chart predicts. These six aren't.</p>
-  <div class="knirr">${[['し','shi','not si'],['ち','chi','not ti'],['つ','tsu','not tu'],['ふ','fu','between f and h'],['を','o','sometimes written wo'],['ん','n','a beat on its own']].map(([k,r,s])=>`<div><b lang="ja">${k}</b><span class="knr">${r}</span><span class="mute small">${s}</span></div>`).join('')}</div>
-  <p>Romaji is for checking yourself. Once you can read the kana, you won't need it.</p>`,
+ ()=>`<h3 class="knh">The chart</h3>
+  <p>Hiragana and katakana each have 46 basic kana, and they cover the same sounds. The chart is read like a Japanese book: top to bottom, starting from the right.</p>
+  ${kChart()}
+  <p>The first column on the right is the five vowels <span lang="ja">あいうえお</span>. Each column after it adds one consonant to the same five vowels: <span lang="ja">かきくけこ</span> is ka ki ku ke ko. You may also see the chart turned on its side, with the vowels across the top.</p>
+  <p>The highlighted kana break the pattern: <span lang="ja">し</span> is shi, <span lang="ja">ち</span> is chi, <span lang="ja">つ</span> is tsu, <span lang="ja">ふ</span> is fu, <span lang="ja">を</span> is read o, and <span lang="ja">ん</span> (n) stands on its own.</p>`,
  ()=>`<h3 class="knh">How you'll learn them</h3>
   <p>One column of five at a time, each in four steps:</p>
-  <ol class="knol"><li><b>Listen</b> to each sound and say it back.</li><li><b>Write</b> each kana in stroke order.</li><li><b>Drill</b> until each one comes to you within 2 seconds.</li><li><b>Read</b> words that use only kana you know.</li></ol>
+  <ol class="knol"><li><b>Listen</b> to each sound and repeat it out loud.</li><li><b>Write</b> each kana in stroke order.</li><li><b>Drill</b> until each one comes to you within 2 seconds.</li><li><b>Read</b> words that use only kana you know.</li></ol>
   <p>First the hiragana column, then the same column in katakana, then both mixed. Two columns a day is a good pace.</p>
-  <p>After the 46 come the spelling rules, like <span lang="ja">が</span> and <span lang="ja">きゃ</span>, in the same four steps. Then sentences and a final test.</p>`
+  <p>After the 46 kana come additional sounds, like <span lang="ja">が</span> and <span lang="ja">きゃ</span>, in the same four steps. Then sentences and a final test.</p>`
 ];
 function knIntro(p,fromHome){const n=KINTRO.length;p=Math.max(0,Math.min(n-1,p|0));const last=p===n-1;
   const dots=`<div class="kidots" aria-hidden="true">${KINTRO.map((_,j)=>`<i class="${j===p?'on':j<p?'ok':''}"></i>`).join('')}</div>`;
   const end=fromHome?`<button type="button" class="prim knwide" data-go="start">Start with <span lang="ja">あ</span></button>
-    <button type="button" class="knlink" data-go="known">I already know some kana</button>`:`<button type="button" class="prim knwide" data-go="home">Done</button>`;
+    <button type="button" class="knlink" data-go="known">I already know some kana</button>`:`<button type="button" class="prim knwide" data-go="home">Start learning</button>`;
   return `<section class="card knhero kintro"><p class="mute small knpos">${p+1} of ${n}</p>${dots}${KINTRO[p]()}
    ${last?end:`<div class="kinav">${p?`<button type="button" data-ip="${p-1}">Back</button>`:'<span></span>'}<button type="button" class="prim" data-ip="${p+1}">Next</button></div>
    ${fromHome?`<button type="button" class="knlink" data-go="start">Skip the intro</button>`:''}`}</section>`}
@@ -4559,11 +4639,11 @@ function knColView(id,step,review){const c=KNC[id],R=c.R,b=c.sec==='b',h=c.s==='
   const nx=steps[steps.findIndex(([s])=>s===step)+1];
   let body='';
   if(step==='listen'){
-    const intro=c.first&&!b&&!review||(review&&c.first&&!b)?`<div class="knnew"><h3>${KSECS[c.sec]}</h3>${(KRP[c.sec]||[]).map(x=>`<p class="small">${esc(x)}</p>`).join('')}${c.sec==='tsu'||c.sec==='lv'?`<p class="small">${kA(KL_.vid,'This video')} covers small っ and long vowels.</p>`:''}</div>`:'';
+    const intro=c.first&&!b&&!review||(review&&c.first&&!b)?`<div class="knnew"><h3>${KSECS[c.sec]}</h3>${(KRP[c.sec]||[]).map(x=>`<p>${esc(x)}</p>`).join('')}${c.sec==='tsu'||c.sec==='lv'?`<p class="small">${kA(KL_.vid,'This video')} covers small っ and long vowels.</p>`:''}</div>`:'';
     const pairs=c.lis?`<p>Listen to each pair and say both. They differ by one beat.</p><div class="knpairs">${c.lis.map(([a,am,z,zm])=>`<div class="knpair" lang="ja"><span><b>${a}</b> <span class="mute small">${esc(am)}</span>${kPlay(a)}</span><span><b>${z}</b> <span class="mute small">${esc(zm)}</span>${kPlay(z)}</span></div>`).join('')}</div>`:'';
     const rows=c.ks.map((k,j)=>`<div class="knrow"><b lang="ja">${k}</b><div><span class="knr">${esc(R.r[j]||kRoma(k))}</span>${R.snd[j]?`<br><span class="mute small">${esc(R.snd[j])}</span>`:''}</div>${kPlay(k)}</div>`).join('');
-    const say=b?`Play each sound and say it right back, copying it as closely as you can. Go through all ${c.ks.length} a few times.`:c.lis?'Now read these words out loud, then play each one to check.':'Play each one and say it right back. Go through them a few times.';
-    body=`${intro}${b?(h?(R.note?`<p class="small">${esc(R.note)}</p>`:''):`<p class="small">Same sounds as the <span lang="ja">${R.h[0]}</span> column in hiragana.</p>`):(R.note?`<p class="small">${esc(R.note)}</p>`:'')}
+    const say=b?`Play each sound and repeat it out loud, copying it as closely as you can. Go through all ${c.ks.length} a few times.`:c.lis?'Now read these words out loud, then play each one to check.':'Play each one and repeat it out loud. Go through them a few times.';
+    body=`${intro}${b?(h?(R.note?`<p>${esc(R.note)}</p>`:''):`<p>Same sounds as the <span lang="ja">${R.h[0]}</span> column in hiragana.</p>`):(R.note?`<p>${esc(R.note)}</p>`:'')}
      ${pairs}<p>${say}</p>
      ${'speechSynthesis' in window?`<button type="button" class="knplayall" data-sayall="${esc(c.ks.join('|'))}">▶ Play all</button>`:''}
      <div class="knrows">${rows}</div>
@@ -6987,7 +7067,7 @@ function openSettings(){acct();$('settings').hidden=false;$('setClose').focus();
 function closeSettings(){$('settings').hidden=true}
 $('sync').onclick=()=>{if(!everSigned())openSettings();else if(!tokenOk())connect(false);else{setSync('busy','Saving…');sync()}};
 $('gear').onclick=openSettings;$('setClose').onclick=closeSettings;
-$('settings').onclick=e=>{if(e.target===$('settings'))closeSettings()};
+$('settings').onclick=e=>{if(bgTap(e,$('settings')))closeSettings()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('settings').hidden){e.stopImmediatePropagation();closeSettings()}});
 $('wSign').onclick=()=>connect(true);
 $('wLocal').onclick=()=>{ls.set(K.local,'1');$('welcome').hidden=true;maybeSetup()};
