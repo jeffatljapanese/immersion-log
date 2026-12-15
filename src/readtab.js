@@ -18,9 +18,9 @@ const mb=n=>n?(n/1048576>=100?Math.round(n/1048576):(n/1048576).toFixed(1))+' MB
 async function readDraw(){const box=$('rdList');if(!box||$('p-read').hidden)return;
   const [ml,bl]=await Promise.all([mMetaAll().catch(()=>[]),rMetaAll().catch(()=>[]),cvReady()]),pos=st.pos||{},drv=drvList();
   const items=[];const used=new Set();
-  for(const e of drv){const L_=e.k==='b'?bl:ml,loc=L_.find(m=>m.drv===e.i)||(e.f&&L_.find(m=>!m.drv&&m.fp===e.f));if(loc)used.add(loc.id);items.push({e,m:loc,k:e.k,title:loc?(loc.title||loc.name):e.n.replace(RD_EXT,'')})}
-  for(const m of ml)if(!used.has(m.id))items.push({m,k:'m',title:m.title||m.name});
-  for(const m of bl)if(!used.has(m.id))items.push({m,k:'b',title:m.title||m.name});
+  for(const e of drv){const L_=e.k==='b'?bl:ml,loc=L_.find(m=>m.drv===e.i)||(e.f&&L_.find(m=>!m.drv&&m.fp===e.f));if(loc)used.add(loc.id);items.push({e,m:loc,k:e.k,title:loc?tagless(loc.title||loc.name):tagless(e.n.replace(RD_EXT,''))})}
+  for(const m of ml)if(!used.has(m.id))items.push({m,k:'m',title:tagless(m.title||m.name)});
+  for(const m of bl)if(!used.has(m.id))items.push({m,k:'b',title:tagless(m.title||m.name)});
   $('rdEmpty').hidden=!!items.length;
   const groups=new Map();for(const it of items){const s=rdSeries(it.title),g=groups.get(s)||[];g.push(it);groups.set(s,g)}
   const order=[...groups.entries()].map(([s,g])=>[s,g.sort((a,b)=>rdNum(a.title)-rdNum(b.title)||mColl.compare(a.title,b.title)),Math.max(...g.map(it=>Math.max((it.m&&it.m.opened)||0,(it.m&&it.m.pt)||0,((pos[(it.m&&it.m.fp)||(it.e&&it.e.f)]||{}).t)||0)))]).sort((a,b)=>b[2]-a[2]||mColl.compare(a[0],b[0]));
@@ -49,7 +49,7 @@ async function drvApi(u){const r=await fetch(u,{headers:{Authorization:'Bearer '
 async function drvKids(id){let out=[],pt='';do{const j=await(await drvApi('https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent(`'${id}' in parents and trashed=false`)+'&fields=nextPageToken,files(id,name,mimeType,size)&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true'+(pt?'&pageToken='+encodeURIComponent(pt):''))).json();out=out.concat(j.files||[]);pt=j.nextPageToken}while(pt);return out}
 const drvBlob=async id=>(await drvApi('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(id)+'?alt=media&supportsAllDrives=true')).blob();
 // A folder of page images: download every page (four at a time), pack them into a CBZ like pages added by hand, and use a .mokuro file in the folder if there is one.
-async function drvFolder(e,say){const kids=await drvKids(e.i),ims=kids.filter(f=>MIMG.test(f.name)).sort((a,b)=>mColl.compare(a.name,b.name)),mkf=kids.find(f=>/\.mokuro$/i.test(f.name));
+async function drvFolder(e,say){const kids=await drvKids(e.i),ims=kids.filter(f=>MIMG.test(f.name)).sort((a,b)=>mNat(a.name,b.name)),mkf=kids.find(f=>/\.mokuro$/i.test(f.name));
   if(!ims.length)throw new Error("The app can't see the pages in that folder. Tap Add from Google Drive, open the folder, select all the pages and add them.");
   const files=new Array(ims.length);let next=0,done=0;
   const work=async()=>{while(next<ims.length){const i=next++;files[i]=new File([await drvBlob(ims[i].id)],ims[i].name);done++;say(`Downloading page ${done} of ${ims.length}`)}};
@@ -59,7 +59,7 @@ async function drvFolder(e,say){const kids=await drvKids(e.i),ims=kids.filter(f=
 // Download a Drive file with progress shown on its row, then save it like a file added by hand.
 async function drvFetch(e,row){const st_=row&&row.querySelector('[data-rdst]');const say=t=>{if(st_)st_.textContent=t};
   if(e.g){const {buf,mk}=await drvFolder(e,say);say('Opening…');const id='drv:'+e.i,z=await rUnzip(buf),names=mNames(z);if(!names.length)throw new Error('No page images were found in that folder.');
-    const m={id,name:e.n,title:(mk&&(mk.volume||mk.title))||e.n,page:0,pages:names.length,sec:0,ch:0,ocr:{},drv:e.i,opened:Date.now()};if(mk)m.mk=mk;await mFilePut({id,buf});await mMetaPut(m);return}
+    const m={id,name:e.n,title:(mk&&(mk.volume||mk.title))||e.n,page:0,pages:names.length,sec:0,ch:0,ocr:{},drv:e.i,opened:Date.now(),cov:await rdCover(z,names[0])||''};if(mk)m.mk=mk;await mFilePut({id,buf});await mMetaPut(m);return}
   say('Downloading…');const r=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(e.i)+'?alt=media',{headers:{Authorization:'Bearer '+tok.t}});
   if(r.status===401){tok=null;throw{auth:true}}if(r.status===404||r.status===403)throw new Error("Google Drive won't share that file with the app anymore. Pick it again with Add from Google Drive.");
   if(!r.ok)throw new Error('Google Drive said '+r.status+'. Try again in a moment.');
@@ -69,9 +69,9 @@ async function drvFetch(e,row){const st_=row&&row.querySelector('[data-rdst]');c
     const u=new Uint8Array(n);let o=0;for(const p of parts){u.set(p,o);o+=p.length}buf=u.buffer}
   else buf=await r.arrayBuffer();
   say('Opening…');const id='drv:'+e.i;
-  if(e.k==='b'){const bk=await rEpub(buf);const m={id,name:e.n,title:bk.title||e.n.replace(RD_EXT,''),pos:0,total:0,sec:0,ch:0,drv:e.i,opened:Date.now()};await rFilePut({id,buf});await rMetaPut(m)}
+  if(e.k==='b'){const bk=await rEpub(buf);const m={id,name:e.n,title:bk.title||e.n.replace(RD_EXT,''),pos:0,total:0,sec:0,ch:0,drv:e.i,opened:Date.now()};await rCovFill(m,bk);await rFilePut({id,buf});await rMetaPut(m)}
   else{const z=await rUnzip(buf),names=mNames(z);if(!names.length)throw new Error('No page images were found in that file.');
-    const m={id,name:e.n,title:e.n.replace(RD_EXT,''),page:0,pages:names.length,sec:0,ch:0,ocr:{},drv:e.i,opened:Date.now()};await mFilePut({id,buf});await mMetaPut(m)}
+    const m={id,name:e.n,title:e.n.replace(RD_EXT,''),page:0,pages:names.length,sec:0,ch:0,ocr:{},drv:e.i,opened:Date.now(),cov:await rdCover(z,names[0])||''};await mFilePut({id,buf});await mMetaPut(m)}
   return id}
 
 async function rdOpen(id,btn){const row=btn&&btn.closest('.rdrow'),k=id.slice(0,1),key=id.slice(2);

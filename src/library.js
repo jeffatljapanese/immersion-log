@@ -1,8 +1,24 @@
 // ---------- Library: reading now, shelf, stats, year in review, search-and-add ----------
 // st.bc: [{t,y,v,r,u?,st?('hold'|'drop'),c?,lv?,s?}]  st.finished: [date,type,title,meta?{c,lv,p,s}]
-const KIND=y=>y==='Manga'?'manga':y==='Anime'?'anime':y==='Drama'||y==='Movie'?'live':y==='Game'?'game':y==='YouTube'||y==='Podcast'?'web':'book';
-const KC={manga:'#7c9cff',book:'#fbbf24',anime:'#4ade80',live:'#fb923c',web:'#f472b6',game:'#c084fc'},KN={manga:'Manga',book:'Books',anime:'Anime',live:'Live action',web:'YouTube and podcasts',game:'Games'};
+const KIND=y=>y==='Manga'?'manga':y==='Anime'?'anime':y==='Movie'?'movie':y==='Drama'?'show':y==='Game'?'game':y==='YouTube'||y==='Podcast'?'web':'book';
+const KC={manga:'#7c9cff',book:'#fbbf24',anime:'#4ade80',movie:'#fb923c',show:'#2dd4bf',game:'#c084fc',web:'#f472b6'},KN={manga:'Manga',book:'Books',anime:'Anime series',movie:'Movies',show:'Dorama',game:'Games',web:'YouTube and podcasts'};
+// File names often start with the author or group in brackets, like [三浦建太郎] ベルセルク 04. Shown without it.
+const tagless=t=>{const s=String(t??'').replace(/^(?:\s*[\[［【(（][^\]］】)）]{1,40}[\]］】)）])+\s*/,'').trim();return s||String(t??'')};
 const TYPES=['Manga','Novel','Graded reader','Anime','Drama','Movie','YouTube','Podcast','Game'];
+// How each stored type reads on screen. Stored names stay the same so old data and the sheet still match.
+const TYL={Anime:'Anime series',Drama:'Dorama'},tyl=y=>TYL[y]||y;
+// Shows the type picker with on-screen names; the value stays the stored type.
+const tyOpts=sel=>TYPES.map(t=>`<option value="${t}"${t===sel?' selected':''}>${tyl(t)}</option>`).join('');
+// Anime films belong under Movies. Titles that say so are moved at once; the rest are checked against AniList's format once each (see animeRefile).
+const FILMRE=/劇場版|映画|ムービー|\bthe movie\b|\bfilm\b/i;
+function filmFix(){let n=0;st.finished.forEach(f=>{if(f[1]==='Anime'&&FILMRE.test(f[2])){f[1]='Movie';n++}});st.bc.forEach(b=>{if(b.y==='Anime'&&FILMRE.test(b.t)){b.y='Movie';b.u='none';n++}});return n}
+let afRun=false;
+async function animeRefile(){if(afRun)return;const K=STORE+'-afmt';let done={};try{done=JSON.parse(localStorage.getItem(K))||{}}catch(e){}
+  const todo=st.finished.filter(f=>f[1]==='Anime'&&!done[f[2]]);if(!todo.length)return;afRun=true;let moved=0;
+  for(const f of todo){const t=String(f[2]).replace(/[\s　]*[「【［\[][^」】］\]]*[」】］\]]\s*$/,'').trim();
+    try{const r=await alOnce(t,'ANIME'),nq=norm(t),h=r.find(x=>(x.names||[x.t]).some(n=>norm(n)===nq));if(h&&h.y==='Movie'&&f[1]==='Anime'){f[1]='Movie';moved++}done[f[2]]=1}catch(e){break}
+    try{localStorage.setItem(K,JSON.stringify(done))}catch(e){}}
+  afRun=false;if(moved){save();refresh()}}
 // 'none' is for movies and games: no count, the title just collects logged time.
 const W={pages:'pages',eps:'episodes',vols:'volumes',vids:'videos',ch:'chapters',none:'time'},W1={pages:'page',eps:'episode',vols:'volume',vids:'video',ch:'chapter',none:'time'};
 const ULAB=k=>k==='none'?"Nothing, just log time":W[k];
@@ -90,7 +106,7 @@ function maybeSetup(){try{if(localStorage.getItem(STORE+'-setup'))return}catch(e
       <b style="display:block">Daily goal</b><p class="mute small" style="margin:2px 0 6px">20 to 30 minutes a day is a good start.</p>
       <div class="lopt" id="suG">${[15,20,30,45,60].map(n=>`<button data-g="${n}" aria-pressed="${n===goal}">${n} min</button>`).join('')}</div>`+nav('Next')}
     if(step===3){const now=st.bc.filter(x=>!x.st);el.innerHTML=hd('What are you reading or watching now?')+`<p class="mute small" style="margin:0 0 10px">Add one to three titles so you can log time to them.</p>
-      ${now.length?`<ul class="oblist">${now.slice(0,8).map(x=>`<li>${esc(x.t)} <span class="mute small">· ${esc(x.y)}</span></li>`).join('')}${now.length>8?`<li class="mute small">and ${now.length-8} more</li>`:''}</ul>`:''}
+      ${now.length?`<ul class="oblist">${now.slice(0,8).map(x=>`<li>${esc(x.t)} <span class="mute small">· ${esc(tyl(x.y))}</span></li>`).join('')}${now.length>8?`<li class="mute small">and ${now.length-8} more</li>`:''}</ul>`:''}
       <button id="obAdd" style="width:100%">${now.length?'Add another':'Add a title'}</button>`+nav(now.length?'Done':'Skip for now')}
     const h=el.querySelector('#obH');if(h)h.oninput=()=>{st.pre=num('#obH');el.querySelector('#obNext').textContent=h.value.trim()||got().length?'Next':'Skip'}}
   // Import: hide this sheet, open Settings on that app's tab, and come back here when Settings closes.
@@ -105,16 +121,16 @@ $('obRetB').onclick=()=>closeSettings();
 $('preH').onchange=()=>{st.pre=Math.max(0,parseInt($('preH').value.replace(/,/g,''),10)||0);$('preH').value=st.pre||'';refresh()};
 $('fT').onchange=()=>{$('fTr').value='';ttlShow()};['f0','f1','f2','date'].forEach(id=>$(id).addEventListener('input',ttlPrev));
 function bookclub(){ttlFill();const now=st.bc.map((b,i)=>[b,i]).filter(([b])=>!b.st),paused=st.bc.map((b,i)=>[b,i]).filter(([b])=>b.st);
-  $('lnow').innerHTML=(now.length?now.map(([x,i])=>{const u=uOf(x);return `<div class="lni" data-li="${i}">${coverHTML(x.t,x.c,x.lv)}<div class="lnb"><div class="lnh"><b>${esc(x.t)}</b><button class="x" data-m="${i}" aria-label="More options for ${esc(x.t)}">⋯</button></div>
-    <div class="mute small">${esc(x.y)}${u==='none'?(x.min?` · ${hm(x.min)} logged`:' · log time to it on the Today tab'):` · ${x.v?`${x.r} of ${x.v} ${W[u]}`:`${x.r} ${x.r===1?W1[u]:W[u]} so far`}${x.min?` · ${hm(x.min)} logged`:''}`}</div>${u!=='none'&&x.v?`<div class="lbar"><i style="width:${Math.min(100,x.r/x.v*100)}%"></i></div>`:'<div style="height:12px"></div>'}
+  $('lnow').innerHTML=(now.length?now.map(([x,i])=>{const u=uOf(x);return `<div class="lni" data-li="${i}">${coverHTML(x.t,x.c,x.lv)}<div class="lnb"><div class="lnh"><b>${esc(tagless(x.t))}</b><button class="x" data-m="${i}" aria-label="More options for ${esc(x.t)}">⋯</button></div>
+    <div class="mute small">${esc(tyl(x.y))}${u==='none'?(x.min?` · ${hm(x.min)} logged`:' · log time to it on the Today tab'):` · ${x.v?`${x.r} of ${x.v} ${W[u]}`:`${x.r} ${x.r===1?W1[u]:W[u]} so far`}${x.min?` · ${hm(x.min)} logged`:''}`}</div>${u!=='none'&&x.v?`<div class="lbar"><i style="width:${Math.min(100,x.r/x.v*100)}%"></i></div>`:'<div style="height:12px"></div>'}
     ${u==='none'?`<div class="lstep"><button class="ldone" data-d="${i}">Mark finished</button></div>`:`<div class="lstep"><button data-a="-1" data-i="${i}" aria-label="One ${W1[u]} back">−</button>${u==='pages'?`<input inputmode="numeric" value="${x.r}" data-pg="${i}" aria-label="Current page of ${esc(x.t)}">`:`<b>${x.v?`${x.r} / ${x.v}`:x.r}</b>`}<button data-a="1" data-i="${i}" aria-label="One more ${W1[u]}">+</button><button class="ldone" data-d="${i}">Mark finished</button></div>`}</div></div>`}).join(''):'<div class="pempty lempty"><b>What are you reading or watching?</b><span>Add a show, book, manga or game to track it here.</span><button type="button" class="prim" data-libadd>+ Add a title</button></div>')
-  +(paused.length?`<details class="lpaused"><summary class="small mute">On hold and dropped (${paused.length})</summary>${paused.map(([x,i])=>`<div class="lprow"><span>${esc(x.t)} <span class="small mute">· ${x.st==='hold'?'on hold':'dropped'}${uOf(x)==='none'?'':` at ${x.r} of ${x.v} ${W[uOf(x)]}`}</span></span><button data-res="${i}">Pick back up</button><button class="x" data-rm="${i}" aria-label="Remove ${esc(x.t)}">×</button></div>`).join('')}</details>`:'');
+  +(paused.length?`<details class="lpaused"><summary class="small mute">On hold and dropped (${paused.length})</summary>${paused.map(([x,i])=>`<div class="lprow"><span>${esc(tagless(x.t))} <span class="small mute">· ${x.st==='hold'?'on hold':'dropped'}${uOf(x)==='none'?'':` at ${x.r} of ${x.v} ${W[uOf(x)]}`}</span></span><button data-res="${i}">Pick back up</button><button class="x" data-rm="${i}" aria-label="Remove ${esc(x.t)}">×</button></div>`).join('')}</details>`:'');
   {const ea=$('lnow').querySelector('[data-libadd]');if(ea)ea.onclick=()=>$('libAdd').onclick()}
   libDraw();lnowRead()}
 // Titles in Reading now that have a book or manga saved in this browser get a Read button that opens it in the reader.
 // Anything else saved in this browser is listed under them with its own Read button.
 // Titles compared loosely: case, spaces and marks ignored, and Volume 4, Vol. 4 and v04 all read the same.
-const lnowKey=t=>String(t).toLowerCase().replace(/\.(cbz|zip|epub)$/,'').replace(/(?:volume|vol\.?|第|v|#)?\s*0*(\d+)\s*巻?/g,'v$1').replace(/[^0-9a-z\u3040-\u30ff\u3400-\u9fff]/g,'');
+const lnowKey=t=>tagless(t).toLowerCase().replace(/\.(cbz|zip|epub)$/,'').replace(/(?:volume|vol\.?|第|v|#)?\s*0*(\d+)\s*巻?/g,'v$1').replace(/[^0-9a-z\u3040-\u30ff\u3400-\u9fff]/g,'');
 async function lnowRead(){let bk=[],mn=[];try{bk=await rMetaAll()}catch(e){}try{mn=await mMetaAll()}catch(e){}try{await cvReady()}catch(e){}
   const all=bk.map(m=>({m,k:'b'})).concat(mn.map(m=>({m,k:'m'}))).sort((p,q)=>(q.m.opened||0)-(p.m.opened||0));
   const used=new Set();$('lnow').querySelectorAll('.lni[data-li]').forEach(el=>{const x=st.bc[+el.dataset.li];if(!x)return;const had=el.querySelector('[data-rd]');if(had){used.add(had.dataset.rd);return}
@@ -122,6 +138,9 @@ async function lnowRead(){let bk=[],mn=[];try{bk=await rMetaAll()}catch(e){}try{
     const b=document.createElement('button');b.type='button';b.className='prim lread';b.dataset.rd=hit.k+':'+hit.m.id;b.textContent='Read';b.title='Open '+(hit.m.title||hit.m.name)+' in the reader';
     const s=el.querySelector('.lstep');if(s)s.prepend(b);used.add(hit.k+':'+hit.m.id);
     // How many of its words the student knows, under the title.
+    // The counter is still at 0 but the reader knows how far they are: show that instead of "0 pages so far".
+    {const mt=el.querySelector('.lnb > .mute.small'),u=uOf(x),m=hit.m;if(mt&&!x.r&&u!=='none'){const pr=hit.k==='b'?(m.total?Math.min(100,Math.floor((m.pos||0)/m.total*100))+'% read in the reader':''):(m.pages?`Page ${(m.page||0)+1} of ${m.pages} in the reader`:'');
+      if(pr&&(m.pos||m.page))mt.textContent=`${tyl(x.y)} · ${pr}${x.min?` · ${hm(x.min)} logged`:''}`}}
     const cv=cvFor(hit.k,hit.m),mt=el.querySelector('.lnb > .mute.small');if(cv&&mt&&!el.querySelector('.cvp'))mt.insertAdjacentHTML('afterend',`<div>${cv}</div>`)});
   // Titles with no file on this device can still match a volume in the Drive list; Read downloads it in the Immersion tab.
   const dl=(typeof drvList==='function'?drvList():[]);$('lnow').querySelectorAll('.lni[data-li]').forEach(el=>{if(el.querySelector('[data-rd]'))return;const x=st.bc[+el.dataset.li];if(!x)return;
@@ -149,7 +168,7 @@ function undoBar(msg,snap,extra){let el=$('undoBar');if(!el){el=document.createE
 function libMore(i){const x=st.bc[i];
   const sh=lsheet(`<h3>${esc(x.t)}<button class="x" data-close aria-label="Close">×</button></h3>
    <div class="lform2"><label id="erl">done<input id="er" inputmode="numeric"></label><label id="evl">Out of<input id="ev" inputmode="numeric"></label><label id="ertl" style="grid-column:1/-1">Minutes per episode<input id="ert" inputmode="numeric"><small class="mute" style="display:block;font-weight:400">Tapping + also adds this much listening time to today. Use 0 to turn that off.</small></label>
-   <label>Track progress by<select id="eu"></select></label><label>Type<select id="ey">${TYPES.map(t=>`<option>${t}</option>`).join('')}</select></label></div>
+   <label>Track progress by<select id="eu"></select></label><label>Type<select id="ey">${tyOpts()}</select></label></div>
    <p class="mute small" id="esv" style="margin:6px 0 0;min-height:1.2em"></p>
    <button id="sv" class="prim" style="width:100%;margin-top:6px">Done</button>
    <div class="lopt"><button data-o="cover">${x.c?'Change the cover':'Find a cover'}<small>Search, or paste a link, image address or ISBN</small></button><button data-o="done">I finished it<small>Moves it to your shelf</small></button><button data-o="hold">Put it on hold<small>Takes it out of Reading now. Pick it back up anytime.</small></button><button data-o="drop">Stop, I'm dropping it<small>Keeps a record of how far you got</small></button><button data-o="rm" class="lred">Remove it<small>Deletes it completely, like you never added it</small></button></div>`,
@@ -176,7 +195,7 @@ function libItems(){const out=[];st.finished.forEach((f,i)=>{const m=meta(f),k=K
     e.n++;e.ids.push(x.i);if(x.lv)e.lvs.push(x.lv);if(x.d>e.d)e.d=x.d;if(!e.c&&x.c)e.c=x.c;e.p=(e.p||0)+(x.p||0)});
   return [...g.values()].map(e=>({...e,lv:e.lvs.length?Math.round(e.lvs.reduce((a,b)=>a+b,0)/e.lvs.length):0}))}
 function drawShelf(){const items=libItems().sort((a,b)=>a.d<b.d?1:-1),by={};items.forEach(x=>{const y=/^\d{4}/.test(x.d)?x.d.slice(0,4):'';(by[y]=by[y]||[]).push(x)});
-  const kinds=['all',...Object.keys(KN).filter(k=>st.finished.some(f=>KIND(f[1])===k))];if(!covRun&&!$('p-library').hidden&&st.finished.some(needsCover))setTimeout(findCovers,800);if(!$('p-library').hidden)setTimeout(checkCovers,1500);
+  const kinds=['all',...Object.keys(KN).filter(k=>st.finished.some(f=>KIND(f[1])===k))];if(!covRun&&!$('p-library').hidden&&st.finished.some(needsCover))setTimeout(findCovers,800);if(!afRun&&!$('p-library').hidden)setTimeout(animeRefile,3000);if(!$('p-library').hidden)setTimeout(checkCovers,1500);
   $('lv-shelf').innerHTML=`<div class="lchips">${kinds.map(k=>`<button data-f="${k}" aria-pressed="${libFilt===k}">${k==='all'?'All':KN[k]}</button>`).join('')}<label><input type="checkbox" id="lgrp"${libGroup?' checked':''}>Group manga by series</label></div>`
    +`<p class="small mute lfind" id="lfindMsg">${covRun?'Finding covers…':''}</p>`
    +(Object.keys(by).sort().reverse().map(y=>`<div class="lyr"><b>${y||'Date unknown'}</b><span class="mute small">${by[y].reduce((p,x)=>p+x.n,0)} finished</span></div><div class="lgrid">${by[y].map(x=>`<button class="ltile" data-ids="${(x.ids||[x.i]).join(',')}" aria-label="${esc(x.t)}">${coverHTML(x.t,x.c,x.lv,x.n>1?`<span class="lstk">${x.n} vols</span>`:'')}<span class="lcap">${esc(x.t)}</span></button>`).join('')}</div>`).join('')||'<p class="mute small">Nothing finished yet. When you finish something it shows up here.</p>')}
@@ -185,8 +204,8 @@ $('lv-shelf').onclick=e=>{const f=e.target.closest('[data-f]');if(f){libFilt=f.d
 $('lv-shelf').onchange=e=>{if(e.target.id==='lgrp'){libGroup=e.target.checked;libSave();drawShelf()}};
 function tileSheet(ids){const fs=ids.map(i=>st.finished[i]).filter(Boolean);if(!fs.length)return;const one=fs.length===1,f=fs[0],m=meta(f);
   lsheet(`<h3>${esc(one?f[2]:serOf(f[2],m))}<button class="x" data-close aria-label="Close">×</button></h3>
-   <div class="lhead">${coverHTML(f[2],m.c,m.lv)}<div class="small mute">${esc(f[1])}${LV&&m.lv?` · level ${m.lv}`:''}${m.p?` · ${m.p} pages`:''}${m.min?` · ${hm(m.min)} logged`:''}<br>${one?(f[0]?'Finished '+esc(finLabel(f[0]).replace(/^Sometime/,'sometime')):'Finished, date unknown'):fs.length+' volumes'}</div></div>
-   ${one?`${dpick('td',f[0])}<div class="lform2"><label>Type<select id="ty">${TYPES.map(t=>`<option${t===f[1]?' selected':''}>${t}</option>`).join('')}</select></label></div><button id="tsv" style="width:100%;margin-top:10px">Save changes</button>`
+   <div class="lhead">${coverHTML(f[2],m.c,m.lv)}<div class="small mute">${esc(tyl(f[1]))}${LV&&m.lv?` · level ${m.lv}`:''}${m.p?` · ${m.p} pages`:''}${m.min?` · ${hm(m.min)} logged`:''}<br>${one?(f[0]?'Finished '+esc(finLabel(f[0]).replace(/^Sometime/,'sometime')):'Finished, date unknown'):fs.length+' volumes'}</div></div>
+   ${one?`${dpick('td',f[0])}<div class="lform2"><label>Type<select id="ty">${tyOpts(f[1])}</select></label></div><button id="tsv" style="width:100%;margin-top:10px">Save changes</button>`
      :`<ul class="lvols">${fs.map(x=>`<li>${esc(x[2])}<span class="mute small">${esc(finLabel(x[0]))}</span></li>`).join('')}</ul>`}
    <div class="lopt"><button data-o="cover">${m.c?'Change the cover':'Find a cover'}<small>Search, or paste a link, image address or ISBN</small></button><button data-o="rm" class="lred">Remove from my shelf<small>${one?'Deletes this finished title':'Deletes all '+fs.length+' volumes'}</small></button></div>`,
   (e,close)=>{const s=e.target.closest('.lsheet');
@@ -207,11 +226,11 @@ async function coverPick(fs,onSet){const f=fs[0],k=KIND(f[1]),q=String(f[2]).rep
   // Volume covers from Google Books (shown through Amazon by ISBN), then the series cover from AniList, then Wikipedia. A result whose picture doesn't load is dropped.
   let seq=0;const run=async()=>{const v=sh.el.querySelector('#cq').value.trim(),my=++seq;const r=sh.el.querySelector('#cr');if(!v){r.innerHTML='';return}r.innerHTML='<p class="mute small">Searching…</p>';
     const ser=serOf(v),at=k==='anime'?'ANIME':k==='manga'||k==='book'?'MANGA':null,books=k==='manga'||k==='book';
-    const vid=k==='live'||k==='anime';const vn=k==='game'?await vnSearch(v).catch(()=>[]):[];const [gb,al,wd,itm,itv]=await Promise.all([books?gbSearch(v).catch(()=>[]):[],k==='live'||k==='game'?[]:alSearch(edBase(ser),at).catch(()=>[]),k==='manga'||k==='anime'?[]:wdSearch(v).catch(()=>[]),vid?itSearch(v,'movie').catch(()=>[]):[],vid?itSearch(v,'tvSeason').catch(()=>[]):[]]);if(my!==seq)return;
+    const vid=k==='movie'||k==='show'||k==='anime';const vn=k==='game'?await vnSearch(v).catch(()=>[]):[];const [gb,al,wd,itm,itv]=await Promise.all([books?gbSearch(v).catch(()=>[]):[],k==='show'||k==='game'?[]:alSearch(edBase(ser),at).catch(()=>[]),k==='manga'||k==='anime'?[]:wdSearch(v).catch(()=>[]),vid?itSearch(v,'movie').catch(()=>[]):[],vid?itSearch(v,'tvSeason').catch(()=>[]):[]]);if(my!==seq)return;
     const seen=new Set(),hits=[...vn,...gb.map(h=>({...h,sub:[h.sub,'Google Books'].filter(Boolean).join(' · ')})),...al.map(h=>({...h,sub:[h.sub,'AniList'].filter(Boolean).join(' · ')})),...(f[1]==='Drama'?[...itv,...itm]:[...itm,...itv]).map(h=>({...h,sub:h.sub+' · Apple TV'})),...wd].filter(h=>h.c&&!seen.has(h.c)&&seen.add(h.c));
     r.innerHTML=hits.length?hits.map(h=>`<button data-c="${esc(h.c)}" aria-label="${esc(h.t)}"><div class="lcv"><img src="${esc(h.c)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('button').remove()" onload="if(this.naturalWidth<10||(this.naturalWidth===128&amp;&amp;this.naturalHeight===184&amp;&amp;this.src.includes('books.google')))this.closest('button').remove()"></div><span class="lcap">${esc(h.t)}<br><span class="mute">${esc(h.sub||'')}</span></span></button>`).join(''):'<p class="mute small">No covers found. Try the Japanese title, or paste an Amazon link.</p>'};
   // Google Images opens in a new tab with the search box's words, plus 表紙 (cover) for books and manga or ポスター (poster) for movies and shows.
-  const gi=()=>{const v=sh.el.querySelector('#cq').value.trim(),add=k==='manga'||k==='book'?' 表紙':k==='live'||k==='anime'?' ポスター':'';sh.el.querySelector('#cgi').href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(v+add);const bl=sh.el.querySelector('#cbl');if(bl)bl.href='https://www.backloggd.com/search/games/'+encodeURIComponent(v)};gi();sh.el.querySelector('#cq').addEventListener('input',gi);
+  const gi=()=>{const v=sh.el.querySelector('#cq').value.trim(),add=k==='manga'||k==='book'?' 表紙':k==='movie'||k==='show'||k==='anime'?' ポスター':'';sh.el.querySelector('#cgi').href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent(v+add);const bl=sh.el.querySelector('#cbl');if(bl)bl.href='https://www.backloggd.com/search/games/'+encodeURIComponent(v)};gi();sh.el.querySelector('#cq').addEventListener('input',gi);
   let tm;sh.el.querySelector('#cq').oninput=()=>{clearTimeout(tm);tm=setTimeout(run,450)};run()}
 const badCov=new Set();let covRun=false,covAuto=false;
 window.__lcf=src=>{if(badCov.has(src))return;badCov.add(src);clearTimeout(window.__lcfT);window.__lcfT=setTimeout(()=>findCovers(),1500)};
@@ -238,7 +257,8 @@ async function coverFor(f){const k=KIND(f[1]),title=String(f[2]).replace(/[\s　
   for(const u of [...new Set(tries.filter(Boolean))])if(await imgOK(u))return u;
   if(k==='manga'||k==='anime'||k==='book'){try{const q=k==='manga'?edBase(ser):ser,r=await alOnce(q,k==='anime'?'ANIME':'MANGA'),nq=norm(q),same=x=>(x.names||[x.t]).some(n=>norm(n)===nq);const h=r.find(same)||(k!=='book'&&r[0]&&(x=>(x.names||[x.t]).some(n=>norm(n).includes(nq)))(r[0])&&r[0]);if(h&&h.c&&await imgOK(h.c))return h.c}catch(e){err=true}}
   if(k==='game'){try{const r=await vnSearch(title),h=r.find(x=>x.c&&norm(x.t)===norm(title));if(h&&await imgOK(h.c))return h.c}catch(e){err=true}}
-  if(k==='live'){try{const r=await itSearch(title,f[1]==='Drama'?'tvSeason':'movie'),h=r.find(x=>norm(x.t)===norm(title))||r.find(x=>norm(x.t).includes(norm(title)));if(h&&await imgOK(h.c))return h.c}catch(e){err=true}}
+  if(k==='movie'||k==='show'){try{const r=await itSearch(title,k==='show'?'tvSeason':'movie'),h=r.find(x=>norm(x.t)===norm(title))||r.find(x=>norm(x.t).includes(norm(title)));if(h&&await imgOK(h.c))return h.c}catch(e){err=true}}
+  if(k==='movie'){try{const r=await alOnce(title,'ANIME'),nq=norm(title),h=r.find(x=>(x.names||[x.t]).some(n=>norm(n)===nq));if(h&&h.c&&await imgOK(h.c))return h.c}catch(e){err=true}}
   if(k!=='manga'&&k!=='anime'){try{const r=await wdSearch(title);for(const h of r)if(h.c&&await imgOK(h.c))return h.c}catch(e){err=true}}
   return err?undefined:null}
 async function findCovers(){if(covRun)return;const todo=st.finished.filter(needsCover);if(!todo.length)return;covRun=true;const cache=new Map();let found=0,n=0,fails=0;
@@ -300,7 +320,7 @@ function drawLYear(){const ys=anyYears();if(!ys.length){$('lv-year').innerHTML='
   let titles='',top=null,ktxt='';
   if(f.length){const pages=f.reduce((p,x)=>p+(meta(x).p||0),0),ser={};f.filter(x=>KIND(x[1])==='manga').forEach(x=>{const s_=serOf(x[2],meta(x));ser[s_]=(ser[s_]||[]).concat([x])});
     top=Object.entries(ser).sort((a,b)=>b[1].length-a[1].length)[0];const mon={};f.forEach(x=>{const mo=finMo(x[0]);if(mo>=0)mon[mo+1]=(mon[mo+1]||0)+1});const bm=Object.entries(mon).sort((a,b)=>b[1]-a[1])[0];
-    const kinds={};f.forEach(x=>{const k=KIND(x[1]);kinds[k]=(kinds[k]||0)+1});ktxt=Object.entries(kinds).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${n} ${k==='book'?(n===1?'book':'books'):k==='live'?'live action':k==='game'?(n===1?'game':'games'):k}`).join(', ');
+    const kinds={};f.forEach(x=>{const k=KIND(x[1]);kinds[k]=(kinds[k]||0)+1});ktxt=Object.entries(kinds).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`${n} ${k==='book'?(n===1?'book':'books'):k==='movie'?(n===1?'movie':'movies'):k==='show'?'dorama':k==='anime'?'anime series':k==='game'?(n===1?'game':'games'):k}`).join(', ');
     const mname=bm?new Date(2026,+bm[0]-1,1).toLocaleDateString('en-US',{month:'long'}):'';
     titles=`<div class="card lcard"><h3>Titles</h3><div class="lnums"><div><b>${f.length}</b><span>titles finished</span></div><div><b>${pages?pages.toLocaleString():'–'}</b><span>pages in finished books</span></div></div>
    <p>${ktxt}.${bm?` Busiest month: ${mname}, with ${bm[1]} finished.`:''}</p>
@@ -337,10 +357,10 @@ async function gbSearch(q){const r=await fetch('https://www.googleapis.com/books
   return(j.items||[]).map(it=>{const v=it.volumeInfo||{},ids=v.industryIdentifiers||[],isbn=(ids.find(i=>i.type==='ISBN_13')||ids[0]||{}).identifier,comic=(v.categories||[]).some(c=>/comic|graphic|manga/i.test(c));
     return{t:[v.title,v.subtitle].filter(Boolean).join(' '),y:comic?'Manga':'Novel',c:amz(isbn)||(v.imageLinks&&(v.imageLinks.thumbnail||'').replace('http:','https:')),thumb:v.imageLinks&&(v.imageLinks.thumbnail||'').replace('http:','https:'),isbn,pages:v.pageCount||0,src:'Google Books',one:true,sub:[comic?'Manga volume':'Book',v.pageCount?v.pageCount+' pages':'',(v.authors||[])[0]].filter(Boolean).join(' · ')}}).filter(x=>x.t)}
 // Type chips in Add a title: search only the sources for that type, and show only that type. The last choice is remembered.
-const ATY=[['all','All'],['manga','Manga'],['book','Books'],['anime','Anime'],['movie','Movies'],['show','Shows'],['game','Games'],['web','YouTube and podcasts']];
+const ATY=[['all','All'],['manga','Manga'],['book','Books'],['anime','Anime series'],['movie','Movies'],['show','Dorama'],['game','Games'],['web','YouTube and podcasts']];
 const ATYOK={manga:['Manga'],book:['Novel','Graded reader'],anime:['Anime'],movie:['Movie'],show:['Drama'],game:['Game'],web:['YouTube','Podcast']},ATYDEF={manga:'Manga',book:'Novel',anime:'Anime',movie:'Movie',show:'Drama',game:'Game',web:'YouTube'};
 let atyPick='all';try{atyPick=localStorage.getItem(STORE+'-aty')||'all'}catch(e){}
-$('libAdd').onclick=()=>{const sh=lsheet(`<h3>Add a title<button class="x" data-close aria-label="Close">×</button></h3><div class="lchips" id="aty" style="margin:0 0 10px">${ATY.map(([k,l])=>`<button data-ty="${k}" aria-pressed="${k===atyPick}">${l}</button>`).join('')}</div><input id="lq" placeholder="Search manga, books, anime, movies, shows, games, podcasts" autocomplete="off" aria-label="Search for a title"><p class="mute small" style="margin:6px 0 0">For a YouTube channel, paste a link to one of its videos.</p><div id="lrs" aria-live="polite"></div><button class="textbtn" id="lman" style="margin-top:10px;color:var(--pur)">Can't find it? Add it yourself</button>`,
+$('libAdd').onclick=()=>{const sh=lsheet(`<h3>Add a title<button class="x" data-close aria-label="Close">×</button></h3><div class="lchips" id="aty" style="margin:0 0 10px">${ATY.map(([k,l])=>`<button data-ty="${k}" aria-pressed="${k===atyPick}">${l}</button>`).join('')}</div><input id="lq" placeholder="Search manga, books, anime, movies, dorama, games, podcasts" autocomplete="off" aria-label="Search for a title"><p class="mute small" style="margin:6px 0 0">For a YouTube channel, paste a link to one of its videos.</p><div id="lrs" aria-live="polite"></div><button class="textbtn" id="lman" style="margin-top:10px;color:var(--pur)">Can't find it? Add it yourself</button>`,
   (e,close)=>{const tb=e.target.closest('[data-ty]');if(tb){atyPick=tb.dataset.ty;try{localStorage.setItem(STORE+'-aty',atyPick)}catch(e){}sh.el.querySelectorAll('[data-ty]').forEach(b=>b.setAttribute('aria-pressed',b===tb));sh.el.querySelector('#lq').focus();return run()}
     if(e.target.id==='lman'){close();return addPick({t:sh.el.querySelector('#lq').value.trim(),y:ATYDEF[atyPick]||'Manga',src:'',manual:true})}const b=e.target.closest('.lres');if(b){close();addPick(hits[+b.dataset.i])}});
   let hits=[],tm,seq=0;const rs=sh.el.querySelector('#lrs');
@@ -364,7 +384,7 @@ $('libAdd').onclick=()=>{const sh=lsheet(`<h3>Add a title<button class="x" data-
 function addPick(h){let stt='now',scope=h.one?'one':'series';const isSeriesManga=h.y==='Manga'&&!h.one&&!h.manual;
   const sh=lsheet(`<h3>${h.manual?'Add it yourself':esc(h.t)}<button class="x" data-close aria-label="Close">×</button></h3>
    ${h.manual?`<input id="at" placeholder="Title" value="${esc(h.t||'')}" aria-label="Title" style="margin-bottom:10px">`:`<div class="lhead">${coverHTML(h.t,h.c)}<div class="small mute">${esc(h.sub||h.y)}<br>From ${esc(h.src)}</div></div>`}
-   <div class="lform2"><label>Type<select id="ay">${TYPES.map(t=>`<option${t===h.y?' selected':''}>${t}</option>`).join('')}</select></label></div>
+   <div class="lform2"><label>Type<select id="ay">${tyOpts(h.y)}</select></label></div>
    <div class="lopt" id="ao1"><button data-s="now" aria-pressed="true">Reading or watching it now</button><button data-s="done" aria-pressed="false">I finished it</button></div>
    <div class="lopt" id="ao2"${isSeriesManga?'':' hidden'}><button data-c="series" aria-pressed="true">The whole series<small>Count volumes${h.vols?', '+h.vols+' in all':''}</small></button><button data-c="one" aria-pressed="false">One volume<small>Count pages in that volume</small></button></div>
    <div id="adp" hidden>${dpick('ad','','day')}</div><div class="lform2" id="aw"></div>

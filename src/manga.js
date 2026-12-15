@@ -3,9 +3,11 @@
 const mMetaAll=()=>rStore('mmeta','readonly',o=>o.getAll()),mMetaPut=m=>rStore('mmeta','readwrite',o=>o.put(m)),mFileGet=id=>rStore('mfile','readonly',o=>o.get(id)),
   mFilePut=f=>rStore('mfile','readwrite',o=>o.put(f)),mDel=async id=>{await rStore('mmeta','readwrite',o=>o.delete(id));await rStore('mfile','readwrite',o=>o.delete(id))};
 const MIMG=/\.(jpe?g|png|webp|gif|avif)$/i,mColl=new Intl.Collator('en',{numeric:true});
-function mNames(z){return z.names.filter(n=>MIMG.test(n)&&!/(^|\/)(__MACOSX|\.)/.test(n)).sort(mColl.compare)}
+// Page order: numbers by value (2 before 10), full-width digits (１２) the same as plain ones.
+const mNat=(a,b)=>mColl.compare(String(a).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)),String(b).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)));
+function mNames(z){return z.names.filter(n=>MIMG.test(n)&&!/(^|\/)(__MACOSX|\.)/.test(n)).sort(mNat)}
 function mRow(m){const pct=m.pages?Math.min(100,Math.round(((m.page||0)+1)/m.pages*100)):0;
-  return `<div class="rbk"><div><b>${esc(m.title||m.name)}</b><br><span class="mute small">Page ${(m.page||0)+1} of ${m.pages} · ${pct}%${m.sec?' · '+hm(m.sec/60)+' in the reader':''}${m.mk?' · has text':''}</span></div><span><button type="button" data-mo="${esc(m.id)}">Read</button><button type="button" class="x" data-mdel2="${esc(m.id)}" aria-label="Remove from this browser">×</button></span></div>`}
+  return `<div class="rbk"><div><b>${esc(tagless(m.title||m.name))}</b><br><span class="mute small">Page ${(m.page||0)+1} of ${m.pages} · ${pct}%${m.sec?' · '+hm(m.sec/60)+' in the reader':''}${m.mk?' · has text':''}</span></div><span><button type="button" data-mo="${esc(m.id)}">Read</button><button type="button" class="x" data-mdel2="${esc(m.id)}" aria-label="Remove from this browser">×</button></span></div>`}
 let mg=null,mOcrP=null;
 const mPref=()=>{let p={};try{p=JSON.parse(localStorage.getItem(STORE+'-mgr')||'{}')}catch(e){}return{two:p.two!==false,rtl:p.rtl!==false,auto:!!p.auto,scroll:!!p.scroll,q8:!!p.q8}},mPrefSet=p=>{try{localStorage.setItem(STORE+'-mgr',JSON.stringify(p))}catch(e){}};
 // mokuro blocks for page i, matched by file name; plus any bubbles read in the app.
@@ -217,7 +219,7 @@ async function mOcr(w,r){const i=+w.dataset.i,im=w.querySelector('img'),nm=mg.na
   catch(e){if(mg)mg.ocrMsg="Couldn't load the text reader. It needs an internet connection the first time.";}mStatus()}
 async function mOpen(id){await posFresh();const m=(await mMetaAll()).find(x=>x.id===id),f=await mFileGet(id);if(!m||!f){banner('That manga is no longer saved in this browser. Open the file again.');return}
   const pref=mPref(),wrap=document.createElement('div');wrap.id='mgr';wrap.className='rdrlike';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Manga reader');
-  wrap.innerHTML=`<div class="rbar"><button type="button" class="rrec" id="mRec"></button><b class="rttl">${esc(m.title||m.name)}</b>
+  wrap.innerHTML=`<div class="rbar"><button type="button" class="rrec" id="mRec"></button><b class="rttl">${esc(tagless(m.title||m.name))}</b>
     <select id="mLink" aria-label="Count reading time toward">${rLinkOpts(m)}</select>
     <span class="rtools"><button type="button" id="mAuto" aria-pressed="${pref.auto?'true':'false'}" title="Find and read every speech bubble on each page">Scan all pages</button><button type="button" id="mOcrB" aria-pressed="false" title="Drag a box around a speech bubble to read its text">Scan a box</button><button type="button" id="mQ8" aria-pressed="${pref.q8?'true':'false'}" title="Read text with the smaller 8-bit model. On the processor it reads about twice as fast, but it may miss some rare kanji. Switching rescans the page on screen so you can compare.">8-bit</button><button type="button" id="mScr" title="Switch between turning pages and scrolling sideways through them">${pref.scroll?'Page flip':'Scroll'}</button><button type="button" id="mTwo"${pref.scroll?' hidden':''}>${pref.two?'One page':'Two pages'}</button><button type="button" id="mDir">${pref.rtl?'Left to right':'Right to left'}</button><button type="button" id="mFull" aria-pressed="false" title="Fill the screen and hide the bars. Move the mouse to the top or bottom edge to see them again (F)">Full screen</button><button type="button" id="mTh"></button></span><button type="button" class="prim rsave" id="mX" aria-label="Save your reading time and close the manga">Save</button></div>
     <div class="mview" id="mView" tabindex="0"></div><div class="rst" id="mSt" role="status"></div><button type="button" class="posjump" id="mJump" hidden></button>`;
@@ -253,7 +255,7 @@ async function mOpen(id){await posFresh();const m=(await mMetaAll()).find(x=>x.i
   $('mFull').onclick=()=>mFocus();
   $('mTwo').onclick=()=>{mg.pref.two=!mg.pref.two;mPrefSet(mg.pref);$('mTwo').textContent=mg.pref.two?'One page':'Two pages';mShow()};
   $('mDir').onclick=()=>{mg.pref.rtl=!mg.pref.rtl;mPrefSet(mg.pref);$('mDir').textContent=mg.pref.rtl?'Left to right':'Right to left';mShow()};
-  $('mLink').onchange=e=>{let val=e.target.value;if(val==='+add'){st.bc.unshift({t:m.title,y:'Manga',v:0,r:0});val=m.title;refresh();banner(`Added ${m.title} to Reading now.`)}m.link=val||null;mMetaPut(m).catch(()=>{});$('mLink').innerHTML=rLinkOpts(m)};
+  $('mLink').onchange=e=>{let val=e.target.value;if(val==='+add'){const t=tagless(m.title);st.bc.unshift({t,y:'Manga',v:0,r:0});val=t;refresh();banner(`Added ${t} to Reading now.`)}m.link=val||null;mMetaPut(m).catch(()=>{});$('mLink').innerHTML=rLinkOpts(m)};
   window.addEventListener('resize',()=>{if(!mg)return;if(mg.pref.scroll){const p=mg.meta.page||0;document.querySelectorAll('#mView .mpg').forEach(w=>w._draw&&w._draw());mScrollTo(p,false)}else mShow()});
   document.addEventListener('fullscreenchange',()=>{if(mg&&!document.fullscreenElement&&wrap.classList.contains('focus')&&mg.fsOn)mFocus(false)});mStatus()}
 window.addEventListener('pagehide',()=>{if(mg){mCommit(true);mPosWrite(true);mMetaPut(mg.meta).catch(()=>{})}});
@@ -319,7 +321,9 @@ const mClean=t=>t.replace(/\s+/g,'').replace(/…/g,'...').replace(/[・.]{2,}/g
 const mCrcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function mCrc(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=mCrcT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
 async function mZip(files){const te=new TextEncoder(),parts=[],cen=[],used=new Set();let off=0;
-  for(const [i,f] of files.entries()){const d=new Uint8Array(await f.arrayBuffer()),nm=te.encode(used.has(f.name)?String(i+1).padStart(4,'0')+'_'+f.name:(used.add(f.name),f.name)),crc=mCrc(d);
+  // Each page goes in a numbered folder (0001/, 0002/…) so the pages keep the order they were given, even when names repeat
+  // across folders or don't sort well. The file's own name stays, since .mokuro files find pages by it.
+  for(const [i,f] of files.entries()){const d=new Uint8Array(await f.arrayBuffer()),nm=te.encode(String(i+1).padStart(5,'0')+'/'+f.name),crc=mCrc(d);
     const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
     parts.push(h.buffer,nm,d);const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);
     c.setUint16(28,nm.length,true);c.setUint32(42,off,true);cen.push(c.buffer,nm);off+=30+nm.length+d.length}

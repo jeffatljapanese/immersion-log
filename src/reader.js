@@ -104,7 +104,7 @@ function rLinkOpts(m,none){const now=st.bc.filter(b=>!b.st);const has=now.some(b
 async function rOpen(id){await posFresh();const m=(await rMetaAll()).find(x=>x.id===id),f=await rFileGet(id);if(!m||!f){banner('That book is no longer saved in this browser. Open the file again.');return}
   const pref=rPref(),wrap=document.createElement('div');wrap.id='rdr';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Book reader');
   // Top: the book, then how the page looks, then this session's clock and Save. Bottom: where the time counts, and progress.
-  wrap.innerHTML=`<div class="rbar"><b class="rttl" lang="ja">${esc(m.title||m.name)}</b>
+  wrap.innerHTML=`<div class="rbar"><b class="rttl" lang="ja">${esc(tagless(m.title||m.name))}</b>
     <span class="rtools"><button type="button" id="rSm" aria-label="Smaller text" title="Smaller text">A−</button><button type="button" id="rLg" aria-label="Larger text" title="Larger text">A+</button><button type="button" id="rDir" title="${pref.v?'Switch to horizontal text':'Switch to vertical text'}">${pref.v?'横書き':'縦書き'}</button><button type="button" id="rTh"></button><button type="button" id="rFs" aria-pressed="false" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button></span>
     <span class="rsess"><button type="button" class="rrec" id="rRec"></button><button type="button" class="prim" id="rX" aria-label="Save your reading time and close the book">Save</button></span></div>
     <div class="rscr${pref.v?' v':''}" id="rScr" tabindex="0"><div class="rtxt" id="rTxt" style="--rf:${pref.fs}px"><p class="mute">Opening…</p></div></div>
@@ -132,45 +132,54 @@ async function rOpen(id){await posFresh();const m=(await rMetaAll()).find(x=>x.i
   $('rX').onclick=rClose;$('rFs').onclick=()=>rFocus();document.addEventListener('fullscreenchange',()=>{if(rd&&!document.fullscreenElement&&wrap.classList.contains('focus')&&rd.fsOn)rFocus(false)});rTheme(wrap,$('rTh'));$('rTh').onclick=()=>rTheme(wrap,$('rTh'),true);$('rRec').onclick=()=>{if(rd.idle){rd.idle=false;rd.last=Date.now()}else rd.held=!rd.held;rStatus()};
   const fs=d=>{rd.pref.fs=Math.max(14,Math.min(40,rd.pref.fs+d));rd.reb=true;$('rTxt').style.setProperty('--rf',rd.pref.fs+'px');rPrefSet(rd.pref)};$('rSm').onclick=()=>fs(-2);$('rLg').onclick=()=>fs(2);
   $('rDir').onclick=()=>{const at=rd.leaves.find(el=>+el.dataset.c>=rd.pos);rd.pref.v=!rd.pref.v;rd.reb=true;rPrefSet(rd.pref);sc.classList.toggle('v',rd.pref.v);$('rDir').textContent=rd.pref.v?'横書き':'縦書き';$('rDir').title=rd.pref.v?'Switch to horizontal text':'Switch to vertical text';if(at)at.scrollIntoView({block:'start',inline:'start'})};
-  $('rLink').onchange=e=>{let v=e.target.value;if(v==='+add'){st.bc.unshift({t:m.title,y:'Novel',v:0,r:0});v=m.title;refresh();banner(`Added ${m.title} to Reading now.`)}m.link=v||null;rMetaPut(m).catch(()=>{});$('rLink').innerHTML=rLinkOpts(m,'Reading only')};
+  $('rLink').onchange=e=>{let v=e.target.value;if(v==='+add'){const t=tagless(m.title);st.bc.unshift({t,y:'Novel',v:0,r:0});v=t;refresh();banner(`Added ${t} to Reading now.`)}m.link=v||null;rMetaPut(m).catch(()=>{});$('rLink').innerHTML=rLinkOpts(m,'Reading only')};
   rStatus()}
 async function rHome(){const list=(await rMetaAll().catch(()=>[])).sort((a,b)=>(b.opened||0)-(a.opened||0)),mlist=(await mMetaAll().catch(()=>[])).sort((a,b)=>(b.opened||0)-(a.opened||0));
   const row=m=>{const pct=m.total?Math.min(100,Math.floor((m.pos||0)/m.total*100)):0,sp=m.sec>=600?Math.round(m.ch/(m.sec/60)):0;
-    return `<div class="rbk"><div><b>${esc(m.title||m.name)}</b><br><span class="mute small">${pct}% read${m.sec?' · '+hm(m.sec/60)+' in the reader':''}${sp?' · about '+sp.toLocaleString()+' characters per minute':''}</span></div><span><button type="button" data-ro="${esc(m.id)}">Read</button><button type="button" class="x" data-rdel="${esc(m.id)}" aria-label="Remove from this browser">×</button></span></div>`};
-  const sh=lsheet(`<h3>Read a book<button class="x" data-close aria-label="Close">×</button></h3>
-    <p class="mute small" style="margin:0 0 10px">Open an EPUB file. It stays in this browser and isn't uploaded anywhere. Reading time logs while you read. After 5 minutes with no scrolling or mouse movement it pauses and takes off the last 3 minutes, in case you stepped away. Tap a word to look it up and add it to your cards. Yomitan and Jiten Reader still work here on a computer if you use them.</p>
+    return `<div class="rbk"><div><b>${esc(tagless(m.title||m.name))}</b><br><span class="mute small">${pct}% read${m.sec?' · '+hm(m.sec/60)+' in the reader':''}${sp?' · about '+sp.toLocaleString()+' characters per minute':''}</span></div><span><button type="button" data-ro="${esc(m.id)}">Read</button><button type="button" class="x" data-rdel="${esc(m.id)}" aria-label="Remove from this browser">×</button></span></div>`};
+  // One button takes every kind of file (EPUB, CBZ, ZIP, page images, .mokuro). Phones hide files the accept list doesn't name,
+  // so it lists the comic-book types too, and application/octet-stream for pickers that don't know .cbz.
+  const ACC='.epub,.cbz,.zip,.mokuro,application/epub+zip,application/zip,application/x-zip-compressed,application/x-cbz,application/vnd.comicbook+zip,application/octet-stream,image/jpeg,image/png,image/webp,image/gif,image/avif';
+  const sh=lsheet(`<h3>Add a book or manga<button class="x" data-close aria-label="Close">×</button></h3>
+    <p class="mute small" style="margin:0 0 10px">Open an EPUB, a CBZ or ZIP, or a manga's page images (JPG, PNG or WebP). For a manga with a .mokuro file, include it too and every page gets text right away. Files stay in this browser and aren't uploaded anywhere.</p>
+    <span style="display:flex;gap:8px;flex-wrap:wrap"><label class="btnlink prim" style="display:inline-flex;align-items:center;cursor:pointer">Open files<input type="file" id="aFile" accept="${ACC}" multiple hidden></label>
+    <label class="btnlink" style="display:inline-flex;align-items:center;cursor:pointer">Open a folder<input type="file" id="mDir" webkitdirectory multiple hidden></label></span>
+    <p id="aErr" class="small" role="status" style="color:var(--red);margin:8px 0 0"></p>
+    <p class="mute small" style="margin:10px 0">Reading time logs while you read. After 5 minutes with no scrolling or mouse movement it pauses and takes off the last 3 minutes, in case you stepped away. Tap a word to look it up and add it to your cards. In a manga without a .mokuro file, use Scan all pages first.</p>
     <details style="margin:0 0 12px"><summary>Using Jiten Reader? Set it up once</summary>
       <p class="small" style="margin:8px 0">So Jiten Reader colors and looks up words here without pressing Alt+P: open Jiten Reader's settings, find the <b>Extra Meta</b> box, paste this in, and save. If you added this site under Additional hosts, remove it from there.</p>
       <pre id="jrMeta" style="white-space:pre-wrap;word-break:break-all;font-size:12px;margin:0 0 8px">[{&quot;host&quot;:&quot;tsumiage.atljapanese.com&quot;,&quot;auto&quot;:true,&quot;allFrames&quot;:false,&quot;parseVisibleObserver&quot;:true,&quot;addedObserver&quot;:{&quot;notifyFor&quot;:&quot;#rTxt > .rch, .mblk&quot;,&quot;checkNested&quot;:&quot;.mpg&quot;}}]</pre><button type="button" id="jrCopy">Copy</button> <span id="jrMsg" class="mute small"></span></details>
-    <label class="btnlink prim" style="display:inline-flex;align-items:center;cursor:pointer">Open an EPUB file<input type="file" id="rFile" accept=".epub,application/epub+zip" hidden></label>
-    <p id="rErr" class="small" style="color:var(--red);margin:8px 0 0"></p><div id="rList" style="margin-top:10px">${list.map(row).join('')}</div>
-    <h3 style="margin-top:18px">Manga</h3>
-    <p class="mute small" style="margin:0 0 10px">Open a CBZ or ZIP, pick the page images themselves (JPG, PNG or WebP), or open a whole folder of pages. If you have a .mokuro file, include it and every page gets text right away. Without one, use Scan all pages in the reader. Once a page has text, tap a word to look it up and add it to your cards. Yomitan and Jiten Reader still work here on a computer if you use them.</p>
-    <span style="display:flex;gap:8px;flex-wrap:wrap"><label class="btnlink prim" style="display:inline-flex;align-items:center;cursor:pointer">Open files<input type="file" id="mFile" accept=".cbz,.zip,.mokuro,application/zip,image/jpeg,image/png,image/webp,image/gif,image/avif" multiple hidden></label>
-    <label class="btnlink" style="display:inline-flex;align-items:center;cursor:pointer">Open a folder<input type="file" id="mDir" webkitdirectory multiple hidden></label></span>
-    <p id="mErr" class="small" style="color:var(--red);margin:8px 0 0"></p><div id="mList" style="margin-top:10px">${mlist.map(mRow).join('')}</div>`,
+    ${list.length?`<h4 style="margin:14px 0 4px">Books</h4>`:''}<div id="rList">${list.map(row).join('')}</div>
+    ${mlist.length?`<h4 style="margin:14px 0 4px">Manga</h4>`:''}<div id="mList">${mlist.map(mRow).join('')}</div>`,
     async(e,close)=>{const o=e.target.closest('[data-ro]'),d=e.target.closest('[data-rdel]'),mo=e.target.closest('[data-mo]'),md=e.target.closest('[data-mdel2]');
       if(mo){close();const m=mlist.find(x=>x.id===mo.dataset.mo);if(m){m.opened=Date.now();await mMetaPut(m).catch(()=>{})}mOpen(mo.dataset.mo)}
       if(md&&confirm('Remove this manga from this browser? Your logged time stays.')){await mDel(md.dataset.mdel2);md.closest('.rbk').remove()}
       if(o){close();const m=list.find(x=>x.id===o.dataset.ro);if(m){m.opened=Date.now();await rMetaPut(m).catch(()=>{})}rOpen(o.dataset.ro)}
       if(d&&confirm('Remove this book from this browser? Your logged time stays.')){await rDel(d.dataset.rdel);d.closest('.rbk').remove()}});
   sh.el.querySelector('#jrCopy').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(sh.el.querySelector('#jrMeta').textContent);ok=true}catch(e){}sh.el.querySelector('#jrMsg').textContent=ok?'Copied.':'Select the text above and copy it.'};
-  sh.el.querySelector('#rFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;const err=sh.el.querySelector('#rErr');err.textContent='';
+  const err=()=>sh.el.querySelector('#aErr');
+  const addBook=async f=>{err().textContent='';
     try{const buf=await f.arrayBuffer(),bk=await rEpub(buf),id=f.name+'|'+f.size,old=list.find(x=>x.id===id);
-      const m=old||{id,name:f.name,title:bk.title||f.name.replace(/\.epub$/i,''),pos:0,total:0,sec:0,ch:0};m.opened=Date.now();
+      const m=old||{id,name:f.name,title:bk.title||f.name.replace(/\.epub$/i,''),pos:0,total:0,sec:0,ch:0};m.opened=Date.now();await rCovFill(m,bk);
       await rFilePut({id,buf});await rMetaPut(m);sh.close();rOpen(id)}
-    catch(x){err.textContent=x&&x.name==='QuotaExceededError'?'This browser is out of room for books. Remove one and try again.':(x.message||'That file could not be opened.')}};
-  const mPick=async e=>{const fs=[...e.target.files],err=sh.el.querySelector('#mErr');err.textContent='';
-    let zf=fs.find(f=>/\.(cbz|zip)$/i.test(f.name));const mf=fs.find(f=>/\.mokuro$/i.test(f.name)),ims=fs.filter(f=>MIMG.test(f.name)).sort((a,b)=>mColl.compare(a.webkitRelativePath||a.name,b.webkitRelativePath||b.name));
+    catch(x){err().textContent=x&&x.name==='QuotaExceededError'?'This browser is out of room for books. Remove one and try again.':(x.message||'That file could not be opened.')}};
+  const mPick=async fs=>{const err=sh.el.querySelector('#aErr');err.textContent='';
+    let zf=fs.find(f=>/\.(cbz|zip)$/i.test(f.name));const mf=fs.find(f=>/\.mokuro$/i.test(f.name)),ims=fs.filter(f=>MIMG.test(f.name)).sort((a,b)=>mNat(a.webkitRelativePath||a.name,b.webkitRelativePath||b.name));
     if(!zf&&ims.length){const dir=(ims[0].webkitRelativePath||'').split('/').slice(-2,-1)[0];err.textContent='Packing '+ims.length+' pages…';
-      zf=new File([await mZip(ims)],(mf?mf.name.replace(/\.mokuro$/i,''):dir||ims[0].name.replace(/\.[^.]+$/,''))+'.cbz');err.textContent=''}
+      // Loose pages are named by what their names share (すうとタイちゃん_1.jpg, _2.jpg… make すうとタイちゃん).
+      const pre=ims.map(f=>f.name.replace(/\.[^.]+$/,'')).reduce((a,b)=>{let i=0;while(i<a.length&&a[i]===b[i])i++;return a.slice(0,i)}).replace(/[\s_\-.(（0-9０-９]*$/,'');
+      zf=new File([await mZip(ims)],(mf?mf.name.replace(/\.mokuro$/i,''):dir||(pre.length>1?pre:ims[0].name.replace(/\.[^.]+$/,'')))+'.cbz');err.textContent=''}
     if(!zf){err.textContent='Pick a CBZ or ZIP, or the page images (and the .mokuro file too, if you have one).';return}
     try{const buf=await zf.arrayBuffer(),z=await rUnzip(buf),names=mNames(z);if(!names.length)throw new Error('No page images were found in that file.');
       let mk=null;if(mf){try{mk=JSON.parse(await mf.text())}catch(x){throw new Error("That .mokuro file couldn't be read.")}}
       const id=zf.name+'|'+zf.size,old=mlist.find(x=>x.id===id),m=old||{id,name:zf.name,title:(mk&&(mk.volume||mk.title))||zf.name.replace(/\.(cbz|zip)$/i,''),page:0,pages:names.length,sec:0,ch:0,ocr:{}};
-      if(mk)m.mk=mk;m.opened=Date.now();await mFilePut({id,buf});await mMetaPut(m);sh.close();mOpen(id)}
+      if(mk)m.mk=mk;m.opened=Date.now();if(!m.cov)m.cov=await rdCover(z,names[0])||'';await mFilePut({id,buf});await mMetaPut(m);sh.close();mOpen(id);
+      if(!/\.(cbz|zip)$/i.test((fs.find(f=>/\.(cbz|zip)$/i.test(f.name))||{}).name||''))banner(`Added ${names.length} ${names.length===1?'page':'pages'}.`)}
     catch(x){err.textContent=x&&x.name==='QuotaExceededError'?'This browser is out of room. Remove a book or manga and try again.':(x.message||'That file could not be opened.')}};
-  sh.el.querySelector('#mFile').onchange=mPick;sh.el.querySelector('#mDir').onchange=mPick}
+  // EPUBs open as books; anything else (CBZ, ZIP, pages, .mokuro) as one manga volume.
+  const pick=e=>{const fs=[...e.target.files];if(!fs.length)return;const ep=fs.find(f=>/\.epub$/i.test(f.name));if(ep)return addBook(ep);
+    if(!fs.some(f=>/\.(cbz|zip)$/i.test(f.name)||MIMG.test(f.name))){err().textContent="That isn't a file the app can open. Pick an EPUB, a CBZ or ZIP, or page images.";return}mPick(fs)};
+  sh.el.querySelector('#aFile').onchange=pick;sh.el.querySelector('#mDir').onchange=pick}
 
 window.addEventListener('pagehide',()=>{if(rd){rCommit(true);rPosWrite(true);rMetaPut(rd.meta).catch(()=>{})}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(rd){rsNote(rd);rPosWrite(true)}if(mg){rsNote(mg);mPosWrite(true)}}});

@@ -351,7 +351,7 @@ function natTitles(){if(!nat)return;const items=[],bySer=true,ser={};
     items.push(it)});
   const range=g=>{const o=[...new Set(g.ord)].sort((a,b)=>a-b);return o.length===g.vols.length&&o.length>1&&o[o.length-1]-o[0]===o.length-1?`${g.t} ${o[0]}–${o[o.length-1]}`:`${g.t} (${g.vols.length} volumes)`};
   Object.values(ser).forEach(g=>{if(g.vols.length===1)return items.push(g.vols[0]);items.push({names:[g.t,...g.vols.map(v=>v.t)],t:range(g),y:'Manga',st:'done',d:g.d,v:0,r:0,vols:g.vols,dupAll:true})});
-  (nat.mov||[]).forEach(x=>{if(x.Status!=='finished')return;const t=x['Movie Title'],m={};if(+x['Difficulty Level'])m.lv=+x['Difficulty Level'];items.push({names:[t],t,y:isAnim(x['Movie Tags (No Spoilers)'])?'Anime':'Movie',st:'done',d:nDate(x['Date Finished']),v:0,r:0,m})});
+  (nat.mov||[]).forEach(x=>{if(x.Status!=='finished')return;const t=x['Movie Title'],m={};if(+x['Difficulty Level'])m.lv=+x['Difficulty Level'];items.push({names:[t],t,y:'Movie',st:'done',d:nDate(x['Date Finished']),v:0,r:0,m})});
   (nat.tv||[]).forEach(x=>{const s_=x.Status==='finished'?'done':x.Status==='in_progress'||x.Status==='watching'?'cur':null;if(!s_)return;const t=x['TV Season Title'].replace(/\s+$/,''),m={};if(+x['Difficulty Level'])m.lv=+x['Difficulty Level'];
     items.push({names:[t,x['Series Title']].filter(Boolean),t,y:isAnim(x['TV Season Tags (No Spoilers)'])?'Anime':'Drama',st:s_,d:nDate(x['Date Finished']),v:+x['Number Of Episodes']||0,r:+x['Episodes Watched']||0,u:'eps',m})});
   $('natLib').hidden=!items.length;if(!items.length)return;
