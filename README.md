@@ -9,6 +9,7 @@ Open the app: https://tsumiage.atljapanese.com
 - Set your own daily goal and keep a streak going
 - Track your stage on the ATLJapanese learning path
 - Keep a log for your book club
+- Check off each Genki chapter: grammar drills, dialogue video, two graded readers, My Kikitori listening (Genki I), workbook and review, with mock JLPT N5 and N4 at the end of each book
 - See your 7-day, 30-day, and past-year averages
 - Installs to the home screen on phones and laptops, and works offline
 - Tsumiage for Netflix, a Chrome extension: tap Japanese subtitles to look words up, save them to your cards, and log watch time. See [extension/README.md](extension/README.md)

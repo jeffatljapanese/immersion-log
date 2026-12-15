@@ -169,7 +169,7 @@ function gTime(ms){const L=GL(),m=Math.min(ms,60000)+(L.rem||0),mins=Math.floor(
 // ---------- Drawing ----------
 const gBody=()=>$('grBody');
 function grDraw(){const p=$('p-grammar');if(!p||p.hidden)return;const v=gV.v;let h='';
-  if(v==='home')h=gHome();else if(v==='conj')h=gConjView();else if(v==='forms')h=gFormsView();else if(v==='lessons')h=gLessonsView();else if(v==='drill')h=gDrillView();
+  if(v==='home')h=gHome();else if(v==='conj')h=gConjView();else if(v==='forms')h=gFormsView();else if(v==='lessons')h=gLessonsView();else if(v==='drill')h=gDrillView();else if(v==='genki')h=gkListView();else if(v==='gk')h=gkLessonView(gV.l);else if(v==='gkm')h=gkMockView(gV.l);
   gBody().innerHTML=h;gBody().classList.toggle('grnofuri',!gCf().furi);
   if(v==='conj'){const i=$('grIn');if(i&&!gS.done)i.focus({preventScroll:true});else{const b=gBody().querySelector('[data-gc=next]');if(b)b.focus({preventScroll:true})}}}
 const gPid=i=>'g'+i;
@@ -177,7 +177,7 @@ function gNextPoint(){const L=GL();return GDRILLS.findIndex((d,i)=>!L.g[gPid(i)]
 function gHome(){const c=gCf(),fs=gForms(),np=gNextPoint(),L=GL(),done=GDRILLS.filter((d,i)=>L.g[gPid(i)]).length;
   const upTxt=c.forms?`${fs.length} forms you picked`:`Words and forms up to Genki lesson ${c.up}`;
   const P=np>=0?GDRILLS[np]:null;
-  return`<section class="card grhero"><h2>Conjugation <span class="jp">活用</span></h2>
+  return gkHero()+`<section class="card grhero"><h2>Conjugation <span class="jp">活用</span></h2>
    <p class="mute small">Type the form of a verb or adjective. Missed forms come back sooner.</p>
    <p class="small">${esc(upTxt)}</p>
    <button type="button" class="prim knwide" data-gg="conj">Start</button>
@@ -228,7 +228,7 @@ function gDrillView(){const D=gD,P=D.P;
    <p class="mute small kncenter">${D.items.length} sentences</p></section>`;
   if(D.k>=D.order.length){const n=D.items.length;return`<div class="grtop"><span class="mute small">Lesson ${P.l}</span></div>
    <section class="card kncenter"><h2>Done</h2><p>${D.first} of ${n} right the first time.</p>
-   <div class="knbtns"><button type="button" class="prim" data-gd="next">${gNextPoint()>=0?'Next point':'Done'}</button><button type="button" data-gd="again">Again</button></div></section>`}
+   <div class="knbtns"><button type="button" class="prim" data-gd="next">${(D.back?gkNextIn(D):gNextPoint())>=0?'Next point':D.back?'Back to lesson':'Done'}</button><button type="button" data-gd="again">Again</button></div></section>`}
   const it=D.items[D.order[D.k]];if(!D.ch)D.ch=[it.a,...it.w].sort(()=>Math.random()-.5);
   const shown=D.pick!==null,sent=gRuby(it.s).replace('＿',shown?`<span class="grfill">${gRuby(it.a)}</span>`:'<span class="grblank">＿＿</span>');
   return`<div class="grtop"><span class="mute small">${Math.min(D.k+1,D.order.length)} of ${D.order.length}</span><button type="button" data-gd="quit">Stop</button></div>
@@ -257,8 +257,8 @@ function gCheck(){const S=gS;if(!S||S.done)return;const i=$('grIn');let v=gToKan
     const gp=t.closest('[data-gp]');if(gp){gStartPoint(+gp.dataset.gp);return}
     const ch=t.closest('[data-gch]');if(ch){gChoose(+ch.dataset.gch);return}
     const gd=t.closest('[data-gd]');if(gd){const a=gd.dataset.gd;
-      if(a==='go'){gD.k=0;gD.t=Date.now();grDraw()}else if(a==='on')gOn();else if(a==='quit'){gD=null;go({v:'home'})}
-      else if(a==='again')gStartPoint(gD.i);else if(a==='next'){const np=gNextPoint();if(np>=0)gStartPoint(np);else{gD=null;go({v:'home'})}}}});
+      if(a==='go'){gD.k=0;gD.t=Date.now();grDraw()}else if(a==='on')gOn();else if(a==='quit'){const bk=gD.back;gD=null;go(bk||{v:'home'})}
+      else if(a==='again')gStartPoint(gD.i);else if(a==='next'){const bk=gD.back,np=bk?gkNextIn(gD):gNextPoint();if(np>=0){gStartPoint(np);gD.back=bk}else{gD=null;go(bk||{v:'home'})}}}});
   p.addEventListener('submit',e=>{if(e.target.id==='grForm'){e.preventDefault();gCheck()}});
   // Phone keyboards build each word before they hand it over, so changing the box while they type can garble it.
   // Once a keyboard does that, the box keeps your letters and the kana show just under it. Check reads them as kana.

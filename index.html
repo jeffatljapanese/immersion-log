@@ -648,6 +648,13 @@ input.bad{border-color:var(--red)}
 .grles .grpt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 2px;min-height:48px;font-size:16px}
 .grles .grh+.grpt{border-top:0}.grpt em{font-style:normal;color:var(--grn);font-weight:700}
 .grpth{font-size:22px}
+.gkitem{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:4px 0}.gkitem .chkrow{margin:0;flex:1;min-height:48px}
+.gkitem .chkrow span{display:flex;flex-direction:column}.gkitem small{font-size:12px}.gkitem.on .chkrow>span:last-child{color:var(--mute)}
+.gkauto{width:20px;flex:none;display:flex!important;justify-content:center;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.gkitem.on .gkauto{color:var(--grn);font-size:16px;font-weight:700}
+.knbtns .gkgo{min-height:44px;font-size:16px;padding:0 16px}
+.gkgo{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border:1px solid var(--line2);border-radius:8px;color:inherit;text-decoration:none;font-weight:500;font-size:14px}
+.gkfoot{margin:12px 0 0}.gkrow b{display:inline-block;min-width:1.8em;color:var(--mute);font-weight:600}.gkms{font-weight:600}.gkdone{color:var(--grn)}
 .grsent{font-size:22px;line-height:2.1;margin:4px 0 6px}.grsent rt,.grch rt,.grpth rt,.grnote rt,.grpt rt,.knnext rt{font-size:.55em;color:var(--mute)}
 .grblank{display:inline-block;min-width:3em;border-bottom:2px solid var(--pur);color:transparent}
 .grfill{color:var(--grn);font-weight:700;border-bottom:2px solid var(--grn);white-space:nowrap}
@@ -1151,7 +1158,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 146</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 147</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -1809,7 +1816,7 @@ function mockDraw(){const el=$('mockList');if(!el)return;const a=(st.mock||[]).s
     return `<div class="mockrow"><div><b>${x.lv}</b> <span class="mute small">${when}</span>${e?` <span class="mtag${e.ok?' ok':''}">${tag}, about ${e.tot}/180</span>`:''}<br><span class="mute small">${esc(secs)}</span></div><button type="button" class="x" data-mdel="${st.mock.indexOf(x)}" aria-label="Remove this result">×</button></div>`}).join('')+
     '<p class="mute small" style="margin:8px 0 0">Estimates are rough. The JLPT scales its scores, so a practice test percentage only approximates the result.</p>';
   el.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=()=>{if(!confirm('Remove this result?'))return;st.mock.splice(+b.dataset.mdel,1);refresh()})}
-if($('mockAdd'))$('mockAdd').onclick=()=>{const lv0=((st.mock||[]).slice(-1)[0]||{}).lv||'N3';
+function mockOpen(lvP){const lv0=lvP||((st.mock||[]).slice(-1)[0]||{}).lv||'N3';
   const secs=lv=>MOCK[lv].sec.map(([n],i)=>`<label>${n}<span style="display:flex;gap:6px;align-items:center"><input data-g="${i}" inputmode="numeric" aria-label="${n} points" style="width:5em"> of <input data-o="${i}" inputmode="numeric" aria-label="${n} possible" style="width:5em"></span></label>`).join('');
   const sh=lsheet(`<h3>Add a practice test<button class="x" data-close aria-label="Close">×</button></h3>
     <div class="lform2"><label>Date<input type="date" id="mD" value="${key(today())}"></label><label>Level<select id="mL">${Object.keys(MOCK).map(k=>`<option${k===lv0?' selected':''}>${k}</option>`).join('')}</select></label></div>
@@ -1819,8 +1826,9 @@ if($('mockAdd'))$('mockAdd').onclick=()=>{const lv0=((st.mock||[]).slice(-1)[0]|
       for(let i=0;i<n;i++){const g=parseFloat(sh.el.querySelector(`[data-g="${i}"]`).value),o=parseFloat(sh.el.querySelector(`[data-o="${i}"]`).value);
         if(!(o>0)||!(g>=0)||g>o){sh.el.querySelector('#mE').textContent='Check '+MOCK[lv].sec[i][0]+': points got should be between 0 and points possible.';return}s.push([g,o])}
       if(!d){sh.el.querySelector('#mE').textContent='Pick a date.';return}
-      (st.mock=st.mock||[]).push({d,lv,s});close();refresh();banner('Saved your '+lv+' practice test.')});
+      (st.mock=st.mock||[]).push({d,lv,s});close();refresh();banner('Saved your '+lv+' practice test.');if(typeof gkAfterMock==='function')gkAfterMock()});
   sh.el.querySelector('#mL').onchange=e=>{sh.el.querySelector('#mS').innerHTML=secs(e.target.value)}};
+if($('mockAdd'))$('mockAdd').onclick=()=>mockOpen();
 // Post to Discord through a channel webhook the teacher pins in a members-only channel. Nothing is sent until the student presses the button.
 const DC_RE=/^https:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+\/?$/;
 function dcShow(){const c=st.dc||{},ok=DC_RE.test(c.u||'');if($('dcBtn'))$('dcBtn').hidden=!ok;if($('dcHint'))$('dcHint').hidden=ok;
@@ -5101,7 +5109,7 @@ function gTime(ms){const L=GL(),m=Math.min(ms,60000)+(L.rem||0),mins=Math.floor(
 // ---------- Drawing ----------
 const gBody=()=>$('grBody');
 function grDraw(){const p=$('p-grammar');if(!p||p.hidden)return;const v=gV.v;let h='';
-  if(v==='home')h=gHome();else if(v==='conj')h=gConjView();else if(v==='forms')h=gFormsView();else if(v==='lessons')h=gLessonsView();else if(v==='drill')h=gDrillView();
+  if(v==='home')h=gHome();else if(v==='conj')h=gConjView();else if(v==='forms')h=gFormsView();else if(v==='lessons')h=gLessonsView();else if(v==='drill')h=gDrillView();else if(v==='genki')h=gkListView();else if(v==='gk')h=gkLessonView(gV.l);else if(v==='gkm')h=gkMockView(gV.l);
   gBody().innerHTML=h;gBody().classList.toggle('grnofuri',!gCf().furi);
   if(v==='conj'){const i=$('grIn');if(i&&!gS.done)i.focus({preventScroll:true});else{const b=gBody().querySelector('[data-gc=next]');if(b)b.focus({preventScroll:true})}}}
 const gPid=i=>'g'+i;
@@ -5109,7 +5117,7 @@ function gNextPoint(){const L=GL();return GDRILLS.findIndex((d,i)=>!L.g[gPid(i)]
 function gHome(){const c=gCf(),fs=gForms(),np=gNextPoint(),L=GL(),done=GDRILLS.filter((d,i)=>L.g[gPid(i)]).length;
   const upTxt=c.forms?`${fs.length} forms you picked`:`Words and forms up to Genki lesson ${c.up}`;
   const P=np>=0?GDRILLS[np]:null;
-  return`<section class="card grhero"><h2>Conjugation <span class="jp">活用</span></h2>
+  return gkHero()+`<section class="card grhero"><h2>Conjugation <span class="jp">活用</span></h2>
    <p class="mute small">Type the form of a verb or adjective. Missed forms come back sooner.</p>
    <p class="small">${esc(upTxt)}</p>
    <button type="button" class="prim knwide" data-gg="conj">Start</button>
@@ -5160,7 +5168,7 @@ function gDrillView(){const D=gD,P=D.P;
    <p class="mute small kncenter">${D.items.length} sentences</p></section>`;
   if(D.k>=D.order.length){const n=D.items.length;return`<div class="grtop"><span class="mute small">Lesson ${P.l}</span></div>
    <section class="card kncenter"><h2>Done</h2><p>${D.first} of ${n} right the first time.</p>
-   <div class="knbtns"><button type="button" class="prim" data-gd="next">${gNextPoint()>=0?'Next point':'Done'}</button><button type="button" data-gd="again">Again</button></div></section>`}
+   <div class="knbtns"><button type="button" class="prim" data-gd="next">${(D.back?gkNextIn(D):gNextPoint())>=0?'Next point':D.back?'Back to lesson':'Done'}</button><button type="button" data-gd="again">Again</button></div></section>`}
   const it=D.items[D.order[D.k]];if(!D.ch)D.ch=[it.a,...it.w].sort(()=>Math.random()-.5);
   const shown=D.pick!==null,sent=gRuby(it.s).replace('＿',shown?`<span class="grfill">${gRuby(it.a)}</span>`:'<span class="grblank">＿＿</span>');
   return`<div class="grtop"><span class="mute small">${Math.min(D.k+1,D.order.length)} of ${D.order.length}</span><button type="button" data-gd="quit">Stop</button></div>
@@ -5189,8 +5197,8 @@ function gCheck(){const S=gS;if(!S||S.done)return;const i=$('grIn');let v=gToKan
     const gp=t.closest('[data-gp]');if(gp){gStartPoint(+gp.dataset.gp);return}
     const ch=t.closest('[data-gch]');if(ch){gChoose(+ch.dataset.gch);return}
     const gd=t.closest('[data-gd]');if(gd){const a=gd.dataset.gd;
-      if(a==='go'){gD.k=0;gD.t=Date.now();grDraw()}else if(a==='on')gOn();else if(a==='quit'){gD=null;go({v:'home'})}
-      else if(a==='again')gStartPoint(gD.i);else if(a==='next'){const np=gNextPoint();if(np>=0)gStartPoint(np);else{gD=null;go({v:'home'})}}}});
+      if(a==='go'){gD.k=0;gD.t=Date.now();grDraw()}else if(a==='on')gOn();else if(a==='quit'){const bk=gD.back;gD=null;go(bk||{v:'home'})}
+      else if(a==='again')gStartPoint(gD.i);else if(a==='next'){const bk=gD.back,np=bk?gkNextIn(gD):gNextPoint();if(np>=0){gStartPoint(np);gD.back=bk}else{gD=null;go(bk||{v:'home'})}}}});
   p.addEventListener('submit',e=>{if(e.target.id==='grForm'){e.preventDefault();gCheck()}});
   // Phone keyboards build each word before they hand it over, so changing the box while they type can garble it.
   // Once a keyboard does that, the box keeps your letters and the kana show just under it. Check reads them as kana.
@@ -5209,6 +5217,102 @@ function gCheck(){const S=gS;if(!S||S.done)return;const i=$('grIn');let v=gToKan
     if(gV.v==='conj'&&gS&&gS.done&&k==='Enter'){e.preventDefault();gNewItem();return}
     if(gV.v==='drill'&&gD&&gD.k>=0&&gD.k<gD.order.length){if(gD.pick===null&&/^[1-4]$/.test(k)&&gD.ch&&+k<=gD.ch.length){e.preventDefault();gChoose(+k-1)}
       else if(gD.pick!==null&&(k==='Enter'||k===' ')&&!(e.target.closest&&e.target.closest('button'))){e.preventDefault();gOn()}}})})();
+// ---------- Genki chapters: what to do at the end of each lesson, from the ATLJapanese learning path ----------
+// After each chapter: grammar drills, the dialogue video, two graded readers, My Kikitori listening (Genki I), the workbook's listening and reading, and the chapter review.
+// Mock JLPT N5 after lesson 12 (Genki I) and N4 after lesson 23 (Genki II). Ticks live in st.genkiL and sync with the profile.
+// Dialogue videos are the official ones linked from genki3.japantimes.co.jp (The Japan Times), hosted on Vimeo.
+const GKT=[['新[あたら]しい友達[ともだち]','New Friends'],['買[か]い物[もの]','Shopping'],['デートの約束[やくそく]','Making a Date'],['初[はじ]めてのデート','The First Date'],
+ ['沖縄[おきなわ]旅行[りょこう]','A Trip to Okinawa'],['ロバートさんの一日[いちにち]',"A Day in Robert's Life"],['家族[かぞく]の写真[しゃしん]','Family Picture'],['バーベキュー','Barbecue'],
+ ['かぶき','Kabuki'],['冬休[ふゆやす]みの予定[よてい]','Winter Vacation Plans'],['休[やす]みの後[あと]で','After the Vacation'],['病気[びょうき]','Feeling Ill'],
+ ['アルバイト探[さが]し','Looking for a Part-time Job'],['バレンタインデー',"Valentine's Day"],['長野[ながの]旅行[りょこう]','A Trip to Nagano'],['忘[わす]れ物[もの]','Lost and Found'],
+ ['ぐちとうわさ話[ばなし]','Grumble and Gossip'],['ジョンさんのアルバイト',"John's Part-time Job"],['出迎[でむか]え','Meeting the Boss'],['メアリーさんの買[か]い物[もの]','Mary Goes Shopping'],
+ ['どろぼう','Burglar'],['日本[にほん]の教育[きょういく]','Education in Japan'],['別[わか]れ','Good-bye']];
+const GKV=[604440513,604448612,604449624,604449900,604450075,604451084,604451422,604451529,604451851,604451942,604452578,604452694,
+ 604453030,604453165,604453472,604453706,604454055,604454385,604454777,604454958,604455341,604455736,604456016];
+// Graded readers: Jeff's Drive folders "Genki I Graded Readers" and "Genki II Graded Readers", two PDFs per lesson ([file id, title]).
+const GKR=[[['1YSV2ZS_Ij-e3mfdUBKxcHfVI3ZAtxjjI','メアリーさんのともだち'],['1M3zpVyn6LU_sT-UMMb7W5DlHpVjyDySR','はじめまして']],
+ [['1QcQPUcgR6c_ZmuCapeG5d_IFYNUHV9C5','さくらだいがく'],['1UfyTxTvr6O6WJNplugG4-COb75LlceKT','100えんショップ']],
+ [['1iEkY6zuGXO2Vm_oZF_0xbM5_7Zf5xpo3','今日は日曜日'],['1rgtEx7eOCpD2QZJZhgm8g_T-KxFR8tjU','おかえりなさい']],
+ [['1tmAXJWuEu42watvhn14pLxGguWsxJWfD','たけしさんの週末'],['109A3vtE-lvn9Wy-krx0R2fZ8xJ0HFODP','ロバートさんのゴールデンウィーク']],
+ [['1juG5hwyfpYaEoGqU6-9JZ92qpDKAvOVY','沖縄旅行'],['1ZRyswTk-579cWcgQ2NEgefPJYc_8wEBS','動物の島']],
+ [['1uoFMiiiNHSZTS1C-K2LnpTqGkFM_GeCS','クラス旅行 ー奈良ー'],['1kkYZI4YPULjay7PUi1utGST_yHlhqu6u','バザー']],
+ [['1UF6Ad3wb_fKilbrbZXkmZK2fE13GaLFQ','ソラさんの猫'],['1YFeRjwd_GbEmqK5gZCgKMW3zSN62EZvA','塾がきらい']],
+ [['1NdN7oCD9ps5YXpkOS1m28ZsJRBzDvlqH','つりに行きましょう'],['1ef4z5ikxLUTNKJTajmqGCMqOkwOzrM1z','大阪・道頓堀']],
+ [['1scwPM3VU2m7s_zVbxiA8HFa08xdbliiS','花見'],['1IRMb4YECObSR9fWYXOlZJFcgwO1nacN7','学校のトイレ']],
+ [['1jjAzuSaJlJqugpZvmCqrbTMjqB-27oD6','メアリーさん、相撲を見る'],['19o0s6mJdGtJfyHyy4g6vRhz8HBiG0sFO','ウデイさんの冬休み']],
+ [['1ekk7N6FOCsJGvAIMYjLftbQ1gU_TuWT1','ロバートさんのお兄さん'],['1xU0DnscYzfwTVVH1ffwpuUKNTeLGB9tQ','ゆいさんの夢']],
+ [['1Yzp4hHwZ_KOkqwVdqFUyLUo2XFovz1Vn','ジョンさんのアパート'],['1h4gs6N-es4fK_grO0ijLer2KtC2nBi7Y','ホームシックのメアリーさん']],
+ [['1Oq-Y3zi0PTrl14lPJWBq5cZQDn_IIyAe','大分の温泉'],['1ImfFaTLrFdnTZi33uFnlBF2YGqs8ZQaa','ロバートさんのサークル']],
+ [['13cL4CvR1wjuT7rDOdT9N_ngjJ-AaGJU_','りんごと兄弟'],['1a7OmRAhhMzyIFxwhDzHSo7A2bbbyYjeX','京都でお願いをしましょう']],
+ [['1U6V5TqvTcPJzycPX3tUOhHIOG8L8eOt6','マスクの女の子'],['13AykXsqRXk09DEKrqZ1Hezm2e1lmmMi-','金沢の文化と歴史']],
+ [['18ugj7zt0nOkOuLV_iwiClxnv5Ae911Se','スノーモンキー'],['1bw07mCNMaj98eL1z0Rt-F5BB0t9yMf71','彦一の話']],
+ [['1UptpJPIjP7fmdIMMt1DX6LW-VpXR70Sw','先生の時計'],['1-WH1KA6Vsb6iuTcKuvdF9fvEmclcyavG','歌舞伎の歴史']],
+ [['1i9r_7G1PBQqWol6fZt_i9COuofCuFdTY','メリーさんの電話'],['1VZMElrbeZsw6iJVicrCTDrHPbLMBnMiq','将来さん']],
+ [['1Gua_bxWZLRGg0VRvCi9VIMJ9Yx8szp1d','鉢かぶり姫'],['1xpCKUJw-iN7FjtVqscQ5UO6lUPEu-gww','日本のおもしろい妖怪']],
+ [['1dgKUj-H7D08Bd-ajWqb4s3fnyogf-CtA','湯布院 ー小さい町の大きい夢ー'],['1IELM4DHfE_T0I7Wl7j2tImR2odCT2CE1','かっぱの話']],
+ [['1epE8aEP2P1FmQXgSzfzMNV7oej5HefUu','犬寺'],['1weXK4Rn4iYnRTEgUq-djTnFXz0w2kulh','落語「死神」']],
+ [['11K774gNgVbnvr4QZwuJ_aViXQYvGwoJh','猿の手'],['1FQfYkvnUXcqJIuYY7c-w96xG0sqVWPiZ','吉備真備の伝説']],
+ [['1vDARzZ5OTQbyI2958sdXzoQZFkK0uT03','うば捨て山'],['12sY-hFq7DyxgBDwBmy80u2zI4-ygdtyO','やなせたかしとアンパンマン']]];
+const GK_TESTS='https://www.jlpt.jp/e/samples/sampleindex.html';
+// Items a student ticks, per lesson. Grammar drills tick themselves from the drills. My Kikitori (mykikitori.com) is free listening practice for Genki I, lessons 1-12.
+const GKI=l=>[{id:'v',n:'Dialogue video',a:'Watch',u:'https://vimeo.com/'+GKV[l-1]},
+ ...GKR[l-1].map((r,i)=>({id:'r'+(i+1),n:'Reader '+(i+1),s:r[1],a:'Read',u:'https://drive.google.com/file/d/'+r[0]+'/view'})),
+ ...(l<=12?[{id:'k',n:'Listening',s:'My Kikitori',a:'Listen',u:'https://www.mykikitori.com/lesson-'+l}]:[]),
+ {id:'wl',n:'Workbook listening',s:'聞く練習'},{id:'wr',n:'Workbook reading',s:'読み書き'},{id:'cr',n:'Chapter review',s:'#genki-chapter-review'}];
+const GKM={12:{lv:'N5',book:'Genki I',k:500,w:1100},23:{lv:'N4',book:'Genki II',k:800,w:1900}};
+const gkN=l=>GKI(l).length+1;
+function GKL(){if(!st.genkiL||typeof st.genkiL!=='object')st.genkiL={};const g=st.genkiL;if(!g.c||typeof g.c!=='object')g.c={};return g}
+const gkDr=l=>GDRILLS.map((d,i)=>d.l===l?i:-1).filter(i=>i>=0);
+function gkDrills(l){const L=GL(),ix=gkDr(l);return{ix,done:ix.filter(i=>L.g[gPid(i)]).length}}
+function gkCount(l){const c=GKL().c[l]||{},d=gkDrills(l);return GKI(l).filter(x=>c[x.id]).length+(d.done>=d.ix.length?1:0)}
+const gkMock=lv=>(st.mock||[]).filter(x=>x.lv===lv).sort((a,b)=>a.d<b.d?1:-1)[0]||null;
+// The lesson to show first: the one the student last worked on, or the next one once it's all done.
+function gkCur(){const g=GKL();let l=+g.cur||0;if(!l){const t=Object.keys(g.c).map(Number).filter(n=>n>=1&&n<=23);l=t.length?Math.max(...t):1}
+  if(gkCount(l)>=gkN(l)){if(GKM[l]&&!gkMock(GKM[l].lv))return{m:l};if(l<23)return{l:l+1,next:true}}return{l}}
+const gkBook=l=>l<=12?'Genki I':'Genki II';
+function gkHero(){const c=gkCur();
+  if(c.m){const M=GKM[c.m];return`<section class="card gkhero"><h2>Genki chapters <span class="jp">元気</span></h2>
+   <div class="knnext"><div><p class="mute small">${M.book} done</p><h3>Mock JLPT ${M.lv}</h3></div><button type="button" class="prim" data-gk="m${c.m}">Open</button></div>
+   <button type="button" class="knlink" data-gg="genki">All lessons</button></section>`}
+  const l=c.l,n=gkCount(l),T=GKT[l-1];
+  return`<section class="card gkhero"><h2>Genki chapters <span class="jp">元気</span></h2>
+   <p class="mute small">What to do at the end of each lesson.</p>
+   <div class="knnext"><div><p class="mute small">${c.next?'Next · ':''}Lesson ${l} · ${n} of ${gkN(l)} done</p><h3 lang="ja">${gRuby(T[0])}</h3></div><button type="button" class="prim" data-gk="l${l}">Open</button></div>
+   <button type="button" class="knlink" data-gg="genki">All lessons</button></section>`}
+function gkListView(){const row=l=>{const n=gkCount(l),N=gkN(l);return`<button type="button" class="grpt gkrow" data-gk="l${l}"><span><b>${l}</b> <span lang="ja">${gRuby(GKT[l-1][0])}</span></span><em class="${n>=N?'':'mute'}">${n>=N?'✓':n?n+'/'+N:''}</em></button>`};
+  const ms=l=>{const M=GKM[l],r=gkMock(M.lv);return`<button type="button" class="grpt gkrow gkms" data-gk="m${l}"><span>Mock JLPT ${M.lv}</span><em>${r?'✓':''}</em></button>`};
+  const book=(a,b,t)=>`<section class="card grles"><h3 class="grh">${t}</h3>${Array.from({length:b-a+1},(_,i)=>row(a+i)).join('')}${ms(b)}</section>`;
+  return`<div class="grtop"><b>Genki chapters</b><button type="button" data-gg="home">Back</button></div>${book(1,12,'Genki I')}${book(13,23,'Genki II')}`}
+function gkLessonView(l){const T=GKT[l-1],c=GKL().c[l]||{},d=gkDrills(l),dOK=d.done>=d.ix.length;
+  const row=x=>{const on=!!c[x.id],link=x.u||'';
+    return`<div class="gkitem${on?' on':''}"><label class="chkrow"><input type="checkbox" data-gkc="${x.id}" ${on?'checked':''}><span>${esc(x.n)}${x.s?`<small class="mute" lang="ja">${esc(x.s)}</small>`:''}</span></label>${link?`<a class="gkgo" href="${link}" target="_blank" rel="noopener">${x.a}</a>`:''}</div>`};
+  return`<div class="grtop"><span class="mute small">Lesson ${l} · ${gkBook(l)}</span><button type="button" data-gg="genki">Back</button></div>
+  <section class="card"><h2 class="grpth" lang="ja">${gRuby(T[0])}</h2><p class="mute small">${esc(T[1])}</p>
+   <div class="gkitem${dOK?' on':''}"><div class="chkrow"><span class="gkauto" aria-hidden="true">${dOK?'✓':d.done+'/'+d.ix.length}</span><span>Grammar drills<small class="mute">In this tab</small></span></div><button type="button" class="gkgo" data-gk="d${l}">${dOK?'Again':'Start'}</button></div>
+   ${GKI(l).map(row).join('')}
+   <p class="mute small gkfoot">Your teacher gives you the workbook. The chapter review is in the ATLJapanese Discord.</p></section>
+  ${GKM[l]?`<button type="button" class="prim knwide" data-gk="m${l}">Next: mock JLPT ${GKM[l].lv}</button>`:l<23?`<button type="button" class="knlink" data-gk="l${l+1}">Lesson ${l+1}</button>`:''}`}
+function gkMockView(l){const M=GKM[l],r=gkMock(M.lv),e=r&&typeof mockEst==='function'?mockEst(r):null,w=+st.words||0,k=+st.kanji||0;
+  const when=r?parse(r.d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'';
+  return`<div class="grtop"><span class="mute small">After ${M.book}</span><button type="button" data-gg="genki">Back</button></div>
+  <section class="card"><h2>Mock JLPT ${M.lv} <span class="jp">模試</span></h2>
+   <p class="small">Review for a class or two, then take a full ${M.lv} practice test, timed, start to finish. There's no grade. It shows what you've got down and what needs review.</p>
+   ${r?`<p class="small gkdone">✓ Logged ${when}${e?`, about ${e.tot}/180`:''}</p>`:''}
+   <div class="knbtns"><a class="gkgo prim" href="${GK_TESTS}" target="_blank" rel="noopener">Find a test</a><button type="button" data-gk="s${l}">${r?'Log another':'Log my score'}</button></div></section>
+  <section class="card"><h3>${M.book} goal</h3><p class="small">About ${M.k.toLocaleString()} kanji and ${M.w.toLocaleString()} words.${w||k?` You know ${k.toLocaleString()} kanji and ${w.toLocaleString()} words.`:''}</p>
+   ${l===23?'<p class="small">Next is Stage II. Ask Jeff-sensei about the 3rd year class.</p>':''}</section>`}
+// The next drill in the same lesson that isn't done yet, or -1.
+function gkNextIn(D){const L=GL();return gkDr(D.back.l).find(j=>j!==D.i&&!L.g[gPid(j)])??-1}
+function gkAfterMock(){if(gV&&gV.v==='gkm')grDraw()}
+// ---------- Events ----------
+(()=>{const p=$('p-grammar');if(!p)return;const go=v=>{gV=v;grDraw();scrollTo(0,0)};
+  p.addEventListener('click',e=>{const b=e.target.closest('[data-gk]');if(!b)return;const a=b.dataset.gk,t=a[0],l=+a.slice(1);
+    if(t==='l'){GKL().cur=l;save();go({v:'gk',l})}
+    else if(t==='m')go({v:'gkm',l});
+    else if(t==='s')mockOpen(GKM[l].lv);
+    else if(t==='d'){const d=gkDrills(l),L=GL(),i=d.ix.find(j=>!L.g[gPid(j)]);gStartPoint(i!=null?i:d.ix[0]);gD.back={v:'gk',l}}});
+  p.addEventListener('change',e=>{const x=e.target;if(!x.dataset||!x.dataset.gkc||!gV||gV.v!=='gk')return;const g=GKL(),l=gV.l,c=g.c[l]||(g.c[l]={});
+    if(x.checked)c[x.dataset.gkc]=key(today());else delete c[x.dataset.gkc];if(!Object.keys(c).length)delete g.c[l];g.cur=l;save();grDraw()})})();
 
 // ---- Scene method: one short scene of a YouTube video or a video file, worked through the listening guide's steps ----
 // Pick a scene (about 2 minutes), watch it with no subtitles, with Japanese subtitles, line by line saying each line aloud,
@@ -6313,7 +6417,7 @@ async function ensureSheet(){let id=ls.get(K.sid);freshSheet=false;
     await api(`https://www.googleapis.com/drive/v3/files/${id}`,{method:'PATCH',body:JSON.stringify({appProperties:{tsumiageApp:'1'}})})}
   ls.set(K.sid,id);sheetChecked=true;return id}
 
-const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH','noPath','mock','dc','tl','pos','drv','pre','rsHide','kanaL','gramL','shc','sw'];
+const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH','noPath','mock','dc','tl','pos','drv','pre','rsHide','kanaL','gramL','shc','sw','genkiL'];
 function proj(s){const days={};s.days.forEach(r=>{if(r[1]||r[2]||r[3])days[r[0]]=[+r[1]||0,+r[2]||0,+r[3]||0]});
   const prof={};PROF.forEach(k=>prof[k]=JSON.stringify(s[k]===undefined?null:s[k]));
   return{days,lib:JSON.stringify({bc:s.bc||[],fin:s.finished||[]}),prof,rs:JSON.stringify(rsNorm(s.rs))}}

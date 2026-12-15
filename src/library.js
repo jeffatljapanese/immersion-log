@@ -404,7 +404,7 @@ function mockDraw(){const el=$('mockList');if(!el)return;const a=(st.mock||[]).s
     return `<div class="mockrow"><div><b>${x.lv}</b> <span class="mute small">${when}</span>${e?` <span class="mtag${e.ok?' ok':''}">${tag}, about ${e.tot}/180</span>`:''}<br><span class="mute small">${esc(secs)}</span></div><button type="button" class="x" data-mdel="${st.mock.indexOf(x)}" aria-label="Remove this result">×</button></div>`}).join('')+
     '<p class="mute small" style="margin:8px 0 0">Estimates are rough. The JLPT scales its scores, so a practice test percentage only approximates the result.</p>';
   el.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=()=>{if(!confirm('Remove this result?'))return;st.mock.splice(+b.dataset.mdel,1);refresh()})}
-if($('mockAdd'))$('mockAdd').onclick=()=>{const lv0=((st.mock||[]).slice(-1)[0]||{}).lv||'N3';
+function mockOpen(lvP){const lv0=lvP||((st.mock||[]).slice(-1)[0]||{}).lv||'N3';
   const secs=lv=>MOCK[lv].sec.map(([n],i)=>`<label>${n}<span style="display:flex;gap:6px;align-items:center"><input data-g="${i}" inputmode="numeric" aria-label="${n} points" style="width:5em"> of <input data-o="${i}" inputmode="numeric" aria-label="${n} possible" style="width:5em"></span></label>`).join('');
   const sh=lsheet(`<h3>Add a practice test<button class="x" data-close aria-label="Close">×</button></h3>
     <div class="lform2"><label>Date<input type="date" id="mD" value="${key(today())}"></label><label>Level<select id="mL">${Object.keys(MOCK).map(k=>`<option${k===lv0?' selected':''}>${k}</option>`).join('')}</select></label></div>
@@ -414,8 +414,9 @@ if($('mockAdd'))$('mockAdd').onclick=()=>{const lv0=((st.mock||[]).slice(-1)[0]|
       for(let i=0;i<n;i++){const g=parseFloat(sh.el.querySelector(`[data-g="${i}"]`).value),o=parseFloat(sh.el.querySelector(`[data-o="${i}"]`).value);
         if(!(o>0)||!(g>=0)||g>o){sh.el.querySelector('#mE').textContent='Check '+MOCK[lv].sec[i][0]+': points got should be between 0 and points possible.';return}s.push([g,o])}
       if(!d){sh.el.querySelector('#mE').textContent='Pick a date.';return}
-      (st.mock=st.mock||[]).push({d,lv,s});close();refresh();banner('Saved your '+lv+' practice test.')});
+      (st.mock=st.mock||[]).push({d,lv,s});close();refresh();banner('Saved your '+lv+' practice test.');if(typeof gkAfterMock==='function')gkAfterMock()});
   sh.el.querySelector('#mL').onchange=e=>{sh.el.querySelector('#mS').innerHTML=secs(e.target.value)}};
+if($('mockAdd'))$('mockAdd').onclick=()=>mockOpen();
 // Post to Discord through a channel webhook the teacher pins in a members-only channel. Nothing is sent until the student presses the button.
 const DC_RE=/^https:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+\/?$/;
 function dcShow(){const c=st.dc||{},ok=DC_RE.test(c.u||'');if($('dcBtn'))$('dcBtn').hidden=!ok;if($('dcHint'))$('dcHint').hidden=ok;
