@@ -28,7 +28,20 @@ async function rEpub(buf){const z=await rUnzip(buf),td=new TextDecoder(),txt=asy
   opf.querySelectorAll('manifest > item').forEach(it=>man[it.getAttribute('id')]={h:rRel(base,it.getAttribute('href')),t:it.getAttribute('media-type')||''});
   const spine=[...opf.querySelectorAll('spine > itemref')].map(r=>man[r.getAttribute('idref')]).filter(Boolean);
   const tEl=opf.getElementsByTagNameNS('*','title')[0],sp=opf.querySelector('spine');
-  return{z,txt,spine,title:(tEl&&tEl.textContent||'').trim(),rtl:!!sp&&sp.getAttribute('page-progression-direction')==='rtl'}}
+  return{z,txt,spine,opf,man,title:(tEl&&tEl.textContent||'').trim(),rtl:!!sp&&sp.getAttribute('page-progression-direction')==='rtl'}}
+// The book's cover, as a small picture: the image the manifest marks as the cover, or the one <meta name="cover"> points to,
+// or else the first picture on the book's first pages. Null when the book has none.
+async function rEpubCover(bk){const items=[...bk.opf.querySelectorAll('manifest > item')],img=it=>it&&/^image\//.test(bk.man[it.getAttribute('id')].t)?bk.man[it.getAttribute('id')].h:null;
+  let h=img(items.find(it=>(it.getAttribute('properties')||'').split(/\s+/).includes('cover-image')));
+  if(!h){const mt=[...bk.opf.getElementsByTagNameNS('*','meta')].find(x=>x.getAttribute('name')==='cover'),c=mt&&mt.getAttribute('content');
+    if(c)h=img(items.find(it=>it.getAttribute('id')===c))||img(items.find(it=>(it.getAttribute('href')||'').endsWith(c)))}
+  if(!h)for(const it of bk.spine.slice(0,3)){if(!/html|xml/.test(it.t))continue;const src=await bk.txt(it.h);if(src==null)continue;
+    let d=new DOMParser().parseFromString(src,'application/xhtml+xml');if(d.querySelector('parsererror'))d=new DOMParser().parseFromString(src,'text/html');
+    const el=d.getElementsByTagNameNS('*','img')[0]||d.getElementsByTagNameNS('*','image')[0];
+    const r=el&&(el.getAttribute('src')||el.getAttribute('href')||el.getAttributeNS('http://www.w3.org/1999/xlink','href'));if(r&&!/^[a-z]+:/i.test(r)){h=rRel(it.h.replace(/[^/]*$/,''),r);break}}
+  return h?rdCover(bk.z,h):null}
+// Saves a book's cover on its details once ('' when it has none), so the book list can show it.
+async function rCovFill(m,bk){if(m.cov!=null)return false;let c=null;try{c=await rEpubCover(bk)}catch(e){}m.cov=c||'';return true}
 // Rebuild each chapter from an allowlist of tags, so nothing in the book can run code or load anything from the internet.
 const RKEEP=new Set('p div span br ruby rt rp rb h1 h2 h3 h4 h5 h6 em strong b i u s small sub sup section article blockquote ul ol li figure figcaption hr table tbody tr td th'.split(' ')),
   RDROP=new Set('script style iframe object embed link meta head title form input button video audio noscript template'.split(' ')),
@@ -100,7 +113,7 @@ async function rOpen(id){await posFresh();const m=(await rMetaAll()).find(x=>x.i
   if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('rLink').innerHTML=rLinkOpts(m,'Reading only')}}
   try{const bk=await rEpub(f.buf),tx=$('rTxt');tx.innerHTML='';for(const it of bk.spine){if(!/html|xml/.test(it.t))continue;const s=await rChapter(bk,it,rd.urls);if(s)tx.append(s)}
     let c=0;rd.leaves=[...tx.querySelectorAll(RBLK)].filter(el=>!el.querySelector(RBLK)&&(el.textContent.trim()||el.querySelector('img')));
-    for(const el of rd.leaves){el.dataset.c=c;c+=rCount(el)}m.total=c;if(!m.fp)m.fp='b'+fpHash((bk.title||'')+'|'+c+'|'+rd.leaves.length);drvNote(m);
+    for(const el of rd.leaves){el.dataset.c=c;c+=rCount(el)}m.total=c;await rCovFill(m,bk);if(!m.fp)m.fp='b'+fpHash((bk.title||'')+'|'+c+'|'+rd.leaves.length);drvNote(m);
     const P=posNewer(m,rd.pos);if(P&&P.p<=c){rd.pos=rd.p0=rd.hi=m.pos=P.p;m.pt=P.t;posTip('rJump','Picked up where you stopped on your other device.')}await rMetaPut(m).catch(()=>{});
     const at=[...rd.leaves].reverse().find(el=>+el.dataset.c<=rd.pos);if(at&&rd.pos>0)at.scrollIntoView({block:'start',inline:'start'});setTimeout(()=>{if(rd)mnBook()},800)}
   catch(e){$('rTxt').innerHTML=`<p>${esc(e.message||'This book could not be opened.')}</p>`}

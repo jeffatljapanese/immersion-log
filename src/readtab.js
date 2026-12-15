@@ -24,7 +24,15 @@ async function readDraw(){const box=$('rdList');if(!box||$('p-read').hidden)retu
   $('rdEmpty').hidden=!!items.length;
   const groups=new Map();for(const it of items){const s=rdSeries(it.title),g=groups.get(s)||[];g.push(it);groups.set(s,g)}
   const order=[...groups.entries()].map(([s,g])=>[s,g.sort((a,b)=>rdNum(a.title)-rdNum(b.title)||mColl.compare(a.title,b.title)),Math.max(...g.map(it=>Math.max((it.m&&it.m.opened)||0,(it.m&&it.m.pt)||0,((pos[(it.m&&it.m.fp)||(it.e&&it.e.f)]||{}).t)||0)))]).sort((a,b)=>b[2]-a[2]||mColl.compare(a[0],b[0]));
-  box.innerHTML=order.map(([s,g])=>`<section class="card rdser"><h3>${esc(s)} <span class="mute small">${g.length>1?g.length+' volumes':''}</span></h3>${g.map(rdRow).join('')}</section>`).join('')}
+  // A series with one volume shows its title once, on the row.
+  box.innerHTML=order.map(([s,g])=>`<section class="card rdser">${g.length>1?`<h3>${esc(s)} <span class="mute small">${g.length} volumes</span></h3>`:''}${g.map(rdRow).join('')}</section>`).join('');
+  rdCovs(bl)}
+// Books saved before covers were kept get theirs here, one at a time, then the list redraws.
+let rdCovRun=false;
+async function rdCovs(bl){if(rdCovRun)return;const todo=bl.filter(m=>m.cov==null);if(!todo.length)return;rdCovRun=true;let any=false;
+  try{for(const m0 of todo){try{const f=await rFileGet(m0.id);if(!f)continue;const bk=await rEpub(f.buf),c=await rEpubCover(bk).catch(()=>null);
+      const m=(await rMetaAll()).find(x=>x.id===m0.id);if(!m||m.cov!=null)continue;m.cov=c||'';await rMetaPut(m);if(c)any=true}catch(e){}}}
+  finally{rdCovRun=false}if(any)readDraw()}
 function rdRow(it){const {e,m,k}=it,fp=(m&&m.fp)||(e&&e.f),P=fp&&(st.pos||{})[fp];
   let pct=0,where='';
   if(k==='m'){const pages=(m&&m.pages)||(e&&e.p)||0;let pg=m?(m.page||0):0;if(P&&(!m||(+P.t||0)>(m.pt||0)))pg=P.p;if(pages){pct=Math.min(100,Math.round((pg+1)/pages*100));where=`Page ${pg+1} of ${pages}`}}
