@@ -183,11 +183,19 @@ onmessage=async e=>{const d=e.data;try{let res=true,tr=[];
       if(past)for(const n of Dc.outputNames){if(!/^present/.test(n))continue;const pn=n.replace(/^present/,'past_key_values'),t=out[n];if(/encoder/.test(n)&&s>0&&t.dims[2]===0)continue;past[pn]=t}
       if(best===3)break;ids.push(best)}res=ids}finally{runs--}}
   postMessage({id:d.id,res},tr)}catch(err){postMessage({id:d.id,err:String((err&&err.message)||err)})}};`;
-let mW=null,mWid=0,mOcrGpu=false;const mWcb=new Map();
+let mW=null,mWid=0,mOcrGpu=false;const mWcb=new Map(),mPool=[],mPN=mPoolSize();
+// Bubbles are read by several workers at once on a computer, one per two processor cores, up to 3. Each worker holds its own copy of the model
+// (about 150 MB), so phones and computers with 4 GB or less keep one. #pool=N in the address sets the number for testing.
+function mPoolSize(){const h=(location.hash.match(/pool=(\d)/)||[])[1];if(h)return Math.max(1,+h);const c=navigator.hardwareConcurrency||2,m=navigator.deviceMemory||8;
+  return matchMedia('(pointer:coarse)').matches||m<=4?1:Math.max(1,Math.min(3,Math.floor(c/2)))}
 function mWork(cmd,data={},tr=[]){if(!mW){mW=new Worker(URL.createObjectURL(new Blob([MWORK.replaceAll('ORTBASE',MORT)],{type:'text/javascript'})));
     mW.onmessage=e=>{const c=mWcb.get(e.data.id);if(!c)return;mWcb.delete(e.data.id);e.data.err?c[1](new Error(e.data.err)):c[0](e.data.res)};
     mW.onerror=e=>{const m=new Error('The model worker stopped: '+(e.message||'unknown error'));mWcb.forEach(c=>c[1](m));mWcb.clear();mW=null;mDetP=null;mOcrP=null}}
   return new Promise((ok,no)=>{const id=++mWid;mWcb.set(id,[ok,no]);mW.postMessage({id,cmd,...data},tr)})}
+function mNewW(){const w=new Worker(URL.createObjectURL(new Blob([MWORK.replaceAll('ORTBASE',MORT)],{type:'text/javascript'}))),cb=new Map();let id=0;
+  const o={busy:0,end:()=>{o.dead=true;w.terminate()},call:(cmd,data={},tr=[])=>new Promise((ok,no)=>{const k=++id;o.busy++;cb.set(k,[x=>{o.busy--;ok(x)},x=>{o.busy--;no(x)}]);w.postMessage({id:k,cmd,...data},tr)})};
+  w.onmessage=e=>{const c=cb.get(e.data.id);if(!c)return;cb.delete(e.data.id);e.data.err?c[1](new Error(e.data.err)):c[0](e.data.res)};
+  w.onerror=e=>{const m=new Error('A helper worker stopped: '+(e.message||'unknown error'));cb.forEach(c=>c[1](m));cb.clear();o.dead=true;w.terminate()};return o}
 // manga-ocr (kha-white/manga-ocr-base, the model mokuro uses) as ONNX. Standard: the 4-bit files from onnx-community, on the graphics card where
 // the browser allows it. 8-bit (a reader setting): kimchireader's export, both halves 8-bit, on the processor. In testing on a processor it read a
 // bubble in about half the time (1.2 s against 2.6 s) with the same text. onnx-community's own 8-bit picture half can't load in the browser
@@ -199,13 +207,20 @@ const MSETS={q8:{e:MOCR8+'encoder_model_quantized.onnx',d:MOCR8+'decoder_model_m
 let mOcrSet='';
 async function mOcrTry(k){const S=MSETS[k];mg&&(mg.step='downloading manga-ocr ('+S.nm+', about 100 MB the first time)');
   const [eb,db,vt]=await Promise.all([mCached(S.e),mCached(S.d),mCached(MVOC)]);const voc=new TextDecoder().decode(vt).split(/\r?\n/);
-  mg&&(mg.step='starting manga-ocr');const g1=await mWork('loadEnc',{buf:eb,cpu:!!S.cpu},[eb.buffer]),g2=await mWork('loadDec',{buf:db,cpu:!!S.cpu},[db.buffer]);mOcrGpu=g1&&g2;
+  mg&&(mg.step='starting manga-ocr');mPool.forEach(w=>w.end&&w.end());mPool.length=0;const ex=mPN>1?[eb.slice(),db.slice()]:null;
+  const g1=await mWork('loadEnc',{buf:eb,cpu:!!S.cpu},[eb.buffer]),g2=await mWork('loadDec',{buf:db,cpu:!!S.cpu},[db.buffer]);mOcrGpu=g1&&g2;
+  const main={busy:0,call:(c2,d2,t2)=>{main.busy++;return mWork(c2,d2,t2).finally(()=>main.busy--)}};mPool.push(main);
   const run=async c=>{const N=224,t=document.createElement('canvas');t.width=t.height=N;const g=t.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,N,N);
     const d=g.getImageData(0,0,N,N).data,n=N*N,px=new Float32Array(3*n);for(let k2=0;k2<n;k2++){const y=(0.299*d[k2*4]+0.587*d[k2*4+1]+0.114*d[k2*4+2])/255*2-1;px[k2]=px[n+k2]=px[2*n+k2]=y}
-    const ids=await mWork('ocr',{px},[px.buffer]);return[{generated_text:ids.slice(1).filter(i=>i>4).map(i=>voc[i]||'').join('')}]};
+    const live=mPool.filter(w=>!w.dead),wk=live.reduce((a,b)=>b.busy<a.busy?b:a,main);let ids;
+    try{ids=await wk.call('ocr',{px})}catch(e){if(wk===main)throw e;ids=await main.call('ocr',{px})}return[{generated_text:ids.slice(1).filter(i=>i>4).map(i=>voc[i]||'').join('')}]};
   // One test read on a blank square, so a file that loads but can't run is found now and not halfway through a page.
   const z=document.createElement('canvas');z.width=z.height=32;const zg=z.getContext('2d');zg.fillStyle='#fff';zg.fillRect(0,0,32,32);await run(z);
-  console.log('Tsumiage manga-ocr',S.nm,'on',g1?'graphics card':'processor');mOcrSet=k;return run}
+  console.log('Tsumiage manga-ocr',S.nm,'on',g1?'graphics card':'processor');mOcrSet=k;
+  // The helper workers load after the first page has started, so it doesn't wait for them. On the graphics card they'd only queue for it.
+  if(ex&&!mOcrGpu)(async()=>{for(let k2=1;k2<mPN;k2++){const w=mNewW();try{await w.call('loadEnc',{buf:ex[0],cpu:true});await w.call('loadDec',{buf:ex[1],cpu:true});if(w.dead||mOcrSet!==k)break;mPool.push(w)}
+    catch(e){console.warn('Tsumiage manga-ocr helper worker',k2,'failed:',e);break}}})();
+  return run}
 async function mOcrLoad(){if(!mOcrP)mOcrP=(async()=>{const want=mPref().q8?'q8':'std',order=want==='q8'?['q8','std']:['std'];let err;
     for(const k of order){try{const r=await mOcrTry(k);if(k!==want&&want==='q8'&&mg){mg.q8fail=true}return r}catch(e){err=e;console.warn('Tsumiage manga-ocr',MSETS[k].nm,MSETS[k].d,'failed:',e)}}throw err})();
   try{return await mOcrP}catch(e){mOcrP=null;throw e}}
@@ -300,18 +315,23 @@ function mDetMerge(found,W,H){
     .sort((p,q)=>(q.x+q.w)-(p.x+p.w)||p.y-q.y)}
 // Pages read before the December 2026 box fix are read again when they come up, so their text lines up; the old text shows until the new is ready.
 const MAUTO=2;
-function mQueue(list){for(const i of list){const nm=mg.names[i];if(mg.meta.auto&&mg.meta.auto[nm]>=MAUTO)continue;if(!mg.q.includes(i))mg.q.push(i)}if(!mg.qRun)mRunQ()}
+// The pages on screen go to the front of the line. Once they are read, the rest of the volume is read ahead from the current page while the
+// reader is open (on a phone only the next 5 pages, to save battery), so later pages already have text when they come up.
+function mQueue(list){const add=list.filter(i=>!(mg.meta.auto&&mg.meta.auto[mg.names[i]]>=MAUTO));mg.q=add.concat(mg.q.filter(i=>!add.includes(i)));if(!mg.qRun)mRunQ()}
+function mAhead(){const from=mg.meta.page||0,end=matchMedia('(pointer:coarse)').matches?Math.min(mg.names.length,from+6):mg.names.length;
+  for(let j=from;j<end;j++){if(mHasMk(j))continue;if(!(mg.meta.auto&&mg.meta.auto[mg.names[j]]>=MAUTO))return j}return -1}
 async function mRunQ(){if(!mg)return;mg.qRun=true;const me=mg;
-  try{while(me===mg&&mg.q.length&&mg.pref.auto){const i=mg.q.shift(),nm=mg.names[i];if(mg.meta.auto&&mg.meta.auto[nm]>=MAUTO)continue;
+  try{while(me===mg&&mg.pref.auto){if(!mg.q.length){const j=mAhead();if(j<0)break;mg.q.push(j)}const i=mg.q.shift(),nm=mg.names[i];if(mg.meta.auto&&mg.meta.auto[nm]>=MAUTO)continue;
       const t0=performance.now(),img=new Image();img.src=await mUrl(i);await img.decode();mg.ocrMsg=`Finding text on page ${i+1}…`;mStatus();const boxes=await mDetect(img);if(me!==mg)return;
-      mg.step='loading manga-ocr';const pipe=await mOcrLoad(),res=[];let k=0;mg.step='reading bubbles';
-      for(const b of boxes){if(me!==mg||!mg.pref.auto)return;mg.ocrMsg=`Reading page ${i+1}: ${++k} of ${boxes.length} bubbles`;mStatus();
+      mg.step='loading manga-ocr';const pipe=await mOcrLoad(),res=[];let k=0;mg.step='reading bubbles';const outs=new Array(boxes.length);let nx=0;
+      const one=async()=>{while(nx<boxes.length){const j=nx++,b=boxes[j];if(me!==mg||!mg.pref.auto)return;mg.ocrMsg=`Reading page ${i+1}: ${++k} of ${boxes.length} bubbles`;mStatus();
         const c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.w));c.height=Math.max(1,Math.round(b.h));c.getContext('2d').drawImage(img,b.x,b.y,b.w,b.h,0,0,c.width,c.height);
-        const out=await pipe(c);const t=mClean((out&&out[0]&&out[0].generated_text)||'');
-        if(t)res.push({x:b.x/img.naturalWidth,y:b.y/img.naturalHeight,w:b.w/img.naturalWidth,h:b.h/img.naturalHeight,v:b.w<=b.h*1.6,t,a:1})}
+        outs[j]=await pipe(c)}};await Promise.all(Array.from({length:Math.max(1,mPool.filter(w=>!w.dead).length)},one));if(me!==mg||!mg.pref.auto)return;
+      boxes.forEach((b,j)=>{const out=outs[j];const t=mClean((out&&out[0]&&out[0].generated_text)||'');
+        if(t)res.push({x:b.x/img.naturalWidth,y:b.y/img.naturalHeight,w:b.w/img.naturalWidth,h:b.h/img.naturalHeight,v:b.w<=b.h*1.6,t,a:1})});
       if(me!==mg)return;mg.meta.ocr=mg.meta.ocr||{};mg.meta.ocr[nm]=((mg.meta.ocr[nm])||[]).filter(x=>!x.a).concat(res);(mg.meta.auto=mg.meta.auto||{})[nm]=MAUTO;
       mMetaPut(mg.meta).catch(()=>{});mRedraw(i);mCount(i);
-      mg.ocrMsg=`Read page ${i+1} (${boxes.length} bubbles) in ${Math.round((performance.now()-t0)/1000)} s with the ${mOcrSet==='q8'?'8-bit':'standard'} model on the ${mOcrGpu?'graphics card':'processor'}`+(mg.q8fail?'. The 8-bit files didn\'t work in this browser, so the standard model was used':'');mStatus()}
+      mg.ocrMsg=`Read page ${i+1} (${boxes.length} bubbles) in ${Math.round((performance.now()-t0)/1000)} s with the ${mOcrSet==='q8'?'8-bit':'standard'} model on the ${mOcrGpu?'graphics card':'processor'}`+(mPool.length>1?`, ${mPool.length} bubbles at a time`:'')+(mg.q8fail?'. The 8-bit files didn\'t work in this browser, so the standard model was used':'');mStatus()}
     if(me===mg)mStatus()}
   catch(e){console.error('Tsumiage page reading failed while '+(me.step||'starting'),e);if(me===mg){mg.ocrMsg=`Couldn't read the pages. It failed while ${mg.step||'starting'}: ${String((e&&e.message)||e).slice(0,160)}`;mStatus()}}
   finally{if(me===mg)mg.qRun=false}}
