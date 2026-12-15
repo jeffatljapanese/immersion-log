@@ -37,7 +37,7 @@ const lt=m=>{banner(m)};
 const TTL=STORE+'-ttl';
 function ttlFill(){const sel=$('fT');if(!sel)return;const now=st.bc.map((b,i)=>[b,i]).filter(([b])=>!b.st);$('ttlRow').hidden=!now.length;
   let want=sel.value?((st.bc[+sel.value]||{}).t):null;
-  sel.innerHTML='<option value="">No, just the time</option>'+now.map(([x,i])=>`<option value="${i}">${esc(x.t)}</option>`).join('');
+  sel.innerHTML='<option value="">No specific title</option>'+now.map(([x,i])=>`<option value="${i}">${esc(x.t)}</option>`).join('');
   const hit=now.find(([x])=>x.t===want);sel.value=hit?String(hit[1]):'';ttlShow()}
 function ttlPrev(){const el=$('ttlPv');if(!el)return;const sel=$('fT'),x=sel&&sel.value?st.bc[+sel.value]:null;
   if(!x){const r0=st.days.find(y=>y[0]===$('date').value),was0=r0?r0[1]+r0[2]+r0[3]:0,now0=['f0','f1','f2'].reduce((a,id)=>{const m=toMin($(id).value);return a+(isNaN(m)?0:m)},0),back=was0>now0?tlBack($('date').value,was0-now0,true):[];

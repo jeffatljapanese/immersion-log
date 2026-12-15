@@ -102,7 +102,7 @@ function shareText(){const w=week(),s0=parse(w.start),e0=new Date(s0);e0.setDate
 function share(){$('sharePrev').textContent=shareText()}
 $('shareBtn').onclick=async()=>{const t=shareText();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
   if(!ok){const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
-  $('shareMsg').textContent=ok?'Copied. Paste it in Discord.':'Could not copy. Open Preview and copy it from there.';if(ok)pop($('shareBtn'))};
+  $('shareMsg').textContent=ok?'Copied. Paste it in Discord.':'Could not copy. Select the text above and copy it.';if(ok)pop($('shareBtn'))};
 // ---------- timer ----------
 let tick=null,tcat='1';const tEl=()=>st.timer||{acc:0,start:0,cat:tcat};
 const segs=[...document.querySelectorAll('.seg button')];function setCat(c){tcat=String(c);segs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===tcat))}

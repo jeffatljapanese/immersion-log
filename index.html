@@ -103,7 +103,7 @@ input:focus{border-color:var(--pur)}
 .save{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
 .go{background:var(--grn);color:#0c2a17;border-color:var(--grn);font-size:17px;min-height:50px;flex:1 1 200px}#status{font-size:14px}
 .share2{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.share2 button{background:transparent;border-color:var(--pur);color:var(--pur)}
-pre#sharePrev{white-space:pre-wrap;font:13px/1.6 inherit;background:#0a0a0a;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0 0}
+pre#sharePrev{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px;line-height:1.7;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 14px}
 details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 /* progress */
 .stagehead{display:flex;gap:18px;align-items:center}
@@ -774,15 +774,16 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
         <div class="field"><label for="f1"><i style="background:var(--pur)"></i><span>Listening<small>Anime, dramas, movies, podcasts, YouTube</small></span></label><input id="f1" placeholder="0:00"><div class="chips" data-for="f1"></div></div>
         <div class="field"><label for="f2"><i style="background:var(--pur)"></i><span>Reading<small>Graded readers, manga, novels, games</small></span></label><input id="f2" placeholder="0:00"><div class="chips" data-for="f2"></div></div>
         <div class="field"><label for="f0"><i style="background:var(--srs)"></i><span>SRS and Grammar<small>Jiten reviews, Genki or Quartet study</small></span></label><input id="f0" placeholder="0:00"><div class="chips" data-for="f0"></div></div>
-        <div class="field ttl" id="ttlRow" hidden><label for="fT"><i style="background:transparent"></i><span>Was the time you're adding one title?<small>Optional. Only the time you add since your last save goes on the title, not the whole day.</small></span></label><select id="fT" aria-label="Title this time was for"></select><p id="ttlPv" class="small" style="margin:6px 0 0;color:var(--acc2txt,var(--ink))" aria-live="polite"></p><div class="ttlp" id="ttlP" hidden><label for="fTr">Now at</label><input id="fTr" inputmode="numeric"><span id="fTu" class="mute small"></span></div></div>
+        <div class="field ttl" id="ttlRow" hidden><label for="fT"><i style="background:transparent"></i><span>Which title was this time for?<small>Optional. Only new minutes count. Change 1:00 to 1:30 and the title gets 30 minutes.</small></span></label><select id="fT" aria-label="Title this time was for"></select><p id="ttlPv" class="small" style="margin:6px 0 0;color:var(--acc2txt,var(--ink))" aria-live="polite"></p><div class="ttlp" id="ttlP" hidden><label for="fTr">Now at</label><input id="fTr" inputmode="numeric"><span id="fTu" class="mute small"></span></div></div>
         <div class="save"><button class="go" id="go" type="submit">Save day</button><span id="status" class="mute"></span></div>
       </form>
       </details>
     </section>
     <section class="card a-share">
       <h2>Share your week <span class="jp">共有</span></h2>
+      <pre id="sharePrev" aria-label="What gets shared"></pre>
       <div class="share2"><button type="button" id="shareBtn">Copy my week</button><button type="button" id="dcBtn" hidden>Post to Discord</button><span id="shareMsg" class="mute small"></span></div>
-      <p class="mute small" id="dcHint" hidden></p><pre id="sharePrev" hidden></pre>
+      <p class="mute small" id="dcHint" hidden></p>
     </section>
 
 
@@ -1148,7 +1149,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 142</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 145</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -1342,7 +1343,7 @@ function shareText(){const w=week(),s0=parse(w.start),e0=new Date(s0);e0.setDate
 function share(){$('sharePrev').textContent=shareText()}
 $('shareBtn').onclick=async()=>{const t=shareText();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
   if(!ok){const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
-  $('shareMsg').textContent=ok?'Copied. Paste it in Discord.':'Could not copy. Open Preview and copy it from there.';if(ok)pop($('shareBtn'))};
+  $('shareMsg').textContent=ok?'Copied. Paste it in Discord.':'Could not copy. Select the text above and copy it.';if(ok)pop($('shareBtn'))};
 // ---------- timer ----------
 let tick=null,tcat='1';const tEl=()=>st.timer||{acc:0,start:0,cat:tcat};
 const segs=[...document.querySelectorAll('.seg button')];function setCat(c){tcat=String(c);segs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===tcat))}
@@ -1436,7 +1437,7 @@ const lt=m=>{banner(m)};
 const TTL=STORE+'-ttl';
 function ttlFill(){const sel=$('fT');if(!sel)return;const now=st.bc.map((b,i)=>[b,i]).filter(([b])=>!b.st);$('ttlRow').hidden=!now.length;
   let want=sel.value?((st.bc[+sel.value]||{}).t):null;
-  sel.innerHTML='<option value="">No, just the time</option>'+now.map(([x,i])=>`<option value="${i}">${esc(x.t)}</option>`).join('');
+  sel.innerHTML='<option value="">No specific title</option>'+now.map(([x,i])=>`<option value="${i}">${esc(x.t)}</option>`).join('');
   const hit=now.find(([x])=>x.t===want);sel.value=hit?String(hit[1]):'';ttlShow()}
 function ttlPrev(){const el=$('ttlPv');if(!el)return;const sel=$('fT'),x=sel&&sel.value?st.bc[+sel.value]:null;
   if(!x){const r0=st.days.find(y=>y[0]===$('date').value),was0=r0?r0[1]+r0[2]+r0[3]:0,now0=['f0','f1','f2'].reduce((a,id)=>{const m=toMin($(id).value);return a+(isNaN(m)?0:m)},0),back=was0>now0?tlBack($('date').value,was0-now0,true):[];
@@ -5342,7 +5343,7 @@ function scDone(){scPause();const a=sc.done.concat([[Math.round(sc.s),Math.round
 if($('scF'))$('scF').onchange=e=>{const f=e.target.files[0];e.target.value='';scFile(f)};
 // ---------- Quick start (top of Today) ----------
 // In place of a splash screen: up to three buttons for what to do next, picked from the student's own state.
-// Order: the next kana step (while learning kana), due cards, the title they're on (or something to read), then Log time.
+// Order: the next kana step (while learning kana), due cards, the title they're on (or something to read), then Log time manually.
 // The first is the one main action; the others are quieter. No pop-up, nothing to dismiss.
 const QS_VERB=y=>y==='Manga'||y==='Novel'||y==='Graded reader'?'Keep reading':y==='Podcast'?'Keep listening':y==='Game'?'Keep playing':'Keep watching';
 const qsTimerOn=()=>!!(st.timer&&(st.timer.start||st.timer.acc));
@@ -5355,9 +5356,11 @@ function qsItems(){const out=[];
   try{const k=srsCounts(),n=k.rev+k.lrnDue+k.nw;if(n)out.push({id:'srs',t:`Review ${n} card${n===1?'':'s'}`,s:k.nw&&!(k.rev+k.lrnDue)?`${k.nw} new`:''})}catch(e){}
   const i=st.bc.findIndex(x=>!x.st);
   if(i>=0){const x=st.bc[i],el=$('lnow').querySelector(`.lni[data-li="${i}"] [data-rd]`);
-    out.push({id:'title',t:`${QS_VERB(x.y)} ${x.t}`,s:el?'Opens the reader':qsTimerOn()?'Timer running':'Starts the timer',i,rd:el?el.dataset.rd:''})}
+    // "Keep reading" only when the tap opens the title's file. With no file it only times it, so the label says so.
+    const on=qsTimerOn()&&st.timer.t===x.t,k=KIND(x.y),rd=k==='manga'||k==='book'||k==='game';
+    out.push({id:'title',t:el?`${QS_VERB(x.y)} ${x.t}`:on?`Timer running: ${x.t}`:`Start timer: ${x.t}`,s:el?'Opens the reader':on?'':rd?'Counts as Reading':'Counts as Listening',i,rd:el?el.dataset.rd:''})}
   else if(st.kana)out.push({id:'find',t:'Find something to read',s:'Books and videos by level'});
-  out.push({id:'log',t:'Log time',s:'Add minutes by hand'});
+  out.push({id:'log',t:'Log time manually',s:'Type in time you already did'});
   return out.slice(0,3)}
 function qsDraw(){const box=$('qs');if(!box)return;const it=qsItems();box._it=it;
   const h=it.map((x,n)=>`<button type="button" class="qsb${n?'':' prim qsmain'}" data-q="${n}">${n?`<span class="qst">${esc(x.t)}</span>`:`<b class="qst">${esc(x.t)}</b>${x.s?`<small>${esc(x.s)}</small>`:''}`}</button>`).join('');
@@ -5560,7 +5563,7 @@ const JAL={'day streak':'日連続','Not signed in':'未ログイン','Reconnect
  'Timer':'タイマー','Listening':'リスニング','Reading':'リーディング','SRS & Grammar':'SRS・文法','SRS and Grammar':'SRS・文法',
  'Start it when your episode, chapter or reviews begin.':'エピソードや章、復習を始めたらスタート。','Start':'スタート','Pause':'一時停止','Resume':'再開','Stop and save':'止めて保存','Paused.':'一時停止中。','Running. It keeps counting if your screen locks.':'計測中。画面がロックされても止まりません。',
  'Add time by hand':'手入力','Anime, dramas, movies, podcasts, YouTube':'アニメ、ドラマ、映画、ポッドキャスト、YouTube','Graded readers, manga, novels, games':'多読本、漫画、小説、ゲーム','Jiten reviews, Genki or Quartet study':'Jitenの復習、げんきやQuartetの勉強',
- "Was the time you're adding one title?":'今回追加する時間は一つの作品？','Optional. Only the time you add since your last save goes on the title, not the whole day.':'任意。前回の保存から追加した時間だけが作品に入ります。一日の合計ではありません。','No, just the time':'いいえ、時間だけ','Type minutes or hours: 45, 1:30 or 1.5h.':'分か時間で入力：45、1:30、1.5h','Now at':'今','Save day':'保存','Type 45, 1:30 or 1.5h':'45、1:30、1.5h のように入力',
+ "Which title was this time for?":'この時間はどの作品？','Optional. Only new minutes count. Change 1:00 to 1:30 and the title gets 30 minutes.':'任意。増えた分だけが入ります。1:00を1:30にすると、作品には30分。','No specific title':'特になし','Type minutes or hours: 45, 1:30 or 1.5h.':'分か時間で入力：45、1:30、1.5h','Now at':'今','Save day':'保存','Type 45, 1:30 or 1.5h':'45、1:30、1.5h のように入力',
  'Share your week':'今週を共有','Copies a short summary you can paste in Discord.':'Discordに貼れる短いまとめをコピーします。','Copy my week':'今週をコピー','Preview':'プレビュー',
  'Averages':'平均','7-day average':'7日間の平均','30-day average':'30日間の平均','Past year average':'過去1年の平均','All-time hours':'累計時間','Personal records':'自己ベスト',
  'Stage':'段階','Focus at this stage':'この段階でやること','Known words':'知っている単語','Known kanji':'知っている漢字','I can read hiragana and katakana':'ひらがなとカタカナが読める','Show my pace to the next stage':'次の段階までのペースを表示',
