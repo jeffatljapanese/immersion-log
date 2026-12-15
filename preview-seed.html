@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Demo student</title>
+<body style="font:16px system-ui;padding:20px;background:#111;color:#eee">
+<p>Preview only. Sample student data.</p>
+<p><button id="go" onclick="go()">Load demo student</button> <button onclick="go(1)">Load new student</button></p>
+<p id="msg"></p>
+<script>
+const pad=n=>String(n).padStart(2,'0'),key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+function ago(n){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-n);return key(d)}
+async function wipe(){const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.filter(k=>/tsumiage|immersion/i.test(k)).forEach(k=>localStorage.removeItem(k));
+  try{const dbs=await indexedDB.databases();await Promise.all(dbs.filter(d=>/tsumiage/.test(d.name)).map(d=>new Promise(ok=>{const r=indexedDB.deleteDatabase(d.name);r.onsuccess=r.onerror=r.onblocked=()=>ok()})))}catch(e){}
+  try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}
+  try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}catch(e){}}
+async function go(fresh){await wipe();
+  if(fresh){location.href='index.html';return}
+  let s=1;const rnd=()=>{s=(s*9301+49297)%233280;return s/233280};
+  const days=[];for(let n=74;n>=0;n--){if(n>0&&rnd()<.12)continue;const srs=10+Math.round(rnd()*15),lis=n===0?20:Math.round(10+rnd()*45),read=n===0?15:Math.round(5+rnd()*35);days.push([ago(n),srs,lis,read,0,0])}
+  const st={days,goal:45,wgoal:2.5,words:920,kanji:340,kana:true,pre:12,
+    wH:[[ago(74),450],[ago(45),640],[ago(20),810],[ago(0),920]],kH:[[ago(74),170],[ago(45),240],[ago(20),300],[ago(0),340]],pace:false,
+    finished:[[ago(60),'Graded reader','ももたろう'],[ago(41),'Manga','よつばと！ 1'],[ago(30),'Anime','ふらいんぐうぃっち'],[ago(12),'Movie','となりのトトロ'],[ago(5),'Manga','よつばと！ 2']],
+    bc:[{t:'よつばと！ 3',y:'Manga',v:1,r:0},{t:'しろくまカフェ',y:'Anime',v:50,r:14}]};
+  const buf=await (await fetch('sample-manga.cbz')).arrayBuffer();
+  await new Promise((ok,no)=>{const r=indexedDB.open('tsumiage-books',2);r.onupgradeneeded=()=>{const d=r.result;['meta','file','mmeta','mfile'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})})};
+    r.onsuccess=()=>{const db=r.result,t=db.transaction(['mmeta','mfile'],'readwrite'),id='Sample manga.cbz|'+buf.byteLength;
+      t.objectStore('mfile').put({id,buf});t.objectStore('mmeta').put({id,name:'Sample manga.cbz',title:'Sample manga',page:0,pages:1,sec:0,ch:0,ocr:{},opened:Date.now()});
+      t.oncomplete=()=>{db.close();ok()};t.onerror=()=>no(t.error)};r.onerror=()=>no(r.error)});
+  localStorage.setItem('tsumiage-v1',JSON.stringify(st));localStorage.setItem('tsumiage-v1-setup','1');
+  document.getElementById('msg').textContent='Loaded. Opening the app...';location.href='index.html'}
+</script>
