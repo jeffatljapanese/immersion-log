@@ -201,6 +201,11 @@ async function mOcr(w,r){const i=+w.dataset.i,im=w.querySelector('img'),nm=mg.na
     if(!mg)return;mg.ocrMsg=t?'':'No text found in that box.';if(t){const b={x:r.x/im.clientWidth,y:r.y/im.clientHeight,w:r.w/im.clientWidth,h:r.h/im.clientHeight,v:r.w<=r.h*1.6,t};
       (mg.meta.ocr=mg.meta.ocr||{})[nm]=((mg.meta.ocr[nm])||[]).concat(b);mMetaPut(mg.meta).catch(()=>{});mRedraw(i);mCount(i)}}
   catch(e){if(mg)mg.ocrMsg="Couldn't load the text reader. It needs an internet connection the first time.";}mStatus()}
+async function mDetDump(){const o={},R=v=>Math.round(v*10)/10;let e=document.getElementById('mdbg');if(!e){e=document.createElement('textarea');e.id='mdbg';e.setAttribute('aria-label','debug');$('mgr').append(e)}
+  for(let i=0;i<mg.names.length;i++){const img=new Image();img.src=await mUrl(i);await img.decode();const f=await mDetRaw(img),W=img.naturalWidth,H=img.naturalHeight;
+    const ff=[...f].sort((p,q)=>q.s-p.s),kk=[];for(const b of ff){if(kk.some(k=>k.t===b.t&&mIoU(b,k).iou>0.5))continue;kk.push(b)}
+    o[mg.names[i]]={W,H,raw:kk.map(b=>[R(b.x),R(b.y),R(b.w),R(b.h),Math.round(b.s*100),b.c,b.t]),box:mDetMerge(f.map(b=>({...b})),W,H).map(b=>[b.x/W,b.y/H,b.w/W,b.h/H].map(v=>Math.round(v*1e5)/1e5))};e.value='working '+i}
+  e.value=JSON.stringify(o)}
 async function mOpen(id){await posFresh();const m=(await mMetaAll()).find(x=>x.id===id),f=await mFileGet(id);if(!m||!f){banner('That manga is no longer saved in this browser. Open the file again.');return}
   const pref=mPref(),wrap=document.createElement('div');wrap.id='mgr';wrap.className='rdrlike';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Manga reader');
   wrap.innerHTML=`<div class="rbar"><button type="button" class="rrec" id="mRec"></button><b class="rttl">${esc(m.title||m.name)}</b>
@@ -212,7 +217,7 @@ async function mOpen(id){await posFresh();const m=(await mMetaAll()).find(x=>x.i
   if(!m.fp){try{const n=mg.names,a=await z.get(n[0]),b=await z.get(n[n.length-1]),L=x=>x?(x.byteLength||x.length||0):0;m.fp='m'+fpHash(n.length+'|'+n.map(x=>x.split('/').pop()).join('/')+'|'+L(a)+'|'+L(b));mMetaPut(m).catch(()=>{})}catch(e){}}
   drvNote(m,mg.names.length);if(!m.cov)rdCover(z,mg.names[0]).then(c=>{if(c){m.cov=c;mMetaPut(m).catch(()=>{})}});
   {const P=posNewer(m,m.page||0);if(P&&P.p<mg.names.length){m.page=P.p;m.pt=P.t;posTip('mJump','Picked up on page '+(P.p+1)+', where you stopped on your other device.')}}
-  if((m.page||0)>=mg.names.length)m.page=0;mShow();const v=$('mView');v.focus();
+  if((m.page||0)>=mg.names.length)m.page=0;mShow();if(location.hash==='#mdet')setTimeout(()=>mDetDump().catch(x=>{const e=document.getElementById('mdbg');if(e)e.value='err '+x}),1500);const v=$('mView');v.focus();
   let drag=null,box=null;
   v.addEventListener('pointerdown',e=>{const w=e.target.closest('.mpg');if(!w)return;if(mg.ocrMode){e.preventDefault();const R=w.getBoundingClientRect();drag={w,R,x:e.clientX-R.left,y:e.clientY-R.top};box=document.createElement('div');box.className='mbox';w.append(box);v.setPointerCapture(e.pointerId);return}});
   v.addEventListener('pointermove',e=>{if(!drag)return;const x=Math.max(0,Math.min(drag.R.width,e.clientX-drag.R.left)),y=Math.max(0,Math.min(drag.R.height,e.clientY-drag.R.top));
