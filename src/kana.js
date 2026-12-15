@@ -516,7 +516,7 @@ function kShow(){const d=kD,el=$('knDrill');
    <div class="kdcard" role="button" tabindex="0" data-kd="flip" aria-label="Flip the card"><span class="kdf${big?' kdword':''}" lang="ja">${esc(id)}</span><span class="kdb" hidden></span></div>
    <p class="kdhint mute small">Say it out loud, then tap the card${kKeys()?' or press Space':''}.</p>
    <div class="kdans" hidden><button type="button" class="kdno" data-kd="no">Missed${kKeys()?' <small>←</small>':''}</button><button type="button" class="prim kdyes" data-kd="yes">Got it${kKeys()?' <small>→</small>':''}</button></div>
-   <p class="kdsw mute small" hidden>Or swipe the card: right if you got it, left if you missed it.</p>
+   <p class="kdsw mute small" hidden>${kKeys()?'Space or → if you got it, ← if you missed it. Or swipe the card.':'Or swipe the card: right if you got it, left if you missed it.'}</p>
    <div class="kdpic"></div>`}
 function kFlip(){const d=kD;if(!d||d.flip||d.fin)return;d.flip=performance.now();const id=d.cur,ms=d.flip-d.t0,el=$('knDrill'),sd=kSnd(id);
   const b=el.querySelector('.kdb');b.hidden=false;
@@ -603,7 +603,7 @@ function kClose(){$('knDrill').hidden=true;$('knDrill').innerHTML='';document.bo
     if(kD.fin){if(k==='Escape'){e.preventDefault();kClose()}return}
     if(k==='Escape'){e.preventDefault();kEnd(false);return}
     if(!kD.flip){if(k===' '||k==='Enter'){e.preventDefault();kFlip()}return}
-    if(k==='1'||k==='ArrowLeft'){e.preventDefault();kAnswer(false)}else if(k==='2'||k==='ArrowRight'||k==='Enter'){e.preventDefault();kAnswer(true)}});
+    if(k==='1'||k==='ArrowLeft'){e.preventDefault();kAnswer(false)}else if(k==='2'||k==='ArrowRight'||k==='Enter'||k===' '){e.preventDefault();kAnswer(true)}});
   const cb=$('kanaTabSet');if(cb)cb.onchange=()=>{const L=KL();L.tab=cb.checked;save();kanaNav()};
   // Japanese voice picker in Settings.
   const vs=$('kanaVoiceSet');if(vs){const fill=()=>{const v=kVoices().sort((a,b)=>kVRank(a)-kVRank(b)),p=kPrefs().voice;
