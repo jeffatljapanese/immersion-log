@@ -271,7 +271,7 @@ async function mDetRaw(img){const ses=await mDetLoad();mg&&(mg.step='finding tex
     const d=g.getImageData(0,0,T,T).data,n=T*T,a=new Float32Array(3*n);for(let k=0;k<n;k++){a[k]=d[k*4+2];a[n+k]=d[k*4+1];a[2*n+k]=d[k*4]}
     const o=await ses.run(a),v=o.data,R=o.dims[1],C=o.dims[2];
     for(let r=0;r<R;r++){const b=r*C,ob=mSig(v[b+4]),c1=mSig(v[b+6]),c2=mSig(v[b+7]),sc=ob*Math.max(c1,c2);if(sc<0.35||ob*mSig(v[b+5])>sc)continue;
-      const w=v[b+2],h=v[b+3],x0=v[b]-w/2,y0=v[b+1]-h/2;if(w<4||h<4||x0>cw||y0>ch)continue;const c=(x0<3&&x>0?'L':'')+(x0+w>cw-3&&x+cw<sw?'R':'')+(y0<3&&y>0?'T':'')+(y0+h>ch-3&&y+ch<sh?'B':'');found.push({x:(x+x0)/S,y:(y+y0)/S,w:w/S,h:h/S,s:sc,c})}}
+      const w=v[b+2],h=v[b+3],x0=v[b]-w/2,y0=v[b+1]-h/2;if(w<4||h<4||x0>cw||y0>ch)continue;const c=(x0<3&&x>0?'L':'')+(x0+w>cw-3&&x+cw<sw?'R':'')+(y0<3&&y>0?'T':'')+(y0+h>ch-3&&y+ch<sh?'B':'');found.push({x:(x+x0)/S,y:(y+y0)/S,w:w/S,h:h/S,s:sc,c,t:x+','+y})}}
   return found}
 // The page is read in overlapping tiles, so a bubble that crosses a tile's edge comes back cut short from that tile.
 // A box from a tile that holds the whole bubble wins over a cut one, even at a slightly lower score; where no tile holds the
@@ -289,8 +289,8 @@ function mDetMergeOld(found,W,H){found.sort((p,q)=>q.s-p.s);const keep=[];for(co
   return keep.map(b=>{const px=b.w*.06,py=b.h*.06;return{x:Math.max(0,b.x-px),y:Math.max(0,b.y-py),w:Math.min(W,b.x+b.w+px)-Math.max(0,b.x-px),h:Math.min(H,b.y+b.h+py)-Math.max(0,b.y-py)}})}
 async function mDetDump(){const o={old:{},neu:{},raw:{}},R=Math.round;let e=document.getElementById('mdbg');if(!e){e=document.createElement('textarea');e.id='mdbg';e.setAttribute('aria-label','debug');$('mgr').append(e)}
   for(let i=0;i<mg.names.length;i++){const img=new Image();img.src=await mUrl(i);await img.decode();const f=await mDetRaw(img),W=img.naturalWidth,H=img.naturalHeight,P=bs=>bs.map(b=>[R(b.x),R(b.y),R(b.w),R(b.h)]);
-    o.raw[mg.names[i]]=f.map(b=>[R(b.x),R(b.y),R(b.w),R(b.h),Math.round(b.s*1000),b.c]);o.old[mg.names[i]]=P(mDetMergeOld(f.map(b=>({...b})),W,H));o.neu[mg.names[i]]=P(mDetMerge(f.map(b=>({...b})),W,H));e.value='working '+i}
-  e.value=JSON.stringify(o)}
+    {const ff=[...f].sort((p,q)=>q.s-p.s),kk=[];for(const b of ff){if(kk.some(k=>k.t===b.t&&mIoU(b,k).iou>0.5))continue;kk.push(b)}o.raw[mg.names[i]]=kk.map(b=>[R(b.x),R(b.y),R(b.w),R(b.h),Math.round(b.s*100),b.c,b.t])}o.old[mg.names[i]]=P(mDetMergeOld(f.map(b=>({...b})),W,H));o.neu[mg.names[i]]=P(mDetMerge(f.map(b=>({...b})),W,H));e.value='working '+i}
+  e.value=JSON.stringify({raw:o.raw})}
 function mQueue(list){for(const i of list){const nm=mg.names[i];if(mg.meta.auto&&mg.meta.auto[nm])continue;if(!mg.q.includes(i))mg.q.push(i)}if(!mg.qRun)mRunQ()}
 async function mRunQ(){if(!mg)return;mg.qRun=true;const me=mg;
   try{while(me===mg&&mg.q.length&&mg.pref.auto){const i=mg.q.shift(),nm=mg.names[i];if(mg.meta.auto&&mg.meta.auto[nm])continue;
