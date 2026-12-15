@@ -318,6 +318,13 @@ input.bad{border-color:var(--red)}
 .swtbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
 .swtbl th{text-align:left;padding:0;border-bottom:1px solid var(--line2)}.swtbl th button{border:0;min-height:36px;padding:0 8px;font-size:12px;color:var(--mute);font-weight:600;white-space:nowrap;border-radius:0}.swtbl th button[aria-pressed=true]{color:var(--ink)}.swtbl th button[aria-pressed=true]::after{content:" ▾"}
 .swtbl td{padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.swtbl td.sw-n{white-space:normal;min-width:90px}
+.lblist{list-style:none;margin:0;padding:0;font-variant-numeric:tabular-nums}
+.lbrow{display:grid;grid-template-columns:2.2em 1fr auto 5.6em;gap:10px;align-items:center;padding:10px 8px;border-bottom:1px solid var(--line);font-size:15px}
+.lbrow:last-child{border-bottom:0}.lbrk{color:var(--mute);font-weight:600;text-align:right}.lbnm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbd{white-space:nowrap}.lbd b{font-weight:700}.lbm{color:var(--mute);text-align:right;white-space:nowrap;font-size:14px}
+.lbrow.me{background:var(--card2);border-radius:8px;border-bottom-color:transparent}.lbrow.me .lbrk{color:var(--pur)}.lbnm em{font-style:normal;font-size:12px;color:var(--pur);margin-left:6px}
+.lbgap{text-align:center;color:var(--mute);padding:2px 0;letter-spacing:.2em}
+.lbname{margin:8px 0 0 30px}.lbname input{max-width:260px}
 .swr{cursor:pointer}.swr:hover td,.swr.open td{background:var(--card2)}.swr td.quiet{color:var(--amb)}
 .swd td{background:var(--card2);white-space:normal;padding:4px 12px 14px}
 .swfacts{display:flex;flex-wrap:wrap;gap:8px 18px;margin:4px 0 10px}.swfacts span{display:flex;flex-direction:column;font-size:12px;color:var(--mute);min-width:70px}.swfacts b{font-size:18px;color:var(--ink);font-weight:700}
@@ -871,6 +878,13 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
       <div class="swwrap"><table id="swTbl" class="swtbl" hidden></table></div>
       <div class="acctbtns" style="margin-top:12px"><button type="button" id="swAdd">Add</button><button type="button" id="swRe" hidden>Refresh</button><span id="swSt" class="mute small" role="status" style="align-self:center"></span></div>
     </section>
+    <section class="card wide" id="lbCard" hidden>
+      <h2>Leaderboard <span class="jp">番付</span></h2>
+      <p id="lbSub" class="mute small" style="margin:-6px 0 10px">Past 7 days</p>
+      <div id="lbBody"></div>
+      <p id="lbNote" class="mute small" style="margin:0" hidden></p>
+      <div class="acctbtns" style="margin-top:12px"><button type="button" id="lbOnB" class="prim" hidden>Turn on</button><button type="button" id="lbAdd" hidden>Add</button><button type="button" id="lbRe" hidden>Refresh</button><button type="button" id="lbOffB" hidden>Turn off</button><span id="lbSt" class="mute small" role="status" style="align-self:center"></span></div>
+    </section>
     <section class="card wide">
       <h2>Averages <span class="jp">平均</span></h2>
       <div class="pempty" id="avEmpty" hidden><b>Your averages start with your first log</b><span>Time a session or add minutes on Today, and this fills in.</span><button type="button" id="avGo">Go to Today</button></div>
@@ -1151,13 +1165,16 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
         <label class="obh" for="pshName">Your name, as they'll see it</label>
         <input id="pshName" autocomplete="name" maxlength="40" placeholder="First name">
         <label class="chkrow"><input type="checkbox" id="pshJeff"><span>Jeff at ATLJapanese, your teacher</span></label>
+        <label class="chkrow"><input type="checkbox" id="lbOn"><span>Show me on the class leaderboard</span></label>
+        <div id="lbNameRow" class="lbname" hidden><label class="obh" for="lbName">Leaderboard name</label><input id="lbName" maxlength="24" autocomplete="nickname" placeholder="A name or nickname"></div>
+        <p class="mute small" style="margin:6px 0 0">Ranks days studied, then minutes, over the past 7 days. Other students on it see only this name, your days and your minutes. It also shares your progress with Jeff.</p>
         <div class="small" style="margin:14px 0 6px"><b>Book club partners</b></div>
         <div id="pshList"></div>
         <div class="pshadd"><input id="pshEmail" type="email" inputmode="email" autocomplete="off" spellcheck="false" placeholder="Partner's Gmail address" aria-label="Partner's Gmail address"><button type="button" id="pshAdd">Share</button></div>
         <p id="pshWho" class="small" style="margin:10px 0 0"></p>
         <p id="pshSt" class="mute small" style="margin:4px 0 0" role="status"></p>
         <details class="pshwhat"><summary>What they see</summary>
-          <p class="mute small" style="margin:8px 0">Your name, stage, known words and kanji, daily goal, streak, this week's listening, reading and SRS time, your 30-day average and all-time hours, your study time on each of the last 14 days, what's in Reading and watching now with your progress, how many titles you've finished, and when you last studied. Not your word cards, other titles, files, notes or older days. It's kept in a sheet called "Tsumiage progress" in your Google Drive, and it goes to the trash when you stop sharing with everyone. Here it is right now:</p>
+          <p class="mute small" style="margin:8px 0">Your name, stage, known words and kanji, daily goal, streak, this week's listening, reading and SRS time, your 30-day average and all-time hours, your study time on each of the last 14 days, what's in Reading and watching now with your progress, how many titles you've finished, when you last studied, and whether you're on the class leaderboard with your leaderboard name. Not your word cards, other titles, files, notes or older days. It's kept in a sheet called "Tsumiage progress" in your Google Drive, and it goes to the trash when you stop sharing with everyone. Here it is right now:</p>
           <div id="pshPrev" class="pshprev"></div>
         </details>
         <div id="tchSet" hidden>
@@ -1351,7 +1368,7 @@ const blank=()=>({days:[],goal:30,wgoal:2.5,words:0,kanji:0,kana:false,finished:
 function save(){try{localStorage.setItem(STORE,JSON.stringify(st))}catch(e){}if(window.__syncReady)afterSave()}
 // New students see a simpler app: Charts shows up after 14 days with study, records after 7.
 function trim(){const n=st.days.filter(r=>r[1]||r[2]||r[3]).length,cb=document.querySelector('#subnav [data-sub=charts]');if(cb){cb.dataset.off=n<14?'1':'';if(n<14&&!$('p-charts').hidden)show('progress');else{const v=document.querySelector('.panel:not([hidden])');if(v)subSync(v.id.slice(2))}}const rc=$('recCard');if(rc)rc.hidden=n<7;try{kanaNav()}catch(e){}}
-function refresh(){st.days.sort((a,b)=>a[0]<b[0]?-1:1);map=new Map(st.days.map(r=>[r[0],r.slice(1)]));log.finished=st.finished;years();fill();stats();goal();stage();bookclub();badges();recap();share();mockDraw();dcShow();records();speedCard();heatmap();save();draw();drawAll();trim();try{if(!$('p-shadow').hidden)shPanel()}catch(e){}try{swDraw(true)}catch(e){}try{qsDraw()}catch(e){}}
+function refresh(){st.days.sort((a,b)=>a[0]<b[0]?-1:1);map=new Map(st.days.map(r=>[r[0],r.slice(1)]));log.finished=st.finished;years();fill();stats();goal();stage();bookclub();badges();recap();share();mockDraw();dcShow();records();speedCard();heatmap();save();draw();drawAll();trim();try{if(!$('p-shadow').hidden)shPanel()}catch(e){}try{swDraw(true)}catch(e){}try{lbDraw(true)}catch(e){}try{qsDraw()}catch(e){}}
 
 function toMin(s){s=String(s??'').trim().toLowerCase();if(!s)return 0;let m;
   if(m=s.match(/^(\d+):(\d{1,2})$/))return +m[1]*60+ +m[2];
@@ -6809,7 +6826,7 @@ function subSync(t){const g=grpOf(t),sn=$('subnav');if(!sn)return;const on=g?GRP
   sn.setAttribute('aria-label',g==='study'?'Study':'Stats')}
 function show(t){if(GRP[t])t=subPick(t);else{const g=grpOf(t);if(g&&!subOn(t))t=subPick(g)}
   const g=grpOf(t);if(g)try{localStorage.setItem(STORE+'-sub-'+g,t)}catch(e){}
-  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===(g||t)));subSync(t);document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='today')try{qsDraw()}catch(e){}try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{draw();drawAll();heatmap()});if(t==='library')libDraw();if(t==='read')setTimeout(()=>imDraw(),0);if(t==='kana')setTimeout(()=>knDraw(),0);if(t==='grammar')setTimeout(()=>{try{grDraw()}catch(e){}},0);if(t==='progress')setTimeout(()=>{try{swDraw()}catch(e){}},0);if(t==='shadow')setTimeout(()=>{try{shPanel()}catch(e){}},0);if(t==='words')setTimeout(()=>{try{srsDraw()}catch(e){}try{mnDraw()}catch(e){}},0);scrollTo(0,0)}
+  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===(g||t)));subSync(t);document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='today')try{qsDraw()}catch(e){}try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{draw();drawAll();heatmap()});if(t==='library')libDraw();if(t==='read')setTimeout(()=>imDraw(),0);if(t==='kana')setTimeout(()=>knDraw(),0);if(t==='grammar')setTimeout(()=>{try{grDraw()}catch(e){}},0);if(t==='progress')setTimeout(()=>{try{swDraw()}catch(e){}try{lbDraw()}catch(e){}},0);if(t==='shadow')setTimeout(()=>{try{shPanel()}catch(e){}},0);if(t==='words')setTimeout(()=>{try{srsDraw()}catch(e){}try{mnDraw()}catch(e){}},0);scrollTo(0,0)}
 tabs.forEach(b=>b.onclick=()=>show(b.dataset.tab));
 $('subnav').onclick=e=>{const b=e.target.closest('[data-sub]');if(b)show(b.dataset.sub)};
 st=load();setDate(today());try{const t=localStorage.getItem(STORE+'-tab');if(t)show(t)}catch(e){}
@@ -6867,7 +6884,7 @@ async function ensureSheet(){let id=ls.get(K.sid);freshSheet=false;
     await api(`https://www.googleapis.com/drive/v3/files/${id}`,{method:'PATCH',body:JSON.stringify({appProperties:{tsumiageApp:'1'}})})}
   ls.set(K.sid,id);sheetChecked=true;return id}
 
-const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH','noPath','mock','dc','tl','pos','drv','pre','rsHide','kanaL','gramL','shc','sw','genkiL','shd'];
+const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH','noPath','mock','dc','tl','pos','drv','pre','rsHide','kanaL','gramL','shc','sw','genkiL','shd','lbr','lbv'];
 function proj(s){const days={};s.days.forEach(r=>{if(r[1]||r[2]||r[3])days[r[0]]=[+r[1]||0,+r[2]||0,+r[3]||0]});
   const prof={};PROF.forEach(k=>prof[k]=JSON.stringify(s[k]===undefined?null:s[k]));
   return{days,lib:JSON.stringify({bc:s.bc||[],fin:s.finished||[]}),prof,rs:JSON.stringify(rsNorm(s.rs))}}
@@ -7022,7 +7039,7 @@ window.__syncReady=true;
 // It's shared view-only through Drive permissions on the app's own file, which the drive.file permission allows. Stopping removes the access.
 // People it's shared with add it under Progress > Shared with you, by picking it in Google's file picker (drive.file covers files picked there).
 const PSH_ROWS=[['Name','n'],['Updated','up'],['Stage','stg'],['Learning path','path'],['Known words','w'],['Known kanji','k'],['Daily goal (min)','g'],['Streak (days)','sk'],['Longest streak (days)','best'],
-  ['This week listening (min)','wl'],['This week reading (min)','wr'],['This week SRS and grammar (min)','ws'],['30-day average (min a day)','a30'],['All-time hours','h'],['Last studied','last'],['Titles finished','fin']];
+  ['This week listening (min)','wl'],['This week reading (min)','wr'],['This week SRS and grammar (min)','ws'],['30-day average (min a day)','a30'],['All-time hours','h'],['Last studied','last'],['Titles finished','fin'],['On the class leaderboard','lb'],['Leaderboard name','lbn']];
 const PSH_KEY=STORE+'-shc',SW_KEY=STORE+'-sw';
 const pshK=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const stageOf=s=>{if(!s.kana)return 0;let i=1;for(let j=2;j<STAGES.length;j++){const g=STAGES[j];if((+s.words||0)>=g.w&&(+s.kanji||0)>=g.k)i=j;else break}return i};
@@ -7035,8 +7052,8 @@ function cardOf(s){const m=new Map();(s.days||[]).forEach(r=>{if(+r[1]||+r[2]||+
   const now=(s.bc||[]).filter(b=>!b.st).slice(0,12).map(b=>[String(b.t),String(b.y||''),+b.r||0,+b.v||0,b.u||'']);
   return{n:'',stg:stageOf(s),path:s.noPath?'off':'on',w:+s.words||0,k:+s.kanji||0,g:+s.goal||0,sk:sk.cur,best:sk.best,
     wl:sum(wk,x=>x.lis),wr:sum(wk,x=>x.read),ws:sum(wk,x=>x.srs),a30:Math.round(sum(a30,x=>x.lis+x.read+x.srs)/Math.max(1,a30.length)),
-    h:Math.round((sum(ser,x=>x.lis+x.read+x.srs)/60+(+s.pre||0))*10)/10,last:ks.length?ks[ks.length-1]:'',fin:(s.finished||[]).length,rec,now}}
-const myCard=()=>Object.assign(cardOf(st),{n:(st.shc&&st.shc.n)||''});
+    h:Math.round((sum(ser,x=>x.lis+x.read+x.srs)/60+(+s.pre||0))*10)/10,last:ks.length?ks[ks.length-1]:'',fin:(s.finished||[]).length,lb:0,lbn:'',rec,now}}
+const myCard=()=>{const c=st.shc||{};return Object.assign(cardOf(st),{n:c.n||'',lb:c.lb?1:0,lbn:c.lb?String(c.lbn||''):''})};
 
 // ----- writing your summary -----
 async function cardMake(name){const s=await api(SHEETS,{method:'POST',body:JSON.stringify({properties:{title:`Tsumiage progress (${name})`},sheets:[
@@ -7052,7 +7069,7 @@ async function cardWrite(force){const c=st.shc;if(!c||!c.id||!tokenOk())return;c
   await api(`${SHEETS}/${c.id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:[`Now!A${v.now.length+2}:E`,`Progress!A${PSH_ROWS.length+1}:B`]})});
   ls.set(PSH_KEY,c.id+h)}
 // Runs after each sync. A summary someone trashed by hand gets made again on the next change to sharing, not here.
-async function cardSync(){try{await cardWrite(false)}catch(e){if(e&&e.auth)throw e;if(/^40[34]/.test(String(e&&e.message)))ls.del(PSH_KEY);console.warn('progress summary',e)}}
+async function cardSync(){try{await cardWrite(false)}catch(e){if(e&&e.auth)throw e;if(/^40[34]/.test(String(e&&e.message)))ls.del(PSH_KEY);console.warn('progress summary',e)}try{lbTick()}catch(e){}}
 async function pshPerms(id){const r=await api(`${DRV}${id}/permissions?fields=permissions(id,emailAddress,role)`);return((r&&r.permissions)||[]).filter(p=>p.role!=='owner'&&p.emailAddress)}
 // Who it's shared with comes from Drive itself each time Settings opens, so partners' addresses aren't kept in your sheet.
 let pshWho=null;
@@ -7063,9 +7080,11 @@ async function pshTo(email){email=email.trim().toLowerCase();const c=st.shc||{};
   await api(`${DRV}${c.id}/permissions?sendNotificationEmail=true&emailMessage=${encodeURIComponent(msg)}`,{method:'POST',body:JSON.stringify({role:'reader',type:'user',emailAddress:email})});
   pshWho=null}
 async function pshStop(email){email=email.toLowerCase();const c=st.shc;if(!c||!c.id)return;
+  // The leaderboard is built from what Jeff can see, so stopping sharing with him also takes you off it.
+  if(email===TEACHER&&c.lb){c.lb=0;st.shc=c;save();try{await cardWrite(true)}catch(e){if(e&&e.auth)throw e}}
   const ps=await pshPerms(c.id),p=ps.find(x=>x.emailAddress.toLowerCase()===email);if(p)await api(`${DRV}${c.id}/permissions/${p.id}`,{method:'DELETE'});
   // Nobody left: the summary goes to the trash, so it doesn't sit in Drive.
-  if(!ps.some(x=>x!==p)){try{await api(DRV+c.id,{method:'PATCH',body:JSON.stringify({trashed:true})})}catch(e){if(e&&e.auth)throw e}ls.del(PSH_KEY);st.shc={n:c.n};save()}
+  if(!ps.some(x=>x!==p)){try{await api(DRV+c.id,{method:'PATCH',body:JSON.stringify({trashed:true})})}catch(e){if(e&&e.auth)throw e}ls.del(PSH_KEY);st.shc={n:c.n,lbn:c.lbn};save()}
   pshWho=null}
 function pshErr(e){if(e&&e.msg)return e.msg;if(e&&e.auth)return'Your Google sign-in expired. Reconnect and try again.';const t=String(e&&e.message||'');
   if(/invalidSharingRequest|not.*Google Account|notFound.*email|invalid/i.test(t))return"Couldn't share with that address. It needs to be a Google account, like a Gmail address.";
@@ -7075,7 +7094,7 @@ function pshErr(e){if(e&&e.msg)return e.msg;if(e&&e.auth)return'Your Google sign
 async function pshLoad(){const c=st.shc;if(!c||!c.id){pshWho=[];return}if(!tokenOk()){pshWho=null;return}
   try{pshWho=(await pshPerms(c.id)).map(p=>p.emailAddress.toLowerCase())}catch(e){const m=String(e&&e.message||'');if(/^404/.test(m)){st.shc={n:c.n};ls.del(PSH_KEY);save();pshWho=[]}else pshWho=null}}
 async function pshDraw(load){const box=$('pshSet');if(!box)return;const signed=everSigned()&&!!ls.get(K.sid);$('pshOff').hidden=signed;$('pshOn').hidden=!signed;if(!signed)return;
-  const c=st.shc||{};if(document.activeElement!==$('pshName'))$('pshName').value=c.n||(st.dc&&st.dc.n)||'';
+  const c=st.shc||{};if(document.activeElement!==$('pshName'))$('pshName').value=c.n||(st.dc&&st.dc.n)||'';try{lbSetDraw()}catch(e){}
   $('pshPrev').innerHTML=swDetail(myCard(),true);
   if(load){$('pshWho').textContent='Checking who can see it…';$('pshJeff').disabled=true;await pshLoad()}
   const t=pshWho;$('pshJeff').disabled=!tokenOk()||!t;$('pshAdd').disabled=!tokenOk();
@@ -7108,7 +7127,7 @@ const minTxt=m=>{m=Math.round(m||0);return m<60?m+' min':Math.floor(m/60)+' h'+(
 const dayTxt=k=>{if(!k)return'never';const d=Math.round((today()-parse(k))/864e5);return d<=0?'today':d===1?'yesterday':d<7?d+' days ago':parse(k).toLocaleDateString(undefined,{month:'short',day:'numeric'})};
 const stgTxt=c=>c.path==='off'?'Off path':STAGES[c.stg]?STAGES[c.stg].n.replace('Stage ',''):'';
 function swRead(rows,rec,now){const o={};rows.forEach(r=>{const k=(PSH_ROWS.find(x=>x[0]===r[0])||[])[1];if(k)o[k]=r[1]});
-  ['stg','w','k','g','sk','best','wl','wr','ws','a30','h','fin'].forEach(k=>o[k]=+o[k]||0);o.n=String(o.n||'');o.last=String(o.last||'');o.up=String(o.up||'');
+  ['stg','w','k','g','sk','best','wl','wr','ws','a30','h','fin','lb'].forEach(k=>o[k]=+o[k]||0);o.n=String(o.n||'');o.lbn=String(o.lbn||'');o.last=String(o.last||'');o.up=String(o.up||'');
   o.rec=rec.filter(r=>r[0]).map(r=>[String(r[0]),+r[1]||0,+r[2]||0,+r[3]||0]);o.now=now.filter(r=>r[0]).map(r=>[String(r[0]),String(r[1]||''),+r[2]||0,+r[3]||0,String(r[4]||'')]);return o}
 async function swFetch(e){try{const r=await api(`${SHEETS}/${e.i}/values:batchGet?ranges=Progress!A1:B40&ranges=Recent!A2:D30&ranges=Now!A2:E30&valueRenderOption=UNFORMATTED_VALUE`);
     const [p,rc,nw]=r.valueRanges.map(v=>v.values||[]);return Object.assign(swRead(p,rc,nw),{ok:1,at:Date.now()})}
@@ -7122,7 +7141,7 @@ async function swLoad(force){if(swBusy||!everSigned()||!tokenOk()||!navigator.on
   try{const L=swList();let i=0;const one=async()=>{while(i<L.length){const e=L[i++],d=await swFetch(e);swData[e.i]=d.ok?d:Object.assign({},swData[e.i]||{},{ok:0,err:d.err});if(d.ok&&d.n&&d.n!==e.n)e.n=d.n}};
     await Promise.all([one(),one(),one(),one()]);ls.set(SW_KEY,JSON.stringify(swData));st.sw=L;save();swState('')}
   catch(e){swState(e&&e.auth?'Reconnect to Google to update.':"Couldn't update. Check your connection.")}
-  swBusy=false;swDraw(true)}
+  swBusy=false;swDraw(true);try{if(st.lbr&&st.lbr.on)lbRun(false)}catch(e){}}
 function swState(t){const el=$('swSt');if(el)el.textContent=t}
 const SW_COLS=[['n','Name'],['stg','Stage'],['w','Words'],['wk','This week'],['a30','Avg a day'],['sk','Streak'],['last','Last studied']];
 const swVal=(c,k)=>k==='wk'?c.wl+c.wr:k==='last'?c.last||'':k==='n'?(c.n||'').toLowerCase():c[k]||0;
@@ -7166,6 +7185,121 @@ $('swAdd').onclick=async()=>{try{if(!tokenOk())await requestToken(false);await l
         (d.docs||[]).forEach(x=>{if(!have.has(x.id)){L.push({i:x.id,n:String(x.name||'').replace(/^Tsumiage progress \((.*)\)$/,'$1').replace(/^Tsumiage$/,'')});n++}});
         st.sw=L;save();swState(n?'Added '+n+'.':'Already on your list.');swDraw(true);swLoad(true)}).build().setVisible(true)}
   catch(e){swState(e&&e.auth?'Your Google sign-in expired. Try again.':"Google's file picker didn't open. Check your connection and try again.")}};
+
+// ---------- Class leaderboard ----------
+// Students tick "Show me on the class leaderboard" in Settings > Share your progress. That adds two lines to the summary they
+// already share with Jeff: that they opted in, and the name they picked for the board.
+// When Jeff opens the app with the board turned on, it ranks those students on the past 7 days (days studied, then minutes),
+// writes a small "Tsumiage leaderboard" sheet in his own Drive, and shares it view only with the students on it.
+// Each student adds that sheet once with Google's file picker. No server, and no Google permission beyond drive.file.
+const LBW_KEY=STORE+'-lbw',LBD_KEY=STORE+'-lbd',ME_KEY=STORE+'-me',LB_TOP=10;
+let lbData=null,lbBusy=false,lbAt=0,lbMine='',lbRunning=false;
+try{lbData=JSON.parse(ls.get(LBD_KEY))}catch(e){}
+// A short code for each student, from their summary sheet's id, so each student can find their own row and nobody else's id is shown.
+async function lbHash(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('tsumiage-lb:'+s));return[...new Uint8Array(b)].slice(0,6).map(x=>x.toString(16).padStart(2,'0')).join('')}
+// The signed-in Google account, kept with the sheet it belongs to so a switch of account is noticed.
+async function meEmail(){const sid=ls.get(K.sid)||'';try{const m=JSON.parse(ls.get(ME_KEY));if(m&&m.s===sid&&m.e)return m.e}catch(e){}
+  if(!tokenOk())return null;const r=await api('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)'),e=((r&&r.user&&r.user.emailAddress)||'').toLowerCase();
+  if(e)ls.set(ME_KEY,JSON.stringify({s:sid,e}));return e}
+let lbIsJeff=null;
+async function lbJeff(){if(lbIsJeff!==null)return lbIsJeff;try{const m=await meEmail();if(m===null)return false;lbIsJeff=m===TEACHER}catch(e){return false}return lbIsJeff}
+// Days studied and minutes over the past 7 days, today included, from the 14 days in a summary.
+function lbWeek(c){const t=today(),f=new Date(t);f.setDate(f.getDate()-6);const a=pshK(f),b=pshK(t);let d=0,m=0;
+  (c.rec||[]).forEach(r=>{if(r[0]>=a&&r[0]<=b){const x=(+r[1]||0)+(+r[2]||0)+(+r[3]||0);if(x>0){d++;m+=x}}});return{d,m:Math.round(m)}}
+const lbFirst=n=>String(n||'').trim().split(/\s+/)[0]||'';
+
+// ----- Jeff's side: build the board and share it -----
+async function lbMake(){const s=await api(SHEETS,{method:'POST',body:JSON.stringify({properties:{title:'Tsumiage leaderboard'},sheets:[
+    {properties:{title:'Board',gridProperties:{frozenRowCount:1}}},{properties:{title:'Info'}}]})});
+  await api(DRV+s.spreadsheetId,{method:'PATCH',body:JSON.stringify({appProperties:{tsumiageBoard:'1'},description:'Made by Tsumiage. The class leaderboard: days studied and minutes over the past 7 days, for students who opted in.'})});
+  return s.spreadsheetId}
+async function lbRun(force){const r=st.lbr;if(!r||!r.on||lbRunning||!tokenOk()||!(await lbJeff()))return;lbRunning=true;
+  try{const L=swList();
+    // If anyone couldn't be loaded this time, wait for a clean read, so nobody is dropped and added back (and emailed again).
+    if(L.some(e=>{const c=swData[e.i];return!c||(!c.ok&&c.err!=='gone')}))return;
+    const rows=[],want=new Set();
+    for(const e of L){const c=swData[e.i];if(!c||!c.ok||!+c.lb)continue;
+      if(!e.o){try{const f=await api(`${DRV}${encodeURIComponent(e.i)}?fields=owners(emailAddress)`);e.o=(((f&&f.owners)||[])[0]||{}).emailAddress||''}catch(x){if(x&&x.auth)throw x}}
+      const w=lbWeek(c);rows.push([0,String(c.lbn||lbFirst(c.n)||'Student').slice(0,24),w.d,w.m,await lbHash(e.i)]);if(e.o)want.add(e.o.toLowerCase())}
+    rows.sort((a,b)=>b[2]-a[2]||b[3]-a[3]||a[1].localeCompare(b[1]));
+    rows.forEach((x,i)=>{const p=rows[i-1];x[0]=p&&p[2]===x[2]&&p[3]===x[3]?p[0]:i+1});
+    if(!r.id){r.id=await lbMake();st.lbr=r;save()}
+    const h=r.id+JSON.stringify(rows),last=+(ls.get(LBW_KEY+'-at')||0);
+    if(force||ls.get(LBW_KEY)!==h||Date.now()-last>60*60e3){
+      await api(`${SHEETS}/${r.id}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'RAW',data:[
+        {range:'Board!A1',values:[['Rank','Name','Days studied','Minutes','Key'],...rows]},
+        {range:'Info!A1',values:[['Updated',new Date().toISOString()],['Window','Past 7 days'],['Students',rows.length]]}]})});
+      await api(`${SHEETS}/${r.id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:[`Board!A${rows.length+2}:E`]})});
+      ls.set(LBW_KEY,h);ls.set(LBW_KEY+'-at',String(Date.now()))}
+    // Sharing follows the board: students on it can see it, students who left it can't.
+    const ps=await pshPerms(r.id),have=new Map(ps.map(p=>[p.emailAddress.toLowerCase(),p.id]));
+    const msg='You are on the Tsumiage class leaderboard. To see it, open https://tsumiage.atljapanese.com, go to Progress, and tap Add under Leaderboard.';
+    for(const em of want)if(!have.has(em)){try{await api(`${DRV}${r.id}/permissions?sendNotificationEmail=true&emailMessage=${encodeURIComponent(msg)}`,{method:'POST',body:JSON.stringify({role:'reader',type:'user',emailAddress:em})})}catch(x){if(x&&x.auth)throw x;console.warn('leaderboard share',em,x)}}
+    for(const [em,id] of have)if(!want.has(em)){try{await api(`${DRV}${r.id}/permissions/${id}`,{method:'DELETE'})}catch(x){if(x&&x.auth)throw x}}
+    r.n=rows.length;st.lbr=r;st.sw=L;save();lbAt=0;await lbLoad(true)}
+  catch(e){console.warn('leaderboard',e);if(/^40[34]/.test(String(e&&e.message))&&st.lbr&&st.lbr.id){
+      // The board was trashed by hand: start a new one next time.
+      try{await api(`${DRV}${st.lbr.id}?fields=trashed`)}catch(x){if(/^404/.test(String(x&&x.message))){st.lbr={on:1};save()}}}}
+  finally{lbRunning=false}}
+async function lbStop(){const r=st.lbr||{};if(r.id){try{await api(DRV+r.id,{method:'PATCH',body:JSON.stringify({trashed:true})})}catch(e){if(e&&e.auth)throw e}}
+  st.lbr={};ls.del(LBW_KEY);ls.del(LBD_KEY);lbData=null;save()}
+// Runs after each sync, so the board stays fresh whenever Jeff has the app open.
+function lbTick(){if(st.lbr&&st.lbr.on)try{swLoad(false)}catch(e){}else if(lbId())lbLoad(false)}
+
+// ----- Everyone: reading the board -----
+const lbId=()=>(st.lbr&&st.lbr.on&&st.lbr.id)||st.lbv||'';
+async function lbLoad(force){const id=lbId();if(lbBusy||!id||!tokenOk()||!navigator.onLine)return;if(!force&&Date.now()-lbAt<10*60e3)return;lbBusy=true;lbAt=Date.now();
+  try{const r=await api(`${SHEETS}/${id}/values:batchGet?ranges=Board!A2:E500&ranges=Info!A1:B3&valueRenderOption=UNFORMATTED_VALUE`);
+    const [b,i]=r.valueRanges.map(v=>v.values||[]),inf={};i.forEach(x=>inf[x[0]]=x[1]);
+    lbData={id,rows:b.filter(x=>x[1]!==undefined).map(x=>[+x[0]||0,String(x[1]),+x[2]||0,+x[3]||0,String(x[4]||'')]),up:String(inf.Updated||'')};ls.set(LBD_KEY,JSON.stringify(lbData))}
+  catch(e){if(!(e&&e.auth)&&/^40[34]/.test(String(e&&e.message))&&id===st.lbv){lbData={id,gone:1}}}
+  lbBusy=false;lbDraw(true)}
+async function lbMineKey(){const c=st.shc;if(!c||!c.id||!c.lb){lbMine='';return''}if(!lbMine)lbMine=await lbHash(c.id);return lbMine}
+
+function lbRow(x,me){return`<li class="lbrow${me?' me':''}"><span class="lbrk">${x[0]}</span><span class="lbnm">${esc(x[1])}${me?' <em>you</em>':''}</span><span class="lbd"><b>${x[2]}</b> ${x[2]===1?'day':'days'}</span><span class="lbm">${minTxt(x[3])}</span></li>`}
+async function lbDraw(noLoad){const card=$('lbCard');if(!card)return;const signed=everSigned()&&!!ls.get(K.sid),jeff=signed&&await lbJeff(),c=st.shc||{};
+  const run=!!(st.lbr&&st.lbr.on),id=lbId();
+  card.hidden=!signed||!(jeff||c.lb||st.lbv);if(card.hidden)return;
+  const mine=await lbMineKey(),d=lbData&&lbData.id===id?lbData:null;let body='',note='';
+  $('lbOnB').hidden=!(jeff&&!run);$('lbOffB').hidden=!(jeff&&run);$('lbAdd').hidden=jeff||(!!st.lbv&&!(d&&d.gone));$('lbRe').hidden=!id;
+  if(jeff&&!run)note='Rank students who opt in by days studied, then minutes, over the past 7 days. Students turn it on in Settings > Share your progress and pick the name shown. It updates when you open Tsumiage, and only students on it can see it.';
+  else if(!id)note=c.lb?"You're on the class leaderboard. When Jeff next opens Tsumiage, Google emails you a link. Then tap Add and pick \"Tsumiage leaderboard\".":'';
+  else if(d&&d.gone)note="Can't open the leaderboard anymore. Tap Add to pick it again.";
+  else if(!d)note='Loading…';
+  else if(!d.rows.length)note=jeff?'No students have opted in yet. They turn it on in Settings > Share your progress.':'Nobody is on the leaderboard yet.';
+  else{const top=d.rows.slice(0,LB_TOP),me=mine?d.rows.find(x=>x[4]===mine):null;
+    body=`<ol class="lblist">${top.map(x=>lbRow(x,x===me)).join('')}${me&&!top.includes(me)?`<li class="lbgap" aria-hidden="true">⋯</li>${lbRow(me,true)}`:''}</ol>`;
+    if(c.lb&&!me)note="You'll show up after Jeff's next update.";
+    else if(!c.lb&&!jeff)note="You're not on it right now. Turn it on in Settings > Share your progress.";
+    if(jeff&&d.rows.length>LB_TOP)note=(note?note+' ':'')+`Students see the top ${LB_TOP} and their own spot. ${d.rows.length} students are on it.`}
+  $('lbSub').textContent=id&&d&&d.up?'Past 7 days · updated '+ago(Date.parse(d.up)):'Past 7 days';
+  $('lbBody').innerHTML=body;$('lbNote').textContent=note;$('lbNote').hidden=!note;
+  if(!noLoad)lbLoad(false)}
+function lbSay(t){$('lbSt').textContent=t||''}
+$('lbOnB').onclick=async()=>{if(!tokenOk()){try{await connect(false)}catch(e){return}}st.lbr={on:1};save();lbSay('Building the leaderboard…');
+  try{await swLoad(true);await lbRun(true);lbSay('')}catch(e){lbSay("Couldn't build it. Check your connection and try again.")}lbDraw(true)};
+$('lbOffB').onclick=async()=>{if(!confirm('Turn off the class leaderboard? Students lose access to it, and the leaderboard sheet goes to your Drive trash.'))return;
+  if(!tokenOk()){lbSay('Reconnect to Google first.');return}lbSay('Turning off…');try{await lbStop();lbSay('Turned off.')}catch(e){lbSay("Couldn't turn it off. Check your connection and try again.")}lbDraw(true)};
+$('lbRe').onclick=async()=>{if(!tokenOk()){try{await connect(false)}catch(e){return}}if(st.lbr&&st.lbr.on){lbSay('Updating…');await swLoad(true);await lbRun(true);lbSay('')}else{await lbLoad(true)}};
+$('lbAdd').onclick=async()=>{try{if(!tokenOk())await requestToken(false);await loadPicker();const P=window.google.picker;
+    const v=new P.DocsView(P.ViewId.SPREADSHEETS).setOwnedByMe(false).setMode(P.DocsViewMode.LIST).setQuery('Tsumiage leaderboard');
+    new P.PickerBuilder().addView(v).setOAuthToken(tok.t).setDeveloperKey(PICK_KEY).setAppId(PICK_APP).setTitle('Pick "Tsumiage leaderboard"')
+      .setCallback(x=>{if(x.action!==P.Action.PICKED||!(x.docs||[])[0])return;st.lbv=x.docs[0].id;save();lbData=null;lbSay('');lbDraw(true);lbLoad(true)}).build().setVisible(true)}
+  catch(e){lbSay(e&&e.auth?'Your Google sign-in expired. Try again.':"Google's file picker didn't open. Check your connection and try again.")}};
+
+// ----- Settings: the student's switch and board name -----
+function lbSetDraw(){const c=st.shc||{};$('lbOn').checked=!!c.lb;$('lbNameRow').hidden=!c.lb;
+  if(document.activeElement!==$('lbName'))$('lbName').value=c.lbn||lbFirst(c.n||$('pshName').value)}
+$('lbOn').onchange=()=>{const on=$('lbOn').checked;$('lbOn').checked=!on;
+  const name=($('lbName').value.trim()||lbFirst($('pshName').value)).slice(0,24);
+  pshDo(async()=>{const c=st.shc||{};
+    if(on){if(!name)throw{msg:'Type your name first.'};c.lb=1;c.lbn=c.lbn||name;st.shc=c;save();
+      if(!(pshWho||[]).includes(TEACHER))await pshTo(TEACHER);else await cardWrite(true)}
+    else{c.lb=0;st.shc=c;save();if(c.id)await cardWrite(true)}
+    lbMine='';try{lbDraw(true)}catch(e){}},
+    on?'Adding you…':'Taking you off…',on?"You're on the leaderboard. It updates when Jeff next opens Tsumiage.":"You're off the leaderboard. Jeff's next update removes you.")};
+$('lbName').onchange=async()=>{const n=$('lbName').value.trim().slice(0,24),c=st.shc||{};if(!n||n===(c.lbn||''))return;c.lbn=n;st.shc=c;save();
+  if(c.id&&tokenOk()){try{await cardWrite(true);pshSay('Leaderboard name updated.')}catch(e){pshSay(pshErr(e))}}};
 
 }
 </script>

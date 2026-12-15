@@ -92,6 +92,13 @@
       <div class="swwrap"><table id="swTbl" class="swtbl" hidden></table></div>
       <div class="acctbtns" style="margin-top:12px"><button type="button" id="swAdd">Add</button><button type="button" id="swRe" hidden>Refresh</button><span id="swSt" class="mute small" role="status" style="align-self:center"></span></div>
     </section>
+    <section class="card wide" id="lbCard" hidden>
+      <h2>Leaderboard <span class="jp">番付</span></h2>
+      <p id="lbSub" class="mute small" style="margin:-6px 0 10px">Past 7 days</p>
+      <div id="lbBody"></div>
+      <p id="lbNote" class="mute small" style="margin:0" hidden></p>
+      <div class="acctbtns" style="margin-top:12px"><button type="button" id="lbOnB" class="prim" hidden>Turn on</button><button type="button" id="lbAdd" hidden>Add</button><button type="button" id="lbRe" hidden>Refresh</button><button type="button" id="lbOffB" hidden>Turn off</button><span id="lbSt" class="mute small" role="status" style="align-self:center"></span></div>
+    </section>
     <section class="card wide">
       <h2>Averages <span class="jp">平均</span></h2>
       <div class="pempty" id="avEmpty" hidden><b>Your averages start with your first log</b><span>Time a session or add minutes on Today, and this fills in.</span><button type="button" id="avGo">Go to Today</button></div>
@@ -372,13 +379,16 @@
         <label class="obh" for="pshName">Your name, as they'll see it</label>
         <input id="pshName" autocomplete="name" maxlength="40" placeholder="First name">
         <label class="chkrow"><input type="checkbox" id="pshJeff"><span>Jeff at ATLJapanese, your teacher</span></label>
+        <label class="chkrow"><input type="checkbox" id="lbOn"><span>Show me on the class leaderboard</span></label>
+        <div id="lbNameRow" class="lbname" hidden><label class="obh" for="lbName">Leaderboard name</label><input id="lbName" maxlength="24" autocomplete="nickname" placeholder="A name or nickname"></div>
+        <p class="mute small" style="margin:6px 0 0">Ranks days studied, then minutes, over the past 7 days. Other students on it see only this name, your days and your minutes. It also shares your progress with Jeff.</p>
         <div class="small" style="margin:14px 0 6px"><b>Book club partners</b></div>
         <div id="pshList"></div>
         <div class="pshadd"><input id="pshEmail" type="email" inputmode="email" autocomplete="off" spellcheck="false" placeholder="Partner's Gmail address" aria-label="Partner's Gmail address"><button type="button" id="pshAdd">Share</button></div>
         <p id="pshWho" class="small" style="margin:10px 0 0"></p>
         <p id="pshSt" class="mute small" style="margin:4px 0 0" role="status"></p>
         <details class="pshwhat"><summary>What they see</summary>
-          <p class="mute small" style="margin:8px 0">Your name, stage, known words and kanji, daily goal, streak, this week's listening, reading and SRS time, your 30-day average and all-time hours, your study time on each of the last 14 days, what's in Reading and watching now with your progress, how many titles you've finished, and when you last studied. Not your word cards, other titles, files, notes or older days. It's kept in a sheet called "Tsumiage progress" in your Google Drive, and it goes to the trash when you stop sharing with everyone. Here it is right now:</p>
+          <p class="mute small" style="margin:8px 0">Your name, stage, known words and kanji, daily goal, streak, this week's listening, reading and SRS time, your 30-day average and all-time hours, your study time on each of the last 14 days, what's in Reading and watching now with your progress, how many titles you've finished, when you last studied, and whether you're on the class leaderboard with your leaderboard name. Not your word cards, other titles, files, notes or older days. It's kept in a sheet called "Tsumiage progress" in your Google Drive, and it goes to the trash when you stop sharing with everyone. Here it is right now:</p>
           <div id="pshPrev" class="pshprev"></div>
         </details>
         <div id="tchSet" hidden>

@@ -4,7 +4,7 @@
 // It's shared view-only through Drive permissions on the app's own file, which the drive.file permission allows. Stopping removes the access.
 // People it's shared with add it under Progress > Shared with you, by picking it in Google's file picker (drive.file covers files picked there).
 const PSH_ROWS=[['Name','n'],['Updated','up'],['Stage','stg'],['Learning path','path'],['Known words','w'],['Known kanji','k'],['Daily goal (min)','g'],['Streak (days)','sk'],['Longest streak (days)','best'],
-  ['This week listening (min)','wl'],['This week reading (min)','wr'],['This week SRS and grammar (min)','ws'],['30-day average (min a day)','a30'],['All-time hours','h'],['Last studied','last'],['Titles finished','fin']];
+  ['This week listening (min)','wl'],['This week reading (min)','wr'],['This week SRS and grammar (min)','ws'],['30-day average (min a day)','a30'],['All-time hours','h'],['Last studied','last'],['Titles finished','fin'],['On the class leaderboard','lb'],['Leaderboard name','lbn']];
 const PSH_KEY=STORE+'-shc',SW_KEY=STORE+'-sw';
 const pshK=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const stageOf=s=>{if(!s.kana)return 0;let i=1;for(let j=2;j<STAGES.length;j++){const g=STAGES[j];if((+s.words||0)>=g.w&&(+s.kanji||0)>=g.k)i=j;else break}return i};
@@ -17,8 +17,8 @@ function cardOf(s){const m=new Map();(s.days||[]).forEach(r=>{if(+r[1]||+r[2]||+
   const now=(s.bc||[]).filter(b=>!b.st).slice(0,12).map(b=>[String(b.t),String(b.y||''),+b.r||0,+b.v||0,b.u||'']);
   return{n:'',stg:stageOf(s),path:s.noPath?'off':'on',w:+s.words||0,k:+s.kanji||0,g:+s.goal||0,sk:sk.cur,best:sk.best,
     wl:sum(wk,x=>x.lis),wr:sum(wk,x=>x.read),ws:sum(wk,x=>x.srs),a30:Math.round(sum(a30,x=>x.lis+x.read+x.srs)/Math.max(1,a30.length)),
-    h:Math.round((sum(ser,x=>x.lis+x.read+x.srs)/60+(+s.pre||0))*10)/10,last:ks.length?ks[ks.length-1]:'',fin:(s.finished||[]).length,rec,now}}
-const myCard=()=>Object.assign(cardOf(st),{n:(st.shc&&st.shc.n)||''});
+    h:Math.round((sum(ser,x=>x.lis+x.read+x.srs)/60+(+s.pre||0))*10)/10,last:ks.length?ks[ks.length-1]:'',fin:(s.finished||[]).length,lb:0,lbn:'',rec,now}}
+const myCard=()=>{const c=st.shc||{};return Object.assign(cardOf(st),{n:c.n||'',lb:c.lb?1:0,lbn:c.lb?String(c.lbn||''):''})};
 
 // ----- writing your summary -----
 async function cardMake(name){const s=await api(SHEETS,{method:'POST',body:JSON.stringify({properties:{title:`Tsumiage progress (${name})`},sheets:[
@@ -34,7 +34,7 @@ async function cardWrite(force){const c=st.shc;if(!c||!c.id||!tokenOk())return;c
   await api(`${SHEETS}/${c.id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:[`Now!A${v.now.length+2}:E`,`Progress!A${PSH_ROWS.length+1}:B`]})});
   ls.set(PSH_KEY,c.id+h)}
 // Runs after each sync. A summary someone trashed by hand gets made again on the next change to sharing, not here.
-async function cardSync(){try{await cardWrite(false)}catch(e){if(e&&e.auth)throw e;if(/^40[34]/.test(String(e&&e.message)))ls.del(PSH_KEY);console.warn('progress summary',e)}}
+async function cardSync(){try{await cardWrite(false)}catch(e){if(e&&e.auth)throw e;if(/^40[34]/.test(String(e&&e.message)))ls.del(PSH_KEY);console.warn('progress summary',e)}try{lbTick()}catch(e){}}
 async function pshPerms(id){const r=await api(`${DRV}${id}/permissions?fields=permissions(id,emailAddress,role)`);return((r&&r.permissions)||[]).filter(p=>p.role!=='owner'&&p.emailAddress)}
 // Who it's shared with comes from Drive itself each time Settings opens, so partners' addresses aren't kept in your sheet.
 let pshWho=null;
@@ -45,9 +45,11 @@ async function pshTo(email){email=email.trim().toLowerCase();const c=st.shc||{};
   await api(`${DRV}${c.id}/permissions?sendNotificationEmail=true&emailMessage=${encodeURIComponent(msg)}`,{method:'POST',body:JSON.stringify({role:'reader',type:'user',emailAddress:email})});
   pshWho=null}
 async function pshStop(email){email=email.toLowerCase();const c=st.shc;if(!c||!c.id)return;
+  // The leaderboard is built from what Jeff can see, so stopping sharing with him also takes you off it.
+  if(email===TEACHER&&c.lb){c.lb=0;st.shc=c;save();try{await cardWrite(true)}catch(e){if(e&&e.auth)throw e}}
   const ps=await pshPerms(c.id),p=ps.find(x=>x.emailAddress.toLowerCase()===email);if(p)await api(`${DRV}${c.id}/permissions/${p.id}`,{method:'DELETE'});
   // Nobody left: the summary goes to the trash, so it doesn't sit in Drive.
-  if(!ps.some(x=>x!==p)){try{await api(DRV+c.id,{method:'PATCH',body:JSON.stringify({trashed:true})})}catch(e){if(e&&e.auth)throw e}ls.del(PSH_KEY);st.shc={n:c.n};save()}
+  if(!ps.some(x=>x!==p)){try{await api(DRV+c.id,{method:'PATCH',body:JSON.stringify({trashed:true})})}catch(e){if(e&&e.auth)throw e}ls.del(PSH_KEY);st.shc={n:c.n,lbn:c.lbn};save()}
   pshWho=null}
 function pshErr(e){if(e&&e.msg)return e.msg;if(e&&e.auth)return'Your Google sign-in expired. Reconnect and try again.';const t=String(e&&e.message||'');
   if(/invalidSharingRequest|not.*Google Account|notFound.*email|invalid/i.test(t))return"Couldn't share with that address. It needs to be a Google account, like a Gmail address.";
@@ -57,7 +59,7 @@ function pshErr(e){if(e&&e.msg)return e.msg;if(e&&e.auth)return'Your Google sign
 async function pshLoad(){const c=st.shc;if(!c||!c.id){pshWho=[];return}if(!tokenOk()){pshWho=null;return}
   try{pshWho=(await pshPerms(c.id)).map(p=>p.emailAddress.toLowerCase())}catch(e){const m=String(e&&e.message||'');if(/^404/.test(m)){st.shc={n:c.n};ls.del(PSH_KEY);save();pshWho=[]}else pshWho=null}}
 async function pshDraw(load){const box=$('pshSet');if(!box)return;const signed=everSigned()&&!!ls.get(K.sid);$('pshOff').hidden=signed;$('pshOn').hidden=!signed;if(!signed)return;
-  const c=st.shc||{};if(document.activeElement!==$('pshName'))$('pshName').value=c.n||(st.dc&&st.dc.n)||'';
+  const c=st.shc||{};if(document.activeElement!==$('pshName'))$('pshName').value=c.n||(st.dc&&st.dc.n)||'';try{lbSetDraw()}catch(e){}
   $('pshPrev').innerHTML=swDetail(myCard(),true);
   if(load){$('pshWho').textContent='Checking who can see it…';$('pshJeff').disabled=true;await pshLoad()}
   const t=pshWho;$('pshJeff').disabled=!tokenOk()||!t;$('pshAdd').disabled=!tokenOk();
@@ -90,7 +92,7 @@ const minTxt=m=>{m=Math.round(m||0);return m<60?m+' min':Math.floor(m/60)+' h'+(
 const dayTxt=k=>{if(!k)return'never';const d=Math.round((today()-parse(k))/864e5);return d<=0?'today':d===1?'yesterday':d<7?d+' days ago':parse(k).toLocaleDateString(undefined,{month:'short',day:'numeric'})};
 const stgTxt=c=>c.path==='off'?'Off path':STAGES[c.stg]?STAGES[c.stg].n.replace('Stage ',''):'';
 function swRead(rows,rec,now){const o={};rows.forEach(r=>{const k=(PSH_ROWS.find(x=>x[0]===r[0])||[])[1];if(k)o[k]=r[1]});
-  ['stg','w','k','g','sk','best','wl','wr','ws','a30','h','fin'].forEach(k=>o[k]=+o[k]||0);o.n=String(o.n||'');o.last=String(o.last||'');o.up=String(o.up||'');
+  ['stg','w','k','g','sk','best','wl','wr','ws','a30','h','fin','lb'].forEach(k=>o[k]=+o[k]||0);o.n=String(o.n||'');o.lbn=String(o.lbn||'');o.last=String(o.last||'');o.up=String(o.up||'');
   o.rec=rec.filter(r=>r[0]).map(r=>[String(r[0]),+r[1]||0,+r[2]||0,+r[3]||0]);o.now=now.filter(r=>r[0]).map(r=>[String(r[0]),String(r[1]||''),+r[2]||0,+r[3]||0,String(r[4]||'')]);return o}
 async function swFetch(e){try{const r=await api(`${SHEETS}/${e.i}/values:batchGet?ranges=Progress!A1:B40&ranges=Recent!A2:D30&ranges=Now!A2:E30&valueRenderOption=UNFORMATTED_VALUE`);
     const [p,rc,nw]=r.valueRanges.map(v=>v.values||[]);return Object.assign(swRead(p,rc,nw),{ok:1,at:Date.now()})}
@@ -104,7 +106,7 @@ async function swLoad(force){if(swBusy||!everSigned()||!tokenOk()||!navigator.on
   try{const L=swList();let i=0;const one=async()=>{while(i<L.length){const e=L[i++],d=await swFetch(e);swData[e.i]=d.ok?d:Object.assign({},swData[e.i]||{},{ok:0,err:d.err});if(d.ok&&d.n&&d.n!==e.n)e.n=d.n}};
     await Promise.all([one(),one(),one(),one()]);ls.set(SW_KEY,JSON.stringify(swData));st.sw=L;save();swState('')}
   catch(e){swState(e&&e.auth?'Reconnect to Google to update.':"Couldn't update. Check your connection.")}
-  swBusy=false;swDraw(true)}
+  swBusy=false;swDraw(true);try{if(st.lbr&&st.lbr.on)lbRun(false)}catch(e){}}
 function swState(t){const el=$('swSt');if(el)el.textContent=t}
 const SW_COLS=[['n','Name'],['stg','Stage'],['w','Words'],['wk','This week'],['a30','Avg a day'],['sk','Streak'],['last','Last studied']];
 const swVal=(c,k)=>k==='wk'?c.wl+c.wr:k==='last'?c.last||'':k==='n'?(c.n||'').toLowerCase():c[k]||0;
