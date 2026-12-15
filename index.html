@@ -4416,7 +4416,7 @@ const KINTRO=[
   <p>Keep each vowel short and steady. English vowels often slide into another sound at the end, like the "w" at the end of "go". Japanese vowels don't. There are no silent letters: sake is sa-ke. In everyday speech, i and u can go quiet between some consonants, like the u in <span lang="ja">です</span>. You'll hear it in the audio.</p>`,
  ()=>`<h3 class="knh">How you'll learn them</h3>
   <p>One column of five at a time, each in four steps:</p>
-  <ol class="knol"><li><b>Listen</b> to each sound and say it back.</li><li><b>Write</b> each kana in stroke order.</li><li><b>Drill</b> until each one comes to you within 2 seconds.</li><li><b>Read</b> words that use only kana you know.</li></ol>
+  <ol class="knol"><li><b>Listen</b> to each sound and repeat it out loud.</li><li><b>Write</b> each kana in stroke order.</li><li><b>Drill</b> until each one comes to you within 2 seconds.</li><li><b>Read</b> words that use only kana you know.</li></ol>
   <p>First the hiragana column, then the same column in katakana, then both mixed. Two columns a day is a good pace.</p>
   <p>After the 46 kana come additional sounds, like <span lang="ja">が</span> and <span lang="ja">きゃ</span>, in the same four steps. Then sentences and a final test.</p>`
 ];
@@ -4484,7 +4484,7 @@ function knColView(id,step,review){const c=KNC[id],R=c.R,b=c.sec==='b',h=c.s==='
     const intro=c.first&&!b&&!review||(review&&c.first&&!b)?`<div class="knnew"><h3>${KSECS[c.sec]}</h3>${(KRP[c.sec]||[]).map(x=>`<p>${esc(x)}</p>`).join('')}${c.sec==='tsu'||c.sec==='lv'?`<p class="small">${kA(KL_.vid,'This video')} covers small っ and long vowels.</p>`:''}</div>`:'';
     const pairs=c.lis?`<p>Listen to each pair and say both. They differ by one beat.</p><div class="knpairs">${c.lis.map(([a,am,z,zm])=>`<div class="knpair" lang="ja"><span><b>${a}</b> <span class="mute small">${esc(am)}</span>${kPlay(a)}</span><span><b>${z}</b> <span class="mute small">${esc(zm)}</span>${kPlay(z)}</span></div>`).join('')}</div>`:'';
     const rows=c.ks.map((k,j)=>`<div class="knrow"><b lang="ja">${k}</b><div><span class="knr">${esc(R.r[j]||kRoma(k))}</span>${R.snd[j]?`<br><span class="mute small">${esc(R.snd[j])}</span>`:''}</div>${kPlay(k)}</div>`).join('');
-    const say=b?`Play each sound and say it right back, copying it as closely as you can. Go through all ${c.ks.length} a few times.`:c.lis?'Now read these words out loud, then play each one to check.':'Play each one and say it right back. Go through them a few times.';
+    const say=b?`Play each sound and say it right back, copying it as closely as you can. Go through all ${c.ks.length} a few times.`:c.lis?'Now read these words out loud, then play each one to check.':'Play each one and repeat it out loud. Go through them a few times.';
     body=`${intro}${b?(h?(R.note?`<p>${esc(R.note)}</p>`:''):`<p>Same sounds as the <span lang="ja">${R.h[0]}</span> column in hiragana.</p>`):(R.note?`<p>${esc(R.note)}</p>`:'')}
      ${pairs}<p>${say}</p>
      ${'speechSynthesis' in window?`<button type="button" class="knplayall" data-sayall="${esc(c.ks.join('|'))}">▶ Play all</button>`:''}
