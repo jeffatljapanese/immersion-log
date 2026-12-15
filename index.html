@@ -7696,6 +7696,7 @@ $('lbOn').onchange=()=>{const on=$('lbOn').checked;$('lbOn').checked=!on;
 $('lbName').onchange=async()=>{const n=$('lbName').value.trim().slice(0,24),c=st.shc||{};if(!n||n===(c.lbn||''))return;c.lbn=n;st.shc=c;save();
   if(c.id&&tokenOk()){try{await cardWrite(true);pshSay('Leaderboard name updated.')}catch(e){pshSay(pshErr(e))}}};
 
+if(location.hash.startsWith('#kd')){setTimeout(()=>{const cols=KALL.filter(c=>c.sec==='b'&&c.s==='h');const L=KL();cols.slice(0,4).forEach(c=>{L.c[c.id]={a:'2026-12-15'}});const c=cols[3];kDrill(c.ks,kName(c),()=>{});if(location.hash==='#kdend'){for(let i=0;i<15;i++){kFlip();kAnswer(i%5!==0)}}if(location.hash==='#kdflip')kFlip()},800)}
 }
 </script>
 </body>
