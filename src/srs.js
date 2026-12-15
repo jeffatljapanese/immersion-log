@@ -62,11 +62,22 @@ const sKMap=()=>{const m=new Map();for(const c of SR.cards.values())if(!c.x&&c.t
 // A new card waits until the kanji cards it builds on are past their first learning steps (or suspended).
 function sLocked(c,km){const need=c.t==='k'?[...(c.p||'')]:[...new Set([...c.w])];
   return need.some(ch=>{if(c.t==='k'&&ch===c.w)return false;const k=km.get(ch);return k&&k!==c&&!k.sus&&k.q.st!==2})}
-// Learned and acquired (Krashen's pair): word cards studied in reviews, and word cards marked Acquired (out of reviews).
-// Both come from the cards here. Known words on Stats is the student's own total and stays separate.
-function srsLA(){let l=0,a=0;for(const c of sLive()){if(c.t==='k')continue;if(c.sus===2)a++;else if(!c.sus&&c.q.reps>0)l++}return{l,a}}
-function srsLAHtml(){const {l,a}=srsLA();return l||a?`In your cards: <b>${l.toLocaleString()}</b> learned · <b>${a.toLocaleString()}</b> acquired`:''}
-function srsLAShow(){try{const e=$('stLA');if(!e)return;const h=srsLAHtml();e.innerHTML=h;e.hidden=!h}catch(e){}}
+// Word cards on Stats. Each word card is counted once: learned (studied in reviews), acquired (out of reviews), new, or suspended.
+// Long-term is part of learned. Kanji cards are counted apart. Known words on Stats is the student's own total and stays separate.
+function srsStats(){let l=0,lt=0,a=0,n=0,p=0,k=0;for(const c of sLive()){if(c.sus===3)continue;if(c.t==='k'){if(!c.sus)k++;continue}
+  if(c.sus===2)a++;else if(c.sus)p++;else if(c.q.reps>0){l++;if(c.q.st===2&&(c.q.ivl||0)>=21)lt++}else n++}return{l,lt,a,n,p,k}}
+function srsLA(){const x=srsStats();return{l:x.l,a:x.a}}
+function srsLAShow(){try{const box=$('wcCard');if(!box)return;const x=srsStats(),f=v=>v.toLocaleString(),all=x.l+x.a+x.n+x.p;
+  const t0=sMid(Date.now()),rv=[...SR.revs.values()].filter(r=>!r.undone),td=rv.filter(r=>r.t>=t0).length,m30=rv.filter(r=>r.st===2&&r.t>=Date.now()-30*SDAY);
+  box.hidden=!(all||x.k||td);if(box.hidden)return;
+  $('wcTot').innerHTML=`<b>${f(all)}</b> word${all===1?'':'s'} in your cards`;
+  const row=(v,h,t,t2)=>`<div class="wcrow"><b>${f(v)}</b><div><b>${h}</b><span>${t}</span>${t2?`<span>${t2}</span>`:''}</div></div>`;
+  $('wcList').innerHTML=row(x.l,'Learned','Words you study in reviews.',x.lt?`${f(x.lt)} of these won't come up again for 3 weeks or more.`:'')
+    +row(x.a,'Acquired','Words you know without study. They stay out of reviews.')
+    +(x.n?row(x.n,'New','Words waiting for their first review.'):'')
+    +(x.p?row(x.p,'Suspended','Words you paused. They don\'t come up.'):'')
+    +(x.k?row(x.k,'Kanji','Kanji cards, not counted in the words above.'):'');
+  $('wcToday').textContent=(td?`${td} review${td===1?'':'s'} today. `:'')+(m30.length>=20?`You remembered ${Math.round(m30.filter(r=>r.g>1).length/m30.length*100)}% of due cards in the last 30 days.`:'')}catch(e){}}
 let sSyncT=null;function srsChanged(){srsLAShow();try{srsBadge();if(!$('p-words').hidden)srsDraw()}catch(e){}try{mnKnownChanged()}catch(e){}try{wcChanged()}catch(e){}
   try{if(window.__syncReady&&everSigned()&&tokenOk()){clearTimeout(sSyncT);sSyncT=setTimeout(()=>{if(!syncing)sync();else again=true},2000)}}catch(e){}}
 const sQ0=()=>({st:0,S:0,D:0,reps:0,lap:0,last:0,step:0,due:0});
@@ -265,10 +276,8 @@ function srsJitenWire(){if(!sJfill){sJfill=1;SR.ready.then(()=>{srsKanjiFix().ca
 // Words page.
 let sFilt='all',sQ='';
 function srsDraw(){const p=$('p-words');if(!p||p.hidden)return;const k=srsCounts(),pr=sPref();
-  $('srsNums').innerHTML=`<div><b>${k.rev+k.lrnDue}</b><span>due now</span></div><div><b>${k.nw}</b><span>new left today</span></div><div><b>${k.total}</b><span>cards</span></div><div><b>${k.mature}</b><span>mature (3+ weeks)</span></div>`+(()=>{const h=srsLAHtml();return h?`<p class="mute small srsacq" title="Learned: words you study in reviews. Acquired: words you understand without study, out of reviews.">${h.replace('In your cards: ','')}</p>`:''})();
   {const n=k.rev+k.lrnDue+k.nw,g=$('srsGo');g.textContent=n?`Review ${n}`:'No reviews due';g.classList.toggle('prim',!!n);g.classList.toggle('off',!n);$('srsHelp').hidden=k.total>0}$('srsNw').value=pr.nw;$('srsRet').value=Math.round(pr.ret*100);$('srsLook').checked=dOn();['kf','an','tb','kp','au'].forEach(k=>{const e=$('srsO-'+k);if(e)e.checked=!!pr[k]});
-  const t0=sMid(Date.now()),rv=[...SR.revs.values()].filter(r=>!r.undone);const td=rv.filter(r=>r.t>=t0),m30=rv.filter(r=>r.st===2&&r.t>=Date.now()-30*SDAY);
-  $('srsToday').textContent=(td.length?`${td.length} review${td.length===1?'':'s'} today. `:'')+(m30.length>=20?`You remembered ${Math.round(m30.filter(r=>r.g>1).length/m30.length*100)}% of due cards in the last 30 days.`:'');
+  $('srsToday').textContent=k.nw?`${k.nw} new card${k.nw===1?'':'s'} left today.`:k.nwAll?'No new cards left today.':'';
   const q=sQ.trim(),qa=dHira(q),now=Date.now();let cs=sLive().sort((a,b)=>b.a-a.a);
   if(sFilt==='kan')cs=cs.filter(c=>c.t==='k');else if(sFilt==='new')cs=cs.filter(c=>c.q.st===0&&!c.sus);else if(sFilt==='lrn')cs=cs.filter(c=>(c.q.st===1||c.q.st===3)&&!c.sus);else if(sFilt==='rev')cs=cs.filter(c=>c.q.st===2&&!c.sus);else if(sFilt==='sus')cs=cs.filter(c=>c.sus);
   if(q)cs=cs.filter(c=>c.w.includes(q)||dHira(c.r).includes(qa)||c.m.toLowerCase().includes(q.toLowerCase()));
@@ -282,6 +291,9 @@ function srsCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Wo
   $('srsSeg').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;sFilt=b.dataset.f;$('srsSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));srsDraw()};
   let qt;$('srsFind').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{sQ=e.target.value;srsDraw()},200)};
   $('srsList').onclick=e=>{const b=e.target.closest('[data-c]');if(b)srsEdit(b.dataset.c)};
+  const dOpen=()=>{$('dictOv').hidden=false;const q=$('srsQ');q.focus();q.select()},dShut=()=>{$('dictOv').hidden=true;dClose()};
+  $('dictBtn').onclick=dOpen;$('dictClose').onclick=dShut;$('dictOv').addEventListener('click',e=>{if(e.target===$('dictOv'))dShut()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dictOv').hidden){e.stopImmediatePropagation();if(dPop)dClose();else dShut()}});
   let lt2,ln=0;$('srsQ').oninput=e=>{clearTimeout(lt2);lt2=setTimeout(async()=>{const v=e.target.value.trim(),n=++ln,out=$('srsRes');if(!v){out.innerHTML='';return}
     let res=null;try{res=await dLookup(v)}catch(x){out.innerHTML='<p class="mute small">The dictionary couldn\'t load. Check your connection.</p>';return}if(n!==ln)return;
     out.innerHTML='';if(!res){out.innerHTML='<p class="mute small">No match. Type the word in Japanese (kana or kanji).</p>';return}const el=dShow(res,null,out);el.classList.add('inline');dPop=null},300)};

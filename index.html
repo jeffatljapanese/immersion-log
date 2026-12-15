@@ -497,12 +497,17 @@ input.bad{border-color:var(--red)}
 .nav button{position:relative}.nbadge{position:absolute;top:6px;left:calc(50% + 12px);background:var(--red);color:#fff;border-radius:999px;font-size:11px;font-style:normal;font-weight:800;min-width:18px;height:18px;line-height:18px;padding:0 5px;text-align:center}.nbadge[hidden]{display:none}
 @media(min-width:760px){.nbadge{position:static;margin-left:2px}}
 @media(max-width:420px){.nav button b{font-size:14px}.nav button span{font-size:12px}}
-.srsnums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.srsnums div{background:var(--card2);border-radius:10px;padding:10px 6px;text-align:center}.srsnums b{display:block;font-size:24px}.srsnums span{font-size:12px;color:var(--mute)}
-.srsnums .srsacq{grid-column:1/-1;margin:0;text-align:center}
+.srsgo{margin-top:12px}
+.wctot{margin:-4px 0 10px;color:var(--mute)}.wctot b{font-size:26px;color:var(--ink);margin-right:6px}
+.wclist{display:grid;gap:0}.wcrow{display:grid;grid-template-columns:5.2em 1fr;gap:12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
+.wcrow>b{font-size:19px;text-align:right;font-variant-numeric:tabular-nums}.wcrow div{min-width:0}.wcrow div b{display:block;font-size:15px}.wcrow div span{display:block;font-size:13px;color:var(--mute);line-height:1.4}
+#wcToday{margin:10px 0 0}#wcToday:empty{display:none}#srsToday:empty{display:none}
+.dictov{place-items:start center;padding:max(16px,env(safe-area-inset-top)) 12px 16px}.dictcard{max-width:560px;max-height:calc(100dvh - 32px);overflow:auto;padding:16px 18px 20px}
+.dictcard #srsQ{width:100%;font-size:18px}.dictcard .shead{margin-bottom:10px}
 .wllists:empty{display:none}.wllists{margin:12px 0 0;border-top:1px solid var(--line);padding-top:8px}.wlrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;font-size:14px}.wlopen{margin-top:12px}
 .wlchk{display:flex;gap:10px;align-items:center;font-size:14px;margin:12px 0}.wlchk input{width:20px;min-height:20px;flex:none;accent-color:var(--pur)}.wlpick{cursor:pointer;margin:4px 0 8px}
 .wltab{width:100%;border-collapse:collapse;font-size:14px;margin:12px 0 4px}.wltab th{text-align:left;font-weight:500;color:var(--mute);font-size:12px;padding:4px 6px;border-bottom:1px solid var(--line)}.wltab td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}.wlcols{margin:8px 0}
-@media(max-width:420px){.srsnums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 .srsgo{width:100%;min-height:52px;font-size:17px}
 .srsl{display:block;font-size:14px;color:var(--mute);margin:10px 0}.srsl input,.srsl textarea{margin-top:4px;color:var(--ink)}
 .srsl textarea,#p-words textarea{width:100%;font:inherit;font-size:16px;border:1px solid var(--line2);border-radius:8px;background:#0a0a0a;padding:8px 12px;resize:vertical}
@@ -708,6 +713,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
     <div class="brand"><small>ATLJAPANESE</small><h1>Tsumiage<span class="bk">積み上げ</span></h1></div>
     <div class="streak" aria-label="Current streak"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 10.5A5 5 0 0 1 7 12.5c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-9z" fill="#fb923c"/><path d="M12 13c1.2 1.4 2 2.3 2 3.6a2 2 0 0 1-4 0c0-1.2.8-2.2 2-3.6z" fill="#fde68a"/></svg><b id="streak">0</b><span>day streak<small id="best"></small></span></div>
     <button class="sync" id="sync" type="button" aria-live="polite" title="Sync now"><i></i><span>Not signed in</span><svg class="rf" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="gear dictb" id="dictBtn" type="button" aria-label="Dictionary" title="Dictionary"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4.5h6a4 4 0 0 1 4 4V20a3 3 0 0 0-3-3H2zM22 4.5h-6a4 4 0 0 0-4 4V20a3 3 0 0 1 3-3h7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
     <button class="gear" id="gear" type="button" aria-label="Settings" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
     
   </div>
@@ -832,6 +838,12 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
       <p id="pace" class="pace" hidden></p>
     </section>
     <div class="stack">
+      <section class="card" id="wcCard" hidden>
+        <h2>Word cards <span class="jp">単語カード</span></h2>
+        <p class="wctot" id="wcTot"></p>
+        <div class="wclist" id="wcList"></div>
+        <p class="mute small" id="wcToday"></p>
+      </section>
       <section class="card" id="mockCard">
         <h2>Practice tests <span class="jp">模試</span></h2>
         <p class="mute small" style="margin:-6px 0 10px">One timed JLPT practice test a month. Log your scores to see the trend.</p>
@@ -908,7 +920,6 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
   <div class="stack">
     <section class="card">
       <h2>Words <span class="jp">単語</span></h2>
-      <div class="srsnums" id="srsNums"></div>
       <button type="button" class="prim srsgo" id="srsGo">Review</button>
       <p class="mute small" id="srsToday"></p>
       <p class="mute small" id="srsHelp">Tap a word in a book, manga or subtitle line to look it up, then press + Add. The card keeps the sentence you found it in. Review time counts toward SRS and Grammar.</p>
@@ -918,11 +929,6 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
       <p class="mute small">Listen, say it the same way, then hear the original and your voice back to back.</p>
       <div class="shstart"><button type="button" id="shWords"><b>Words</b><span>From your cards</span></button><button type="button" id="shSents"><b>Sentences</b><span>Recorded by people</span></button></div>
       <p class="mute small">Your recordings stay on this device. Time here counts toward Listening.</p>
-    </section>
-    <section class="card">
-      <h2>Look up a word <span class="jp">辞書</span></h2>
-      <input id="srsQ" lang="ja" placeholder="食べた, たべる" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Look up a word">
-      <div id="srsRes"></div>
     </section>
     <section class="card" id="mnCard">
       <h2>To mine <span class="jp">採掘</span></h2>
@@ -1007,6 +1013,13 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
     <button type="button" id="wLocal" class="plain">Use without signing in</button>
     <p class="mute small" style="margin:10px 0 0">Without signing in, your log stays on this device only. You can sign in later.</p>
     <p class="mute small" style="margin:10px 0 0">Tsumiage is made by <a href="https://atljapanese.com" style="color:var(--pur)">ATLJapanese</a>. <a href="about.html" style="color:var(--pur)">About</a> · <a href="privacy.html" style="color:var(--pur)">Privacy</a></p>
+  </div>
+</div>
+<div class="welcome dictov" id="dictOv" hidden role="dialog" aria-modal="true" aria-labelledby="dictTitle">
+  <div class="wcard dictcard">
+    <div class="shead"><h2 id="dictTitle">Dictionary <span class="jp">辞書</span></h2><button type="button" class="x" id="dictClose" aria-label="Close dictionary">×</button></div>
+    <input id="srsQ" type="search" lang="ja" placeholder="食べた, たべる" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Look up a word">
+    <div id="srsRes"></div>
   </div>
 </div>
 <div class="welcome" id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -1362,7 +1375,6 @@ function stage(){const np=!!st.noPath;$('stageCard').classList.toggle('nopath',n
   else if(i===1){const g1=st.words<1100||st.kanji<500;b=`<p class="next">Next: ${g1?'Genki I milestone (about 10 months)':'Stage II, after Genki II (about 19 months)'}</p>`+bar('Words',st.words,g1?1100:1900)+bar('Kanji',st.kanji,g1?500:800)}
   else if(nx){b=`<p class="next">Next: ${nx.n} · ${nx.name}</p>`+bar('Words',st.words,nx.w)+(nx.k?bar('Kanji',st.kanji,nx.k):'')}
   else b='<p class="next">Top stage.</p>';
-  if(i>0)b+='<p class="mute small stla" id="stLA" hidden></p>';
   $('stBars').innerHTML=b;try{srsLAShow()}catch(e){}$('stTip').innerHTML=s.tip.map(t=>`<li>${esc(t)}</li>`).join('');
   const a=series().slice(-30),T=a.reduce((p,x)=>p+tot(x),0),I=a.reduce((p,x)=>p+imm(x),0),pct=T?Math.round(I/T*100):0;
   const tg=s.imm||(i<2?null:STAGES[Math.min(4,i)].imm);
@@ -3162,11 +3174,22 @@ const sKMap=()=>{const m=new Map();for(const c of SR.cards.values())if(!c.x&&c.t
 // A new card waits until the kanji cards it builds on are past their first learning steps (or suspended).
 function sLocked(c,km){const need=c.t==='k'?[...(c.p||'')]:[...new Set([...c.w])];
   return need.some(ch=>{if(c.t==='k'&&ch===c.w)return false;const k=km.get(ch);return k&&k!==c&&!k.sus&&k.q.st!==2})}
-// Learned and acquired (Krashen's pair): word cards studied in reviews, and word cards marked Acquired (out of reviews).
-// Both come from the cards here. Known words on Stats is the student's own total and stays separate.
-function srsLA(){let l=0,a=0;for(const c of sLive()){if(c.t==='k')continue;if(c.sus===2)a++;else if(!c.sus&&c.q.reps>0)l++}return{l,a}}
-function srsLAHtml(){const {l,a}=srsLA();return l||a?`In your cards: <b>${l.toLocaleString()}</b> learned · <b>${a.toLocaleString()}</b> acquired`:''}
-function srsLAShow(){try{const e=$('stLA');if(!e)return;const h=srsLAHtml();e.innerHTML=h;e.hidden=!h}catch(e){}}
+// Word cards on Stats. Each word card is counted once: learned (studied in reviews), acquired (out of reviews), new, or suspended.
+// Long-term is part of learned. Kanji cards are counted apart. Known words on Stats is the student's own total and stays separate.
+function srsStats(){let l=0,lt=0,a=0,n=0,p=0,k=0;for(const c of sLive()){if(c.sus===3)continue;if(c.t==='k'){if(!c.sus)k++;continue}
+  if(c.sus===2)a++;else if(c.sus)p++;else if(c.q.reps>0){l++;if(c.q.st===2&&(c.q.ivl||0)>=21)lt++}else n++}return{l,lt,a,n,p,k}}
+function srsLA(){const x=srsStats();return{l:x.l,a:x.a}}
+function srsLAShow(){try{const box=$('wcCard');if(!box)return;const x=srsStats(),f=v=>v.toLocaleString(),all=x.l+x.a+x.n+x.p;
+  const t0=sMid(Date.now()),rv=[...SR.revs.values()].filter(r=>!r.undone),td=rv.filter(r=>r.t>=t0).length,m30=rv.filter(r=>r.st===2&&r.t>=Date.now()-30*SDAY);
+  box.hidden=!(all||x.k||td);if(box.hidden)return;
+  $('wcTot').innerHTML=`<b>${f(all)}</b> word${all===1?'':'s'} in your cards`;
+  const row=(v,h,t,t2)=>`<div class="wcrow"><b>${f(v)}</b><div><b>${h}</b><span>${t}</span>${t2?`<span>${t2}</span>`:''}</div></div>`;
+  $('wcList').innerHTML=row(x.l,'Learned','Words you study in reviews.',x.lt?`${f(x.lt)} of these won't come up again for 3 weeks or more.`:'')
+    +row(x.a,'Acquired','Words you know without study. They stay out of reviews.')
+    +(x.n?row(x.n,'New','Words waiting for their first review.'):'')
+    +(x.p?row(x.p,'Suspended','Words you paused. They don\'t come up.'):'')
+    +(x.k?row(x.k,'Kanji','Kanji cards, not counted in the words above.'):'');
+  $('wcToday').textContent=(td?`${td} review${td===1?'':'s'} today. `:'')+(m30.length>=20?`You remembered ${Math.round(m30.filter(r=>r.g>1).length/m30.length*100)}% of due cards in the last 30 days.`:'')}catch(e){}}
 let sSyncT=null;function srsChanged(){srsLAShow();try{srsBadge();if(!$('p-words').hidden)srsDraw()}catch(e){}try{mnKnownChanged()}catch(e){}try{wcChanged()}catch(e){}
   try{if(window.__syncReady&&everSigned()&&tokenOk()){clearTimeout(sSyncT);sSyncT=setTimeout(()=>{if(!syncing)sync();else again=true},2000)}}catch(e){}}
 const sQ0=()=>({st:0,S:0,D:0,reps:0,lap:0,last:0,step:0,due:0});
@@ -3365,10 +3388,8 @@ function srsJitenWire(){if(!sJfill){sJfill=1;SR.ready.then(()=>{srsKanjiFix().ca
 // Words page.
 let sFilt='all',sQ='';
 function srsDraw(){const p=$('p-words');if(!p||p.hidden)return;const k=srsCounts(),pr=sPref();
-  $('srsNums').innerHTML=`<div><b>${k.rev+k.lrnDue}</b><span>due now</span></div><div><b>${k.nw}</b><span>new left today</span></div><div><b>${k.total}</b><span>cards</span></div><div><b>${k.mature}</b><span>mature (3+ weeks)</span></div>`+(()=>{const h=srsLAHtml();return h?`<p class="mute small srsacq" title="Learned: words you study in reviews. Acquired: words you understand without study, out of reviews.">${h.replace('In your cards: ','')}</p>`:''})();
   {const n=k.rev+k.lrnDue+k.nw,g=$('srsGo');g.textContent=n?`Review ${n}`:'No reviews due';g.classList.toggle('prim',!!n);g.classList.toggle('off',!n);$('srsHelp').hidden=k.total>0}$('srsNw').value=pr.nw;$('srsRet').value=Math.round(pr.ret*100);$('srsLook').checked=dOn();['kf','an','tb','kp','au'].forEach(k=>{const e=$('srsO-'+k);if(e)e.checked=!!pr[k]});
-  const t0=sMid(Date.now()),rv=[...SR.revs.values()].filter(r=>!r.undone);const td=rv.filter(r=>r.t>=t0),m30=rv.filter(r=>r.st===2&&r.t>=Date.now()-30*SDAY);
-  $('srsToday').textContent=(td.length?`${td.length} review${td.length===1?'':'s'} today. `:'')+(m30.length>=20?`You remembered ${Math.round(m30.filter(r=>r.g>1).length/m30.length*100)}% of due cards in the last 30 days.`:'');
+  $('srsToday').textContent=k.nw?`${k.nw} new card${k.nw===1?'':'s'} left today.`:k.nwAll?'No new cards left today.':'';
   const q=sQ.trim(),qa=dHira(q),now=Date.now();let cs=sLive().sort((a,b)=>b.a-a.a);
   if(sFilt==='kan')cs=cs.filter(c=>c.t==='k');else if(sFilt==='new')cs=cs.filter(c=>c.q.st===0&&!c.sus);else if(sFilt==='lrn')cs=cs.filter(c=>(c.q.st===1||c.q.st===3)&&!c.sus);else if(sFilt==='rev')cs=cs.filter(c=>c.q.st===2&&!c.sus);else if(sFilt==='sus')cs=cs.filter(c=>c.sus);
   if(q)cs=cs.filter(c=>c.w.includes(q)||dHira(c.r).includes(qa)||c.m.toLowerCase().includes(q.toLowerCase()));
@@ -3382,6 +3403,9 @@ function srsCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Wo
   $('srsSeg').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;sFilt=b.dataset.f;$('srsSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));srsDraw()};
   let qt;$('srsFind').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{sQ=e.target.value;srsDraw()},200)};
   $('srsList').onclick=e=>{const b=e.target.closest('[data-c]');if(b)srsEdit(b.dataset.c)};
+  const dOpen=()=>{$('dictOv').hidden=false;const q=$('srsQ');q.focus();q.select()},dShut=()=>{$('dictOv').hidden=true;dClose()};
+  $('dictBtn').onclick=dOpen;$('dictClose').onclick=dShut;$('dictOv').addEventListener('click',e=>{if(e.target===$('dictOv'))dShut()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dictOv').hidden){e.stopImmediatePropagation();if(dPop)dClose();else dShut()}});
   let lt2,ln=0;$('srsQ').oninput=e=>{clearTimeout(lt2);lt2=setTimeout(async()=>{const v=e.target.value.trim(),n=++ln,out=$('srsRes');if(!v){out.innerHTML='';return}
     let res=null;try{res=await dLookup(v)}catch(x){out.innerHTML='<p class="mute small">The dictionary couldn\'t load. Check your connection.</p>';return}if(n!==ln)return;
     out.innerHTML='';if(!res){out.innerHTML='<p class="mute small">No match. Type the word in Japanese (kana or kanji).</p>';return}const el=dShow(res,null,out);el.classList.add('inline');dPop=null},300)};
