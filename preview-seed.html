@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Kana preview states</title>
+<body style="font:16px system-ui;padding:20px;background:#111;color:#eee">
+<p>Preview only. Pick a starting state:</p>
+<p><button onclick="go('fresh')">New student</button></p>
+<p><button onclick="go('basic')">Basic kana done yesterday</button></p>
+<p><button onclick="go('rules')">All columns done</button></p>
+<p><button onclick="go('grad')">Graduated</button></p>
+<script>
+const y='2026-12-14',ids=['a','A','k','K','s','S','t','T','n','N','h','H','m','M','y','Y','r','R','w','W'],rules=['ga','GA','za','ZA','da','DA','ba','BA','pa','PA','q','Q','ykya','ysha','ycha','ynya','yhya','ymya','yrya','ygya','yja','ybya','ypya','lv','LV','fa','ti','she'];
+function go(s){const c={};const add=l=>l.forEach(id=>c[id]={l:y,wr:y,a:y,d:y,w:y});let L={};
+ if(s==='basic'){add(ids);L={intro:y,c}}
+ if(s==='rules'){add(ids);add(rules);L={intro:y,c,part:y,dq:new Date().toISOString().slice(0,10)}}
+ if(s==='grad'){add(ids);add(rules);L={intro:y,c,part:y,sent:y,grad:y,tab:true,test:{best:100,last:100,d:y}}}
+ localStorage.setItem('tsumiage-v1',JSON.stringify({days:[],goal:30,kana:s==='grad',kanaL:s==='fresh'?{}:L}));localStorage.setItem('tsumiage-v1-tab','kana');location.href='index.html'}
+</script>
