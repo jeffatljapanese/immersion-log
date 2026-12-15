@@ -37,6 +37,10 @@ async function wcNew(v,ctx,sus){await SR.ready;const now=Date.now(),c={id:sId('c
 async function wcSus(c,v,ctx,sus){if(!c){await wcNew(v,ctx,sus);return}c.sus=c.sus===sus?0:sus;if(!c.sus&&c.wn&&c.q.st===0&&!c.q.reps)c.x=1;await srsSave(c)}
 
 // The popup: one word at a time, with where it stands in your cards, its frequency rank and study buttons.
+// Your status for a word, in the dictionary: the tag, then what it means for your reviews.
+const DLK={nc:'Not in your cards',kn:'In your reviews'};
+function dYou(c,k){if(!c)return '';const d=Math.ceil((c.q.due-Date.now())/864e5);
+  return {new:'not studied yet',lrn:'still learning',due:'due now',kn:d<=1?'next review tomorrow':'next review in '+d+' days',acq:'stays out of your reviews',sus:'out of your reviews for now',bl:'never colored or reviewed'}[k]||''}
 // ctx: {x,y,sentence,src,f} for a tap, or null for a search from the Words page.
 function dShow(res,ctx,host){dClose();const el=document.createElement('div');el.className='dlk';el.setAttribute('role','dialog');el.setAttribute('aria-label','Dictionary');el.lang='ja';
   const views=res.items.map(it=>Object.assign(dView(it),{why:it.why,sv:it.sv,it}));let ix=0,more=false,note='';
@@ -47,12 +51,13 @@ function dShow(res,ctx,host){dClose();const el=document.createElement('div');el.
     const alt=views.map((x,i)=>i).filter(i=>i!==ix&&(!ctx||views[i].it.len===views[0].it.len));
     el.innerHTML=`<button type="button" class="dlkx" aria-label="Close">×</button>
       <div class="dlh"><b class="dlw">${esc(v.w)}</b>${v.r!==v.w?`<span class="dlr">${esc(v.r)}</span>`:''}<button type="button" class="dlsay" data-say="${esc(v.r)}" aria-label="Say it">▶</button>${shWBtn(v.w,v.r)}</div>
-      <div class="dlst" lang="en"><span class="dltag t-${k}">${WCL[k]}</span>${r?`<span class="dlfq" title="Frequency rank: ${r.toLocaleString()} of the most common words">#${r.toLocaleString()}</span>`:''}${why?`<span class="dlx">${esc(why)}</span>`:''}</div>
+      <div class="dlst" lang="en"><span class="dltag t-${k}">${DLK[k]||WCL[k]}</span>${dYou(c,k)?`<span class="dlyou">${dYou(c,k)}</span>`:''}${r?`<span class="dlfq" title="Frequency rank: ${r.toLocaleString()} of the most common words">#${r.toLocaleString()}</span>`:''}${why?`<span class="dlx">${esc(why)}</span>`:''}</div>
       <ol class="dls" lang="en">${v.senses.slice(0,3).map(s=>{const pt=dPosTxt(s[0]),mt=s[1].split(',').map(x=>DMISC[x]).filter(Boolean).join(', ');return `<li>${pt?`<i>${esc(pt)}</i> `:''}${esc(s[2])}${mt?` <em class="dlm">${esc(mt)}</em>`:''}</li>`}).join('')}</ol>
+      ${kjAny(v.w)?`<div class="dlkj"><span class="mute small" lang="en">Kanji</span>${kjChips([...new Set([...v.w])].filter(ch=>kjAny(ch)))}</div>`:''}
       ${c?'':'<div class="dlmn" lang="en"></div>'}
       ${alt.length?`<div class="dlalt"><span class="mute small" lang="en">Also</span>${alt.map(i=>{const x=views[i],dup=views.filter(y=>y.w===x.w).length>1;return `<button type="button" class="lnk" data-v="${i}">${esc(x.w)}${dup&&x.r!==x.w?` <span class="small">${esc(x.r)}</span>`:''}</button>`}).join('')}</div>`:''}
       <div class="dlact" lang="en">${c&&k!=='bl'?`<div class="dlg">${['Again','Hard','Good','Easy'].map((t,i)=>`<button type="button" class="g${i+1}" data-g="${i+1}">${t}</button>`).join('')}</div>`:''}
-        <div class="dlrow">${c?'':'<button type="button" class="prim" data-do="add">+ Add</button>'}<button type="button" data-do="acq" ${pr(0,k==='acq')} title="You understand it without studying it. It stays out of reviews.">Acquired</button><button type="button" data-do="bl" ${pr(0,k==='bl')} title="Never color or review this word">Blacklist</button>${c?`<button type="button" data-do="more" aria-expanded="${more}" aria-label="More">⋯</button>`:''}</div>
+        <div class="dlrow">${c?'':'<button type="button" class="prim" data-do="add">+ Add</button>'}<button type="button" data-do="acq" ${pr(0,k==='acq')} title="${k==='acq'?'Acquired. Tap to put it back in your reviews.':'Acquire: you understand it without studying it, so it stays out of reviews.'}">${k==='acq'?'Acquired':'Acquire'}</button><button type="button" data-do="bl" ${pr(0,k==='bl')} title="Never color or review this word">Blacklist</button>${c?`<button type="button" data-do="more" aria-expanded="${more}" aria-label="More">⋯</button>`:''}</div>
         ${c&&more?`<div class="dlrow"><button type="button" data-do="sus" ${pr(0,k==='sus')}>Suspend</button><button type="button" data-do="fg" title="Start this card over as new">Forget</button><button type="button" data-do="ed">Edit card</button></div>`:''}
         ${note?`<div class="dlnote" role="status">${esc(note)}</div>`:''}</div>
       <div class="dlf" lang="en">JMdict, CC BY-SA 4.0</div>`;note='';
@@ -63,6 +68,7 @@ function dShow(res,ctx,host){dClose();const el=document.createElement('div');el.
     let L=ctx.x+12,Tp=ctx.y+16;if(L+w>W-8)L=Math.max(8,ctx.x-w-12);if(Tp+r.height>H-8)Tp=Math.max(8,ctx.y-r.height-16);el.style.left=L+'px';el.style.top=Tp+'px'}}
   el.onclick=async e=>{e.stopPropagation();if(e.target.closest('.dlkx'))return dClose();const s=e.target.closest('[data-say]');if(s)return dSay(s.dataset.say);
     const sw=e.target.closest('[data-shw]');if(sw){const v=views[ix];return shWBtnSet(sw,shToggleW({w:v.w,r:v.r,m:dMeaning(v),seq:v.seq}))}
+    const kj=e.target.closest('[data-kj]');if(kj)return kjOpen(kj.dataset.kj);
     const a=e.target.closest('[data-v]');if(a){ix=+a.dataset.v;more=false;return draw()}
     const v=views[ix],c=card(v),g=e.target.closest('[data-g]');
     if(g&&c){const at=await wcGrade(c,+g.dataset.g);note=`Next review in ${at}.`;return draw()}

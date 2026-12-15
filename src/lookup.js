@@ -30,6 +30,27 @@ async function dBySeq(ids){const ix=await dSeqIdx(),by=new Map(),out=new Map();f
 function dJitenForm(e,ri){const K=e[1].map(k=>k[0]),fs=[...K,...e[2].map(r=>r[0])],t=fs[ri]||fs[0];if(!t)return null;
   return{w:t,r:ri<K.length||!fs[ri]?dView({e,form:t}).r:t}}
 
+// Romaji typed into the dictionary, as hiragana (Hepburn or the kunrei/wāpuro spellings). Null when it isn't romaji.
+const DRO=(()=>{const m={},V='aiueo',K={'':'あいうえお',k:'かきくけこ',s:'さしすせそ',t:'たちつてと',n:'なにぬねの',h:'はひふへほ',m:'まみむめも',r:'らりるれろ',g:'がぎぐげご',z:'ざじずぜぞ',d:'だぢづでど',b:'ばびぶべぼ',p:'ぱぴぷぺぽ'};
+  for(const c in K)for(let i=0;i<5;i++)m[c+V[i]]=K[c][i];for(let i=0;i<5;i++)m['l'+V[i]]=K.r[i];
+  Object.assign(m,{ya:'や',yu:'ゆ',yo:'よ',wa:'わ',wo:'を',wi:'うぃ',we:'うぇ',shi:'し',chi:'ち',tsu:'つ',fu:'ふ',ji:'じ',si:'し',ti:'ち',tu:'つ',hu:'ふ',zi:'じ',di:'ぢ',du:'づ',dzu:'づ',
+    fa:'ふぁ',fi:'ふぃ',fe:'ふぇ',fo:'ふぉ',vu:'ゔ',va:'ゔぁ',vi:'ゔぃ',ve:'ゔぇ',vo:'ゔぉ',she:'しぇ',je:'じぇ',che:'ちぇ',tsa:'つぁ',thi:'てぃ',dhi:'でぃ',
+    xa:'ぁ',xi:'ぃ',xu:'ぅ',xe:'ぇ',xo:'ぉ',xya:'ゃ',xyu:'ゅ',xyo:'ょ',xtsu:'っ',xtu:'っ',ltsu:'っ',ltu:'っ'});
+  const Y={k:'き',s:'し',t:'ち',n:'に',h:'ひ',m:'み',r:'り',g:'ぎ',z:'じ',d:'ぢ',b:'び',p:'ぴ',sh:'し',ch:'ち',j:'じ',c:'ち'},S={a:'ゃ',u:'ゅ',o:'ょ'};
+  for(const c in Y)for(const v in S)m[c+(c.length>1||c==='j'?'':'y')+v]=Y[c]+S[v];for(const v in S)m['jy'+v]=m['zy'+v]='じ'+S[v],m['cy'+v]='ち'+S[v],m['ly'+v]='り'+S[v];return m})();
+function dRomaji(t){let s=String(t||'').trim().toLowerCase().normalize('NFC');if(!s||!/^[a-zāīūēôâîûêō' -]+$/.test(s)||!/[aiueoāīūēôâîûêō]/.test(s))return null;
+  s=s.replace(/[āâ]/g,'aa').replace(/[īî]/g,'ii').replace(/[ūû]/g,'uu').replace(/[ēê]/g,'ee').replace(/[ōô]/g,'ou').replace(/\s+/g,'');let o='',i=0;
+  while(i<s.length){const c=s[i],n=s[i+1];
+    if(c==='-'){o+='ー';i++;continue}if(c==="'"){i++;continue}
+    if(c==='n'&&n==="'"){o+='ん';i+=2;continue}
+    if(c==='n'&&n==='n'){o+='ん';i+=/[aiueoy]/.test(s[i+2]||'')?1:2;continue}
+    if(c==='n'&&(!n||!/[aiueoy]/.test(n))){o+='ん';i++;continue}
+    if(c===n&&/[bcdfghjklmpqrstvwxyz]/.test(c)){o+='っ';i++;continue}
+    if(c==='t'&&n==='c'){o+='っ';i++;continue}
+    let hit='';for(const L of [4,3,2,1]){const k=s.slice(i,i+L);if(DRO[k]){hit=k;break}}
+    if(!hit)return null;o+=DRO[hit];i+=hit.length}
+  return o}
+
 // Deinflection: turns a conjugated form back into dictionary forms, each with the word class it must have.
 // Written for Tsumiage from the rules of Japanese conjugation. T = what the form is, so rules can chain (食べなかった → 食べない → 食べる).
 const T={V1:1,V5:2,VK:4,VS:8,ADJ:16,TE:32,MASU:64,TERM:128,ALL:255};
@@ -149,7 +170,7 @@ function dClose(){if(dPop){dPop.remove();dPop=null}try{CSS.highlights&&CSS.highl
 // A kana-only word with one of those is spoken in katakana, which voices read sound by sound. Set phrases ending in particle は (こんにちは, では) keep "wa".
 function dSpeak(t){t=String(t||'').trim();if(!/^[ぁ-ゖァ-ヺー]+$/.test(t)||!/[はへを]/.test(t))return t;
   const wa=/(にち|ばん|で|と|に|て)は$/.test(t),k=t.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));return wa?k.slice(0,-1)+'ワ':k}
-const dSay=t=>{try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(dSpeak(t));u.lang='ja-JP';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+const dSay=t=>{try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(dSpeak(t));u.lang='ja-JP';u.rate=.9;const v=typeof kBestVoice==='function'&&kBestVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}};
 function dSrc(){try{if(rd)return rd.meta.title||rd.meta.name;if(mg)return mg.meta.title||mg.meta.name;if(yt)return yt.title||'YouTube';if(sc)return sc.title}catch(e){}return ''}
 // The popup itself, dShow, is in words.js.
 function dOn(){try{return localStorage.getItem(STORE+'-look')!=='0'}catch(e){return true}}
