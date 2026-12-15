@@ -288,18 +288,21 @@ const KINTRO=[
   <p>Hiragana and katakana, together called kana, are the two sound-based scripts of Japanese.</p>
   <p>This intro takes a few minutes: what kana are, where they came from, and how their sounds work. Then you learn them five at a time.</p>`,
  ()=>`<h3 class="knh">Three scripts in one sentence</h3>
-  <p class="kisent" lang="ja">テレビを見ます。${kPlay('テレビを見ます')}</p><p class="mute">I watch television.</p>
-  <div class="knparts">
-   <div><b lang="ja">テレビ</b><span><i>katakana</i>: a borrowed word, "television"</span></div>
-   <div><b lang="ja">を</b><span><i>hiragana</i>: a particle, a small grammar word that marks what is watched</span></div>
-   <div><b lang="ja">見</b><span><i>kanji</i>: the meaning "see, watch". This part doesn't change.</span></div>
-   <div><b lang="ja">ます</b><span><i>hiragana</i>: the ending, which changes. <span lang="ja">見ます</span> is "watch", <span lang="ja">見ました</span> is "watched".</span></div>
-  </div>`,
+   <p>Japanese is unique among languages in that it uses three different scripts: kanji, hiragana and katakana. Most sentences mix all three.</p>
+   <p>Here is a short example.</p>
+   <p class="kisent" lang="ja">テレビを見ます。${kPlay('テレビを見ます')}</p><p class="mute">I watch television.</p>
+   <p>Each part of the sentence is written in the script that fits its job.</p>
+   <div class="knparts">
+    <div><b lang="ja">テレビ</b><span><i>katakana</i>: a loan word, a word taken from another language. <span lang="ja">テレビ</span> comes from "television".</span></div>
+    <div><b lang="ja">を</b><span><i>hiragana</i>: a particle, a small grammar word. It marks <span lang="ja">テレビ</span> as the thing being watched.</span></div>
+    <div><b lang="ja">見</b><span><i>kanji</i>: the stem of the verb, which carries the meaning "see, watch".</span></div>
+    <div><b lang="ja">ます</b><span><i>hiragana</i>: the ending, which conjugates the verb.</span></div>
+   </div>`,
  ()=>`<h3 class="knh">What each script does</h3>
   <div class="knparts">
-   <div><b lang="ja">漢字</b><span><i>Kanji</i> carry meaning and sound. Nouns like <span lang="ja">山</span> (mountain), and the part of a verb that doesn't change.</span></div>
+   <div><b lang="ja">漢字</b><span><i>Kanji</i> carry meaning and sound. Nouns like <span lang="ja">山</span> (mountain), and the stems of verbs, like <span lang="ja">見</span> in <span lang="ja">見ます</span>.</span></div>
    <div><b lang="ja">ひらがな</b><span><i>Hiragana</i> carry sound only. Particles, word endings, and words usually not written in kanji, like <span lang="ja">いいえ</span> (no). Any word can be written in hiragana, so beginners read a lot of it.</span></div>
-   <div><b lang="ja">カタカナ</b><span><i>Katakana</i> carry sound only. Borrowed words like <span lang="ja">カメラ</span>, foreign names like <span lang="ja">アメリカ</span>, sound effects and emphasis.</span></div>
+   <div><b lang="ja">カタカナ</b><span><i>Katakana</i> carry sound only. Loan words like <span lang="ja">カメラ</span> (camera), foreign names like <span lang="ja">アメリカ</span>, sound effects and emphasis.</span></div>
   </div>
   <p>Hiragana looks round. Katakana has straight lines and sharp corners.</p>`,
  ()=>`<h3 class="knh">Where kana came from</h3>
