@@ -1056,7 +1056,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
       <input type="file" id="srsJf" accept=".json,application/json" aria-label="Jiten backup file">
       <p class="small" id="srsJs" aria-live="polite"></p>
       <p class="mute small">Cards you already have here keep whichever schedule was reviewed more recently. Words marked Mastered in Jiten come in as Acquired and don't come up for review. Your own sentences and notes come too. Jiten's review history stays in Jiten.</p>
-      <p class="mute small">Dictionary: <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a>, and kanji from <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC2</a> and <a href="https://www.edrdg.org/krad/kradinf.html" target="_blank" rel="noopener">KRADFILE</a>, by the Electronic Dictionary Research and Development Group, used under the <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">EDRDG licence</a> (CC BY-SA 4.0). Stroke order: <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a> by Ulrich Apel (CC BY-SA 3.0). Kana picture hints: Dr. Kazumi Hatasa. Manga text reading: <a href="https://huggingface.co/kha-white/manga-ocr-base" target="_blank" rel="noopener">manga-ocr</a> by Maciej Budyś (Apache 2.0), as converted by onnx-community and kimchireader. Example sentences: <a href="https://tatoeba.org/" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR; each recording has its own licence, shown with it). Scheduling: FSRS-7, the open spaced repetition algorithm.</p>
+      <p class="mute small">Dictionary: <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a>, and kanji from <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC2</a> and <a href="https://www.edrdg.org/krad/kradinf.html" target="_blank" rel="noopener">KRADFILE</a>, by the Electronic Dictionary Research and Development Group, used under the <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">EDRDG licence</a> (CC BY-SA 4.0). Stroke order: <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a> by Ulrich Apel (CC BY-SA 3.0). Kana picture hints: Dr. Kazumi Hatasa. Manga text reading: <a href="https://huggingface.co/kha-white/manga-ocr-base" target="_blank" rel="noopener">manga-ocr</a> by Maciej Budyś (Apache 2.0), as converted by onnx-community and kimchireader. Example sentences: <a href="https://tatoeba.org/" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR; each recording has its own licence, shown with it). Scheduling: FSRS-7, the open spaced repetition algorithm. Word audio: <a href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noopener">VOICEVOX</a>:四国めたん.</p>
     </details>
     </section>
   </div>
@@ -1233,7 +1233,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 162</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 163</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -3139,7 +3139,19 @@ function dClose(){if(dPop){dPop.remove();dPop=null}try{CSS.highlights&&CSS.highl
 // A kana-only word with one of those is spoken in katakana, which voices read sound by sound. Set phrases ending in particle は (こんにちは, では) keep "wa".
 function dSpeak(t){t=String(t||'').trim();if(!/^[ぁ-ゖァ-ヺー]+$/.test(t)||!/[はへを]/.test(t))return t;
   const wa=/(にち|ばん|で|と|に|て)は$/.test(t),k=t.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));return wa?k.slice(0,-1)+'ワ':k}
-const dSay=t=>{try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(dSpeak(t));u.lang='ja-JP';u.rate=.9;const v=typeof kBestVoice==='function'&&kBestVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}};
+// VOICEVOX recordings (VOICEVOX:四国めたん): one mp3 per kana reading in audio/v, made by tools/voicevox_make.py.
+// audio/v.txt lists the readings that have one. A word with no recording uses the device's Japanese voice.
+let vvSet=null,vvP=null,vvA=null;
+function vvLoad(){return vvP||(vvP=fetch('audio/v.txt').then(r=>r.ok?r.text():'').then(t=>vvSet=new Set(t.split('\n').filter(Boolean))).catch(()=>{vvP=null;return null}))}
+const vvKey=t=>dHira(String(t||'').trim()),vvUrl=k=>'audio/v/'+encodeURIComponent(k)+'.mp3';
+// Is there a recording for this reading? (Kana only, hiragana or katakana.)
+const vvHas=t=>{const k=vvKey(t);return !!(vvSet&&/^[ぁ-ゖゔー]+$/.test(k)&&vvSet.has(k))};
+// Plays the recording, or calls fall() when there is none or it can't play. Returns the Audio element when it plays.
+function vvPlay(t,fall){if(!vvHas(t)){fall&&fall();return null}try{if(vvA)vvA.pause();try{speechSynthesis.cancel()}catch(e){}
+  const a=vvA=new Audio(vvUrl(vvKey(t)));const p=a.play();if(p&&p.catch)p.catch(()=>{if(vvA===a)fall&&fall()});return a}catch(e){fall&&fall();return null}}
+function dDevSay(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(dSpeak(t));u.lang='ja-JP';u.rate=.9;const v=typeof kBestVoice==='function'&&kBestVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+const dSay=t=>{vvLoad();vvPlay(t,()=>dDevSay(t))};
+setTimeout(vvLoad,1500);
 function dSrc(){try{if(rd)return rd.meta.title||rd.meta.name;if(mg)return mg.meta.title||mg.meta.name;if(yt)return yt.title||'YouTube';if(sc)return sc.title}catch(e){}return ''}
 // The popup itself, dShow, is in words.js.
 function dOn(){try{return localStorage.getItem(STORE+'-look')!=='0'}catch(e){return true}}
