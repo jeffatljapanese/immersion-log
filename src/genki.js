@@ -1,15 +1,15 @@
 // ---------- Genki chapters: what to do at the end of each lesson, from the ATLJapanese learning path ----------
 // After each chapter: grammar drills, the dialogue video, two graded readers, My Kikitori listening (Genki I), the workbook's listening and reading, and the chapter review.
 // Mock JLPT N5 after lesson 12 (Genki I) and N4 after lesson 23 (Genki II). Ticks live in st.genkiL and sync with the profile.
-// Dialogue videos are the official ones linked from genki3.japantimes.co.jp (The Japan Times), hosted on Vimeo.
+// Dialogue videos are the official ones on genki3.japantimes.co.jp (The Japan Times).
 const GKT=[['新[あたら]しい友達[ともだち]','New Friends'],['買[か]い物[もの]','Shopping'],['デートの約束[やくそく]','Making a Date'],['初[はじ]めてのデート','The First Date'],
  ['沖縄[おきなわ]旅行[りょこう]','A Trip to Okinawa'],['ロバートさんの一日[いちにち]',"A Day in Robert's Life"],['家族[かぞく]の写真[しゃしん]','Family Picture'],['バーベキュー','Barbecue'],
  ['かぶき','Kabuki'],['冬休[ふゆやす]みの予定[よてい]','Winter Vacation Plans'],['休[やす]みの後[あと]で','After the Vacation'],['病気[びょうき]','Feeling Ill'],
  ['アルバイト探[さが]し','Looking for a Part-time Job'],['バレンタインデー',"Valentine's Day"],['長野[ながの]旅行[りょこう]','A Trip to Nagano'],['忘[わす]れ物[もの]','Lost and Found'],
  ['ぐちとうわさ話[ばなし]','Grumble and Gossip'],['ジョンさんのアルバイト',"John's Part-time Job"],['出迎[でむか]え','Meeting the Boss'],['メアリーさんの買[か]い物[もの]','Mary Goes Shopping'],
  ['どろぼう','Burglar'],['日本[にほん]の教育[きょういく]','Education in Japan'],['別[わか]れ','Good-bye']];
-const GKV=[604440513,604448612,604449624,604449900,604450075,604451084,604451422,604451529,604451851,604451942,604452578,604452694,
- 604453030,604453165,604453472,604453706,604454055,604454385,604454777,604454958,604455341,604455736,604456016];
+// The Vimeo videos only play inside Genki's own page, so the button opens that page (no per-lesson links there).
+const GK_VID='https://genki3.japantimes.co.jp/en/student/dialoguevideo.html';
 // Graded readers: Jeff's Drive folders "Genki I Graded Readers" and "Genki II Graded Readers", two PDFs per lesson ([file id, title]).
 const GKR=[[['1YSV2ZS_Ij-e3mfdUBKxcHfVI3ZAtxjjI','メアリーさんのともだち'],['1M3zpVyn6LU_sT-UMMb7W5DlHpVjyDySR','はじめまして']],
  [['1QcQPUcgR6c_ZmuCapeG5d_IFYNUHV9C5','さくらだいがく'],['1UfyTxTvr6O6WJNplugG4-COb75LlceKT','100えんショップ']],
@@ -36,7 +36,7 @@ const GKR=[[['1YSV2ZS_Ij-e3mfdUBKxcHfVI3ZAtxjjI','メアリーさんのともだ
  [['1vDARzZ5OTQbyI2958sdXzoQZFkK0uT03','うば捨て山'],['12sY-hFq7DyxgBDwBmy80u2zI4-ygdtyO','やなせたかしとアンパンマン']]];
 const GK_TESTS='https://www.jlpt.jp/e/samples/sampleindex.html';
 // Items a student ticks, per lesson. Grammar drills tick themselves from the drills. My Kikitori (mykikitori.com) is free listening practice for Genki I, lessons 1-12.
-const GKI=l=>[{id:'v',n:'Dialogue video',a:'Watch',u:'https://vimeo.com/'+GKV[l-1]},
+const GKI=l=>[{id:'v',n:'Dialogue video',s:'Lesson '+l+' on the Genki site',a:'Watch',u:GK_VID},
  ...GKR[l-1].map((r,i)=>({id:'r'+(i+1),n:'Reader '+(i+1),s:r[1],a:'Read',u:'https://drive.google.com/file/d/'+r[0]+'/view'})),
  ...(l<=12?[{id:'k',n:'Listening',s:'My Kikitori',a:'Listen',u:'https://www.mykikitori.com/lesson-'+l}]:[]),
  {id:'wl',n:'Workbook listening',s:'聞く練習'},{id:'wr',n:'Workbook reading',s:'読み書き'},{id:'cr',n:'Chapter review',s:'#genki-chapter-review'}];
