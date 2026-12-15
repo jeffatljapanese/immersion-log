@@ -2,7 +2,7 @@
 // Like Jiten Reader: in the book reader, manga text and subtitle lines, each word is colored by where it stands in your cards
 // (not in your cards, new, learning, due). Known, acquired, suspended and blacklisted words and grammar stay plain.
 // Words are found by the same split the mining rules use (mine.js mnTok), and colors use the CSS Highlight API,
-// so the page's own text is never changed and Yomitan or Jiten Reader still work on it.
+// so the page's own text is never changed and Yomitan or Jiten Reader still work on it (except in the book reader on Windows, see WCSPAN).
 // Blacklisted words are cards with sus 3: never reviewed and never colored, like a Jiten blacklist.
 const WC={marks:[],hl:{},idx:null};
 const wcOn=()=>!(st.wc&&st.wc.off);
@@ -18,11 +18,19 @@ function wcKind(m,now){if(!wcOn())return null;let k=wcStat(wcCard(m.s,m.w),now);
   if(k==='nc'){try{const r=mnRank(m.s),fl=mnFloor();if(fl&&r&&r<=fl)k='kn'}catch(e){}}return WCC[k]?k:null}
 const wcCan=()=>!!(window.CSS&&CSS.highlights&&window.Highlight);
 function wcH(k){if(!WC.hl[k]){WC.hl[k]=new Highlight();CSS.highlights.set('tw-'+k,WC.hl[k])}return WC.hl[k]}
-function wcPut(m,now){const k=wcKind(m,now);if(k===m.c)return;if(m.c)WC.hl[m.c].delete(m.r);m.c=k;if(k)wcH(k).add(m.r)}
+// Chrome on Windows draws highlighted text a little to the side in vertical text and cuts the glyphs off,
+// so there the book reader colors words with a span around each word instead (data-k holds the color).
+const WCSPAN=(()=>{try{return localStorage.getItem(STORE+'-wcspan')==='1'||/win/i.test(navigator.userAgentData&&navigator.userAgentData.platform||navigator.platform||'')}catch(e){return false}})();
+const wcSpanOf=(map,i,len)=>{const n=map[i]&&map[i][0],sp=n&&n.parentElement;return sp&&sp.classList.contains('twc')&&map[i][1]===0&&map[i+len-1]&&map[i+len-1][0]===n&&n.nodeValue.length===len?sp:null};
+function wcPut(m,now){const k=wcKind(m,now);if(k===m.c)return;if(m.sp){m.c=k;if(k)m.sp.dataset.k=k;else delete m.sp.dataset.k;return}if(m.c)WC.hl[m.c].delete(m.r);m.c=k;if(k)wcH(k).add(m.r)}
 function wcMark(map,i,len,it){if(!wcCan()||!map[i]||!map[i+len-1])return;try{const r=document.createRange(),a=map[i],b=map[i+len-1];r.setStart(a[0],a[1]);r.setEnd(b[0],b[1]+1);
-  const m={r,s:it.e[0],w:dView(it).w,c:null};WC.marks.push(m);wcPut(m,Date.now())}catch(e){}}
+  const m={r,s:it.e[0],w:dView(it).w,c:null,sp:wcSpanOf(map,i,len)};WC.marks.push(m);wcPut(m,Date.now())}catch(e){}}
 // Marks in an element (or, with none, marks whose text has left the page) are taken off.
-function wcDrop(el){WC.marks=WC.marks.filter(m=>{const n=m.r.startContainer;if(!n.isConnected||m.r.collapsed||el&&el.contains(n)){if(m.c)WC.hl[m.c].delete(m.r);return false}return true})}
+function wcDrop(el){WC.marks=WC.marks.filter(m=>{const n=m.r.startContainer;if(!n.isConnected||m.r.collapsed||el&&el.contains(n)){if(m.sp)delete m.sp.dataset.k;else if(m.c)WC.hl[m.c].delete(m.r);return false}return true})}
+// Word spans: put around words before marking, and taken off again before an element is read again.
+function wcUnwrap(el){const sp=el.querySelectorAll('span.twc');if(!sp.length)return;sp.forEach(x=>x.replaceWith(...x.childNodes));el.normalize()}
+function wcWrap(map,list){for(let j=list.length-1;j>=0;j--){const [i,len]=list[j],a=map[i],b=map[i+len-1];if(!a||!b||a[0]!==b[0])continue;
+  try{let n=a[0];if(a[1]>0)n=n.splitText(a[1]);if(n.nodeValue.length>len)n.splitText(len);const sp=document.createElement('span');sp.className='twc';n.replaceWith(sp);sp.append(n)}catch(e){}}}
 function wcChanged(){WC.idx=null;wcDrop(null);const now=Date.now();WC.marks.forEach(m=>wcPut(m,now))}
 // Words in reviews still due now become due while you read; check once a minute.
 setInterval(()=>{if(WC.marks.length)wcChanged()},60000);

@@ -436,6 +436,9 @@ html[data-theme=night] .brand .wm{text-shadow:2px 2px 0 #c0397a}
 
 /* Words: dictionary popup, reviews, Words page */
 ::highlight(tslook){background:rgba(157,178,255,.35);color:inherit}
+#rdr .twc[data-k=nc]{color:#c8a2ff}#rdr .twc[data-k=new]{color:#7fb6ff}#rdr .twc[data-k=lrn]{color:#f6b24f}#rdr .twc[data-k=due]{color:#ff8a80}
+:is(html[data-theme=day],html[data-theme=paper]) #rdr:not(.rdark) .twc[data-k=nc],#rdr.rlight .twc[data-k=nc]{color:#7a3dc8}:is(html[data-theme=day],html[data-theme=paper]) #rdr:not(.rdark) .twc[data-k=new],#rdr.rlight .twc[data-k=new]{color:#1c64c8}:is(html[data-theme=day],html[data-theme=paper]) #rdr:not(.rdark) .twc[data-k=lrn],#rdr.rlight .twc[data-k=lrn]{color:#a85d00}:is(html[data-theme=day],html[data-theme=paper]) #rdr:not(.rdark) .twc[data-k=due],#rdr.rlight .twc[data-k=due]{color:#c62828}
+#rdr .twc.mn{text-decoration:underline dotted 2px #fbbf24;text-underline-offset:4px;background:rgba(251,191,36,.12)}
 ::highlight(tsmine){text-decoration:underline dotted 2px #fbbf24;text-underline-offset:4px;background:rgba(251,191,36,.12)}
 .dlmn{font-size:13px;color:var(--mute);margin-top:4px}.dlmn:empty{display:none}.dlmn.good{color:var(--grn)}
 .dlms{min-height:28px;font-size:13px;padding:0 10px;margin-left:4px}.dlmk{font-size:12px;color:var(--grn);margin-left:4px}
@@ -1230,7 +1233,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 158</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 159</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -3844,22 +3847,25 @@ function mnSentences(t){const out=[];const re=/[^。！？!?\n]+[。！？!?」�
 // When a word reaches its 3rd meeting, text already on screen is checked again so it gets its underline there too.
 function mnScan(el,count,src){if(!el||!(mnPref().on||wcOn()))return;MN.els.add(el);MN.q=MN.q.then(async()=>{await mnScan1(el,count,src);if(MN.redo){MN.redo=false;for(const x of [...MN.els]){if(!x.isConnected){MN.els.delete(x);continue}if(x!==el)await mnScan1(x,false,src)}}}).catch(()=>{})}
 async function mnScan1(el,count,src){if(!el.isConnected)return;await mnLoad();await SR.ready;try{await mnFreq()}catch(e){}
-  if(MN.hl)MN.marks=MN.marks.filter(([r])=>{const n=r.startContainer;if(!n.isConnected||el.contains(n)){MN.hl.delete(r);return false}return true});wcDrop(el);
-  const {t,map}=mnText(el),put=[],snt=[],cut=mnCut(),mine=!!mnPref().on;
-  for(const [at,s0] of mnSentences(t)){const s=s0.replace(/\s+/g,' ').trim(),toks=await mnTok(s0),h=fpHash(s),fresh=mine&&count&&!MN.snt.has(h);
+  if(MN.hl)MN.marks=MN.marks.filter(([r,,sp])=>{const n=r.startContainer;if(!n.isConnected||el.contains(n)){if(sp)sp.classList.remove('mn');else MN.hl.delete(r);return false}return true});wcDrop(el);
+  const span=WCSPAN&&!!el.closest('#rdr');if(span)wcUnwrap(el);
+  let {t,map}=mnText(el);const put=[],snt=[],cut=mnCut(),mine=!!mnPref().on,all=[];
+  for(const [at,s0] of mnSentences(t)){const s=s0.replace(/\s+/g,' ').trim(),toks=await mnTok(s0),h=fpHash(s),fresh=mine&&count&&!MN.snt.has(h);all.push([at,toks]);
     if(fresh){MN.snt.add(h);snt.push(h);const once=new Set();
       for(const [p,len,it] of toks){const e=it.e;if(once.has(e[0]))continue;once.add(e[0]);let rec=MN.w.get(e[0]);
         if(!rec){const v=dView(it),cl=mnClass(e,v.w);if(cl==='g')continue;rec={id:e[0],n:0,w:v.w,r:v.r,m:dMeaning(v).slice(0,160),cl,fs:mnForms(e),t0:Date.now()};MN.w.set(e[0],rec)}
         rec.n++;rec.t=Date.now();if(rec.n===3){MN.redo=true;if(mnGood(rec,cut))MN.fresh.add(rec.id)}if(s.length<=120||!rec.s){rec.s=s.slice(0,200);rec.f=s0.substr(p,len)}
-        rec.src=src||rec.src||'';put.push(rec)}}
-    for(const [p,len,it] of toks){const rec=MN.w.get(it.e[0]);if(mine&&rec&&mnGood(rec,cut))mnMark(map,at+p,len,rec.id);
-      if((rec?rec.cl:mnClass(it.e,dView(it).w))!=='g')wcMark(map,at+p,len,it)}}
+        rec.src=src||rec.src||'';put.push(rec)}}}
+  const gram=(it,rec)=>(rec?rec.cl:mnClass(it.e,dView(it).w))==='g';
+  if(span&&el.isConnected){const w=[];for(const [at,toks] of all)for(const [p,len,it] of toks)if(!gram(it,MN.w.get(it.e[0])))w.push([at+p,len]);wcWrap(map,w);map=mnText(el).map}
+  for(const [at,toks] of all)for(const [p,len,it] of toks){const rec=MN.w.get(it.e[0]);if(mine&&rec&&mnGood(rec,cut))mnMark(map,at+p,len,rec.id);
+      if(!gram(it,rec))wcMark(map,at+p,len,it)}
   if(put.length)mnIdb('w','readwrite',o=>{put.forEach(r=>o.put(r))}).catch(()=>{});
   if(snt.length)mnIdb('snt','readwrite',o=>{snt.forEach(h=>o.put(1,h))}).catch(()=>{})}
 // Underlines use the CSS Highlight API, so the page's own text is never changed.
 function mnMark(map,i,len,id){try{if(!window.CSS||!CSS.highlights||!window.Highlight||!map[i]||!map[i+len-1])return;if(!MN.hl){MN.hl=new Highlight();CSS.highlights.set('tsmine',MN.hl)}
-  const r=document.createRange(),a=map[i],b=map[i+len-1];r.setStart(a[0],a[1]);r.setEnd(b[0],b[1]+1);MN.hl.add(r);MN.marks.push([r,id])}catch(e){}}
-function mnUnmark(id){if(!MN.hl)return;MN.marks=MN.marks.filter(([r,x])=>{if(id==null||x===id||!r.startContainer.isConnected){MN.hl.delete(r);return false}return true})}
+  const r=document.createRange(),a=map[i],b=map[i+len-1];r.setStart(a[0],a[1]);r.setEnd(b[0],b[1]+1);const sp=wcSpanOf(map,i,len);if(sp)sp.classList.add('mn');else MN.hl.add(r);MN.marks.push([r,id,sp])}catch(e){}}
+function mnUnmark(id){if(!MN.hl)return;MN.marks=MN.marks.filter(([r,x,sp])=>{if(id==null||x===id||!r.startContainer.isConnected){if(sp)sp.classList.remove('mn');else MN.hl.delete(r);return false}return true})}
 const mnClear=()=>{mnUnmark(null);MN.els.clear();wcDrop(null)};
 // After a book, manga or video closes: if words reached their 3rd meeting there, say how many are ready to mine, with a way to the list.
 function mnAfter(){if(!mnPref().on)return;MN.q=MN.q.then(()=>{const n=[...MN.fresh].filter(id=>mnGood(MN.w.get(id))).length;MN.fresh.clear();if(!n)return;
@@ -3927,7 +3933,7 @@ async function mnDraw(){const box=$('mnList');if(!box)return;const pr=mnPref();$
 // Like Jiten Reader: in the book reader, manga text and subtitle lines, each word is colored by where it stands in your cards
 // (not in your cards, new, learning, due). Known, acquired, suspended and blacklisted words and grammar stay plain.
 // Words are found by the same split the mining rules use (mine.js mnTok), and colors use the CSS Highlight API,
-// so the page's own text is never changed and Yomitan or Jiten Reader still work on it.
+// so the page's own text is never changed and Yomitan or Jiten Reader still work on it (except in the book reader on Windows, see WCSPAN).
 // Blacklisted words are cards with sus 3: never reviewed and never colored, like a Jiten blacklist.
 const WC={marks:[],hl:{},idx:null};
 const wcOn=()=>!(st.wc&&st.wc.off);
@@ -3943,11 +3949,19 @@ function wcKind(m,now){if(!wcOn())return null;let k=wcStat(wcCard(m.s,m.w),now);
   if(k==='nc'){try{const r=mnRank(m.s),fl=mnFloor();if(fl&&r&&r<=fl)k='kn'}catch(e){}}return WCC[k]?k:null}
 const wcCan=()=>!!(window.CSS&&CSS.highlights&&window.Highlight);
 function wcH(k){if(!WC.hl[k]){WC.hl[k]=new Highlight();CSS.highlights.set('tw-'+k,WC.hl[k])}return WC.hl[k]}
-function wcPut(m,now){const k=wcKind(m,now);if(k===m.c)return;if(m.c)WC.hl[m.c].delete(m.r);m.c=k;if(k)wcH(k).add(m.r)}
+// Chrome on Windows draws highlighted text a little to the side in vertical text and cuts the glyphs off,
+// so there the book reader colors words with a span around each word instead (data-k holds the color).
+const WCSPAN=(()=>{try{return localStorage.getItem(STORE+'-wcspan')==='1'||/win/i.test(navigator.userAgentData&&navigator.userAgentData.platform||navigator.platform||'')}catch(e){return false}})();
+const wcSpanOf=(map,i,len)=>{const n=map[i]&&map[i][0],sp=n&&n.parentElement;return sp&&sp.classList.contains('twc')&&map[i][1]===0&&map[i+len-1]&&map[i+len-1][0]===n&&n.nodeValue.length===len?sp:null};
+function wcPut(m,now){const k=wcKind(m,now);if(k===m.c)return;if(m.sp){m.c=k;if(k)m.sp.dataset.k=k;else delete m.sp.dataset.k;return}if(m.c)WC.hl[m.c].delete(m.r);m.c=k;if(k)wcH(k).add(m.r)}
 function wcMark(map,i,len,it){if(!wcCan()||!map[i]||!map[i+len-1])return;try{const r=document.createRange(),a=map[i],b=map[i+len-1];r.setStart(a[0],a[1]);r.setEnd(b[0],b[1]+1);
-  const m={r,s:it.e[0],w:dView(it).w,c:null};WC.marks.push(m);wcPut(m,Date.now())}catch(e){}}
+  const m={r,s:it.e[0],w:dView(it).w,c:null,sp:wcSpanOf(map,i,len)};WC.marks.push(m);wcPut(m,Date.now())}catch(e){}}
 // Marks in an element (or, with none, marks whose text has left the page) are taken off.
-function wcDrop(el){WC.marks=WC.marks.filter(m=>{const n=m.r.startContainer;if(!n.isConnected||m.r.collapsed||el&&el.contains(n)){if(m.c)WC.hl[m.c].delete(m.r);return false}return true})}
+function wcDrop(el){WC.marks=WC.marks.filter(m=>{const n=m.r.startContainer;if(!n.isConnected||m.r.collapsed||el&&el.contains(n)){if(m.sp)delete m.sp.dataset.k;else if(m.c)WC.hl[m.c].delete(m.r);return false}return true})}
+// Word spans: put around words before marking, and taken off again before an element is read again.
+function wcUnwrap(el){const sp=el.querySelectorAll('span.twc');if(!sp.length)return;sp.forEach(x=>x.replaceWith(...x.childNodes));el.normalize()}
+function wcWrap(map,list){for(let j=list.length-1;j>=0;j--){const [i,len]=list[j],a=map[i],b=map[i+len-1];if(!a||!b||a[0]!==b[0])continue;
+  try{let n=a[0];if(a[1]>0)n=n.splitText(a[1]);if(n.nodeValue.length>len)n.splitText(len);const sp=document.createElement('span');sp.className='twc';n.replaceWith(sp);sp.append(n)}catch(e){}}}
 function wcChanged(){WC.idx=null;wcDrop(null);const now=Date.now();WC.marks.forEach(m=>wcPut(m,now))}
 // Words in reviews still due now become due while you read; check once a minute.
 setInterval(()=>{if(WC.marks.length)wcChanged()},60000);

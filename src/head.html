@@ -418,6 +418,9 @@ html[data-theme=night] .brand .wm{text-shadow:2px 2px 0 #c0397a}
 
 /* Words: dictionary popup, reviews, Words page */
 ::highlight(tslook){background:rgba(157,178,255,.35);color:inherit}
+#rdr .twc[data-k=nc]{color:#c8a2ff}#rdr .twc[data-k=new]{color:#7fb6ff}#rdr .twc[data-k=lrn]{color:#f6b24f}#rdr .twc[data-k=due]{color:#ff8a80}
+:is(html[data-theme=day],html[data-theme=paper]) #rdr:not(.rdark) .twc[data-k=nc],#rdr.rlight .twc[data-k=nc]{color:#7a3dc8}:is(html[data-theme=day],html[data-theme=paper]) #rdr:not(.rdark) .twc[data-k=new],#rdr.rlight .twc[data-k=new]{color:#1c64c8}:is(html[data-theme=day],html[data-theme=paper]) #rdr:not(.rdark) .twc[data-k=lrn],#rdr.rlight .twc[data-k=lrn]{color:#a85d00}:is(html[data-theme=day],html[data-theme=paper]) #rdr:not(.rdark) .twc[data-k=due],#rdr.rlight .twc[data-k=due]{color:#c62828}
+#rdr .twc.mn{text-decoration:underline dotted 2px #fbbf24;text-underline-offset:4px;background:rgba(251,191,36,.12)}
 ::highlight(tsmine){text-decoration:underline dotted 2px #fbbf24;text-underline-offset:4px;background:rgba(251,191,36,.12)}
 .dlmn{font-size:13px;color:var(--mute);margin-top:4px}.dlmn:empty{display:none}.dlmn.good{color:var(--grn)}
 .dlms{min-height:28px;font-size:13px;padding:0 10px;margin-left:4px}.dlmk{font-size:12px;color:var(--grn);margin-left:4px}
