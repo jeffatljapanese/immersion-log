@@ -55,12 +55,20 @@ const rClock=s=>{s=Math.floor(s);return Math.floor(s/3600)?Math.floor(s/3600)+':
 function rCommit(final){if(!rd)return;rsNote(rd);const left=rd.sec-rd.done-(final?0:RHOLD),m=Math.floor(left/60)+(final&&left%60>=30?1:0);if(m<1)return;rd.done+=m*60;
   const d=key(today());let r=st.days.find(x=>x[0]===d);if(!r){r=[d,0,0,0,0,0];st.days.push(r)}r[3]=(r[3]||0)+m;
   const x=rd.meta.link&&st.bc.find(b=>b.t===rd.meta.link&&!b.st);if(x){x.min=(x.min||0)+m;tlAdd(d,x.t,m)}refresh()}
-function rRecPill(o,el){const off=o.held||o.idle;el.classList.toggle('off',off);
-  el.innerHTML=`<i class="dot"></i><span>${off?(o.held?'Paused':'Paused, you seemed away'):'Logging reading time'}</span><b>${rClock(o.sec)}</b><span class="rrk">${off?'Resume':'Pause'}</span>`;
+// short: the book reader's compact pill, the clock and Pause only. The words stay in its tooltip.
+function rRecPill(o,el,short){const off=o.held||o.idle;el.classList.toggle('off',off);el.classList.toggle('short',!!short);
+  el.innerHTML=`<i class="dot"></i>${short?'':`<span>${off?(o.held?'Paused':'Paused, you seemed away'):'Logging reading time'}</span>`}<b>${rClock(o.sec)}</b><span class="rrk">${off?'Resume':'Pause'}</span>`;
+  el.title=off?(o.held?'Logging is paused':'Logging paused, you seemed away'):'Logging reading time. It goes to Reading on your Today page';
   el.setAttribute('aria-label',off?'Logging is paused. Resume logging':'Logging reading time. Pause logging')}
-function rStatus(){if(!rd)return;const ch=rd.chs,pg=Math.round(rd.pgA),pct=rd.meta.total?Math.min(100,Math.floor(rd.pos/rd.meta.total*100)):0,sp=rd.sec>=60?Math.round(ch/(rd.sec/60)):0;
-  rRecPill(rd,$('rRec'));
-  $('rSt').textContent=(rd.idle?'Logging paused after 5 minutes with no scrolling or mouse movement, and those last 3 minutes were taken off. Press Resume or scroll to go on. · ':'Time here goes to Reading on your Today page, a minute at a time. · ')+`${ch.toLocaleString()} characters and ${pg} page${pg===1?'':'s'} this session`+(sp?` · ${sp.toLocaleString()} per minute`:'')+` · ${pct}% of the book`}
+// After Save: how much time went where, so nobody thinks it was lost.
+function rSavedNote(min,link){const t=min>0?`${min>=60?hm(min)+' hr':min+' min'} added to Reading${link?' and to '+link:''}.`:'Less than a minute, so no time was added.';
+  const el=document.createElement('div');el.className='svnote';el.setAttribute('role','status');el.textContent=t;document.body.append(el);
+  setTimeout(()=>el.classList.add('out'),3500);setTimeout(()=>el.remove(),4200)}
+// Speed shows after 3 minutes of logged time, since the first minutes swing a lot. It is characters moved past, per logged minute.
+function rStatus(){if(!rd)return;const ch=rd.chs,pg=Math.round(rd.pgA),pct=rd.meta.total?Math.min(100,Math.floor(rd.pos/rd.meta.total*100)):0,sp=rd.sec>=180?Math.round(ch/(rd.sec/60)):0;
+  rRecPill(rd,$('rRec'),true);$('rPg').style.width=pct+'%';
+  $('rStx').textContent=(rd.idle?'Paused after 5 minutes with no scrolling or mouse movement, and those 3 minutes were taken off. Scroll or press Resume to go on. · ':'')+
+    `${pct}% · ${ch.toLocaleString()} characters · ${pg} page${pg===1?'':'s'}`+(sp?` · ${sp.toLocaleString()} a minute`:'')}
 function rPos(){if(!rd)return;const sc=$('rScr'),R=sc.getBoundingClientRect();let best=null;
   for(const el of rd.leaves){const b=el.getBoundingClientRect();const vis=rd.pref.v?(b.left<R.right&&b.right>R.left):(b.bottom>R.top&&b.top<R.bottom);if(vis){best=el;break}}
   if(best){rd.pos=+best.dataset.c;if(rd.pos>rd.hi){const d=rd.pos-rd.hi;if(d<=RSKIP&&!rd.held&&!rd.idle)rd.chs+=d;rd.hi=rd.pos}rd.meta.pos=rd.pos;clearTimeout(rd.ps);rd.ps=setTimeout(()=>rMetaPut(rd&&rd.meta).catch(()=>{}),1500);clearTimeout(rd.pn);rd.pn=setTimeout(()=>rPosWrite(),6000)}
@@ -70,19 +78,26 @@ function rPos(){if(!rd)return;const sc=$('rScr'),R=sc.getBoundingClientRect();le
 function rPosWrite(now){if(!rd)return;clearTimeout(rd.pn);if(posPut(rd.meta,rd.pos,'b')){rMetaPut(rd.meta).catch(()=>{});const j=$('rJump');if(j&&!j._t)j.hidden=true;if(now)posPush()}}
 function rPosCheck(){if(!rd||!rd.leaves.length)return;const P=posNewer(rd.meta,rd.pos);if(!P)return;
   posTip('rJump','Your other device is further along. Go there',()=>{rd.pos=rd.hi=rd.meta.pos=P.p;rd.reb=true;rd.meta.pt=P.t;const at=[...rd.leaves].reverse().find(el=>+el.dataset.c<=P.p);if(at)at.scrollIntoView({block:'start',inline:'start'});rMetaPut(rd.meta).catch(()=>{})})}
-async function rClose(){if(!rd)return;clearInterval(rd.tick);rCommit(true);rPosWrite(true);const m=rd.meta,s=rd.sec;
+async function rClose(){if(!rd)return;clearInterval(rd.tick);rCommit(true);rPosWrite(true);const m=rd.meta,s=rd.sec,added=Math.round(rd.done/60),lk=m.link&&st.bc.some(b=>b.t===m.link&&!b.st)?m.link:'';
   m.sec=(m.sec||0)+s;m.ch=(m.ch||0)+rd.chs;rsNote(rd);
-  await rMetaPut(m).catch(()=>{});mnClear();rd.urls.forEach(u=>URL.revokeObjectURL(u));['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.removeEventListener(ev,rd.act));$('rdr').remove();rd=null;wcDrop(null)}
-function rLinkOpts(m){const now=st.bc.filter(b=>!b.st);const has=now.some(b=>b.t===m.link);
-  return `<option value="">Don't count toward a title</option>`+now.map(b=>`<option value="${esc(b.t)}"${b.t===m.link?' selected':''}>${esc(b.t)}</option>`).join('')+(m.title&&!now.some(b=>b.t===m.title)?`<option value="+add">Add “${esc(m.title)}” to Library</option>`:'')+(m.link&&!has?`<option value="${esc(m.link)}" selected>${esc(m.link)}</option>`:'')}
+  await rMetaPut(m).catch(()=>{});mnClear();rd.urls.forEach(u=>URL.revokeObjectURL(u));['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.removeEventListener(ev,rd.act));if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('rdr').remove();rd=null;wcDrop(null);rSavedNote(added,lk)}
+// Full screen (F): fills the screen and hides the bars. They come back when the pointer reaches the top or bottom edge.
+function rFocus(on){const w=$('rdr');if(!w||!rd)return;on=on===undefined?!w.classList.contains('focus'):on;const at=rd.leaves.find(el=>+el.dataset.c>=rd.pos);
+  w.classList.toggle('focus',on);w.classList.remove('peek');$('rFs').setAttribute('aria-pressed',on);rd.reb=true;
+  if(on){rd.fsOn=false;if(w.requestFullscreen&&!document.fullscreenElement)w.requestFullscreen().then(()=>{if(rd)rd.fsOn=true}).catch(()=>{})}else{rd.fsOn=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+  setTimeout(()=>{if(rd&&at)at.scrollIntoView({block:'start',inline:'start'})},120);$('rScr').focus()}
+function rLinkOpts(m,none){const now=st.bc.filter(b=>!b.st);const has=now.some(b=>b.t===m.link);
+  return `<option value="">${none||"Don't count toward a title"}</option>`+now.map(b=>`<option value="${esc(b.t)}"${b.t===m.link?' selected':''}>${esc(b.t)}</option>`).join('')+(m.title&&!now.some(b=>b.t===m.title)?`<option value="+add">Add “${esc(m.title)}” to Library</option>`:'')+(m.link&&!has?`<option value="${esc(m.link)}" selected>${esc(m.link)}</option>`:'')}
 async function rOpen(id){await posFresh();const m=(await rMetaAll()).find(x=>x.id===id),f=await rFileGet(id);if(!m||!f){banner('That book is no longer saved in this browser. Open the file again.');return}
   const pref=rPref(),wrap=document.createElement('div');wrap.id='rdr';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Book reader');
-  wrap.innerHTML=`<div class="rbar"><button type="button" class="rrec" id="rRec"></button><b class="rttl">${esc(m.title||m.name)}</b>
-    <select id="rLink" aria-label="Count reading time toward">${rLinkOpts(m)}</select>
-    <span class="rtools"><button type="button" id="rSm" aria-label="Smaller text">A−</button><button type="button" id="rLg" aria-label="Larger text">A+</button><button type="button" id="rDir">${pref.v?'横書き':'縦書き'}</button><button type="button" id="rTh"></button></span><button type="button" class="prim rsave" id="rX" aria-label="Save your reading time and close the book">Save</button></div>
-    <div class="rscr${pref.v?' v':''}" id="rScr" tabindex="0"><div class="rtxt" id="rTxt" style="--rf:${pref.fs}px"><p class="mute">Opening…</p></div></div><div class="rst" id="rSt" role="status"></div><button type="button" class="posjump" id="rJump" hidden></button>`;
+  // Top: the book, then how the page looks, then this session's clock and Save. Bottom: where the time counts, and progress.
+  wrap.innerHTML=`<div class="rbar"><b class="rttl" lang="ja">${esc(m.title||m.name)}</b>
+    <span class="rtools"><button type="button" id="rSm" aria-label="Smaller text" title="Smaller text">A−</button><button type="button" id="rLg" aria-label="Larger text" title="Larger text">A+</button><button type="button" id="rDir" title="${pref.v?'Switch to horizontal text':'Switch to vertical text'}">${pref.v?'横書き':'縦書き'}</button><button type="button" id="rTh"></button><button type="button" id="rFs" aria-pressed="false" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button></span>
+    <span class="rsess"><button type="button" class="rrec" id="rRec"></button><button type="button" class="prim" id="rX" aria-label="Save your reading time and close the book">Save</button></span></div>
+    <div class="rscr${pref.v?' v':''}" id="rScr" tabindex="0"><div class="rtxt" id="rTxt" style="--rf:${pref.fs}px"><p class="mute">Opening…</p></div></div>
+    <div class="rst" id="rSt"><i class="rpg" aria-hidden="true"><i id="rPg"></i></i><label class="rct">Counts toward <select id="rLink">${rLinkOpts(m,'Reading only')}</select></label><span id="rStx" role="status"></span></div><button type="button" class="posjump" id="rJump" hidden></button>`;
   document.body.append(wrap);rd={meta:m,pref,urls:[],leaves:[],sec:0,done:0,pos:m.pos||0,p0:m.pos||0,idle:false,held:false,last:Date.now(),sid:'b'+Date.now(),d0:key(today()),chs:0,hi:m.pos||0,pgA:0,dHi:null};
-  if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('rLink').innerHTML=rLinkOpts(m)}}
+  if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('rLink').innerHTML=rLinkOpts(m,'Reading only')}}
   try{const bk=await rEpub(f.buf),tx=$('rTxt');tx.innerHTML='';for(const it of bk.spine){if(!/html|xml/.test(it.t))continue;const s=await rChapter(bk,it,rd.urls);if(s)tx.append(s)}
     let c=0;rd.leaves=[...tx.querySelectorAll(RBLK)].filter(el=>!el.querySelector(RBLK)&&(el.textContent.trim()||el.querySelector('img')));
     for(const el of rd.leaves){el.dataset.c=c;c+=rCount(el)}m.total=c;if(!m.fp)m.fp='b'+fpHash((bk.title||'')+'|'+c+'|'+rd.leaves.length);drvNote(m);
@@ -91,16 +106,20 @@ async function rOpen(id){await posFresh();const m=(await rMetaAll()).find(x=>x.i
   catch(e){$('rTxt').innerHTML=`<p>${esc(e.message||'This book could not be opened.')}</p>`}
   const sc=$('rScr');sc.focus();let st0;sc.addEventListener('scroll',()=>{clearTimeout(st0);st0=setTimeout(rPos,250)});
   sc.addEventListener('wheel',e=>{if(rd&&rd.pref.v&&Math.abs(e.deltaY)>Math.abs(e.deltaX)){sc.scrollLeft-=e.deltaY;e.preventDefault()}},{passive:false});
-  rd.act=e=>{if(!rd)return;if(e.type==='keydown'&&$('rdr').contains(e.target)&&e.target.tagName!=='SELECT'){const pg=rd.pref.v?sc.clientWidth*.9:sc.clientHeight*.9,f=['ArrowLeft','PageDown',' '].includes(e.key)?1:['ArrowRight','PageUp'].includes(e.key)?-1:0;
-      if(f&&!(e.key===' '&&!rd.pref.v)){e.preventDefault();rd.pref.v?sc.scrollBy({left:-f*pg}):sc.scrollBy({top:f*pg})}if(e.key==='Escape')rClose()}
+  // Keys work while the page has focus, not while typing in a box or with a card editor open.
+  rd.act=e=>{if(!rd)return;const tg=e.target,typing=tg&&(/^(INPUT|SELECT|TEXTAREA)$/.test(tg.tagName)||tg.isContentEditable);
+    if(e.type==='keydown'&&!typing&&!document.querySelector('.lscrim')&&(tg===document.body||$('rdr').contains(tg))&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const pg=rd.pref.v?sc.clientWidth*.9:sc.clientHeight*.9,f=['ArrowLeft','PageDown',' '].includes(e.key)?1:['ArrowRight','PageUp'].includes(e.key)?-1:0;
+      if(f&&!(e.key===' '&&!rd.pref.v)&&tg.tagName!=='BUTTON'){e.preventDefault();rd.pref.v?sc.scrollBy({left:-f*pg}):sc.scrollBy({top:f*pg})}
+      if(e.key==='f'||e.key==='F'){e.preventDefault();rFocus()}else if(e.key==='Escape'&&!dPop){if(wrap.classList.contains('focus'))rFocus(false);else rClose()}}
+    if(wrap.classList.contains('focus')&&(e.type==='mousemove'||e.type==='touchstart')&&mEdge(e)){wrap.classList.add('peek');clearTimeout(rd.pk);rd.pk=setTimeout(()=>{if(wrap.isConnected)wrap.classList.remove('peek')},2200)}
     rd.last=Date.now();if(rd.idle){rd.idle=false;rStatus()}};
   ['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,rd.act,{passive:ev!=='keydown'}));
   rd.tick=setInterval(()=>{if(!rd)return;const live=document.visibilityState==='visible'&&!rd.held;if(live&&Date.now()-rd.last>RIDLE*1000){if(!rd.idle){rd.idle=true;rd.sec=Math.max(rd.done,rd.sec-RHOLD);rStatus()}return}
     if(live){rd.sec++;if(rd.sec-rd.done>=60+RHOLD)rCommit(false);rStatus()}},1000);
-  $('rX').onclick=rClose;rTheme(wrap,$('rTh'));$('rTh').onclick=()=>rTheme(wrap,$('rTh'),true);$('rRec').onclick=()=>{if(rd.idle){rd.idle=false;rd.last=Date.now()}else rd.held=!rd.held;rStatus()};
+  $('rX').onclick=rClose;$('rFs').onclick=()=>rFocus();document.addEventListener('fullscreenchange',()=>{if(rd&&!document.fullscreenElement&&wrap.classList.contains('focus')&&rd.fsOn)rFocus(false)});rTheme(wrap,$('rTh'));$('rTh').onclick=()=>rTheme(wrap,$('rTh'),true);$('rRec').onclick=()=>{if(rd.idle){rd.idle=false;rd.last=Date.now()}else rd.held=!rd.held;rStatus()};
   const fs=d=>{rd.pref.fs=Math.max(14,Math.min(40,rd.pref.fs+d));rd.reb=true;$('rTxt').style.setProperty('--rf',rd.pref.fs+'px');rPrefSet(rd.pref)};$('rSm').onclick=()=>fs(-2);$('rLg').onclick=()=>fs(2);
-  $('rDir').onclick=()=>{const at=rd.leaves.find(el=>+el.dataset.c>=rd.pos);rd.pref.v=!rd.pref.v;rd.reb=true;rPrefSet(rd.pref);sc.classList.toggle('v',rd.pref.v);$('rDir').textContent=rd.pref.v?'横書き':'縦書き';if(at)at.scrollIntoView({block:'start',inline:'start'})};
-  $('rLink').onchange=e=>{let v=e.target.value;if(v==='+add'){st.bc.unshift({t:m.title,y:'Novel',v:0,r:0});v=m.title;refresh();banner(`Added ${m.title} to Reading now.`)}m.link=v||null;rMetaPut(m).catch(()=>{});$('rLink').innerHTML=rLinkOpts(m)};
+  $('rDir').onclick=()=>{const at=rd.leaves.find(el=>+el.dataset.c>=rd.pos);rd.pref.v=!rd.pref.v;rd.reb=true;rPrefSet(rd.pref);sc.classList.toggle('v',rd.pref.v);$('rDir').textContent=rd.pref.v?'横書き':'縦書き';$('rDir').title=rd.pref.v?'Switch to horizontal text':'Switch to vertical text';if(at)at.scrollIntoView({block:'start',inline:'start'})};
+  $('rLink').onchange=e=>{let v=e.target.value;if(v==='+add'){st.bc.unshift({t:m.title,y:'Novel',v:0,r:0});v=m.title;refresh();banner(`Added ${m.title} to Reading now.`)}m.link=v||null;rMetaPut(m).catch(()=>{});$('rLink').innerHTML=rLinkOpts(m,'Reading only')};
   rStatus()}
 async function rHome(){const list=(await rMetaAll().catch(()=>[])).sort((a,b)=>(b.opened||0)-(a.opened||0)),mlist=(await mMetaAll().catch(()=>[])).sort((a,b)=>(b.opened||0)-(a.opened||0));
   const row=m=>{const pct=m.total?Math.min(100,Math.floor((m.pos||0)/m.total*100)):0,sp=m.sec>=600?Math.round(m.ch/(m.sec/60)):0;

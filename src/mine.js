@@ -43,18 +43,31 @@ const mnIsKnown=rec=>{const kw=mnKw();if(rec.fs.some(f=>kw.has(f)))return true;c
 // The rule itself: met 3 or more times, inside the cutoff, a word worth a card, not known and not skipped.
 function mnGood(rec,cut=mnCut()){if(!rec||rec.sk||rec.n<3||!(rec.cl==='n'||rec.cl==='w'))return false;const r=mnRank(rec.id);if(cut!==Infinity&&(!r||r>cut))return false;return !mnIsKnown(rec)}
 
-// Words in a piece of text, as [start, length, lookup item]. Intl.Segmenter finds where words may start and end, and the
-// dictionary picks the longest word (with conjugations undone) that ends where a word ends.
+// Words in a piece of text, as [start, length, lookup item]. Every place a dictionary word can start is looked up, and the
+// split that reads best wins: fewer, more common words, with a cost for hiragana that only spells a word normally written in
+// kanji (さんが as 参賀, いるか as 海豚). Intl.Segmenter's boundaries only break ties, since it splits kana-heavy text badly.
 const MNSEG=(()=>{try{return new Intl.Segmenter('ja',{granularity:'word'})}catch(e){return null}})();
-async function mnTok(s){if(MN.memo.has(s))return MN.memo.get(s);const out=[];let ends=null,starts=[];
-  if(MNSEG){ends=new Set([s.length]);for(const x of MNSEG.segment(s)){ends.add(x.index);ends.add(x.index+x.segment.length);if(x.isWordLike)starts.push(x.index)}}else starts=[...s].map((c,i)=>i);
-  let cov=0;for(const p of starts){if(p<cov||!dJa.test(s[p]))continue;let res=null;try{res=await dLookup(s.slice(p))}catch(e){continue}if(!res)continue;
-    // A word seen in hiragana is most likely one that's usually written in kana (は the particle, not 羽).
-    const kf=it=>{if(!/^[ぁ-ゖー]+$/.test(s.substr(p,it.len)))return 0;const e=it.e;return !e[1].length||e[3].length&&e[3][0][1].split(',').includes('uk')||MNG.has(e[3][0]&&e[3][0][0].split(',')[0])?1:0};
-    const ok=res.items.filter(it=>!ends||ends.has(p+it.len)).sort((a,b)=>b.len-a.len||kf(b)-kf(a));
-    let nx=ok[0];if(nx&&dPos(nx.e).has('exp'))nx=ok.find(it=>!dPos(it.e).has('exp'))||res.items.find(it=>it.len<nx.len&&!dPos(it.e).has('exp'))||nx;
-    // A short hiragana bit that only matches a word normally written in kanji (よね as 米) is more likely grammar: leave it.
-    if(!nx||nx.len<=2&&/^[ぁ-ゖー]+$/.test(s.substr(p,nx.len))&&!kf(nx))continue;out.push([p,nx.len,nx]);cov=p+nx.len}
+// Whether an entry is one normally written in hiragana: a kana-only word, a grammar word, or one marked usually kana that has
+// this hiragana spelling (ガス is usually kana, but がす is not 瓦斯).
+const mnKanaFirst=(it,span)=>{const e=it.e;if(MNG.has(e[3][0]&&e[3][0][0].split(',')[0]))return 1;const hira=span&&e[2].some(r=>r[0]===span||r[0]===it.form);
+  return !e[1].length&&(hira||!span)||e[3].length&&e[3][0][1].split(',').includes('uk')&&(hira||!span)?1:0};
+function mnCost(it,span){let c=1+it.why.length*.05;const r=mnRank(it.e[0]);if(MN.fq)c+=r?Math.max(0,Math.log2(r/1000))*.25:1.5;
+  if(/^[ぁ-ゖー]+$/.test(span)&&!mnKanaFirst(it,span))c+=.8;
+  // A lone hiragana that isn't grammar is rarely a word of its own (き as 葱).
+  if(/^[ぁ-ゖ]$/.test(span)&&!MNG.has(it.e[3][0]&&it.e[3][0][0].split(',')[0]))c+=.8;
+  if(it.len>=3&&[...dPos(it.e)].every(x=>x==='exp'||x==='int'))c+=1.5;return c}
+async function mnTok(s){if(MN.memo.has(s))return MN.memo.get(s);const n=s.length,ends=new Set([0,n]);try{await mnFreq()}catch(e){}
+  if(MNSEG)for(const x of MNSEG.segment(s)){ends.add(x.index);ends.add(x.index+x.segment.length)}
+  // Choices at each start: the best entry for each length. Longer set phrases cost more, so plain words win unless the phrase saves a lot.
+  const at=await Promise.all([...s].map(async(ch,p)=>{if(!dJa.test(s[p]))return [];let res=null;try{res=await dLookup(s.slice(p))}catch(e){return []}if(!res)return [];
+    const by=new Map();
+    for(const it of res.all||res.items){const span=s.substr(p,it.len),c=mnCost(it,span)-(ends.has(p+it.len)?.1:0),o=by.get(it.len);if(!o||c<o[1])by.set(it.len,[it,c])}
+    return [...by.entries()].map(([len,[it,c]])=>[len,it,c])}));
+  // Cheapest path through the text. A Japanese character left out of every word costs more than any one word.
+  const best=new Array(n+1).fill(Infinity),from=new Array(n+1);best[0]=0;
+  for(let p=0;p<n;p++){if(best[p]===Infinity)continue;const skip=best[p]+(dJa.test(s[p])?2.6:0);if(skip<best[p+1]){best[p+1]=skip;from[p+1]=null}
+    for(const [len,it,c] of at[p]){const q=p+len;if(q<=n&&best[p]+c<best[q]){best[q]=best[p]+c;from[q]=[p,len,it]}}}
+  const out=[];for(let q=n;q>0;){const f=from[q];if(f){out.push(f);q=f[0]}else q--}out.reverse();
   MN.memo.set(s,out);if(MN.memo.size>800)MN.memo.delete(MN.memo.keys().next().value);return out}
 // Text of an element without furigana, with each character's text node and offset so words can be underlined.
 function mnText(el){const map=[];let t='';const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('rt,rp')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
