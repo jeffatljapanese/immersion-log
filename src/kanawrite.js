@@ -10,10 +10,10 @@ function kMatch(user,ref,loose){const a=kRes(user,24),b=kRes(kvgPts(ref),24),m=(
   const f=m(a,b),r=m(a,b.slice().reverse());return{ok:f<=(loose?19:14)&&f<r,back:r<f&&r<=(loose?19:14),d:f}}
 const KWNEED=3;
 let kWp={id:null,i:0,n:{},s:0,ink:[],guide:true,msg:''};
-function kWReset(id){if(kWp.id!==id)kWp={id,i:0,n:{},s:0,ink:[],guide:true,msg:''}}
-function kWKana(){return KCOL[kWp.id].ks[kWp.i]}
+function kWReset(id){if(kWp.id!==id)kWp={id,i:0,n:Object.assign({},kCol(id).wn||{}),s:0,ink:[],guide:true,msg:''}}
+function kWKana(){return KNC[kWp.id].wk[kWp.i]}
 function knWritePad(c){kWReset(c.id);const k=kWKana(),S=KVG[k]||[],cnt=kWp.n[k]||0,guide=kWp.guide&&cnt<KWNEED-1||kWp.show;
-  const tabs=c.ks.map((x,j)=>`<button type="button" data-wk="${j}" class="${j===kWp.i?'on':''}" lang="ja">${x}<small>${(kWp.n[x]||0)>=KWNEED?'✓':`${kWp.n[x]||0}/${KWNEED}`}</small></button>`).join('');
+  const tabs=c.wk.map((x,j)=>`<button type="button" data-wk="${j}" class="${j===kWp.i?'on':''}" lang="ja">${x}<small>${(kWp.n[x]||0)>=KWNEED?'✓':`${kWp.n[x]||0}/${KWNEED}`}</small></button>`).join('');
   const nxt=S[kWp.s];let start='';if(nxt&&guide){const p=kvgPts(nxt)[0];start=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.2" class="kwstart"/>`}
   const nums=guide?S.map((d,j)=>{const p=kvgPts(d)[0];return `<text x="${(p[0]-5).toFixed(1)}" y="${(p[1]-3).toFixed(1)}" class="kwnum">${j+1}</text>`}).join(''):'';
   return `<div class="kwtabs" role="tablist" aria-label="Kana to write">${tabs}</div>
@@ -24,18 +24,18 @@ function knWritePad(c){kWReset(c.id);const k=kWKana(),S=KVG[k]||[],cnt=kWp.n[k]|
     <g class="kwink">${kWp.ink.map(p=>`<polyline points="${p.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ')}"/>`).join('')}</g><g class="kwink kwnow" id="kwNow"></g></svg></div>
    <p class="kwmsg" aria-live="polite">${kWp.msg||(cnt>=KWNEED?`✓ You've written <span lang="ja">${k}</span> ${KWNEED} times.`:`Write <span lang="ja">${k}</span>: stroke ${Math.min(kWp.s+1,S.length)} of ${S.length}.${guide?'':' No guide this time.'}`)}</p>
    <div class="knbtns kwbtns"><button type="button" data-wa="anim">▶ Stroke order</button><button type="button" data-wa="clear">Clear</button><button type="button" data-wa="guide" aria-pressed="${!!kWp.show}">${kWp.show?'Hide guide':'Show guide'}</button></div>`}
-function kWDraw(){const box=$('knBody').querySelector('.kwbox');if(box)box.innerHTML=knWritePad(KCOL[kWp.id])}
+function kWDraw(){const box=$('knBody').querySelector('.kwbox');if(box)box.innerHTML=knWritePad(KNC[kWp.id])}
 function kWAnim(){const S=KVG[kWKana()]||[],g=$('kwAnim');if(!g)return;g.innerHTML=S.map((d,j)=>`<path d="${d}" pathLength="1" style="animation-delay:${j*0.75}s"/>`).join('')}
 function kWStroke(pts){const k=kWKana(),S=KVG[k]||[],cnt=kWp.n[k]||0,loose=!(kWp.guide&&cnt<KWNEED-1||kWp.show);
   if(pts.length<2){const p=pts[0]||[0,0];pts=[p,[p[0]+.5,p[1]+.5]]}
   const r=kMatch(pts,S[kWp.s],loose);
   if(r.ok){kWp.ink.push(pts);kWp.s++;kWp.msg='';
-    if(kWp.s>=S.length){kWp.n[k]=cnt+1;const done=kWp.n[k]>=KWNEED;kWp.msg=done?`✓ <span lang="ja">${k}</span> done.`:`✓ Good. ${kWp.n[k]} of ${KWNEED}.`;kWDraw();
-      setTimeout(()=>{if(kWKana()!==k)return;kWp.ink=[];kWp.s=0;kWp.msg='';if(done){const c=KCOL[kWp.id],j=c.ks.findIndex(x=>(kWp.n[x]||0)<KWNEED);if(j>=0)kWp.i=j}kWDraw();kWDone()},800);return}}
+    if(kWp.s>=S.length){kWp.n[k]=cnt+1;try{const L=KL(),cc=L.c[kWp.id]||(L.c[kWp.id]={});cc.wn=Object.assign({},kWp.n);save()}catch(e){}const done=kWp.n[k]>=KWNEED;kWp.msg=done?`✓ <span lang="ja">${k}</span> done.`:`✓ Good. ${kWp.n[k]} of ${KWNEED}.`;kWDraw();
+      setTimeout(()=>{if(kWKana()!==k)return;kWp.ink=[];kWp.s=0;kWp.msg='';if(done){const c=KNC[kWp.id],j=c.wk.findIndex(x=>(kWp.n[x]||0)<KWNEED);if(j>=0)kWp.i=j}kWDraw();kWDone()},800);return}}
   else{kWp.msg=r.back?`Stroke ${kWp.s+1} goes the other way. Watch the stroke order and try again.`:`That doesn't match stroke ${kWp.s+1}. Watch the stroke order and try again.`;kWDraw();
     const g=$('kwAnim');if(g)g.innerHTML=`<path d="${S[kWp.s]}" pathLength="1" class="hint"/>`;return}
   kWDraw()}
-function kWDone(){const c=KCOL[kWp.id];if(c.ks.every(x=>(kWp.n[x]||0)>=KWNEED)){const b=$('knBody').querySelector('[data-mark="wr"]');if(b)b.classList.add('prim')}}
+function kWDone(){const c=KNC[kWp.id];if(c.wk.every(x=>(kWp.n[x]||0)>=KWNEED)){const b=$('knBody').querySelector('[data-mark="wr"]');if(b)b.classList.add('prim')}}
 (()=>{const body=$('knBody');if(!body)return;let cur=null,pad=null;
   const pt=e=>{const r=pad.getBoundingClientRect();return[(e.clientX-r.left)/r.width*109,(e.clientY-r.top)/r.height*109]};
   const show=()=>{const g=$('kwNow');if(g&&cur)g.innerHTML=`<polyline points="${cur.map(q=>q.map(v=>v.toFixed(1)).join(',')).join(' ')}"/>`};
