@@ -404,7 +404,7 @@ function knColView(id,step,review){const c=KNC[id],R=c.R,b=c.sec==='b',h=c.s==='
      <button type="button" class="${c.wk.every(x=>(kWp.id===id&&kWp.n[x]||0)>=KWNEED)?'prim ':''}knwide" data-step="drill" data-mark="wr">Next: drill them</button>
      <p class="mute small kvgcr">Stroke order from ${kA('https://kanjivg.tagaini.net','KanjiVG')}, CC BY-SA 3.0.</p>`;
   else if(step==='drill'){const P=c.pair&&KNC[c.pair],mix=P?[...P.ks,...c.ks]:[],what=c.lis||c.sec==='lv'?'word':'kana';
-    body=(cc.a&&!review&&P?`<p class="knok">✓ You drilled these ${c.ks.length}.</p>`:`<p>Each card shows one ${what}. Say it out loud, then flip the card. You'll go through ${KROUNDS} rounds.</p>
+    body=(cc.a&&!review&&P?`<p class="knok">✓ You drilled these ${c.ks.length}.</p>`:`<p>Each card shows one ${what}. Say it out loud, then flip the card. ${KCARDS} cards.</p>
      <button type="button" class="prim knwide" data-drill="col">Drill these ${c.ks.length}</button>`)+
      (P&&(cc.a||review)?`<p${review?' class="knh"':''}>Now mix them with the hiragana: <span lang="ja">${P.ks.join('')} ${c.ks.join('')}</span>.</p><button type="button" class="${cc.a&&!review?'prim ':''}knwide" data-drill="pair">Drill all ${mix.length}</button>`:'')}
   else{const look=b?kLookAt(KCOLS.indexOf(c)):[],nc=KALL[c.i+1];
@@ -481,26 +481,38 @@ function knChartView(){const tile=c=>`<button type="button" class="kntile" data-
    Object.keys(KSECS).map(s=>`<section class="card"><h4 class="knh4">${KSECS[s]}</h4><div class="kntiles kn2col">${KALL.filter(c=>c.sec===s).map(tile).join('')}</div></section>`).join('')}
 
 // ---------- Flashcard drill ----------
-// Three rounds. Each round shows every kana about three times (15 cards for a column of five), shuffled, never the same card twice in a row.
+// One pass of 15 cards, shuffled, never the same card twice in a row. Cards spread evenly over the set; any extra cards go to the kana
+// you miss or read slowly most. A set bigger than 15 (the full-pile mix) draws 15 of them, weighted the same way. Review shows each known kana once.
 let kD=null,kPicOpen=false;
 const kKeys=()=>{try{return matchMedia('(hover:hover)').matches}catch(e){return false}};
-const KROUNDS=3;
-function kDeck(ids,reps,prev){const n={};ids.forEach(x=>n[x]=reps);let rem=ids.length*reps;const out=[];
+const KCARDS=15;
+// How much a kana needs practice: unseen 2, then 1 plus up to 3 for missed or slow reads, plus 1 if its usual time is over 2 seconds.
+function kWt(id){const s=KL().k[id];if(!s||!s.n)return 2;return 1+3*s.m/s.n+(s.t>KFAST?1:0)}
+function kPickW(ids,k){const pool=[...ids],out=[];
+  while(out.length<k&&pool.length){let r=Math.random()*pool.reduce((t,x)=>t+kWt(x),0);let i=pool.findIndex(x=>(r-=kWt(x))<0);if(i<0)i=pool.length-1;out.push(pool.splice(i,1)[0])}
+  return out}
+function kCounts(ids,n){const b=Math.floor(n/ids.length),c={};ids.forEach(x=>c[x]=b);kPickW(ids,n-b*ids.length).forEach(x=>c[x]++);return c}
+// Every kana learned so far, plus the set just drilled.
+const kPile=ids=>[...new Set([...kKnownIds(),...ids])];
+// Single kana (and combos like きゃ), not words, so a word drill doesn't offer the kana mix.
+const kIsKana=id=>KALL.some(c=>['b','dk','hk','yo','fx'].includes(c.sec)&&c.ks.includes(id));
+function kDeck(ids,cnt,prev){const n={};ids=ids.filter(x=>cnt[x]>0);ids.forEach(x=>n[x]=cnt[x]);let rem=ids.reduce((t,x)=>t+n[x],0);const out=[];
   while(rem>0){const c=ids.filter(x=>n[x]>0&&x!==prev);let pick;
     if(!c.length)pick=ids.find(x=>n[x]>0);else{pick=c.find(x=>n[x]*2>rem);if(!pick){let r=Math.random()*c.reduce((s,x)=>s+n[x],0);pick=c.find(x=>(r-=n[x])<0)||c[c.length-1]}}
     out.push(pick);n[pick]--;rem--;prev=pick}
   return out}
-function kDrill(ids,label,onDone,rounds){ids=[...new Set(ids)];if(!ids.length)return;const pr=kPrefs();rounds=rounds||KROUNDS;
-  const reps=rounds===1?1:Math.max(1,Math.min(3,Math.round(15/ids.length)));
-  kD={ids,label,onDone,rounds,reps,snd:pr.snd,deck:kDeck(ids,reps),round:1,pos:0,miss:{},slow:{},act:0,tick:Date.now(),cur:null,t0:0,flip:0,fin:false,sw:false};
+// o.all: each kana once (Review). o.mix: the full-pile mix. o.cont: the drill this mix came from had a next step.
+function kDrill(ids,label,onDone,o){ids=[...new Set(ids)];if(!ids.length)return;const pr=kPrefs();o=o||{};
+  const cnt=o.all?Object.fromEntries(ids.map(x=>[x,1])):kCounts(ids,KCARDS);
+  kD={ids,label,onDone,o,snd:pr.snd,deck:kDeck(ids,cnt),pos:0,miss:{},slow:{},act:0,tick:Date.now(),cur:null,t0:0,flip:0,fin:false,sw:false};
   $('knDrill').hidden=false;document.body.classList.add('kndr');kShow()}
 function kActive(){const n=Date.now();kD.act+=Math.min(n-kD.tick,30000);kD.tick=n}
 function kShow(){const d=kD,el=$('knDrill');
-  if(d.pos>=d.deck.length){if(d.round>=d.rounds){kEnd(true);return}d.round++;d.deck=kDeck(d.ids,d.reps,d.cur);d.pos=0}
+  if(d.pos>=d.deck.length){kEnd(true);return}
   d.cur=d.deck[d.pos++];d.flip=0;d.t0=performance.now();const id=d.cur,N=d.deck.length,big=[...id].length>2;
-  el.innerHTML=`<div class="kdtop"><span><b>${esc(d.label)}</b><br><span class="mute small">${d.rounds>1?`Round ${d.round} of ${d.rounds} · `:''}card ${d.pos} of ${N}</span></span>
+  el.innerHTML=`<div class="kdtop"><span><b>${esc(d.label)}</b><br><span class="mute small">card ${d.pos} of ${N}</span></span>
     <span class="kdtb"><button type="button" data-kd="snd" aria-pressed="${d.snd}" title="Play the sound when the card flips">${d.snd?'Sound on':'Sound off'}</button><button type="button" data-kd="stop">Stop</button></span></div>
-   <div class="kdbar"><i style="width:${(((d.round-1)*N+d.pos-1)/(d.rounds*N)*100).toFixed(1)}%"></i></div>
+   <div class="kdbar"><i style="width:${((d.pos-1)/N*100).toFixed(1)}%"></i></div>
    <div class="kdcard" role="button" tabindex="0" data-kd="flip" aria-label="Flip the card"><span class="kdf${big?' kdword':''}" lang="ja">${esc(id)}</span><span class="kdb" hidden></span></div>
    <p class="kdhint mute small">Say it out loud, then tap the card${kKeys()?' or press Space':''}.</p>
    <div class="kdans" hidden><button type="button" class="kdno" data-kd="no">Missed${kKeys()?' <small>←</small>':''}</button><button type="button" class="prim kdyes" data-kd="yes">Got it${kKeys()?' <small>→</small>':''}</button></div>
@@ -523,13 +535,13 @@ function kEnd(full){const d=kD;if(!d)return;kActive();d.fin=true;const L=KL(),m=
   if(full&&d.onDone)d.onDone();
   if(mins>0){const dk=key(today());let r=st.days.find(x=>x[0]===dk);if(!r){r=[dk,0,0,0,0,0];st.days.push(r)}r[1]=(r[1]||0)+mins;refresh()}else save();
   if(!full){kClose();return}
-  const miss=Object.entries(d.miss).sort((a,b)=>b[1]-a[1]),slow=Object.entries(d.slow).filter(([k])=>!d.miss[k]).sort((a,b)=>b[1]-a[1]),sec=Math.round(d.act/1000);
+  const miss=Object.entries(d.miss).sort((a,b)=>b[1]-a[1]),slow=Object.entries(d.slow).filter(([k])=>!d.miss[k]).sort((a,b)=>b[1]-a[1]),sec=Math.round(d.act/1000),pile=d.ids.every(kIsKana)?kPile(d.ids).length:0;
   $('knDrill').innerHTML=`<div class="kdtop"><span><b>${esc(d.label)}</b></span></div>
-   <div class="kddone"><h2>Done</h2><p>${d.rounds*d.deck.length} cards in ${Math.floor(sec/60)}:${pad(sec%60)}.</p>
+   <div class="kddone"><h2>Done</h2><p>${d.deck.length} cards in ${Math.floor(sec/60)}:${pad(sec%60)}.</p>
    ${miss.length?`<p class="small">Missed: <span lang="ja">${miss.map(([k,n])=>`${esc(k)} (${n})`).join(', ')}</span></p>`:''}
    ${slow.length?`<p class="small">Slower than 2 seconds: <span lang="ja">${slow.map(([k])=>esc(k)).join(', ')}</span></p>`:''}
    ${!miss.length&&!slow.length?'<p class="small">Every card read within 2 seconds.</p>':''}
-   <div class="knbtns"><button type="button" class="prim" data-kd="close">${d.onDone?'Continue':'Done'}</button><button type="button" data-kd="again">Drill again</button></div></div>`}
+   <div class="knbtns"><button type="button" class="prim" data-kd="close">${d.onDone||d.o.cont?'Continue':'Done'}</button><button type="button" data-kd="again">Drill again</button>${!d.o.mix&&pile>d.ids.length?`<button type="button" data-kd="mix" title="${KCARDS} cards from all ${pile} kana you've learned, more of the ones you miss">Mix all ${pile}</button>`:''}</div></div>`}
 function kClose(){$('knDrill').hidden=true;$('knDrill').innerHTML='';document.body.classList.remove('kndr');kD=null;knDraw()}
 // Swipe the card: before it flips, any swipe flips it. After, right is "Got it" and left is "Missed".
 (()=>{const el=$('knDrill');if(!el)return;let x0=null,y0=0,card=null;
@@ -557,7 +569,7 @@ function kClose(){$('knDrill').hidden=true;$('knDrill').innerHTML='';document.bo
       if(v==='start'){L.intro=L.intro||key(today());save();go({v:'home'});return}
       if(v==='keep'){kKeep=key(today());go({v:'home'});return}
       if(v==='intro'){go({v:'intro',p:0});return}
-      if(v==='review'){kDrill(kKnownIds(),'Review',()=>{KL().dq=key(today())},1);return}
+      if(v==='review'){kDrill(kKnownIds(),'Review',()=>{KL().dq=key(today())},{all:1});return}
       if(v==='noreview'){L.dq=key(today());save();go({v:'home'});return}
       if(v==='partdone'){L.part=key(today());save();go({v:'home'});return}
       if(v==='sentdone'){L.sent=key(today());save();go({v:'home'});return}
@@ -584,7 +596,8 @@ function kClose(){$('knDrill').hidden=true;$('knDrill').innerHTML='';document.bo
     if(a==='flip'){if(kD.sw){kD.sw=false;return}kFlip()}else if(a==='yes')kAnswer(true);else if(a==='no')kAnswer(false);else if(a==='stop')kEnd(false);else if(a==='close')kClose();
     else if(a==='say')kSay(kD.cur);
     else if(a==='snd'){kD.snd=!kD.snd;const L=KL();L.pr=Object.assign(kPrefs(),{snd:kD.snd});save();b.setAttribute('aria-pressed',kD.snd);b.textContent=kD.snd?'Sound on':'Sound off'}
-    else if(a==='again'){const d=kD;kDrill(d.ids,d.label,d.onDone,d.rounds)}});
+    else if(a==='again'){const d=kD;kDrill(d.ids,d.label,d.onDone,d.o)}
+    else if(a==='mix'){const d=kD;kDrill(kPile(d.ids),'All kana mixed',null,{mix:1,cont:!!(d.onDone||d.o.cont)})}});
   $('knDrill').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('kdhelp'))kPicOpen=e.target.open},true);
   document.addEventListener('keydown',e=>{if(!kD||$('knDrill').hidden||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
     if(kD.fin){if(k==='Escape'){e.preventDefault();kClose()}return}
