@@ -1251,7 +1251,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 163</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 165</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -2152,13 +2152,14 @@ function mLines(img,b){try{const NW=img.naturalWidth,NH=img.naturalHeight,bx=b.x
   {const rm=[];for(let y=0;y<ch;y++){let st=-1;for(let x=0;x<=cw;x++){const on=x<cw&&dark[y*cw+x];if(on&&st<0)st=x;if(!on&&st>=0){if(x-st>cw*.45)for(let k=st;k<x;k++)rm.push(y*cw+k);st=-1}}}
    for(let x=0;x<cw;x++){let st=-1;for(let y=0;y<=ch;y++){const on=y<ch&&dark[y*cw+x];if(on&&st<0)st=y;if(!on&&st>=0){if(y-st>ch*.45)for(let k=st;k<y;k++)rm.push(k*cw+x);st=-1}}}for(const k of rm)dark[k]=0}
   // Split the ink into connected pieces. Lettering is made of many small pieces of about one size. The bubble's outline, panel borders and drawn art are
-  // pieces that are much bigger, stretch across the box, or are solid black, so they are dropped.
+  // pieces that are much bigger, stretch across the box, or are solid black, so they are dropped. So is anything touching the box's edge: the box sits a little
+  // outside the lettering, so ink at its edge is the bubble's outline or a panel border.
   let gl=0;const T=[];{const lab=new Int32Array(cw*ch),stk=[],P=[];let id=0;for(let k0=0;k0<cw*ch;k0++){if(!dark[k0]||lab[k0])continue;id++;lab[k0]=id;stk.push(k0);const pts=[];let x0=cw,x1=0,y0=ch,y1=0;
       while(stk.length){const k=stk.pop(),x=k%cw,y=(k-x)/cw;pts.push(k);if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
         for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=cw||yy>=ch)continue;const q=yy*cw+xx;if(dark[q]&&!lab[q]){lab[q]=id;stk.push(q)}}}
       const w2=x1-x0+1,h2=y1-y0+1;P.push({pts,x0,x1:x1+1,y0,y1:y1+1,w:w2,h:h2,m:Math.max(w2,h2),d:pts.length/(w2*h2),big:Math.max(w2/cw,h2/ch)>.5})}
     const sz=P.filter(p=>p.m>=4&&!p.big).map(p=>p.m).sort((x,y)=>x-y);gl=sz.length?sz[Math.floor((sz.length-1)*.75)]:Math.min(cw,ch);
-    for(const p of P){const thin=p.m>5*Math.min(p.w,p.h);if((p.big&&(thin||p.d<.25))||p.m>gl*2.2||(p.d>.75&&p.m>gl*.8&&p.m>6))for(const k of p.pts)dark[k]=0;else if(p.pts.length>=2)T.push(p)}}
+    for(const p of P){const thin=p.m>5*Math.min(p.w,p.h),edge=p.x0<=0||p.y0<=0||p.x1>=cw||p.y1>=ch;if(edge||(p.big&&(thin||p.d<.25))||p.m>gl*2.2||(p.d>.75&&p.m>gl*.8&&p.m>6))for(const k of p.pts)dark[k]=0;else if(p.pts.length>=2)T.push(p)}}
   const cells=mCells(b.t),N=cells.length,cum=[0];for(const c2 of cells)cum.push(cum[cum.length-1]+c2.d);const ND=cum[N];
   // Group the pieces into columns (or rows): pieces that overlap side to side belong to the same column.
   const scan=V=>{if(!T.length)return null;const it=T.map(p=>({a0:V?p.x0:p.y0,a1:V?p.x1:p.y1,q0:V?p.y0:p.x0,q1:V?p.y1:p.x1,n:p.pts.length})).sort((x,y)=>x.a0-y.a0),gr=[];
@@ -2178,14 +2179,16 @@ function mLines(img,b){try{const NW=img.naturalWidth,NH=img.naturalHeight,bx=b.x
         if(sp.length&&sp!==g2.sp){g2.q0=Math.min(...sp.map(p=>p.q0));g2.q1=Math.max(...sp.map(p=>p.q1));g2.m=sp.reduce((x,p)=>x+p.n,0)}}}
     if(!gs.length)return null;const m2=Math.max(...gs.map(g2=>g2.m)),core=gs.filter(g2=>g2.m>=m2*.5),med=a=>a.sort((x,y)=>x-y)[Math.floor((a.length-1)/2)],A0=Math.min(...core.map(g2=>g2.a0)),A1=Math.max(...core.map(g2=>g2.a1)),Q0=med(core.map(g2=>g2.q0)),Q1=med(core.map(g2=>g2.q1));
     // A column with less ink (dots, a short line) counts if it sits next to the others and lines up with them at the start, middle or end. Other bits are stray marks.
-    // A narrow column tucked close beside a full one is furigana.
-    const cols=gs.filter(g2=>{const w=g2.a1-g2.a0;if(g2.m<m2*.5){const al=Math.min(Math.abs(g2.q0-Q0),Math.abs(g2.q1-Q1),Math.abs((g2.q0+g2.q1-Q0-Q1)/2));
+    // A narrow column tucked close beside a full one is furigana. A column with almost no ink, a thin line, or a short faint mark that starts above the
+    // others is a scrap of outline or art.
+    const cols=gs.filter(g2=>{const w=g2.a1-g2.a0;if(g2.m<m2*.08)return false;if(w<pitch*.3&&g2.sp.every(p=>p.q1-p.q0>2.5*(p.a1-p.a0)))return false;if(g2.m<m2*.5&&g2.q0<Q0-pitch*.25&&g2.q1-g2.q0<pitch*2)return false;if(g2.m<m2*.5){const al=Math.min(...core.map(o=>Math.min(Math.abs(g2.q0-o.q0),Math.abs(g2.q1-o.q1),Math.abs((g2.q0+g2.q1-o.q0-o.q1)/2))));
         if(g2.q1-g2.q0<pitch*.6||g2.p.length<2||g2.a1<A0-pitch*1.3||g2.a0>A1+pitch*1.3||al>pitch*.8||w>pitch*1.3)return false}
       if(w<pitch*.6&&core.some(o=>o!==g2&&(V?g2.a0-o.a1:o.a0-g2.a1)>=0&&(V?g2.a0-o.a1:o.a0-g2.a1)<pitch*.3&&g2.q1-g2.q0<(o.q1-o.q0)*.9))return false;return g2.q1>g2.q0});
     if(!cols.length)return null;const est=cols.map(o=>Math.max(1,(o.q1-o.q0)/pitch)),tot=est.reduce((x,y)=>x+y,0);
     return{V,cols,est,pitch,score:Math.abs(Math.log(tot/Math.max(1,ND)))}};
   const sv=scan(true),sh=scan(false),wide=b.w*NW>b.h*NH*1.6;
-  let pick=sv&&sh?(sh.score+(wide?-.15:.15)<sv.score?sh:sv):sv||sh;
+  // Manga bubbles are nearly always written top to bottom, so a tall box reads as columns unless that clearly fails; a wide box reads as rows the same way.
+  let pick=wide?(sh&&sh.score<=.75?sh:sv&&(!sh||sv.score+.15<sh.score)?sv:sh):(sv&&sv.score<=.75?sv:sh&&(!sv||sh.score+.15<sv.score)?sh:sv);
   if(!pick)return{v:!wide,L:null};
   if(pick.score>.75||N<2)return{v:pick.V,L:null};
   // Vertical columns are read right to left, horizontal lines top to bottom.
@@ -2201,7 +2204,7 @@ function mLines(img,b){try{const NW=img.naturalWidth,NH=img.naturalHeight,bx=b.x
   return{v:V,L:L.length?L:null}}catch(e){return null}}
 function mSpread(){const p=mg.pref,i=mg.meta.page||0;if(p.scroll)return[i];if(!p.two||i===0)return[i];return i+1<mg.names.length?[i,i+1]:[i]}
 function mPage(i,u){const w=document.createElement('div');w.className='mpg';w.dataset.i=i;const im=document.createElement('img');im.alt='';im.draggable=false;w.append(im);
-  w._draw=()=>{if(!im.complete||!im.naturalWidth)return;w.querySelectorAll('.mblk').forEach(e=>e.remove());let fresh=false;for(const b of mBlocks(i)){if(!b.fs&&b.lv!==3){const r=mLines(im,b);if(r){b.v=r.v;b.L=r.L||0}else b.L=0;b.lv=3;fresh=true}mDrawBlock(w,b,im)}
+  w._draw=()=>{if(!im.complete||!im.naturalWidth)return;w.querySelectorAll('.mblk').forEach(e=>e.remove());let fresh=false;for(const b of mBlocks(i)){if(!b.fs&&b.lv!==4){const r=mLines(im,b);if(r){b.v=r.v;b.L=r.L||0}else b.L=0;b.lv=4;fresh=true}mDrawBlock(w,b,im)}
     if(fresh)mMetaPut(mg.meta).catch(()=>{});mnManga(i,false)};
   im.onload=()=>{if(mg&&!mg.ar){mg.ar=im.naturalHeight/im.naturalWidth;$('mView').style.setProperty('--ar',mg.ar)}w.classList.add('in');w._draw()};if(u)im.src=u;w._img=im;return w}
 function mRedraw(i){const w=document.querySelector(`#mView .mpg[data-i="${i}"]`);if(w&&w._draw)w._draw()}
@@ -2354,7 +2357,9 @@ async function mCached(u){let c=null;try{c=await caches.open('tsumiage-models');
 async function mDetLoad(){if(!mDetP)mDetP=(async()=>{mg&&(mg.step='downloading the bubble finder');const buf=await mCached(MDET);mg&&(mg.step='starting the bubble finder');await mWork('loadDet',{buf},[buf.buffer]);return{run:a=>mWork('det',{a},[a.buffer])}})();
   try{return await mDetP}catch(e){mDetP=null;throw e}}
 const mSig=x=>x>=0&&x<=1?x:1/(1+Math.exp(-x)),mIoU=(a,b)=>{const ix=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)),iy=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)),I=ix*iy;return{iou:I/(a.w*a.h+b.w*b.h-I),inB:I/(a.w*a.h)}};
-async function mDetect(img){const ses=await mDetLoad();mg&&(mg.step='finding text');const W=img.naturalWidth,H=img.naturalHeight,S=896/W,sw=896,sh=Math.max(1,Math.round(H*S)),T=448,step=336;
+async function mDetect(img){return mDetMerge(await mDetRaw(img),img.naturalWidth,img.naturalHeight)}
+// Every bubble the finder sees in each 448-pixel tile, before boxes are merged. c notes which sides the tile cut off (L, R, T, B).
+async function mDetRaw(img){const ses=await mDetLoad();mg&&(mg.step='finding text');const W=img.naturalWidth,H=img.naturalHeight,S=896/W,sw=896,sh=Math.max(1,Math.round(H*S)),T=448,step=336;
   const full=document.createElement('canvas');full.width=sw;full.height=sh;full.getContext('2d').drawImage(img,0,0,sw,sh);
   const at=len=>{const a=[];if(len<=T)return[0];for(let p=0;;p+=step){if(p+T>=len){a.push(len-T);break}a.push(p)}return[...new Set(a)]};
   const tc=document.createElement('canvas');tc.width=tc.height=T;const g=tc.getContext('2d',{willReadFrequently:true}),found=[];
@@ -2362,20 +2367,37 @@ async function mDetect(img){const ses=await mDetLoad();mg&&(mg.step='finding tex
     const d=g.getImageData(0,0,T,T).data,n=T*T,a=new Float32Array(3*n);for(let k=0;k<n;k++){a[k]=d[k*4+2];a[n+k]=d[k*4+1];a[2*n+k]=d[k*4]}
     const o=await ses.run(a),v=o.data,R=o.dims[1],C=o.dims[2];
     for(let r=0;r<R;r++){const b=r*C,ob=mSig(v[b+4]),c1=mSig(v[b+6]),c2=mSig(v[b+7]),sc=ob*Math.max(c1,c2);if(sc<0.35||ob*mSig(v[b+5])>sc)continue;
-      const w=v[b+2],h=v[b+3],x0=v[b]-w/2,y0=v[b+1]-h/2;if(w<4||h<4||x0>cw||y0>ch)continue;found.push({x:(x+x0)/S,y:(y+y0)/S,w:w/S,h:h/S,s:sc})}}
-  found.sort((p,q)=>q.s-p.s);const keep=[];for(const b of found){if(keep.some(k=>{const o=mIoU(b,k);return o.iou>0.45||o.inB>0.7}))continue;keep.push(b)}
-  return keep.map(b=>{const px=b.w*.06,py=b.h*.06;return{x:Math.max(0,b.x-px),y:Math.max(0,b.y-py),w:Math.min(W,b.x+b.w+px)-Math.max(0,b.x-px),h:Math.min(H,b.y+b.h+py)-Math.max(0,b.y-py)}})
+      const w=v[b+2],h=v[b+3],x0=v[b]-w/2,y0=v[b+1]-h/2;if(w<4||h<4||x0>cw||y0>ch)continue;const c=(x0<3&&x>0?'L':'')+(x0+w>cw-3&&x+cw<sw?'R':'')+(y0<3&&y>0?'T':'')+(y0+h>ch-3&&y+ch<sh?'B':'');found.push({x:(x+x0)/S,y:(y+y0)/S,w:w/S,h:h/S,s:sc,c,t:x+','+y})}}
+  return found}
+// The page is read in overlapping tiles, so a bubble that crosses a tile's edge comes back cut short from that tile. A cut box counts for a little less
+// than a whole one, so a tile that holds the whole bubble wins. Where no tile does, the kept box grows across the cut using the best matching piece from the
+// tile next to it. Then overlapping boxes are thinned, best first, and each is padded a little so the lettering sits inside.
+function mDetMerge(found,W,H){
+  const nms=(bs,key)=>{bs=[...bs].sort((p,q)=>q[key]-p[key]);const keep=[];for(const b of bs){if(keep.some(k=>{const o=mIoU(b,k);return o.iou>0.45||o.inB>0.7}))continue;keep.push(b)}return keep};
+  found.forEach(b=>b.s2=b.s*(b.c?.85:1));const keep=nms(found,'s2');
+  for(const k of keep)for(const side of k.c||''){const hz=side==='L'||side==='R';let best=null;
+    for(const b of found){if(b.t===k.t)continue;
+      const po=hz?Math.min(k.y+k.h,b.y+b.h)-Math.max(k.y,b.y):Math.min(k.x+k.w,b.x+b.w)-Math.max(k.x,b.x);if(po<.6*Math.min(hz?k.h:k.w,hz?b.h:b.w))continue;
+      const ok=side==='R'?b.x<k.x+k.w-2&&b.x+b.w>k.x+k.w+2&&b.x>=k.x-4:side==='L'?b.x+b.w>k.x+2&&b.x<k.x-2&&b.x+b.w<=k.x+k.w+4:
+        side==='B'?b.y<k.y+k.h-2&&b.y+b.h>k.y+k.h+2&&b.y>=k.y-4:b.y+b.h>k.y+2&&b.y<k.y-2&&b.y+b.h<=k.y+k.h+4;
+      if(!ok)continue;const sc=b.s-(b.c.includes(side)?.2:0);if(!best||sc>best.sc)best={b,sc}}
+    if(!best)continue;const b=best.b;
+    if(side==='R')k.w=b.x+b.w-k.x;else if(side==='L'){const r=k.x+k.w;k.x=b.x;k.w=r-k.x}else if(side==='B')k.h=b.y+b.h-k.y;else{const e=k.y+k.h;k.y=b.y;k.h=e-k.y}
+    if(hz){const y0=Math.min(k.y,b.y),y1=Math.max(k.y+k.h,b.y+b.h);k.y=y0;k.h=y1-y0}else{const x0=Math.min(k.x,b.x),x1=Math.max(k.x+k.w,b.x+b.w);k.x=x0;k.w=x1-x0}}
+  return nms(keep.map(k=>({...k,ar:k.w*k.h})),'ar').map(b=>{const px=b.w*.08,py=b.h*.08;return{x:Math.max(0,b.x-px),y:Math.max(0,b.y-py),w:Math.min(W,b.x+b.w+px)-Math.max(0,b.x-px),h:Math.min(H,b.y+b.h+py)-Math.max(0,b.y-py)}})
     .sort((p,q)=>(q.x+q.w)-(p.x+p.w)||p.y-q.y)}
-function mQueue(list){for(const i of list){const nm=mg.names[i];if(mg.meta.auto&&mg.meta.auto[nm])continue;if(!mg.q.includes(i))mg.q.push(i)}if(!mg.qRun)mRunQ()}
+// Pages read before the December 2026 box fix are read again when they come up, so their text lines up; the old text shows until the new is ready.
+const MAUTO=2;
+function mQueue(list){for(const i of list){const nm=mg.names[i];if(mg.meta.auto&&mg.meta.auto[nm]>=MAUTO)continue;if(!mg.q.includes(i))mg.q.push(i)}if(!mg.qRun)mRunQ()}
 async function mRunQ(){if(!mg)return;mg.qRun=true;const me=mg;
-  try{while(me===mg&&mg.q.length&&mg.pref.auto){const i=mg.q.shift(),nm=mg.names[i];if(mg.meta.auto&&mg.meta.auto[nm])continue;
+  try{while(me===mg&&mg.q.length&&mg.pref.auto){const i=mg.q.shift(),nm=mg.names[i];if(mg.meta.auto&&mg.meta.auto[nm]>=MAUTO)continue;
       const t0=performance.now(),img=new Image();img.src=await mUrl(i);await img.decode();mg.ocrMsg=`Finding text on page ${i+1}…`;mStatus();const boxes=await mDetect(img);if(me!==mg)return;
       mg.step='loading manga-ocr';const pipe=await mOcrLoad(),res=[];let k=0;mg.step='reading bubbles';
       for(const b of boxes){if(me!==mg||!mg.pref.auto)return;mg.ocrMsg=`Reading page ${i+1}: ${++k} of ${boxes.length} bubbles`;mStatus();
         const c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.w));c.height=Math.max(1,Math.round(b.h));c.getContext('2d').drawImage(img,b.x,b.y,b.w,b.h,0,0,c.width,c.height);
         const out=await pipe(c);const t=mClean((out&&out[0]&&out[0].generated_text)||'');
         if(t)res.push({x:b.x/img.naturalWidth,y:b.y/img.naturalHeight,w:b.w/img.naturalWidth,h:b.h/img.naturalHeight,v:b.w<=b.h*1.6,t,a:1})}
-      if(me!==mg)return;mg.meta.ocr=mg.meta.ocr||{};mg.meta.ocr[nm]=((mg.meta.ocr[nm])||[]).filter(x=>!x.a).concat(res);(mg.meta.auto=mg.meta.auto||{})[nm]=1;
+      if(me!==mg)return;mg.meta.ocr=mg.meta.ocr||{};mg.meta.ocr[nm]=((mg.meta.ocr[nm])||[]).filter(x=>!x.a).concat(res);(mg.meta.auto=mg.meta.auto||{})[nm]=MAUTO;
       mMetaPut(mg.meta).catch(()=>{});mRedraw(i);mCount(i);
       mg.ocrMsg=`Read page ${i+1} (${boxes.length} bubbles) in ${Math.round((performance.now()-t0)/1000)} s with the ${mOcrSet==='q8'?'8-bit':'standard'} model on the ${mOcrGpu?'graphics card':'processor'}`+(mg.q8fail?'. The 8-bit files didn\'t work in this browser, so the standard model was used':'');mStatus()}
     if(me===mg)mStatus()}
