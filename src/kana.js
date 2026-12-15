@@ -4,7 +4,7 @@
 // Progress lives in st.kanaL and syncs with the profile. Each card's id is the kana itself, and kanaL.k keeps its history,
 // so a spaced-repetition scheduler (like the FSRS one in srs.js) could take over reviews later.
 const KROWS=[
- {id:'a',h:'あいうえお',k:'アイウエオ',r:['a','i','u','e','o'],snd:['"a" in father','"i" in machine','"oo" in food','"e" in egg','"o" in go'],note:'Japanese has only these five vowel sounds. Every other kana is a consonant plus one of them.'},
+ {id:'a',h:'あいうえお',k:'アイウエオ',r:['a','i','u','e','o'],snd:['"a" in father','"i" in machine','"oo" in food','"e" in egg','"o" in go'],note:'Japanese has only these five vowel sounds. Every other kana except ん is a consonant plus one of them.'},
  {id:'k',h:'かきくけこ',k:'カキクケコ',r:['ka','ki','ku','ke','ko'],snd:['"ka" in karma','"key"','"coo"','"ke" in kelp','"co" in coat']},
  {id:'s',h:'さしすせそ',k:'サシスセソ',r:['sa','shi','su','se','so'],snd:['"sa" in salsa','"shee" in sheep','"sue"','"se" in sell','"so" in soda'],note:'し is spelled shi, not si.'},
  {id:'t',h:'たちつてと',k:'タチツテト',r:['ta','chi','tsu','te','to'],snd:['"ta" in taco','"chee" in cheese','"tsu" in tsunami','"te" in telescope','"to" in toe'],note:'つ is new for English speakers. Say it as one beat. ち is spelled chi and つ is spelled tsu.'},
@@ -302,42 +302,33 @@ const KINTRO=[
   <div class="knparts">
    <div><b lang="ja">漢字</b><span><i>Kanji</i> carry meaning and sound. Nouns like <span lang="ja">山</span> (mountain), and the stems of verbs, like <span lang="ja">見</span> in <span lang="ja">見ます</span>.</span></div>
    <div><b lang="ja">ひらがな</b><span><i>Hiragana</i> carry sound only. Particles, word endings, and words usually not written in kanji, like <span lang="ja">いいえ</span> (no). Any word can be written in hiragana, so beginners read a lot of it.</span></div>
-   <div><b lang="ja">カタカナ</b><span><i>Katakana</i> carry sound only. Loan words like <span lang="ja">カメラ</span> (camera), foreign names like <span lang="ja">アメリカ</span>, sound effects and emphasis.</span></div>
+   <div><b lang="ja">カタカナ</b><span><i>Katakana</i> carry sound only. Loan words like <span lang="ja">カメラ</span> (camera), foreign names like <span lang="ja">アメリカ</span> (America), sound effects and emphasis.</span></div>
   </div>
   <p>Hiragana looks round. Katakana has straight lines and sharp corners.</p>`,
  ()=>`<h3 class="knh">Where kana came from</h3>
-  <p>Chinese characters reached Japan from the mainland, and scholars from the Korean kingdom of Baekje helped bring writing to Japan. Japanese was first written with kanji chosen only for their sound. <span lang="ja">やま</span> (mountain) could be written <span lang="ja">也末</span>, ya + ma. This system is called man'yōgana.</p>
-  <p><b>Hiragana</b> grew out of cursive, simplified forms of those kanji in the Heian period (794 to 1185). Women at court wrote much of their poetry and prose in it, including The Tale of Genji.</p>
-  <p><b>Katakana</b> came from parts of those kanji. In the 800s, Buddhist monks used them as shorthand notes for reading Chinese texts in Japanese. <span lang="ja">エ</span> comes from <span lang="ja">江</span>, and <span lang="ja">え</span> from <span lang="ja">衣</span>.</p>`,
- ()=>`<h3 class="knh">Kana spell beats</h3>
-  <p>An English syllable can hold a lot of sounds: "strength" is one syllable. Japanese is counted in short, even beats instead. A beat is called a mora.</p>
-  <p>Most kana are one beat: a vowel, or a consonant plus a vowel. <span lang="ja">か</span> is "ka" in one character, where English needs two letters. <span lang="ja">ん</span>, small <span lang="ja">っ</span>, and the second half of a long vowel each get a beat of their own. Small <span lang="ja">ゃ ゅ ょ</span> join the kana before them, so <span lang="ja">きゃ</span> is one beat.</p>
-  <div class="knbeats" lang="ja"><div><b>さ・け</b><span>sake, 2 beats</span>${kPlay('さけ')}</div><div><b>ほ・ん</b><span>hon (book), 2 beats</span>${kPlay('ほん')}</div><div><b>に・っ・ぽ・ん</b><span>Nippon, 4 beats</span>${kPlay('にっぽん')}</div></div>
-  <p>There are 46 basic hiragana and 46 basic katakana, and they cover the same sounds. Think of them like lowercase and uppercase: same sounds, two shapes. That's why you learn them in pairs.</p>`,
- ()=>`<h3 class="knh">The chart</h3>
-  <p>The kana chart is called the <span lang="ja">五十音</span> (gojūon), "fifty sounds", even though only 46 are used now. It's read like Japanese books: top to bottom, starting from the right.</p>
-  ${kChart()}
-  <p>The vowels <span lang="ja">あいうえお</span> run down the right side. Every column after that is a consonant plus the same five vowels. You may also see the chart turned on its side, with the vowels across the top.</p>
-  <p class="small mute">Highlighted: spellings that break the pattern. More on those in two screens.</p>`,
- ()=>`<h3 class="knh">Five vowels</h3>
-  <p><b>Romaji</b> is Japanese written in the Roman alphabet, the one English uses. It's how you'll check your answers here.</p>
+  <p>Japan first borrowed kanji from China and used some of them just for their sounds. Over time, those kanji were simplified into kana.</p>
+  <p><b>Hiragana</b> came from flowing, handwritten forms of whole kanji. Women at the imperial court wrote poetry and stories in it, like The Tale of Genji, and it was once called "women's hand." <span lang="ja">あ</span> comes from <span lang="ja">安</span>.</p>
+  <p><b>Katakana</b> came from parts of kanji. Buddhist monks used it as shorthand, writing notes on how to read Chinese texts in Japanese. <span lang="ja">ア</span> comes from the left side of <span lang="ja">阿</span>.</p>`,
+ ()=>`<h3 class="knh">Romaji</h3>
+  <p><b>Romaji</b> is Japanese written in the Roman alphabet, the one English uses. It's how you'll check your answers here. Once you can read the kana, you won't need it.</p>
   <p>Japanese has only five vowel sounds. English has well over a dozen. In romaji, each vowel always sounds the same.</p>
   <div class="knrows">${[['あ','a','"a" in father'],['い','i','"i" in machine'],['う','u','"oo" in food'],['え','e','"e" in egg'],['お','o','"o" in go']].map(([k,r,s])=>`<div class="knrow"><b lang="ja">${k}</b><div><span class="knr">${r}</span><br><span class="mute small">${s}</span></div>${kPlay(k)}</div>`).join('')}</div>
   <p>Keep each vowel short and steady. English vowels often slide into another sound at the end, like the "w" at the end of "go". Japanese vowels don't. There are no silent letters: sake is sa-ke. In everyday speech, i and u can go quiet between some consonants, like the u in <span lang="ja">です</span>. You'll hear it in the audio.</p>`,
- ()=>`<h3 class="knh">Six spellings to know</h3>
-  <p>Most kana are spelled the way the chart predicts. These six aren't.</p>
-  <div class="knirr">${[['し','shi','not si'],['ち','chi','not ti'],['つ','tsu','not tu'],['ふ','fu','between f and h'],['を','o','sometimes written wo'],['ん','n','a beat on its own']].map(([k,r,s])=>`<div><b lang="ja">${k}</b><span class="knr">${r}</span><span class="mute small">${s}</span></div>`).join('')}</div>
-  <p>Romaji is for checking yourself. Once you can read the kana, you won't need it.</p>`,
+ ()=>`<h3 class="knh">The chart</h3>
+  <p>Hiragana and katakana each have 46 basic kana, and they cover the same sounds. The chart is read like a Japanese book: top to bottom, starting from the right.</p>
+  ${kChart()}
+  <p>The first column on the right is the five vowels <span lang="ja">あいうえお</span>. Each column after it adds one consonant to the same five vowels: <span lang="ja">かきくけこ</span> is ka ki ku ke ko. You may also see the chart turned on its side, with the vowels across the top.</p>
+  <p>The highlighted kana break the pattern: <span lang="ja">し</span> is shi, <span lang="ja">ち</span> is chi, <span lang="ja">つ</span> is tsu, <span lang="ja">ふ</span> is fu, <span lang="ja">を</span> is read o, and <span lang="ja">ん</span> (n) stands on its own.</p>`,
  ()=>`<h3 class="knh">How you'll learn them</h3>
   <p>One column of five at a time, each in four steps:</p>
-  <ol class="knol"><li><b>Listen</b> to each sound and say it back.</li><li><b>Write</b> each kana in stroke order.</li><li><b>Drill</b> until each one comes to you within 2 seconds.</li><li><b>Read</b> words that use only kana you know.</li></ol>
+  <ol class="knol"><li><b>Listen</b> to each sound and repeat it out loud.</li><li><b>Write</b> each kana in stroke order.</li><li><b>Drill</b> until each one comes to you within 2 seconds.</li><li><b>Read</b> words that use only kana you know.</li></ol>
   <p>First the hiragana column, then the same column in katakana, then both mixed. Two columns a day is a good pace.</p>
-  <p>After the 46 come the spelling rules, like <span lang="ja">が</span> and <span lang="ja">きゃ</span>, in the same four steps. Then sentences and a final test.</p>`
+  <p>After the 46 kana come additional sounds, like <span lang="ja">が</span> and <span lang="ja">きゃ</span>, in the same four steps. Then sentences and a final test.</p>`
 ];
 function knIntro(p,fromHome){const n=KINTRO.length;p=Math.max(0,Math.min(n-1,p|0));const last=p===n-1;
   const dots=`<div class="kidots" aria-hidden="true">${KINTRO.map((_,j)=>`<i class="${j===p?'on':j<p?'ok':''}"></i>`).join('')}</div>`;
   const end=fromHome?`<button type="button" class="prim knwide" data-go="start">Start with <span lang="ja">あ</span></button>
-    <button type="button" class="knlink" data-go="known">I already know some kana</button>`:`<button type="button" class="prim knwide" data-go="home">Done</button>`;
+    <button type="button" class="knlink" data-go="known">I already know some kana</button>`:`<button type="button" class="prim knwide" data-go="home">Start learning</button>`;
   return `<section class="card knhero kintro"><p class="mute small knpos">${p+1} of ${n}</p>${dots}${KINTRO[p]()}
    ${last?end:`<div class="kinav">${p?`<button type="button" data-ip="${p-1}">Back</button>`:'<span></span>'}<button type="button" class="prim" data-ip="${p+1}">Next</button></div>
    ${fromHome?`<button type="button" class="knlink" data-go="start">Skip the intro</button>`:''}`}</section>`}
@@ -395,11 +386,11 @@ function knColView(id,step,review){const c=KNC[id],R=c.R,b=c.sec==='b',h=c.s==='
   const nx=steps[steps.findIndex(([s])=>s===step)+1];
   let body='';
   if(step==='listen'){
-    const intro=c.first&&!b&&!review||(review&&c.first&&!b)?`<div class="knnew"><h3>${KSECS[c.sec]}</h3>${(KRP[c.sec]||[]).map(x=>`<p class="small">${esc(x)}</p>`).join('')}${c.sec==='tsu'||c.sec==='lv'?`<p class="small">${kA(KL_.vid,'This video')} covers small っ and long vowels.</p>`:''}</div>`:'';
+    const intro=c.first&&!b&&!review||(review&&c.first&&!b)?`<div class="knnew"><h3>${KSECS[c.sec]}</h3>${(KRP[c.sec]||[]).map(x=>`<p>${esc(x)}</p>`).join('')}${c.sec==='tsu'||c.sec==='lv'?`<p class="small">${kA(KL_.vid,'This video')} covers small っ and long vowels.</p>`:''}</div>`:'';
     const pairs=c.lis?`<p>Listen to each pair and say both. They differ by one beat.</p><div class="knpairs">${c.lis.map(([a,am,z,zm])=>`<div class="knpair" lang="ja"><span><b>${a}</b> <span class="mute small">${esc(am)}</span>${kPlay(a)}</span><span><b>${z}</b> <span class="mute small">${esc(zm)}</span>${kPlay(z)}</span></div>`).join('')}</div>`:'';
     const rows=c.ks.map((k,j)=>`<div class="knrow"><b lang="ja">${k}</b><div><span class="knr">${esc(R.r[j]||kRoma(k))}</span>${R.snd[j]?`<br><span class="mute small">${esc(R.snd[j])}</span>`:''}</div>${kPlay(k)}</div>`).join('');
-    const say=b?`Play each sound and say it right back, copying it as closely as you can. Go through all ${c.ks.length} a few times.`:c.lis?'Now read these words out loud, then play each one to check.':'Play each one and say it right back. Go through them a few times.';
-    body=`${intro}${b?(h?(R.note?`<p class="small">${esc(R.note)}</p>`:''):`<p class="small">Same sounds as the <span lang="ja">${R.h[0]}</span> column in hiragana.</p>`):(R.note?`<p class="small">${esc(R.note)}</p>`:'')}
+    const say=b?`Play each sound and repeat it out loud, copying it as closely as you can. Go through all ${c.ks.length} a few times.`:c.lis?'Now read these words out loud, then play each one to check.':'Play each one and repeat it out loud. Go through them a few times.';
+    body=`${intro}${b?(h?(R.note?`<p>${esc(R.note)}</p>`:''):`<p>Same sounds as the <span lang="ja">${R.h[0]}</span> column in hiragana.</p>`):(R.note?`<p>${esc(R.note)}</p>`:'')}
      ${pairs}<p>${say}</p>
      ${'speechSynthesis' in window?`<button type="button" class="knplayall" data-sayall="${esc(c.ks.join('|'))}">▶ Play all</button>`:''}
      <div class="knrows">${rows}</div>
