@@ -295,7 +295,7 @@ function srsCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Wo
   $('srsList').onclick=e=>{const b=e.target.closest('[data-c]');if(b)srsEdit(b.dataset.c)};
   window.dLookFor=w=>{$('dictOv').hidden=false;const q=$('srsQ');q.value=w;q.dispatchEvent(new Event('input'))};
   const dOpen=()=>{$('dictOv').hidden=false;const q=$('srsQ');q.focus();q.select()},dShut=()=>{$('dictOv').hidden=true;dClose()};
-  $('dictBtn').onclick=dOpen;$('dictClose').onclick=dShut;$('dictOv').addEventListener('click',e=>{if(e.target===$('dictOv'))dShut()});
+  $('dictBtn').onclick=dOpen;$('dictClose').onclick=dShut;$('dictOv').addEventListener('click',e=>{if(bgTap(e,$('dictOv')))dShut()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dictOv').hidden&&!document.querySelector('.lscrim')){e.stopImmediatePropagation();if(dPop)dClose();else dShut()}});
   let lt2,ln=0;$('srsQ').oninput=e=>{clearTimeout(lt2);lt2=setTimeout(async()=>{const v=e.target.value.trim(),n=++ln,out=$('srsRes');if(!v){out.innerHTML='';return}
     const kv=dRomaji(v);let res=null;try{res=await dLookup(kv||v)}catch(x){out.innerHTML='<p class="mute small">The dictionary couldn\'t load. Check your connection.</p>';return}if(n!==ln)return;

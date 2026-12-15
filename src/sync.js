@@ -153,7 +153,7 @@ function openSettings(){acct();$('settings').hidden=false;$('setClose').focus();
 function closeSettings(){$('settings').hidden=true}
 $('sync').onclick=()=>{if(!everSigned())openSettings();else if(!tokenOk())connect(false);else{setSync('busy','Saving…');sync()}};
 $('gear').onclick=openSettings;$('setClose').onclick=closeSettings;
-$('settings').onclick=e=>{if(e.target===$('settings'))closeSettings()};
+$('settings').onclick=e=>{if(bgTap(e,$('settings')))closeSettings()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('settings').hidden){e.stopImmediatePropagation();closeSettings()}});
 $('wSign').onclick=()=>connect(true);
 $('wLocal').onclick=()=>{ls.set(K.local,'1');$('welcome').hidden=true;maybeSetup()};

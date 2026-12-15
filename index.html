@@ -1233,7 +1233,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 159</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 160</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -1330,6 +1330,10 @@ const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
 const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const hm=m=>{m=Math.round(m||0);return Math.floor(m/60)+':'+pad(m%60)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Where the last press started. Popups close on a click outside only when the press also started outside,
+// so dragging to select text and letting go past the edge doesn't close them.
+let downAt=null;document.addEventListener('pointerdown',e=>{downAt=e.target},true);
+const bgTap=(e,el)=>e.target===el&&(!e.detail||downAt===el);
 const STORE='tsumiage-v1';
 // Data saved under the app's earlier storage name moves to the current one the first time the new version opens.
 try{if(!localStorage.getItem(STORE)){const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));
@@ -1517,7 +1521,7 @@ function fixC(c){const m=String(c||'').match(/books\.google\.com\/books\/content
 function coverHTML(t,c,lv,extra){c=fixC(c);return `<div class="lcv"><div class="lgen" style="background:hsl(${hue(t)} 36% 30%)"><span>${esc(t)}</span></div>${c?`<img src="${esc(c)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="window.__lcf&amp;&amp;__lcf(this.src);this.remove()" onload="if(this.naturalWidth<10||(this.naturalWidth===128&amp;&amp;this.naturalHeight===184&amp;&amp;this.src.includes('books.google'))){window.__lcf&amp;&amp;__lcf(this.src);this.remove()}">`:''}${LV&&lv?`<span class="llv">Lv ${lv}</span>`:''}${extra||''}</div>`}
 function lsheet(html,onclick){const s=document.createElement('div');s.className='lscrim';s.innerHTML=`<div class="lsheet" role="dialog" aria-modal="true">${html}</div>`;
   const close=()=>{s.remove();document.removeEventListener('keydown',esck)},esck=e=>{if(e.key!=='Escape')return;const v=[...document.querySelectorAll('.lscrim:not([hidden])')];if(v[v.length-1]===s)close()};document.addEventListener('keydown',esck);
-  s.onclick=e=>{if(e.target===s||e.target.closest('[data-close]'))return close();onclick&&onclick(e,close)};document.body.append(s);const f=s.querySelector('input,button.prim');if(f&&f.tagName==='INPUT')setTimeout(()=>f.focus(),30);return{el:s,close}}
+  s.onclick=e=>{if(bgTap(e,s)||e.target.closest('[data-close]'))return close();if(e.target===s)return;onclick&&onclick(e,close)};document.body.append(s);const f=s.querySelector('input,button.prim');if(f&&f.tagName==='INPUT')setTimeout(()=>f.focus(),30);return{el:s,close}}
 const lt=m=>{banner(m)};
 // ---------- now ----------
 // Logging time against a title: the "What was it?" picker under Log time manually. The time added counts toward the title (x.min), and "Now at" moves its progress.
@@ -3144,7 +3148,7 @@ async function dAt(x,y,ev){let p=dPoint(x,y);if(!p||!dJa.test(p.txt[0]||''))retu
   if(sc&&p.blk.closest('#scSub'))scPause();
   dShow(res,{x,y,sentence:dSentence(p,res.len),src:dSrc(),f:p.txt.slice(0,res.len)});return true}
 // Taps: capture first, so the manga reader's page turn doesn't also happen. A tap off a word closes the popup.
-document.addEventListener('click',e=>{if(dPop&&!dPop.contains(e.target)){const z=e.target.closest&&e.target.closest(DZONE);dClose();dLast=null;if((!z||!dOn())&&!(e.target.closest&&e.target.closest('#srv .srvbar,#srv .srvf,.lscrim'))){e.stopPropagation();e.preventDefault();return}}
+document.addEventListener('click',e=>{if(dPop&&!dPop.contains(e.target)&&!(e.detail&&downAt&&dPop.contains(downAt))){const z=e.target.closest&&e.target.closest(DZONE);dClose();dLast=null;if((!z||!dOn())&&!(e.target.closest&&e.target.closest('#srv .srvbar,#srv .srvf,.lscrim'))){e.stopPropagation();e.preventDefault();return}}
   if(!dOn()||e.button!==0||!e.target.closest||!e.target.closest(DZONE)||(getSelection()+'').length)return;
   const p=dPoint(e.clientX,e.clientY);if(!p||!dJa.test(p.txt[0]||''))return;e.stopPropagation();e.preventDefault();dAt(e.clientX,e.clientY,e)},true);
 // On a computer, holding Shift while pointing looks words up without clicking.
@@ -3544,7 +3548,7 @@ function srsCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Wo
   $('srsList').onclick=e=>{const b=e.target.closest('[data-c]');if(b)srsEdit(b.dataset.c)};
   window.dLookFor=w=>{$('dictOv').hidden=false;const q=$('srsQ');q.value=w;q.dispatchEvent(new Event('input'))};
   const dOpen=()=>{$('dictOv').hidden=false;const q=$('srsQ');q.focus();q.select()},dShut=()=>{$('dictOv').hidden=true;dClose()};
-  $('dictBtn').onclick=dOpen;$('dictClose').onclick=dShut;$('dictOv').addEventListener('click',e=>{if(e.target===$('dictOv'))dShut()});
+  $('dictBtn').onclick=dOpen;$('dictClose').onclick=dShut;$('dictOv').addEventListener('click',e=>{if(bgTap(e,$('dictOv')))dShut()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dictOv').hidden&&!document.querySelector('.lscrim')){e.stopImmediatePropagation();if(dPop)dClose();else dShut()}});
   let lt2,ln=0;$('srsQ').oninput=e=>{clearTimeout(lt2);lt2=setTimeout(async()=>{const v=e.target.value.trim(),n=++ln,out=$('srsRes');if(!v){out.innerHTML='';return}
     const kv=dRomaji(v);let res=null;try{res=await dLookup(kv||v)}catch(x){out.innerHTML='<p class="mute small">The dictionary couldn\'t load. Check your connection.</p>';return}if(n!==ln)return;
@@ -6970,7 +6974,7 @@ function openSettings(){acct();$('settings').hidden=false;$('setClose').focus();
 function closeSettings(){$('settings').hidden=true}
 $('sync').onclick=()=>{if(!everSigned())openSettings();else if(!tokenOk())connect(false);else{setSync('busy','Saving…');sync()}};
 $('gear').onclick=openSettings;$('setClose').onclick=closeSettings;
-$('settings').onclick=e=>{if(e.target===$('settings'))closeSettings()};
+$('settings').onclick=e=>{if(bgTap(e,$('settings')))closeSettings()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('settings').hidden){e.stopImmediatePropagation();closeSettings()}});
 $('wSign').onclick=()=>connect(true);
 $('wLocal').onclick=()=>{ls.set(K.local,'1');$('welcome').hidden=true;maybeSetup()};
