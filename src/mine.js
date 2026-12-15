@@ -108,7 +108,7 @@ function mnAfter(){if(!mnPref().on)return;MN.q=MN.q.then(()=>{const n=[...MN.fre
   document.querySelectorAll('.mnnote').forEach(x=>x.remove());const el=document.createElement('div');el.className='svnote mnnote';el.setAttribute('role','status');
   el.innerHTML=`<span>${n} new word${n===1?'':'s'} ready to mine</span><button type="button" class="prim">See them</button><button type="button" class="x" aria-label="Close">×</button>`;
   const go=()=>{clearTimeout(t);el.remove()},t=setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),700)},12000);
-  el.querySelector('.prim').onclick=()=>{go();show('words');setTimeout(()=>{const c=$('mnCard');if(c)c.scrollIntoView({block:'start',behavior:'smooth'})},50)};el.querySelector('.x').onclick=go;
+  el.querySelector('.prim').onclick=()=>{go();show('words');const f=$('mnFold');if(f)f.open=true;setTimeout(()=>{const c=$('mnCard');if(c)c.scrollIntoView({block:'start',behavior:'smooth'})},50)};el.querySelector('.x').onclick=go;
   document.body.append(el)}).catch(()=>{})}
 // After cards change: the known-word list is rebuilt and words now known lose their underline.
 function mnKnownChanged(){MN.kw=null;if(!MN.marks.length)return;const gone=new Set();for(const [,id] of MN.marks){const rec=MN.w.get(id);if(rec&&!mnGood(rec))gone.add(id)}gone.forEach(mnUnmark);try{if(!$('p-words').hidden)mnDraw()}catch(e){}}
@@ -142,12 +142,13 @@ function mnAddedToday(){const t0=sMid(Date.now());let n=0;for(const c of SR.card
 let mnMore=false;
 async function mnDraw(){const box=$('mnList');if(!box)return;const pr=mnPref();$('mnOn').checked=!!pr.on;$('mnCut').value=pr.cut||'auto';
   const cut=mnCut();$('mnCutNow').textContent=pr.cut==='auto'||!pr.cut?`Auto is top ${mnK(cut)} for you now, from ${mnKnownN().toLocaleString()} known words.`:'';
-  if(!pr.on){box.innerHTML='<p class="mute small">Word counting is off.</p>';$('mnHead').textContent='';return}
+  if(!pr.on){box.innerHTML='<p class="mute small">Word counting is off.</p>';$('mnHead').textContent='';$('mnSum').textContent='Word counting is off';return}
   await mnLoad();await SR.ready;try{await mnFreq()}catch(e){}
   const kk=new Set();for(const w of mnKw())for(const ch of w)if(/\p{Script=Han}/u.test(ch))kk.add(ch);
   const kn=rec=>{const h=[...rec.w].filter(ch=>/\p{Script=Han}/u.test(ch));return h.length&&h.every(ch=>kk.has(ch))?1:0};
   const list=[...MN.w.values()].filter(r=>mnGood(r,cut)).sort((a,b)=>b.n-a.n||kn(b)-kn(a)||(mnRank(a.id)||1e9)-(mnRank(b.id)||1e9)),today=mnAddedToday();
   $('mnHead').textContent=`${list.length} word${list.length===1?'':'s'} ready. Added today: ${today}. The guide says 5 to 10 new words a day.`;
+  $('mnSum').textContent=list.length?`${list.length.toLocaleString()} word${list.length===1?'':'s'} ready · ${today} added today`:'No words ready yet';
   const fl=mnFloor();$('mnFloor').hidden=!fl;if(fl)$('mnFloor').textContent=`You have fewer cards here than known words, so the ${fl.toLocaleString()} most common words count as known. Import your Jiten words below and Tsumiage goes by your own list.`;
   if(!list.length){box.innerHTML=`<p class="mute small">${MN.w.size?'Nothing yet. Words show up here once you have met them 3 times.':'Read a book, manga or subtitles here, and words you meet 3 times show up in this list.'}</p>`;return}
   const show=mnMore?list.slice(0,200):list.slice(0,12);

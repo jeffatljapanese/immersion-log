@@ -33,15 +33,29 @@ const sPref=()=>Object.assign({nw:10,ret:.9,kf:1,an:1,tb:1,kp:1,au:1,mx:0,lc:8},
 // Decks only decide which new cards come up and in what order; every card you've started stays in your reviews.
 const sDeckOf=c=>c.wl||(c.src==='Jiten'?'jiten':/^Genki L\d/.test(c.src||'')?'genki':c.src?'mined':'own');
 const SDKN={genki:'Genki',jiten:'From Jiten',mined:'Mined from reading and watching',own:'Added by you'};
-function sDeckName(k){if(SDKN[k])return SDKN[k];if(k.startsWith('f:'))return k.slice(2)||'Word list';return k}
+function sDeckName(k){const n=(sPref().dkn||{})[k];if(n)return n;if(SDKN[k])return SDKN[k];if(k.startsWith('f:'))return k.slice(2)||'Word list';return k}
 // Every deck that has word cards, in priority order: the student's order first, then the rest by when they were added.
-function sDecks(){const m=new Map();for(const c of sLive()){if(c.t==='k')continue;const k=sDeckOf(c);let d=m.get(k);if(!d){d={k,a:c.a,n:0,nw:0,lrn:0,due:0,lch:0};m.set(k,d)}
+function sDeckBase(){const m=new Map();for(const c of sLive()){if(c.t==='k')continue;const k=sDeckOf(c);let d=m.get(k);if(!d){d={k,a:c.a,n:0,nw:0,lrn:0,due:0,lch:0};m.set(k,d)}
     d.n++;if(c.a<d.a)d.a=c.a;if(c.sus)continue;if(c.q.st===0)d.nw++;else if(c.q.st!==2)d.lrn++;else if(c.q.due<=Date.now())d.due++}
   const pr=sPref(),o=pr.dko||[],off=new Set(pr.dkx||[]),ds=[...m.values()];ds.forEach(d=>{d.off=off.has(d.k);const i=o.indexOf(d.k);d.i=i<0?1e9:i});
   return ds.sort((a,b)=>a.i-b.i||a.a-b.a)}
+// A kanji card sits in the deck of the words that use it: the top deck among new words that need it (that's where it comes up),
+// else the deck of the first word added that uses it. A kanji's parts follow the kanji built from them. A kanji no word uses keeps
+// its own deck (a word list, From Jiten, or Added by you). Worked out again whenever cards or deck settings change.
+let sGen=0,sKjM=null,sKjK='';
+function sKjDecks(){const pr=sPref(),k=sGen+'|'+(pr.dko||[]).join()+'|'+(pr.dkx||[]).join();if(sKjM&&sKjK===k)return sKjM;
+  const ds=sDeckBase(),rk=new Map(ds.map((d,i)=>[d.k,d.off?1e6+i:i])),m=new Map(),best=new Map(),cs=sLive(),km=sKMap();
+  for(const c of cs)if(c.t!=='k'&&c.q.st===0&&!c.sus){const d=sDeckOf(c),r=rk.get(d);for(const ch of new Set([...c.w]))if(km.has(ch)&&(!best.has(ch)||r<best.get(ch))){best.set(ch,r);m.set(ch,d)}}
+  for(const c of cs.filter(c=>c.t!=='k').sort((a,b)=>a.a-b.a))for(const ch of c.w)if(km.has(ch)&&!m.has(ch))m.set(ch,sDeckOf(c));
+  const kc=[...km.values()].filter(c=>c.p);for(let n=0;n<4;n++){let ch=false;for(const c of kc){const d=m.get(c.w);if(!d)continue;for(const p of c.p)if(p!==c.w&&km.has(p)&&!m.has(p)){m.set(p,d);ch=true}}if(!ch)break}
+  sKjM=m;sKjK=k;return m}
+const sDeckOfC=c=>c.t==='k'?(sKjDecks().get(c.w)||sDeckOf(c)):sDeckOf(c);
+// Decks with their kanji cards counted in.
+function sDecks(){const ds=sDeckBase(),by=new Map(ds.map(d=>[d.k,d])),off=new Set(sPref().dkx||[]);
+  for(const c of sLive()){if(c.t!=='k')continue;const k=sDeckOfC(c);let d=by.get(k);if(!d){d={k,a:c.a,n:0,nw:0,lrn:0,due:0,kj:0,off:off.has(k),i:1e9};by.set(k,d);ds.push(d)}d.kj=(d.kj||0)+1}return ds}
 // New cards that can come up today, in order: deck priority, then when the card was added. A kanji card follows the decks of the
 // new words that use it, so it still comes before them; a kanji card no new word needs follows its own deck.
-function sNewList(cs,km){const ds=sDecks(),rk=new Map(ds.map((d,i)=>[d.k,d.off?-1:i])),kr=new Map(),wr=c=>{const r=rk.get(sDeckOf(c));return r==null?ds.length:r};
+function sNewList(cs,km){const ds=sDeckBase(),rk=new Map(ds.map((d,i)=>[d.k,d.off?-1:i])),kr=new Map(),wr=c=>{const r=rk.get(sDeckOf(c));return r==null?ds.length:r};
   const used=new Set();for(const c of cs)if(c.t!=='k'&&c.q.st===0){const r=wr(c);for(const ch of new Set([...c.w]))if(km.has(ch)){used.add(ch);if(r<0)continue;const v=kr.get(ch);if(v==null||r<v)kr.set(ch,r)}}
   // A kanji's parts follow the kanji built from them (本 brings 木), a few levels down.
   const nk=cs.filter(c=>c.t==='k'&&c.q.st===0&&c.p);for(let n=0;n<4;n++){let ch=false;for(const k of nk){if(!used.has(k.w))continue;const r=kr.get(k.w);
@@ -75,7 +89,7 @@ const sWait=(o,now)=>{const m=Math.round((o.due-now)/SMIN);if(o.st!==2)return m<
 let sDbP=null;const SR={cards:new Map(),revs:new Map(),ready:null};
 function sDb(){return sDbP||(sDbP=new Promise((ok,no)=>{const r=indexedDB.open(SDB,1);r.onupgradeneeded=()=>{const d=r.result;['cards','revs'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}))}
 async function sIdb(s,mode,fn){const db=await sDb();return new Promise((ok,no)=>{const t=db.transaction(s,mode),q=fn(t.objectStore(s));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)})}
-const sPutCards=a=>a.length?sIdb('cards','readwrite',o=>{a.forEach(c=>o.put(c))}):Promise.resolve(),sPutRevs=a=>a.length?sIdb('revs','readwrite',o=>{a.forEach(r=>o.put(r))}):Promise.resolve();
+const sPutCards=a=>(sGen++,a.length)?sIdb('cards','readwrite',o=>{a.forEach(c=>o.put(c))}):Promise.resolve(),sPutRevs=a=>a.length?sIdb('revs','readwrite',o=>{a.forEach(r=>o.put(r))}):Promise.resolve();
 SR.ready=(async()=>{try{(await sIdb('cards','readonly',o=>o.getAll())||[]).forEach(c=>SR.cards.set(c.id,c));(await sIdb('revs','readonly',o=>o.getAll())||[]).forEach(r=>SR.revs.set(r.id,r))}catch(e){}setTimeout(()=>{try{srsBadge();if(!$('p-words').hidden)srsDraw()}catch(e){}srsLAShow()},0)})();
 const sId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const sLive=()=>[...SR.cards.values()].filter(c=>!c.x);
@@ -101,7 +115,7 @@ function srsLAShow(){try{const box=$('wcCard');if(!box)return;const x=srsStats()
     +(x.p?row(x.p,'Suspended','Words you paused. They don\'t come up.'):'')
     +(x.k?row(x.k,'Kanji','Kanji cards, not counted in the words above.'):'');
   $('wcToday').textContent=(td?`${td} review${td===1?'':'s'} today. `:'')+(m30.length>=20?`You remembered ${Math.round(m30.filter(r=>r.g>1).length/m30.length*100)}% of due cards in the last 30 days.`:'')}catch(e){}}
-let sSyncT=null;function srsChanged(){srsLAShow();try{srsBadge();if(!$('p-words').hidden)srsDraw()}catch(e){}try{mnKnownChanged()}catch(e){}try{wcChanged()}catch(e){}
+let sSyncT=null;function srsChanged(){sGen++;srsLAShow();try{srsBadge();if(!$('p-words').hidden)srsDraw()}catch(e){}try{mnKnownChanged()}catch(e){}try{wcChanged()}catch(e){}
   try{if(window.__syncReady&&everSigned()&&tokenOk()){clearTimeout(sSyncT);sSyncT=setTimeout(()=>{if(!syncing)sync();else again=true},2000)}}catch(e){}}
 const sQ0=()=>({st:0,S:0,D:0,reps:0,lap:0,last:0,step:0,due:0});
 async function srsAdd(o){await SR.ready;const now=Date.now(),c={id:sId('c'),t:'',w:o.w,r:o.r||'',m:o.m||'',s:o.s||'',f:o.f||'',src:o.src||'',n:'',seq:o.seq||0,a:now,u:now,q:sQ0(),sus:0,x:0};
@@ -152,7 +166,9 @@ function srsReview(){if(sv)return;const el=document.createElement('div');el.id='
     if(e.key==='Escape'){if(dPop)return;e.preventDefault();srsClose();return}
     if(!sv.show&&(e.key===' '||e.key==='Enter')){e.preventDefault();sShow();return}
     if(sv.show&&/^[1-4]$/.test(e.key)){e.preventDefault();sGrade(+e.key);return}if(sv.show&&(e.key===' '||e.key==='Enter')){e.preventDefault();sGrade(3);return}
-    if(e.key==='z'||e.key==='u')sUndo()};document.addEventListener('keydown',sv.kd,true);
+    if(e.key==='z'||e.key==='u')sUndo();
+    // R plays the word again once the answer shows (on the front it would give the reading away).
+    if((e.key==='r'||e.key==='R')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&sv.show){const b=$('srvB')&&$('srvB').querySelector('[data-say]');if(b){e.preventDefault();dSay(b.dataset.say)}}};document.addEventListener('keydown',sv.kd,true);
   el.querySelector('.srvx').onclick=srsClose;$('srvU').onclick=sUndo;sSwipe($('srvC'));sNext()}
 function sNext(){if(!sv)return;dClose();const now=Date.now(),c=srsNextCard(now,true),k=srsCounts(now);sv.card=c;sv.show=false;sv.seen=now;sv.fz=Math.random();
   sHead(k);
@@ -162,7 +178,13 @@ function sNext(){if(!sv)return;dClose();const now=Date.now(),c=srsNextCard(now,t
   sFront(c)}
 function sFront(c){const tag=(c.t==='k'?'<span class="srvtag k">Kanji</span>':'')+(c.q.st===0?'<span class="srvtag b">New</span>':c.q.st===2?'':'<span class="srvtag r">Learning</span>');
   $('srvC').innerHTML=`<div>${tag}</div><div class="srvw${c.t==='k'?' kj':''}" lang="ja">${esc(c.w)}</div>${c.s?`<div class="srvs" lang="ja">${sHl(c.s,c.f,c.w)}</div>`:''}<div class="srvback" id="srvB" hidden></div>`;
-  $('srvF').innerHTML=`<div class="srvfw"><button type="button" class="prim srvshow" id="srvS">Show answer</button>${sKnBtn}</div>`;$('srvS').onclick=()=>sShow();$('srvK').onclick=sKnown}
+  $('srvF').innerHTML=`<div class="srvfw"><button type="button" class="prim srvshow" id="srvS">Show answer</button>${sKnBtn}</div>`;$('srvS').onclick=()=>sShow();$('srvK').onclick=sKnown;
+  if(sPref().tb)setTimeout(()=>{try{if(sv&&sv.card===c)tbAhead([c,...sUpcoming(5).filter(x=>x!==c)])}catch(e){}},50)}
+// The next cards a review session will likely show, for fetching their example sentences ahead of time.
+function sUpcoming(n,now=Date.now()){const cs=sLive().filter(c=>!c.sus),k=srsCounts(now);
+  const l=cs.filter(c=>(c.q.st===1||c.q.st===3)&&c.q.due<=now+5*SMIN).sort((a,b)=>a.q.due-b.q.due);
+  const r=k.rev?cs.filter(c=>c.q.st===2&&c.q.due<=now).sort((a,b)=>a.q.due-b.q.due||a.a-b.a).slice(0,k.rev):[];
+  return [...l,...r,...k.nwOpen.slice(0,k.nw)].filter(c=>c.t!=='k').slice(0,n)}
 function sShow(quiet){if(!sv||!sv.card||sv.show)return;sv.show=true;const c=sv.card,now=Date.now(),b=$('srvB');
   b.hidden=false;b.innerHTML=sBack(c);sBackWire(b,c,true);
   const L=['Again','Hard','Good','Easy'],H=['<small class="swh">← swipe</small>','','<small class="swh">swipe →</small>',''];
@@ -209,12 +231,12 @@ async function sUndo(){if(!sv||!sv.undo)return;const {before,r,known}=sv.undo;sv
 function sBack(c){const pr=sPref();
   if(c.t==='k'){const an=(c.an||'').split('|'),parts=[...(c.p||'')];
     return `<div class="srvm">${esc(c.m)}</div><div class="srvr kjrd" lang="ja">${esc(c.r)}</div>
-      ${pr.an&&an[0]?`<div class="srvan"><span class="mute small">Anchor word</span> <span class="tslook" lang="ja"><b>${esc(an[0])}</b></span>${an[1]&&an[1]!==an[0]?` <span lang="ja">${esc(an[1])}</span>`:''} <button type="button" class="dlsay" data-say="${esc(an[1]||an[0])}" aria-label="Say it">▶</button><span class="mute"> ${esc(an[2]||'')}</span></div>`:''}
+      ${pr.an&&an[0]?`<div class="srvan"><span class="mute small">Anchor word</span> <span class="tslook" lang="ja"><b>${esc(an[0])}</b></span>${an[1]&&an[1]!==an[0]?` <span lang="ja">${esc(an[1])}</span>`:''} <button type="button" class="dlsay" data-say="${esc(an[1]||an[0])}" aria-label="Say it" title="Play (R)">▶</button><span class="mute"> ${esc(an[2]||'')}</span></div>`:''}
       ${parts.length?`<div class="srvkj"><span class="mute small">Parts</span> ${kjChips(parts)}</div>`:''}
       ${c.n?`<div class="srvnote">${esc(c.n)}</div>`:''}
       <div class="srvsrc mute small"><button type="button" class="lnk" data-kj="${esc(c.w)}">Stroke order and more</button> · <button type="button" class="lnk" data-ed>Edit card</button></div>`}
   const ks=[...new Set([...c.w])].filter(ch=>/[\u3400-\u4dbf\u4e00-\u9fff]/.test(ch));
-  return `<div class="srvr" lang="ja">${esc(c.r&&c.r!==c.w?c.r:'')}<button type="button" class="dlsay" aria-label="Say it" data-say="${esc(c.r||c.w)}">▶</button>${shWBtn(c.w,c.r)}</div><div class="srvm">${esc(c.m)}</div>${c.n?`<div class="srvnote">${esc(c.n)}</div>`:''}
+  return `<div class="srvr" lang="ja">${esc(c.r&&c.r!==c.w?c.r:'')}<button type="button" class="dlsay" aria-label="Say it" title="Play (R)" data-say="${esc(c.r||c.w)}">▶</button>${shWBtn(c.w,c.r)}</div><div class="srvm">${esc(c.m)}</div>${c.n?`<div class="srvnote">${esc(c.n)}</div>`:''}
     ${pr.kp&&ks.length?`<div class="srvkj"><span class="mute small">Kanji</span> ${kjChips(ks)}</div>`:''}
     ${pr.tb?'<div class="srvtb"></div>':''}
     <div class="srvsrc mute small">${sMined(c)?'Mined from '+esc(c.src)+' · ':''}<button type="button" class="lnk" data-ed>Edit card</button></div>`}
@@ -235,7 +257,7 @@ function srsEdit(id,inReview){const c=SR.cards.get(id);if(!c)return;dClose();
     <label class="srsl">Word<input id="seW" lang="ja" value="${esc(c.w)}"></label><label class="srsl">Reading<input id="seR" lang="ja" value="${esc(c.r)}"></label>
     <label class="srsl">Meaning<textarea id="seM" rows="3">${esc(c.m)}</textarea></label><label class="srsl">Sentence<textarea id="seS" lang="ja" rows="2">${esc(c.s)}</textarea></label>
     <label class="srsl">Notes (a mnemonic, a hint)<textarea id="seN" rows="2">${esc(c.n||'')}</textarea></label>
-    <p class="mute small">${c.q.st===0?'New, not studied yet.':`Reviewed ${c.q.reps} time${c.q.reps===1?'':'s'}, forgotten ${c.q.lap}. ${c.q.st===2?'Next review '+new Date(c.q.due).toLocaleDateString()+'.':'In learning.'}`}${sMined(c)?' Mined from '+esc(c.src)+'.':''}${c.t!=='k'?' Deck: '+esc(sDeckName(sDeckOf(c)))+'.':''}${sLeech(c)?' This card is a leech.':''}</p>
+    <p class="mute small">${c.q.st===0?'New, not studied yet.':`Reviewed ${c.q.reps} time${c.q.reps===1?'':'s'}, forgotten ${c.q.lap}. ${c.q.st===2?'Next review '+new Date(c.q.due).toLocaleDateString()+'.':'In learning.'}`}${sMined(c)?' Mined from '+esc(c.src)+'.':''}${' Deck: '+esc(sDeckName(sDeckOfC(c)))+'.'}${sLeech(c)?' This card is a leech.':''}</p>
     ${sHist(c)}
     <div class="srsrow"><button type="button" class="prim" id="seOk">Save</button><button type="button" id="seSus">${c.sus===3?'Take off blacklist':c.sus===2?'Study it again':c.sus?'Unsuspend':'Suspend'}</button>${c.q.st===0?'<button type="button" id="seKn">I know this</button>':''}<button type="button" id="seRe">Start over</button><button type="button" class="danger" id="seDel">Delete</button></div>`);
   const E=s=>sh.el.querySelector(s),done=async()=>{await srsSave(c);sh.close();if(inReview&&sv&&sv.card&&sv.card.id===c.id){if(c.x||c.sus)sNext();else{sv.show=false;sShow(1)}}};
@@ -316,9 +338,10 @@ let sFilt='all',sQ='',sDkF='';
 // Deck rows: name, counts, new cards on or off, move up or down, show its cards, and for word lists, remove the unstarted cards.
 function sDkDraw(){const el=$('wlLists');if(!el)return;const ds=sDecks(),f=v=>v.toLocaleString();
   el.innerHTML=ds.length?ds.map((d,i)=>`<div class="dkrow${d.off?' off':''}"><div class="dkhd"><button type="button" class="lnk dkn" data-dks="${esc(d.k)}" title="Show its cards">${esc(sDeckName(d.k))}</button>
-      <span class="mute small">${f(d.n)} word${d.n===1?'':'s'}${d.nw?` · ${f(d.nw)} new`:''}${d.lrn?` · ${f(d.lrn)} learning`:''}${d.due?` · ${f(d.due)} due`:''}</span></div>
+      <span class="mute small">${[d.n&&`${f(d.n)} word${d.n===1?'':'s'}`,d.kj&&`${f(d.kj)} kanji`].filter(Boolean).join(' · ')}${d.nw?` · ${f(d.nw)} new`:''}${d.lrn?` · ${f(d.lrn)} learning`:''}${d.due?` · ${f(d.due)} due`:''}</span></div>
     <div class="dkctl"><label class="chkrow"><input type="checkbox" data-dko="${esc(d.k)}"${d.off?'':' checked'}><span>New cards</span></label>
       <button type="button" class="dkmv" data-dkm="-1" data-dk="${esc(d.k)}" aria-label="Move ${esc(sDeckName(d.k))} up"${i?'':' disabled'}>↑</button><button type="button" class="dkmv" data-dkm="1" data-dk="${esc(d.k)}" aria-label="Move ${esc(sDeckName(d.k))} down"${i<ds.length-1?'':' disabled'}>↓</button>
+      <button type="button" class="lnk" data-dkr="${esc(d.k)}">Rename</button>
       ${(d.k==='genki'||d.k.startsWith('f:'))&&d.nw?`<button type="button" class="lnk" data-wlrm="${esc(d.k)}">Remove ${d.nw===d.n?'list':'unstarted'}</button>`:''}</div></div>`).join('')
     :'<p class="mute small">No decks yet. Your decks show up here as you add cards: each word list is a deck, and so are words you mine, words from Jiten and words you add yourself.</p>';
   const sel=$('srsDk');if(sel){const v=sDkF;sel.innerHTML='<option value="">All decks</option>'+ds.map(d=>`<option value="${esc(d.k)}">${esc(sDeckName(d.k))}</option>`).join('');sel.value=ds.some(d=>d.k===v)?v:'';sDkF=sel.value}}
@@ -327,7 +350,7 @@ function srsDraw(){const p=$('p-words');if(!p||p.hidden)return;const k=srsCounts
   {const n=k.rev+k.lrnDue+k.nw,g=$('srsGo');g.textContent=n?`Review ${n}`:'No reviews due';g.classList.toggle('prim',!!n);g.classList.toggle('off',!n);$('srsHelp').hidden=k.total>0}$('srsNw').value=pr.nw;$('srsMx').value=pr.mx||0;$('srsLc').value=pr.lc||0;$('srsRet').value=Math.round(pr.ret*100);$('srsLook').checked=dOn();['kf','an','tb','kp','au'].forEach(k=>{const e=$('srsO-'+k);if(e)e.checked=!!pr[k]});
   $('srsToday').textContent=(k.nw?`${k.nw} new card${k.nw===1?'':'s'} left today.`:k.nwAll?(k.nwOpen.length?'No new cards left today.':'No new cards can come up right now. Their decks may be off.'):'')+(k.revAll>k.rev?` ${k.revAll-k.rev} due review${k.revAll-k.rev===1?' is':'s are'} over today's limit and will wait until tomorrow.`:'');
   const q=sQ.trim(),qa=dHira(q),now=Date.now();let cs=sLive().sort((a,b)=>b.a-a.a);
-  if(sDkF)cs=cs.filter(c=>sDeckOf(c)===sDkF);
+  if(sDkF)cs=cs.filter(c=>sDeckOfC(c)===sDkF);
   if(sFilt==='kan')cs=cs.filter(c=>c.t==='k');else if(sFilt==='lch')cs=cs.filter(sLeech);else if(sFilt==='new')cs=cs.filter(c=>c.q.st===0&&!c.sus);else if(sFilt==='lrn')cs=cs.filter(c=>(c.q.st===1||c.q.st===3)&&!c.sus);else if(sFilt==='rev')cs=cs.filter(c=>c.q.st===2&&!c.sus);else if(sFilt==='sus')cs=cs.filter(c=>c.sus);
   if(q)cs=cs.filter(c=>c.w.includes(q)||dHira(c.r).includes(qa)||c.m.toLowerCase().includes(q.toLowerCase()));
   const km=sKMap(),when=c=>c.sus===3?'blacklisted':c.sus===2?'acquired':c.sus?'suspended':c.q.st===0?(sLocked(c,km)?'after its kanji':'new'):c.q.due<=now?'due':c.q.st===2?'in '+sWait({st:2,ivl:Math.max(1,Math.round((sMid(c.q.due)-sMid(now))/SDAY))},now):'learning';
@@ -341,6 +364,10 @@ function srsCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Wo
   $('wlLists').addEventListener('click',e=>{const s=e.target.closest('[data-dks]');if(s){sDkF=s.dataset.dks;sFilt='all';$('srsSeg').value='all';const f=$('srsCardsFold');f.open=true;srsDraw();if(f.scrollIntoView)f.scrollIntoView({behavior:'smooth',block:'start'});return}
     const m=e.target.closest('[data-dkm]');if(m){const ks=sDecks().map(d=>d.k),i=ks.indexOf(m.dataset.dk),j=i+ +m.dataset.dkm;if(i<0||j<0||j>=ks.length)return;[ks[i],ks[j]]=[ks[j],ks[i]];sDkSet({dko:ks});
       const b=[...$('wlLists').querySelectorAll('[data-dkm]')].find(x=>x.dataset.dk===m.dataset.dk&&x.dataset.dkm===m.dataset.dkm);if(b&&!b.disabled)b.focus()}});
+  $('wlLists').addEventListener('click',e=>{const r=e.target.closest('[data-dkr]');if(!r)return;const k=r.dataset.dkr,row=r.closest('.dkrow'),hd=row.querySelector('.dkhd');
+    hd.innerHTML=`<input class="dkin" aria-label="Deck name" maxlength="60" value="${esc(sDeckName(k))}"><button type="button" class="prim" data-dkok>Save</button>`;r.hidden=true;
+    const inp=hd.querySelector('input'),ok=()=>{const v=inp.value.trim(),n=Object.assign({},sPref().dkn||{});if(v&&v!==(SDKN[k]||(k.startsWith('f:')?k.slice(2):k)))n[k]=v;else delete n[k];sDkSet({dkn:n})};
+    inp.focus();inp.select();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();srsDraw()}};hd.querySelector('[data-dkok]').onclick=ok});
   $('wlLists').addEventListener('change',e=>{const c=e.target.closest('[data-dko]');if(!c)return;const off=new Set(sPref().dkx||[]);c.checked?off.delete(c.dataset.dko):off.add(c.dataset.dko);sDkSet({dkx:[...off]})});
   let qt;$('srsFind').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{sQ=e.target.value;srsDraw()},200)};
   $('srsList').onclick=e=>{const b=e.target.closest('[data-c]');if(b)srsEdit(b.dataset.c)};

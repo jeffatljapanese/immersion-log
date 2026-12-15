@@ -241,7 +241,7 @@
       <p class="mute small" id="srsHelp">Tap a word in a book, manga or subtitle line to look it up, then press + Add. The card keeps the sentence you found it in. Review time counts toward SRS and Grammar.</p>
     </section>
     <section class="card" id="mnCard">
-      <h2>Ready to mine <span class="jp">採掘</span></h2>
+      <details class="fold" id="mnFold"><summary><span>Ready to mine <span class="jp">採掘</span><small id="mnSum">Words you've met 3 times while reading or watching</small></span></summary>
       <details class="srsmore mntop"><summary>Mining rules</summary>
         <p class="mute small">As you read books, manga and subtitles here, Tsumiage counts each word you meet. A word shows up in this list, and gets a dotted underline in the reader, once you have met it 3 times and it's inside your frequency cutoff. Grammar, old or rare words and words past your cutoff are left out. Easy loanwords, prefixes and suffixes, set phrases and compound verbs get an Acquire button in the word popup instead, since you can usually understand them without a card.</p>
         <label class="chkrow"><input type="checkbox" id="mnOn"><span>Count words as I read and underline the ones ready to add</span></label>
@@ -253,6 +253,7 @@
       <p class="small" id="mnHead"></p>
       <p class="mute small" id="mnFloor" hidden></p>
       <div id="mnList" class="mnlist"></div>
+      </details>
     </section>
     <section class="card">
       <details class="fold" id="srsDeckFold"><summary><span>Decks<small>Which new cards come up, and in what order</small></span></summary>
