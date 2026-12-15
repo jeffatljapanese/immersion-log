@@ -18,13 +18,19 @@ function shD(){let d=st.shd;if(!d||typeof d!=='object')d={};if(!Array.isArray(d.
 const shWi=(w,r)=>shD().w.findIndex(x=>x.w===w&&(x.r||'')===(r&&r!==w?r:''));
 const shHasW=(w,r)=>shWi(w,r)>=0,shHasS=id=>shD().s.some(x=>String(x.id)===String(id));
 function shToggleW(o){const d=shD(),r=o.r&&o.r!==o.w?o.r:'',i=shWi(o.w,r);
-  if(i>=0){d.w.splice(i,1);save();shPanel();banner(`Took ${o.w} off your shadowing list.`);return false}
-  d.w.push({w:o.w,r,m:o.m||'',q:+o.seq||0,a:Date.now(),l:0,n:0});save();shPanel();banner(`Added ${o.w} to shadowing.`);return true}
+  if(i>=0){d.w.splice(i,1);save();shPanel();shNote(`Removed ${o.w} from shadowing`);return false}
+  d.w.push({w:o.w,r,m:o.m||'',q:+o.seq||0,a:Date.now(),l:0,n:0});save();shPanel();shNote(`Added ${o.w} to your shadowing list`);return true}
 function shToggleS(s){const d=shD(),i=d.s.findIndex(x=>String(x.id)===String(s.id));
-  if(i>=0){d.s.splice(i,1);save();shPanel();banner('Took the sentence off your shadowing list.');return false}
-  d.s.push({id:s.id,j:s.j,en:s.en||'',au:s.au,by:s.by||'',f:s.f||'',a:Date.now(),l:0,n:0});save();shPanel();banner('Added the sentence to shadowing.');return true}
+  if(i>=0){d.s.splice(i,1);save();shPanel();shNote('Removed the sentence from shadowing');return false}
+  d.s.push({id:s.id,j:s.j,en:s.en||'',au:s.au,by:s.by||'',f:s.f||'',a:Date.now(),l:0,n:0});save();shPanel();shNote('Added the sentence to your shadowing list');return true}
+// A short note at the bottom of the screen, above popups, so adding from the dictionary or a card shows it worked.
+let shNoteT=0;function shNote(t){let n=$('shNote');if(!n){n=document.createElement('div');n.id='shNote';n.className='shnote';n.setAttribute('role','status');document.body.appendChild(n)}
+  n.textContent=t;n.classList.add('on');clearTimeout(shNoteT);shNoteT=setTimeout(()=>n.classList.remove('on'),2200)}
+// The shadowing mic: a plain outlined microphone. It fills in once the item is on your list.
+const SH_MIC_I='<svg class="shmici" width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="the mic button"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const SH_MIC='<svg class="shmic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect class="cap" x="9" y="2.5" width="6" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 // The 🎙 button that adds or removes a word, for word cards and the word popup.
-const shWBtn=(w,r)=>{const on=shHasW(w,r);return `<button type="button" class="dlsay shbtn" data-shw aria-pressed="${on}" aria-label="${on?'In shadowing. Tap to remove':'Add to shadowing'}" title="${on?'In shadowing (tap to remove)':'Add to shadowing'}">🎙</button>`};
+const shWBtn=(w,r)=>{const on=shHasW(w,r);return `<button type="button" class="dlsay shbtn" data-shw aria-pressed="${on}" aria-label="${on?'In shadowing. Tap to remove':'Add to shadowing'}" title="${on?'In shadowing (tap to remove)':'Add to shadowing'}">${SH_MIC}</button>`};
 function shWBtnSet(b,on){if(!b)return;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'In shadowing. Tap to remove':'Add to shadowing');b.title=on?'In shadowing (tap to remove)':'Add to shadowing'}
 // Marks an item as shadowed, so the least recent come up first next time.
 function shMark(it){if(!it)return;const d=shD(),now=Date.now(),x=it.k==='w'?d.w[shWi(it.w,it.rr)]:it.add?d.s.find(z=>String(z.id)===String(it.id)):it.w?d.w[shWi(it.w,it.rr)]:null;
@@ -70,7 +76,7 @@ async function shSents(){const d=shD();if(!d.w.length&&!d.s.length)return{items:
   for(let i=0;i<ws.length&&own.length+got.length<10;i+=5){const r=await Promise.all(ws.slice(i,i+5).map(x=>shOneFor(x,taken).catch(()=>null)));
     for(const s of r)if(s&&own.length+got.length<10&&!taken.has(String(s.id))){taken.add(String(s.id));got.push(s)}}
   const items=shShuf(own.concat(got));
-  return{items,note:items.length?'':'Tatoeba has no recorded sentences with your shadowing words yet. Add more words, or add a sentence with 🎙 on a Tatoeba example.'}}
+  return{items,note:items.length?'':'Tatoeba has no recorded sentences with your shadowing words yet. Add more words, or add a sentence with the mic button on a Tatoeba example.'}}
 
 // ----- The Shadowing tab -----
 function shPanel(){const d=shD(),wn=$('shWn'),sn=$('shSn'),l=$('shList');if(!wn)return;
@@ -124,7 +130,7 @@ function shRemove(){const it=sh.items[sh.i];if(!it)return;shStopAll();const d=sh
   sh.done=new Set([...sh.done].filter(x=>x!==sh.i).map(x=>x>sh.i?x-1:x));banner('Taken off your shadowing list.');shDraw()}
 function shDraw(){if(!sh)return;const c=$('shC'),S=sh.kind==='s';shWire();
   if(!sh.items.length){$('shN').textContent=S?'Sentences':'Words';
-    c.innerHTML=sh.note==='empty'?`<div class="srvdone"><b>Nothing to shadow yet</b><p class="mute">Add words with 🎙 on a word card or in a word's popup.${S?' Then this finds sentences where your word is the only new word (i+1). You can also add a sentence with 🎙 on a Tatoeba example.':''}</p><div class="srsrow" style="justify-content:center"><button type="button" data-shend>Close</button></div></div>`
+    c.innerHTML=sh.note==='empty'?`<div class="srvdone"><b>Nothing to shadow yet</b><p class="mute">Add words with ${SH_MIC_I} on a word card or in a word's popup.${S?' Then this finds sentences where your word is the only new word (i+1). You can also add a sentence with '+SH_MIC_I+' on a Tatoeba example.':''}</p><div class="srsrow" style="justify-content:center"><button type="button" data-shend>Close</button></div></div>`
       :`<p class="mute">${esc(sh.note||'Nothing to shadow here yet.')}</p>`+(S&&/answer/.test(sh.note)?'<button type="button" data-shmore>Try again</button>':'');shUi();return}
   if(sh.i>=sh.items.length){$('shN').textContent='Done';const n=sh.done.size;
     c.innerHTML=`<div class="srvdone"><b>${n?`You shadowed ${n} of ${sh.items.length}`:'End of the list'}</b><p class="mute">Shadowing works best a few minutes at a time, every day.</p>
