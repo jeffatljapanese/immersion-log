@@ -24,6 +24,7 @@
   <button type="button" role="tab" data-sub="kana" aria-selected="false"><b lang="ja">かな</b><span>Kana</span></button>
   <button type="button" role="tab" data-sub="words" aria-selected="false"><b lang="ja">単語</b><span>Words</span><i class="nbadge srsb" hidden></i></button>
   <button type="button" role="tab" data-sub="grammar" aria-selected="false"><b lang="ja">文法</b><span>Grammar</span></button>
+  <button type="button" role="tab" data-sub="shadow" aria-selected="false"><b lang="ja">話す</b><span>Shadowing</span></button>
   <button type="button" role="tab" data-sub="progress" aria-selected="false"><b lang="ja">成長</b><span>Progress</span></button>
   <button type="button" role="tab" data-sub="charts" aria-selected="false"><b lang="ja">グラフ</b><span>Charts</span></button>
 </div>
@@ -209,6 +210,21 @@
   <div class="stack" id="knBody"></div>
 </section>
 <div class="kndrill" id="knDrill" hidden role="dialog" aria-modal="true" aria-label="Kana drill"></div>
+<section class="panel" id="p-shadow" hidden>
+  <div class="stack">
+    <section class="card">
+      <h2>Shadowing <span class="jp">シャドーイング</span></h2>
+      <p class="mute small">Listen, say it the same way, then hear the original and your voice back to back.</p>
+      <div class="shstart"><button type="button" id="shWords"><b>Words</b><span id="shWn"></span></button><button type="button" id="shSents"><b>Sentences</b><span id="shSn"></span></button></div>
+      <p class="mute small">Recordings stay on this device. Time here counts toward Listening.</p>
+    </section>
+    <section class="card">
+      <h2>Your list <span class="jp">リスト</span></h2>
+      <p class="mute small">Add a word with 🎙 on a word card or in a word's popup, and a sentence with 🎙 on a Tatoeba example.</p>
+      <div id="shList"></div>
+    </section>
+  </div>
+</section>
 <section class="panel" id="p-words" hidden>
   <div class="stack">
     <section class="card">
@@ -216,12 +232,6 @@
       <button type="button" class="prim srsgo" id="srsGo">Review</button>
       <p class="mute small" id="srsToday"></p>
       <p class="mute small" id="srsHelp">Tap a word in a book, manga or subtitle line to look it up, then press + Add. The card keeps the sentence you found it in. Review time counts toward SRS and Grammar.</p>
-    </section>
-    <section class="card">
-      <h2>Shadowing <span class="jp">シャドーイング</span></h2>
-      <p class="mute small">Listen, say it the same way, then hear the original and your voice back to back.</p>
-      <div class="shstart"><button type="button" id="shWords"><b>Words</b><span>From your cards</span></button><button type="button" id="shSents"><b>Sentences</b><span>Recorded by people</span></button></div>
-      <p class="mute small">Your recordings stay on this device. Time here counts toward Listening.</p>
     </section>
     <section class="card" id="mnCard">
       <h2>To mine <span class="jp">採掘</span></h2>
