@@ -582,8 +582,6 @@ html[data-theme=night] .brand .wm{text-shadow:2px 2px 0 #c0397a}
 .kitop{font-size:36px;font-weight:500;margin:4px 0 10px;letter-spacing:.04em}
 .knparts{display:grid;gap:8px;margin:12px 0}.knparts>div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;background:var(--card2);border-radius:10px;padding:8px 10px}
 .knparts b{font-size:20px;font-weight:500;text-align:center;white-space:nowrap}.knparts i{font-style:normal;font-weight:700}
-.knbeats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.knbeats>div{background:var(--card2);border-radius:10px;padding:10px;display:grid;justify-items:center;gap:4px}
-.knbeats>div:last-child{grid-column:1/-1}.knbeats b{font-size:28px;font-weight:500;white-space:nowrap}.knbeats span{font-size:13px;color:var(--mute)}
 .kngrid{width:100%;border-collapse:separate;border-spacing:3px;margin:10px 0;table-layout:fixed}
 .kngrid td{background:var(--card2);border-radius:6px;text-align:center;padding:3px 0;line-height:1.15}.kngrid td:empty{background:none}
 .kngrid b{display:block;font-size:20px;font-weight:500}.kngrid span{font-size:11px;color:var(--mute)}
@@ -4266,13 +4264,13 @@ const KROWS=[
  {id:'a',h:'あいうえお',k:'アイウエオ',r:['a','i','u','e','o'],snd:['"a" in father','"i" in machine','"oo" in food','"e" in egg','"o" in go'],note:'Japanese has only these five vowel sounds. Every other kana except ん is a consonant plus one of them.'},
  {id:'k',h:'かきくけこ',k:'カキクケコ',r:['ka','ki','ku','ke','ko'],snd:['"ka" in karma','"key"','"coo"','"ke" in kelp','"co" in coat']},
  {id:'s',h:'さしすせそ',k:'サシスセソ',r:['sa','shi','su','se','so'],snd:['"sa" in salsa','"shee" in sheep','"sue"','"se" in sell','"so" in soda'],note:'し is spelled shi, not si.'},
- {id:'t',h:'たちつてと',k:'タチツテト',r:['ta','chi','tsu','te','to'],snd:['"ta" in taco','"chee" in cheese','"tsu" in tsunami','"te" in telescope','"to" in toe'],note:'つ is new for English speakers. Say it as one beat. ち is spelled chi and つ is spelled tsu.'},
+ {id:'t',h:'たちつてと',k:'タチツテト',r:['ta','chi','tsu','te','to'],snd:['"ta" in taco','"chee" in cheese','"tsu" in tsunami','"te" in telescope','"to" in toe'],note:'つ is new for English speakers. Say t and s together as one quick sound, like the end of "cats", then u. ち is spelled chi and つ is spelled tsu.'},
  {id:'n',h:'なにぬねの',k:'ナニヌネノ',r:['na','ni','nu','ne','no'],snd:['"na" in nachos','"nee" in needle','"noo" in noodle','"ne" in Nelly','"no" in nose']},
  {id:'h',h:'はひふへほ',k:'ハヒフヘホ',r:['ha','hi','fu','he','ho'],snd:['"ha" in haha','"he"','soft, between f and h','"he" in help','"ho ho ho"'],note:'ふ is a soft breath, like blowing gently. The lips don\'t touch the teeth.'},
  {id:'m',h:'まみむめも',k:'マミムメモ',r:['ma','mi','mu','me','mo'],snd:['"ma"','"me"','"moo"','"me" in mess','"mo" in more']},
  {id:'y',h:'やゆよ',k:'ヤユヨ',r:['ya','yu','yo'],snd:['"ya" in yacht','"you"','"yo" in yo-yo'],note:'Only three. The old yi and ye are gone.'},
  {id:'r',h:'らりるれろ',k:'ラリルレロ',r:['ra','ri','ru','re','ro'],snd:['a tongue tap, between r and l','','','',''],note:'Not an English r. It\'s a quick tap of the tongue, between r and l.'},
- {id:'w',h:'わをん',k:'ワヲン',r:['wa','o','n'],snd:['"wa" in wasabi','like お','n'],note:'を sounds like お and is used almost only as a particle. In romaji it\'s sometimes written wo. ん is the only kana that\'s just a consonant, and it takes a beat of its own.'}];
+ {id:'w',h:'わをん',k:'ワヲン',r:['wa','o','n'],snd:['"wa" in wasabi','like お','n'],note:'を sounds like お and is used almost only as a particle. In romaji it\'s sometimes written wo. ん is the only kana that\'s just a consonant. Hold it as long as any other kana.'}];
 // The 20 columns in teaching order: あ, ア, か, カ ...
 const KCOLS=KROWS.flatMap(R=>[{id:R.id,R,s:'h',ks:[...R.h]},{id:R.id.toUpperCase(),R,s:'k',ks:[...R.k]}]);
 const KCOL=Object.fromEntries(KCOLS.map(c=>[c.id,c]));
@@ -4327,17 +4325,17 @@ const KRULES=[
   drill:[['がぎぐげご','ガギグゲゴ'],['ざじずぜぞ','ザジズゼゾ'],['だぢづでど','ダヂヅデド'],['ばびぶべぼ','バビブベボ'],['ぱぴぷぺぽ','パピプペポ']],
   w:[['Hiragana',kW('ごはん|ご飯|rice, meal;ともだち|友達|friend;げんき|元気|healthy, energetic;だいがく|大学|university;じかん|時間|time;ぜんぶ|全部|all;たまご|卵|egg;からだ|体|body;みぎ|右|right;ひだり|左|left;ごぜん|午前|a.m.;ごご|午後|p.m.;かばん||bag;かぎ|鍵|key;まど|窓|window;でんき|電気|electricity, light;ぶんか|文化|culture;かぜ|風|wind;ぶた|豚|pig;えんぴつ|鉛筆|pencil;さんぽ|散歩|walk, stroll;てんぷら|天ぷら|tempura;かんぱい|乾杯|cheers;しんぱい|心配|worry')],
    ['Katakana',kW('テレビ||TV;コンビニ||convenience store;パン||bread;パソコン||computer;バイト||part-time job;バス||bus;ドア||door;ドラマ||TV drama;サラダ||salad;バナナ||banana;ガム||gum;ペン||pen;ピアノ||piano;ゴルフ||golf;ラジオ||radio;ビデオ||video;ダンス||dance;デザイン||design;ズボン||pants;ボタン||button;ゼロ||zero;ゾウ||elephant;ガラス||glass (material);グラス||glass (for drinks);グラム||gram;ポスト||mailbox;プリン||pudding;ベルト||belt;ブログ||blog;ザリガニ||crayfish')]]},
- {id:'tsu',t:'Small っ: doubled consonants',p:['A small っ doubles the next consonant with a one-beat pause: きって is kit-te, not ki-te. Hold the pause for a full beat.','In katakana it\'s a small ッ. Compare its size with つ and ツ.'],vid:true,
+ {id:'tsu',t:'Small っ: doubled consonants',p:['A small っ doubles the next consonant with a short pause, about as long as one kana: きって is kit-te, not ki-te.','In katakana it\'s a small ッ. Compare its size with つ and ツ.'],vid:true,
   w:[['Hiragana',kW('きって|切手|stamp;きっぷ|切符|ticket;もっと||more;きっと||surely;ずっと||the whole time;まっすぐ||straight ahead;みっつ|三つ|three (things);いっぱい||full, a lot;ざっし|雑誌|magazine;けっこん|結婚|marriage;にっき|日記|diary;さっか|作家|writer;こっち||this way;しっぱい|失敗|failure')],
    ['Katakana',kW('カップ||cup;ネット||internet;ホット||hot (drink);セット||set;ペット||pet;バッグ||bag;ベッド||bed;チケット||ticket;ポケット||pocket;ストップ||stop;カット||cut;スリッパ||slippers;ロボット||robot;ネックレス||necklace;ハット||hat;マッチ||match')]]},
- {id:'yo',t:'Small ゃ ゅ ょ: combined sounds',p:['A small ゃ, ゅ or ょ after an i-column kana makes one combined sound in one beat: き + ょ is きょ (kyo), not ki-yo.','Compare the size: きや is ki-ya, two beats. きゃ is kya, one beat.'],
+ {id:'yo',t:'Small ゃ ゅ ょ: combined sounds',p:['A small ゃ, ゅ or ょ after an i-column kana makes one combined sound: き + ょ is きょ (kyo), not ki-yo.','Compare the size: きや is ki-ya, two sounds. きゃ is kya, one sound.'],
   drill:'yo',
   w:[['Hiragana',kW('きょう|今日|today;きょねん|去年|last year;おちゃ|お茶|tea;しゃしん|写真|photo;しゅくだい|宿題|homework;じしょ|辞書|dictionary;いしゃ|医者|doctor;かいしゃ|会社|company;びょういん|病院|hospital;りょこう|旅行|trip;りょうり|料理|cooking;ちょっと||a little;ひゃく|百|hundred;きゅう|九|nine;きゃく|客|guest, customer;ぎゅうにゅう|牛乳|milk;しょうゆ|醤油|soy sauce;としょかん|図書館|library;しょくどう|食堂|cafeteria;にゅうがく|入学|starting school;しゃちょう|社長|company president;ちゃいろ|茶色|brown')],
    ['Katakana',kW('シャツ||shirt;シャワー||shower;ジュース||juice;ニュース||news;メニュー||menu;チャンス||chance;ジャケット||jacket;キャンプ||camping;シャンプー||shampoo;コンピューター||computer;チョコレート||chocolate;チャーハン||fried rice;キャベツ||cabbage;キャップ||cap;シューズ||shoes;ジャム||jam;ジャズ||jazz;ジャンプ||jump;ジョギング||jogging;チャット||chat;ショッピング||shopping;ミュージック||music')]]},
- {id:'long',t:'Long vowels',p:['A long vowel is held for two beats. In hiragana you write the extra vowel: おかあさん is o-ka-a-sa-n. Long e is usually written with い (せんせい) and long o with う (がっこう).','In katakana a dash holds the vowel: コーヒー. Short and long can change the word: おばさん is aunt, おばあさん is grandmother.'],vid:true,
+ {id:'long',t:'Long vowels',p:['A long vowel is held twice as long. In hiragana you write the extra vowel: おかあさん is o-ka-a-sa-n. Long e is usually written with い (せんせい) and long o with う (がっこう).','In katakana a dash holds the vowel: コーヒー. Short and long can change the word: おばさん is aunt, おばあさん is grandmother.'],vid:true,
   w:[['Hiragana',kW('おかあさん|お母さん|mother;おとうさん|お父さん|father;おにいさん|お兄さん|older brother;ねえさん|姉さん|older sister;おじいさん||grandfather;おばあさん||grandmother;せんせい|先生|teacher;せいと|生徒|student;がっこう|学校|school;こうこう|高校|high school;えいご|英語|English;えいが|映画|movie;どうぞ||please, go ahead;こうえん|公園|park;ひこうき|飛行機|airplane;くうこう|空港|airport;くうき|空気|air;すうじ|数字|number;とおい|遠い|far;おおい|多い|many;おおきい|大きい|big;きのう|昨日|yesterday;とけい|時計|clock, watch;きれい||pretty, clean;ぼうし|帽子|hat;とうふ|豆腐|tofu;そうじ|掃除|cleaning;けいさつ|警察|police;れいぞうこ|冷蔵庫|refrigerator;もうすぐ||soon;ゆうべ|夕べ|last night;ふうせん|風船|balloon')],
    ['Katakana',kW('コーヒー||coffee;ケーキ||cake;ゲーム||game;スーパー||supermarket;メール||email;ビール||beer;カード||card;テーブル||table;ボールペン||ballpoint pen;デパート||department store;コーラ||cola;アイスクリーム||ice cream;ハンバーガー||hamburger;サッカー||soccer;ボール||ball;ギター||guitar;スキー||skiing;プール||pool;ルール||rule;セーター||sweater;コート||coat;トースト||toast;フルーツ||fruit;エレベーター||elevator')]]},
- {id:'fx',t:'Katakana for foreign sounds',p:['Katakana uses small vowels for sounds Japanese didn\'t have: テ + ィ is ティ (ti), フ + ァ is ファ (fa), ウ + ェ is ウェ (we). Like ゃゅょ, the pair is one beat.'],
+ {id:'fx',t:'Katakana for foreign sounds',p:['Katakana uses small vowels for sounds Japanese didn\'t have: テ + ィ is ティ (ti), フ + ァ is ファ (fa), ウ + ェ is ウェ (we). Like ゃゅょ, the pair is one sound.'],
   drill:'fx',
   w:[['Katakana',kW('カフェ||café;フォーク||fork;ファン||fan;ファイル||file;パーティー||party;ミルクティー||milk tea;ティッシュ||tissue;ウェブ||web;ソファ||sofa;シェフ||chef;チェック||check;フェリー||ferry')]]}];
 const KYO=(()=>{const o=[];['きしちにひみりぎじびぴ','キシチニヒミリギジビピ'].forEach(base=>[...base].forEach(c=>{const small=base[0]==='き'?'ゃゅょ':'ャュョ';o.push([...small].map(s=>c+s))}));return o})();
@@ -4648,7 +4646,7 @@ function knColView(id,step,review){const c=KNC[id],R=c.R,b=c.sec==='b',h=c.s==='
   let body='';
   if(step==='listen'){
     const intro=c.first&&!b&&!review||(review&&c.first&&!b)?`<div class="knnew"><h3>${KSECS[c.sec]}</h3>${(KRP[c.sec]||[]).map(x=>`<p>${esc(x)}</p>`).join('')}${c.sec==='tsu'||c.sec==='lv'?`<p class="small">${kA(KL_.vid,'This video')} covers small っ and long vowels.</p>`:''}</div>`:'';
-    const pairs=c.lis?`<p>Listen to each pair and say both. They differ by one beat.</p><div class="knpairs">${c.lis.map(([a,am,z,zm])=>`<div class="knpair" lang="ja"><span><b>${a}</b> <span class="mute small">${esc(am)}</span>${kPlay(a)}</span><span><b>${z}</b> <span class="mute small">${esc(zm)}</span>${kPlay(z)}</span></div>`).join('')}</div>`:'';
+    const pairs=c.lis?`<p>Listen to each pair and say both. The only difference is length.</p><div class="knpairs">${c.lis.map(([a,am,z,zm])=>`<div class="knpair" lang="ja"><span><b>${a}</b> <span class="mute small">${esc(am)}</span>${kPlay(a)}</span><span><b>${z}</b> <span class="mute small">${esc(zm)}</span>${kPlay(z)}</span></div>`).join('')}</div>`:'';
     const rows=c.ks.map((k,j)=>`<div class="knrow"><b lang="ja">${k}</b><div><span class="knr">${esc(R.r[j]||kRoma(k))}</span>${R.snd[j]?`<br><span class="mute small">${esc(R.snd[j])}</span>`:''}</div>${kPlay(k)}</div>`).join('');
     const say=b?`Play each sound and repeat it out loud, copying it as closely as you can. Go through all ${c.ks.length} a few times.`:c.lis?'Now read these words out loud, then play each one to check.':'Play each one and repeat it out loud. Go through them a few times.';
     body=`${intro}${b?(h?(R.note?`<p>${esc(R.note)}</p>`:''):`<p>Same sounds as the <span lang="ja">${R.h[0]}</span> column in hiragana.</p>`):(R.note?`<p>${esc(R.note)}</p>`:'')}
@@ -4701,7 +4699,7 @@ function knTest(){const t=kT;
   const N=t.items.length;
   if(t.i>=N){const sc=N-t.miss.length,pc=Math.round(sc/N*100),L=kLr(),full=sc===N;
     return `<section class="card knhero"><h2>${sc} of ${N} (${pc}%)</h2>
-     ${full?`<p>Every one right on the first try.</p><button type="button" class="kngradbtn" data-go="graduate">All kana and spelling rules mastered</button>`:`<p>Get every one right on the first try to finish kana.</p>
+     ${full?`<p>Every one right on the first try.</p><button type="button" class="kngradbtn" data-go="graduate">All kana and additional sounds mastered</button>`:`<p>Get every one right on the first try to finish kana.</p>
       <p class="small">Missed: <span lang="ja">${t.miss.map(x=>`${esc(x)} (${esc(kRoma(x))})`).join(', ')}</span></p>
       <div class="knbtns"><button type="button" class="prim" data-go="test">Take it again</button><button type="button" data-go="${kGrad()?'home':'testout'}">${kGrad()?'Back':'Not now'}</button></div>`}
      ${L.test&&L.test.best!=null?`<p class="small mute">Best: ${L.test.best}%</p>`:''}</section>`}
@@ -4724,7 +4722,7 @@ function kCheer(){try{const A=window.AudioContext||window.webkitAudioContext;if(
   const ov=document.createElement('div');ov.className='kncheer';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Kana mastered');
   const cols=['#f6c945','#ef6f8f','#5aa9e6','#7bc67b','#b98be8','#f39c5a'];
   ov.innerHTML=`<div class="kncf" aria-hidden="true">${Array.from({length:90},(_,i)=>`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${cols[i%6]};animation-delay:${(Math.random()*.9).toFixed(2)}s;animation-duration:${(2.2+Math.random()*1.6).toFixed(2)}s;transform:rotate(${Math.round(Math.random()*360)}deg)"></i>`).join('')}</div>
-   <div class="kncbox"><p class="kncbig" lang="ja">かな ✓</p><h2>All kana and spelling rules mastered</h2><p>Your account now shows kana as known. Next is Stage I: words, kanji and grammar.</p><button type="button" class="prim knwide" data-cheer>Continue</button></div>`;
+   <div class="kncbox"><p class="kncbig" lang="ja">かな ✓</p><h2>All kana and additional sounds mastered</h2><p>Your account now shows kana as known. Next is Stage I: words, kanji and grammar.</p><button type="button" class="prim knwide" data-cheer>Continue</button></div>`;
   document.body.appendChild(ov);const b=ov.querySelector('[data-cheer]');b.focus();b.onclick=()=>{ov.remove();kV={v:'home'};knDraw();scrollTo(0,0)}}
 function kGraduate(){const L=KL();L.grad=key(today());L.tab=true;st.kana=true;refresh();try{kanaNav()}catch(e){}kCheer()}
 let kRW=null;
