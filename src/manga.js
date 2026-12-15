@@ -169,23 +169,25 @@ function mWork(cmd,data={},tr=[]){if(!mW){mW=new Worker(URL.createObjectURL(new 
     mW.onmessage=e=>{const c=mWcb.get(e.data.id);if(!c)return;mWcb.delete(e.data.id);e.data.err?c[1](new Error(e.data.err)):c[0](e.data.res)};
     mW.onerror=e=>{const m=new Error('The model worker stopped: '+(e.message||'unknown error'));mWcb.forEach(c=>c[1](m));mWcb.clear();mW=null;mDetP=null;mOcrP=null}}
   return new Promise((ok,no)=>{const id=++mWid;mWcb.set(id,[ok,no]);mW.postMessage({id,cmd,...data},tr)})}
-// manga-ocr (kha-white/manga-ocr-base, the model mokuro uses) as ONNX. Standard: the 4-bit files. 8-bit scan (a reader setting): the 8-bit files,
-// which run on the processor and were about twice as fast in testing. Both use the decoder that keeps past keys where it loads, and fall back step by step
-// (8-bit to standard, then the plain 4-bit decoder) if a file won't download, load or run in this browser.
-// From the model's config: decoder starts at token 2 and stops at 3; images grayscale, 224x224, scaled to -1..1.
-const MOCR='https://huggingface.co/onnx-community/manga-ocr-base-ONNX/resolve/main/onnx/',MVOC='https://huggingface.co/kha-white/manga-ocr-base/resolve/main/vocab.txt';
-const MSETS={q8:{e:'encoder_model_quantized.onnx',d:'decoder_model_merged_quantized.onnx',cpu:true,nm:'8-bit'},std:{e:'encoder_model_q4.onnx',d:'decoder_model_merged_q4.onnx',nm:'standard'},old:{e:'encoder_model_q4.onnx',d:'decoder_model_q4.onnx',nm:'standard'}};
+// manga-ocr (kha-white/manga-ocr-base, the model mokuro uses) as ONNX. Standard: the 4-bit files from onnx-community, on the graphics card where
+// the browser allows it. 8-bit (a reader setting): kimchireader's export, both halves 8-bit, on the processor. In testing on a processor it read a
+// bubble in about half the time (1.2 s against 2.6 s) with the same text. onnx-community's own 8-bit picture half can't load in the browser
+// (it uses a step onnxruntime-web doesn't have), and no export has a decoder that keeps past keys, so each character rereads the line so far.
+// If the 8-bit files won't download, load or run, the standard files are used. Model config: decoder starts at token 2 and stops at 3;
+// images grayscale, 224x224, scaled to -1..1.
+const MOCR='https://huggingface.co/onnx-community/manga-ocr-base-ONNX/resolve/main/onnx/',MOCR8='https://huggingface.co/kimchireader/manga-ocr-onnx-q8/resolve/main/onnx/',MVOC='https://huggingface.co/kha-white/manga-ocr-base/resolve/main/vocab.txt';
+const MSETS={q8:{e:MOCR8+'encoder_model_quantized.onnx',d:MOCR8+'decoder_model_merged_quantized.onnx',cpu:true,nm:'8-bit'},std:{e:MOCR+'encoder_model_q4.onnx',d:MOCR+'decoder_model_q4.onnx',nm:'standard'}};
 let mOcrSet='';
 async function mOcrTry(k){const S=MSETS[k];mg&&(mg.step='downloading manga-ocr ('+S.nm+', about 100 MB the first time)');
-  const [eb,db,vt]=await Promise.all([mCached(MOCR+S.e),mCached(MOCR+S.d),mCached(MVOC)]);const voc=new TextDecoder().decode(vt).split(/\r?\n/);
+  const [eb,db,vt]=await Promise.all([mCached(S.e),mCached(S.d),mCached(MVOC)]);const voc=new TextDecoder().decode(vt).split(/\r?\n/);
   mg&&(mg.step='starting manga-ocr');const g1=await mWork('loadEnc',{buf:eb,cpu:!!S.cpu},[eb.buffer]),g2=await mWork('loadDec',{buf:db,cpu:!!S.cpu},[db.buffer]);mOcrGpu=g1&&g2;
   const run=async c=>{const N=224,t=document.createElement('canvas');t.width=t.height=N;const g=t.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,N,N);
     const d=g.getImageData(0,0,N,N).data,n=N*N,px=new Float32Array(3*n);for(let k2=0;k2<n;k2++){const y=(0.299*d[k2*4]+0.587*d[k2*4+1]+0.114*d[k2*4+2])/255*2-1;px[k2]=px[n+k2]=px[2*n+k2]=y}
     const ids=await mWork('ocr',{px},[px.buffer]);return[{generated_text:ids.slice(1).filter(i=>i>4).map(i=>voc[i]||'').join('')}]};
   // One test read on a blank square, so a file that loads but can't run is found now and not halfway through a page.
   const z=document.createElement('canvas');z.width=z.height=32;const zg=z.getContext('2d');zg.fillStyle='#fff';zg.fillRect(0,0,32,32);await run(z);
-  console.log('Tsumiage manga-ocr',S.nm,k==='old'?'(plain decoder)':'(decoder with past keys)','on',g1?'graphics card':'processor');mOcrSet=k;return run}
-async function mOcrLoad(){if(!mOcrP)mOcrP=(async()=>{const want=mPref().q8?'q8':'std',order=want==='q8'?['q8','std','old']:['std','old'];let err;
+  console.log('Tsumiage manga-ocr',S.nm,'on',g1?'graphics card':'processor');mOcrSet=k;return run}
+async function mOcrLoad(){if(!mOcrP)mOcrP=(async()=>{const want=mPref().q8?'q8':'std',order=want==='q8'?['q8','std']:['std'];let err;
     for(const k of order){try{const r=await mOcrTry(k);if(k!==want&&want==='q8'&&mg){mg.q8fail=true}return r}catch(e){err=e;console.warn('Tsumiage manga-ocr',MSETS[k].nm,MSETS[k].d,'failed:',e)}}throw err})();
   try{return await mOcrP}catch(e){mOcrP=null;throw e}}
 async function mOcr(w,r){const i=+w.dataset.i,im=w.querySelector('img'),nm=mg.names[i],W=im.naturalWidth,H=im.naturalHeight,sx=W/im.clientWidth,sy=H/im.clientHeight;
@@ -200,7 +202,7 @@ async function mOpen(id){await posFresh();const m=(await mMetaAll()).find(x=>x.i
   const pref=mPref(),wrap=document.createElement('div');wrap.id='mgr';wrap.className='rdrlike';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Manga reader');
   wrap.innerHTML=`<div class="rbar"><button type="button" class="rrec" id="mRec"></button><b class="rttl">${esc(m.title||m.name)}</b>
     <select id="mLink" aria-label="Count reading time toward">${rLinkOpts(m)}</select>
-    <span class="rtools"><button type="button" id="mAuto" aria-pressed="${pref.auto?'true':'false'}" title="Find and read every speech bubble on each page">Scan all pages</button><button type="button" id="mOcrB" aria-pressed="false" title="Drag a box around a speech bubble to read its text">Scan a box</button><button type="button" id="mQ8" aria-pressed="${pref.q8?'true':'false'}" title="Read text with the smaller 8-bit model: faster, but it may miss some rare kanji. Switching rescans the page on screen so you can compare.">8-bit</button><button type="button" id="mScr" title="Switch between turning pages and scrolling sideways through them">${pref.scroll?'Page flip':'Scroll'}</button><button type="button" id="mTwo"${pref.scroll?' hidden':''}>${pref.two?'One page':'Two pages'}</button><button type="button" id="mDir">${pref.rtl?'Left to right':'Right to left'}</button><button type="button" id="mFull" aria-pressed="false" title="Fill the screen and hide the bars. Move the mouse to the top or bottom edge to see them again (F)">Full screen</button><button type="button" id="mTh"></button></span><button type="button" class="prim rsave" id="mX" aria-label="Save your reading time and close the manga">Save</button></div>
+    <span class="rtools"><button type="button" id="mAuto" aria-pressed="${pref.auto?'true':'false'}" title="Find and read every speech bubble on each page">Scan all pages</button><button type="button" id="mOcrB" aria-pressed="false" title="Drag a box around a speech bubble to read its text">Scan a box</button><button type="button" id="mQ8" aria-pressed="${pref.q8?'true':'false'}" title="Read text with the smaller 8-bit model. On the processor it reads about twice as fast, but it may miss some rare kanji. Switching rescans the page on screen so you can compare.">8-bit</button><button type="button" id="mScr" title="Switch between turning pages and scrolling sideways through them">${pref.scroll?'Page flip':'Scroll'}</button><button type="button" id="mTwo"${pref.scroll?' hidden':''}>${pref.two?'One page':'Two pages'}</button><button type="button" id="mDir">${pref.rtl?'Left to right':'Right to left'}</button><button type="button" id="mFull" aria-pressed="false" title="Fill the screen and hide the bars. Move the mouse to the top or bottom edge to see them again (F)">Full screen</button><button type="button" id="mTh"></button></span><button type="button" class="prim rsave" id="mX" aria-label="Save your reading time and close the manga">Save</button></div>
     <div class="mview" id="mView" tabindex="0"></div><div class="rst" id="mSt" role="status"></div><button type="button" class="posjump" id="mJump" hidden></button>`;
   document.body.append(wrap);const z=await rUnzip(f.buf);mg={meta:m,pref,z,names:mNames(z),urls:[],seen:new Set(),sec:0,done:0,ch:0,idle:false,held:false,last:Date.now(),seq:0,ocrMode:false,viewed:new Set(),counted:new Map(),q:[],qRun:false,sid:'m'+Date.now(),d0:key(today()),tp:0};
   if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('mLink').innerHTML=rLinkOpts(m)}}
@@ -271,7 +273,7 @@ async function mRunQ(){if(!mg)return;mg.qRun=true;const me=mg;
         if(t)res.push({x:b.x/img.naturalWidth,y:b.y/img.naturalHeight,w:b.w/img.naturalWidth,h:b.h/img.naturalHeight,v:b.w<=b.h*1.6,t,a:1})}
       if(me!==mg)return;mg.meta.ocr=mg.meta.ocr||{};mg.meta.ocr[nm]=((mg.meta.ocr[nm])||[]).filter(x=>!x.a).concat(res);(mg.meta.auto=mg.meta.auto||{})[nm]=1;
       mMetaPut(mg.meta).catch(()=>{});mRedraw(i);mCount(i);
-      mg.ocrMsg=`Read page ${i+1} (${boxes.length} bubbles) in ${Math.round((performance.now()-t0)/1000)} s with the ${mOcrSet==='q8'?'8-bit':'standard'} model`+(mg.q8fail?'. The 8-bit files didn\'t work in this browser, so the standard model was used':'');mStatus()}
+      mg.ocrMsg=`Read page ${i+1} (${boxes.length} bubbles) in ${Math.round((performance.now()-t0)/1000)} s with the ${mOcrSet==='q8'?'8-bit':'standard'} model on the ${mOcrGpu?'graphics card':'processor'}`+(mg.q8fail?'. The 8-bit files didn\'t work in this browser, so the standard model was used':'');mStatus()}
     if(me===mg)mStatus()}
   catch(e){console.error('Tsumiage page reading failed while '+(me.step||'starting'),e);if(me===mg){mg.ocrMsg=`Couldn't read the pages. It failed while ${mg.step||'starting'}: ${String((e&&e.message)||e).slice(0,160)}`;mStatus()}}
   finally{if(me===mg)mg.qRun=false}}
