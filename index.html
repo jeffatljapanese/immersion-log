@@ -542,7 +542,7 @@ html[data-theme=night] .brand .wm{text-shadow:2px 2px 0 #c0397a}
 .kjsvgw{width:120px;height:120px;background:#0a0a0a;border:1px solid var(--line);border-radius:10px}.kjsvg{width:100%;height:100%}
 .kjsvg path{stroke:var(--ink)!important}.kjsvg text{fill:var(--mute)!important;font-size:8px}
 .kjm{font-size:17px;margin:12px 0 4px}.kjr{font-size:15px;color:var(--mute)}.kjsec{margin-top:14px}.kjsec h4{margin:0 0 6px;font-size:13px;color:var(--mute);font-weight:600}
-.kjw{display:block;padding:6px 0;border-top:1px solid var(--line);font-size:15px}.kjback{border:0;padding:0 8px;min-height:36px;color:var(--pur)}
+.kjw{display:flex;flex-wrap:wrap;gap:2px 14px;padding:6px 0;border-top:1px solid var(--line);font-size:16px}.kjwd{min-height:36px;padding:0}.kjback{border:0;padding:0 8px;min-height:36px;color:var(--pur)}
 .kjlinks{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:14px}
 .tbx,.srvtb{margin-top:14px}.tbx{background:var(--card2);border-radius:10px;padding:10px 12px}.tbl{font-size:12px;color:var(--mute);margin-bottom:4px}
 .tbj{font-size:18px;line-height:1.7}.tbj b{color:var(--pur)}.tbe{font-size:15px;color:var(--mute);filter:blur(5px);cursor:pointer;transition:filter .15s;margin-top:4px}
@@ -1011,7 +1011,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
     <section class="card" id="mnCard">
       <h2>Ready to mine <span class="jp">採掘</span></h2>
       <details class="srsmore mntop"><summary>Mining rules</summary>
-        <p class="mute small">As you read books, manga and subtitles here, Tsumiage counts each word you meet. A word shows up in this list, and gets a dotted underline in the reader, once you have met it 3 times and it's inside your frequency cutoff. Grammar, old or rare words and words past your cutoff are left out. Easy loanwords, prefixes and suffixes, set phrases and compound verbs get an Acquired button in the word popup instead.</p>
+        <p class="mute small">As you read books, manga and subtitles here, Tsumiage counts each word you meet. A word shows up in this list, and gets a dotted underline in the reader, once you have met it 3 times and it's inside your frequency cutoff. Grammar, old or rare words and words past your cutoff are left out. Easy loanwords, prefixes and suffixes, set phrases and compound verbs get an Acquire button in the word popup instead, since you can usually understand them without a card.</p>
         <label class="chkrow"><input type="checkbox" id="mnOn"><span>Count words as I read and underline the ones ready to add</span></label>
         <label class="srsl">Frequency cutoff<select id="mnCut"><option value="auto">Auto, from your known words</option><option value="1000">Top 1,000 words</option><option value="3000">Top 3,000 words</option><option value="6000">Top 6,000 words</option><option value="10000">Top 10,000 words</option><option value="15000">Top 15,000 words</option><option value="20000">Top 20,000 words</option><option value="25000">Top 25,000 words</option><option value="30000">Top 30,000 words</option><option value="none">No limit</option></select></label>
         <p class="mute small" id="mnCutNow"></p>
@@ -1229,7 +1229,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 156</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 157</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -3192,10 +3192,13 @@ const kjTop=svg=>{const top=svg.querySelector('[id^="kvg:StrokePaths"] > g');if(
   return [...top.children].filter(g=>g.nodeName==='g').map(g=>g.getAttribute('kvg:element')).filter(Boolean)};
 
 // The kanji panel: opens as a sheet over whatever is on screen. Tapping a kanji inside moves the panel to it.
+// Your words with this kanji: known means acquired, or reviewed and past learning. Each opens in the dictionary.
+const kjKnown=c=>c.sus===2||c.q.st===2&&c.q.reps>0;
+const kjWords=list=>list.map(c=>`<button type="button" class="lnk kjwd" data-dw="${esc(c.w)}">${esc(c.w)}</button>`).join('');
 async function kjOpen(k){try{await kjLoad()}catch(e){banner("The kanji list couldn't load. Check your connection and try again.",true);return}
   dClose();const sh=lsheet('<div id="kjBody"></div>'),box=sh.el.querySelector('#kjBody'),hist=[];
   const draw=k=>{const x=KJD[k]||[0,0,0,0,0,'','','',''],card=sFindK(k),g20=+x[11]>=5?11-x[11]:0,grade=g20?'school grade '+g20:x[1]?(x[1]<=6?'school grade '+x[1]:x[1]===8?'jōyō, secondary school':'name kanji'):'',
-      rad=x[4]?KRAD[x[4]-1]:'',ui=kjUsedIn(k),like=kjLike(k),mine=sLive().filter(c=>c.t!=='k'&&c.w.includes(k)).slice(0,12),parts=kjParts(k,1);
+      rad=x[4]?KRAD[x[4]-1]:'',ui=kjUsedIn(k),like=kjLike(k),mine=sLive().filter(c=>c.t!=='k'&&c.sus!==3&&c.w.includes(k)),knw=mine.filter(kjKnown).slice(0,16),lrn=mine.filter(c=>!kjKnown(c)).slice(0,16),parts=kjParts(k,1);
     box.innerHTML=`<h3><span>${hist.length?'<button type="button" class="kjback" aria-label="Back">‹</button> ':''}Kanji</span><button class="x" data-close aria-label="Close">×</button></h3>
       <div class="kjtop"><div class="kjbig" lang="ja">${esc(k)}</div><div class="kjsvgw" id="kjSvg"><span class="mute small">Loading stroke order…</span></div><button type="button" class="kjplay" id="kjAnim" aria-label="Play strokes" title="Play strokes">▶</button></div>
       <div class="kjm">${esc(x[7]||'')}</div>
@@ -3204,9 +3207,10 @@ async function kjOpen(k){try{await kjLoad()}catch(e){banner("The kanji list coul
       <div class="kjsec" id="kjParts">${parts.length?`<b>Parts</b><div>${kjChips(parts)}</div>`:''}</div>
       ${ui.list.length?`<div class="kjsec"><b>${ui.label}</b><div>${kjChips(ui.list)}</div></div>`:''}
       ${like.length?`<div class="kjsec"><b>Looks like</b><div>${kjChips(like)}</div></div>`:''}
-      ${mine.length?`<div class="kjsec"><b>Your words</b><div class="kjw" lang="ja">${mine.map(c=>esc(c.w)).join('、')}</div></div>`:''}
+      ${knw.length?`<div class="kjsec"><b>Your known words</b><div class="kjw" lang="ja">${kjWords(knw)}</div></div>`:''}
+      ${lrn.length?`<div class="kjsec"><b>Words you're learning</b><div class="kjw" lang="ja">${kjWords(lrn)}</div></div>`:''}
       <div class="srsrow">${card?`<button type="button" id="kjCard">Edit kanji card</button>`:`<button type="button" class="prim" id="kjAdd">+ Add as a card</button>`}</div>
-      <p class="small kjlinks">Look it up: <a href="https://jisho.org/search/${encodeURIComponent(k)}%23kanji" target="_blank" rel="noopener">Jisho</a> · <a href="https://www.kanjidamage.com/kanji/search?utf8=%E2%9C%93&q=${encodeURIComponent(k)}" target="_blank" rel="noopener">Kanji Damage</a> · <a href="https://jiten.moe/kanji/${encodeURIComponent(k)}" target="_blank" rel="noopener">Jiten</a></p>
+      <p class="small kjlinks">Look it up: <a href="https://jisho.org/search/${encodeURIComponent(k)}%23kanji" target="_blank" rel="noopener">Jisho</a> · <a href="https://www.kanjidamage.com/kanji/search?utf8=%E2%9C%93&q=${encodeURIComponent(k)}" target="_blank" rel="noopener">Kanji Damage</a></p>
       <p class="mute small">KANJIDIC2 and KRADFILE (EDRDG, CC BY-SA 4.0). JLPT and Kanken levels: <a href="https://github.com/mifunetoshiro/kanjium" target="_blank" rel="noopener">Kanjium</a> (CC BY-SA 4.0); the JLPT levels are Jonathan Waller's unofficial lists. Stroke order: KanjiVG by Ulrich Apel (CC BY-SA 3.0).</p>`;
     const sv=box.querySelector('#kjSvg');kjSvgFor(k).then(t=>{if(!sv.isConnected)return;const el=kjSvgEl(t);if(!el){sv.innerHTML='';return}sv.innerHTML='';sv.append(el);
       if(!parts.length){const tp=kjTop(el).filter(p=>p!==k);if(tp.length)box.querySelector('#kjParts').innerHTML=`<b>Parts</b><div>${kjChips(tp)}</div>`}})
@@ -3215,7 +3219,7 @@ async function kjOpen(k){try{await kjLoad()}catch(e){banner("The kanji list coul
     const ad=box.querySelector('#kjAdd');if(ad)ad.onclick=async()=>{await srsAddKanji([k],Date.now());draw(k)};
     const ed=box.querySelector('#kjCard');if(ed)ed.onclick=()=>{sh.close();srsEdit(card.id,!!sv)};
     const bk=box.querySelector('.kjback');if(bk)bk.onclick=()=>{draw(hist.pop())}};
-  box.addEventListener('click',e=>{const b=e.target.closest('[data-kj]');if(b){const cur=box.querySelector('.kjbig').textContent;if(b.dataset.kj!==cur){hist.push(cur);draw(b.dataset.kj);box.closest('.lsheet').scrollTop=0}}});
+  box.addEventListener('click',e=>{const dw=e.target.closest('[data-dw]');if(dw){sh.close();dLookFor(dw.dataset.dw);return}const b=e.target.closest('[data-kj]');if(b){const cur=box.querySelector('.kjbig').textContent;if(b.dataset.kj!==cur){hist.push(cur);draw(b.dataset.kj);box.closest('.lsheet').scrollTop=0}}});
   draw(k)}
 
 // Tatoeba: a sentence with the word, i+1 first (the word is the only one you don't know yet, see ipRank in shadow.js), its English translation (hidden until you point at it or tap it) and a recording when there is one.
@@ -3534,6 +3538,7 @@ function srsCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Wo
   $('srsSeg').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;sFilt=b.dataset.f;$('srsSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));srsDraw()};
   let qt;$('srsFind').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{sQ=e.target.value;srsDraw()},200)};
   $('srsList').onclick=e=>{const b=e.target.closest('[data-c]');if(b)srsEdit(b.dataset.c)};
+  window.dLookFor=w=>{$('dictOv').hidden=false;const q=$('srsQ');q.value=w;q.dispatchEvent(new Event('input'))};
   const dOpen=()=>{$('dictOv').hidden=false;const q=$('srsQ');q.focus();q.select()},dShut=()=>{$('dictOv').hidden=true;dClose()};
   $('dictBtn').onclick=dOpen;$('dictClose').onclick=dShut;$('dictOv').addEventListener('click',e=>{if(e.target===$('dictOv'))dShut()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dictOv').hidden&&!document.querySelector('.lscrim')){e.stopImmediatePropagation();if(dPop)dClose();else dShut()}});
@@ -3871,9 +3876,9 @@ function mnBook(){if(!rd||!(mnPref().on||wcOn()))return;const mine=!!mnPref().on
 function mnManga(i,count){if(!mg||!(mnPref().on||wcOn()))return;document.querySelectorAll(`#mView .mpg[data-i="${i}"] .mblk`).forEach(el=>mnScan(el,count&&!mg.held&&!mg.idle,mg.meta.title||mg.meta.name))}
 function mnSub(){const el=$('ytSub');if(!el||!yt)return;MN.q=MN.q.then(()=>{mnClear()});mnScan(el,true,yt.title||'YouTube')}
 
-// The lookup popup: one line on what the guide says about this word. Its Acquired button is in the popup itself (words.js).
-const MNSAY={g:'Grammar word. Learn it with your grammar, not as a card.',o:'Old or rare word. Skip it.',l:'Loanword. Mark it Acquired if you know the English.',a:'Prefix or suffix. Mark it Acquired.',
-  p:'Set phrase. If its parts already tell you the meaning, Mark it Acquired.',c:'Compound verb. Mark it Acquired if you know both verbs.'};
+// The lookup popup: one line on what the guide says about this word. Its Acquire button is in the popup itself (words.js).
+const MNSAY={g:'Grammar word. Learn it with your grammar, not as a card.',o:'Old or rare word. Skip it.',l:'Loanword. Mark it acquired if you know the English.',a:'Prefix or suffix. Mark it acquired.',
+  p:'Set phrase. If its parts already tell you the meaning, Mark it acquired.',c:'Compound verb. Mark it acquired if you know both verbs.'};
 async function mnHint(box,it,v,full,ctx){if(!mnPref().on||!box)return;await mnLoad();await SR.ready;try{await mnFreq()}catch(e){}if(!box.isConnected)return;
   const e=it.e,cl=mnClass(e,v.w),rec=MN.w.get(e[0])||{id:e[0],n:0,w:v.w,r:v.r,m:dMeaning(v).slice(0,160),cl,fs:mnForms(e)};if(mnIsKnown(rec))return;
   const r=mnRank(e[0]),cut=mnCut(),inCut=cut===Infinity||r&&r<=cut,seen=`Seen ${rec.n} time${rec.n===1?'':'s'}`,top=mnTop(r);let txt,good=false;
@@ -3905,7 +3910,7 @@ async function mnDraw(){const box=$('mnList');if(!box)return;const pr=mnPref();$
   const show=mnMore?list.slice(0,200):list.slice(0,12);
   box.innerHTML=show.map(r=>`<div class="mnr" data-id="${r.id}"><div class="mnw"><b lang="ja">${esc(r.w)}</b>${r.r&&r.r!==r.w?` <span class="mute" lang="ja">${esc(r.r)}</span>`:''} <span class="mnn">${r.n}×</span>${kn(r)?'<span class="mnkk">known kanji</span>':''}</div>
     <div class="mnm small">${esc(r.m)}</div>${r.s?`<div class="mns small mute" lang="ja">${sHl(r.s,r.f||'',r.w)}</div>`:''}
-    <div class="mnb"><button type="button" class="out" data-mn="add">+ Add</button><button type="button" data-mn="ms">Acquired</button><button type="button" data-mn="sk" aria-label="Skip ${esc(r.w)}">Skip</button></div></div>`).join('')+
+    <div class="mnb"><button type="button" class="out" data-mn="add">+ Add</button><button type="button" data-mn="ms">Acquire</button><button type="button" data-mn="sk" aria-label="Skip ${esc(r.w)}">Skip</button></div></div>`).join('')+
     (list.length>show.length?`<button type="button" class="lnk" id="mnMoreB">Show ${Math.min(200,list.length)-show.length} more</button>`:'')}
 (function mnBind(){const box=$('mnList');if(!box)return;
   box.onclick=async e=>{if(e.target.id==='mnMoreB'){mnMore=true;return mnDraw()}const b=e.target.closest('[data-mn]');if(!b)return;const rec=MN.w.get(+b.closest('.mnr').dataset.id);if(!rec)return;
