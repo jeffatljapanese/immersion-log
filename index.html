@@ -1197,7 +1197,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
         <label class="obh" for="gvAdd">Approve students by their Google account, one per line</label>
         <textarea id="gvAdd" rows="3" style="width:100%" placeholder="student@gmail.com"></textarea>
         <div class="acctbtns"><button type="button" id="gvAddB">Approve</button></div>
-        <ul id="gvList" class="small" style="margin:8px 0 0;padding-left:18px"></ul>
+        <ul id="gvList" class="small" style="margin:8px 0 0;padding:0;list-style:none;line-height:1.9"></ul>
       </div>
     </section>
     <section class="sset">
@@ -2579,7 +2579,7 @@ async function gvDraw(){const box=$('gvSet');box.hidden=!gvBase();if(box.hidden)
     stx.textContent=j.approved?`${j.used} of ${j.cap} pages used this month.`:`Your teacher hasn't approved ${j.email} yet.`;if(!j.approved){cb.checked=false;cb.disabled=true}
     $('gvAdm').hidden=!j.admin;if(j.admin)gvList()}catch(e){stx.textContent="Couldn't reach Google reading. Try again later."}}
 async function gvList(body){const {s,j}=await gvCall('/students',body?{method:'POST',body:JSON.stringify(body)}:{});const ul=$('gvList');if(s!==200){ul.textContent="Couldn't load the list.";return}
-  ul.innerHTML=j.students.length?j.students.map(x=>`<li>${esc(x.email)}, ${x.used} of ${j.cap} pages this month <button type="button" data-gvrm="${esc(x.email)}">Remove</button></li>`).join('')+`<li class="mute">Everyone together today: ${j.dayUsed} of ${j.dayCap} pages</li>`:'<li class="mute">No students approved yet.</li>'}
+  ul.innerHTML=j.students.length?j.students.map(x=>`<li>${esc(x.email)}, ${x.used} of ${j.cap} pages this month <button type="button" class="linkb" style="margin-left:8px;background:none" data-gvrm="${esc(x.email)}">Remove</button></li>`).join('')+`<li class="mute">Everyone together today: ${j.dayUsed} of ${j.dayCap} pages</li>`:'<li class="mute">No students approved yet.</li>'}
 $('gvOn').onchange=()=>{ls.set(GV_K,$('gvOn').checked?'1':'0');gvStop=0;gvWhy=''};
 $('gvAddB').onclick=async()=>{const add=$('gvAdd').value.split(/[\s,;]+/).filter(Boolean);if(!add.length)return;$('gvAddB').disabled=true;try{await gvList({add});$('gvAdd').value=''}finally{$('gvAddB').disabled=false}};
 $('gvList').onclick=e=>{const b=e.target.closest('[data-gvrm]');if(b)gvList({remove:[b.dataset.gvrm]})};
