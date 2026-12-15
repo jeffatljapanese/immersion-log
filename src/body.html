@@ -220,7 +220,7 @@
     </section>
     <section class="card">
       <h2>Your list <span class="jp">リスト</span></h2>
-      <p class="mute small">Add a word with 🎙 on a word card or in a word's popup, and a sentence with 🎙 on a Tatoeba example.</p>
+      <p class="mute small">Add a word with <svg class="shmici" width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="the mic button"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> on a word card or in a word's popup, and a sentence with <svg class="shmici" width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="the mic button"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> on a Tatoeba example.</p>
       <div id="shList"></div>
     </section>
   </div>
@@ -236,7 +236,7 @@
     <section class="card" id="mnCard">
       <h2>Ready to mine <span class="jp">採掘</span></h2>
       <details class="srsmore mntop"><summary>Mining rules</summary>
-        <p class="mute small">As you read books, manga and subtitles here, Tsumiage counts each word you meet. A word shows up in this list, and gets a dotted underline in the reader, once you have met it 3 times and it's inside your frequency cutoff. Grammar, old or rare words and words past your cutoff are left out. Easy loanwords, prefixes and suffixes, set phrases and compound verbs get an Acquired button in the word popup instead.</p>
+        <p class="mute small">As you read books, manga and subtitles here, Tsumiage counts each word you meet. A word shows up in this list, and gets a dotted underline in the reader, once you have met it 3 times and it's inside your frequency cutoff. Grammar, old or rare words and words past your cutoff are left out. Easy loanwords, prefixes and suffixes, set phrases and compound verbs get an Acquire button in the word popup instead, since you can usually understand them without a card.</p>
         <label class="chkrow"><input type="checkbox" id="mnOn"><span>Count words as I read and underline the ones ready to add</span></label>
         <label class="srsl">Frequency cutoff<select id="mnCut"><option value="auto">Auto, from your known words</option><option value="1000">Top 1,000 words</option><option value="3000">Top 3,000 words</option><option value="6000">Top 6,000 words</option><option value="10000">Top 10,000 words</option><option value="15000">Top 15,000 words</option><option value="20000">Top 20,000 words</option><option value="25000">Top 25,000 words</option><option value="30000">Top 30,000 words</option><option value="none">No limit</option></select></label>
         <p class="mute small" id="mnCutNow"></p>
@@ -322,7 +322,7 @@
 <div class="welcome dictov" id="dictOv" hidden role="dialog" aria-modal="true" aria-labelledby="dictTitle">
   <div class="wcard dictcard">
     <div class="shead"><h2 id="dictTitle">Dictionary <span class="jp">辞書</span></h2><button type="button" class="x" id="dictClose" aria-label="Close dictionary">×</button></div>
-    <input id="srsQ" type="search" lang="ja" placeholder="食べた, たべる" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Look up a word">
+    <input id="srsQ" type="search" lang="ja" placeholder="食べた, たべる, taberu" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Look up a word">
     <div id="srsRes"></div>
   </div>
 </div>
@@ -356,7 +356,7 @@
       <p class="mute small" style="margin:6px 0 0">The stages your teacher uses, with tips for each one. Turn it off to just track your known words and kanji.</p>
       <label class="chkrow" style="margin-top:10px"><input type="checkbox" id="kanaTabSet"><span>Keep Kana (かな) under Study after Stage 0</span></label>
       <p class="mute small" style="margin:6px 0 0">Kana shows under Study until you mark that you can read hiragana and katakana. Turn this on to keep it for review.</p>
-      <div class="knvset"><label class="srsl">Kana voice<select id="kanaVoiceSet" aria-label="Japanese voice for kana"></select></label><button type="button" id="kanaVoiceTry">▶ Test</button></div>
+      <div class="knvset"><label class="srsl">Japanese voice<select id="kanaVoiceSet" aria-label="Japanese voice for kana and word audio"></select></label><button type="button" id="kanaVoiceTry">▶ Test</button></div>
       <p class="mute small" style="margin:6px 0 0">The Japanese voices on this device. Microsoft Edge's Natural voices and Chrome's Google voice sound the most natural.</p>
     </section>
     <section class="sset">

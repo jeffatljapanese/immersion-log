@@ -44,10 +44,13 @@ const kjTop=svg=>{const top=svg.querySelector('[id^="kvg:StrokePaths"] > g');if(
   return [...top.children].filter(g=>g.nodeName==='g').map(g=>g.getAttribute('kvg:element')).filter(Boolean)};
 
 // The kanji panel: opens as a sheet over whatever is on screen. Tapping a kanji inside moves the panel to it.
+// Your words with this kanji: known means acquired, or reviewed and past learning. Each opens in the dictionary.
+const kjKnown=c=>c.sus===2||c.q.st===2&&c.q.reps>0;
+const kjWords=list=>list.map(c=>`<button type="button" class="lnk kjwd" data-dw="${esc(c.w)}">${esc(c.w)}</button>`).join('');
 async function kjOpen(k){try{await kjLoad()}catch(e){banner("The kanji list couldn't load. Check your connection and try again.",true);return}
   dClose();const sh=lsheet('<div id="kjBody"></div>'),box=sh.el.querySelector('#kjBody'),hist=[];
   const draw=k=>{const x=KJD[k]||[0,0,0,0,0,'','','',''],card=sFindK(k),g20=+x[11]>=5?11-x[11]:0,grade=g20?'school grade '+g20:x[1]?(x[1]<=6?'school grade '+x[1]:x[1]===8?'jōyō, secondary school':'name kanji'):'',
-      rad=x[4]?KRAD[x[4]-1]:'',ui=kjUsedIn(k),like=kjLike(k),mine=sLive().filter(c=>c.t!=='k'&&c.w.includes(k)).slice(0,12),parts=kjParts(k,1);
+      rad=x[4]?KRAD[x[4]-1]:'',ui=kjUsedIn(k),like=kjLike(k),mine=sLive().filter(c=>c.t!=='k'&&c.sus!==3&&c.w.includes(k)),knw=mine.filter(kjKnown).slice(0,16),lrn=mine.filter(c=>!kjKnown(c)).slice(0,16),parts=kjParts(k,1);
     box.innerHTML=`<h3><span>${hist.length?'<button type="button" class="kjback" aria-label="Back">‹</button> ':''}Kanji</span><button class="x" data-close aria-label="Close">×</button></h3>
       <div class="kjtop"><div class="kjbig" lang="ja">${esc(k)}</div><div class="kjsvgw" id="kjSvg"><span class="mute small">Loading stroke order…</span></div><button type="button" class="kjplay" id="kjAnim" aria-label="Play strokes" title="Play strokes">▶</button></div>
       <div class="kjm">${esc(x[7]||'')}</div>
@@ -56,9 +59,10 @@ async function kjOpen(k){try{await kjLoad()}catch(e){banner("The kanji list coul
       <div class="kjsec" id="kjParts">${parts.length?`<b>Parts</b><div>${kjChips(parts)}</div>`:''}</div>
       ${ui.list.length?`<div class="kjsec"><b>${ui.label}</b><div>${kjChips(ui.list)}</div></div>`:''}
       ${like.length?`<div class="kjsec"><b>Looks like</b><div>${kjChips(like)}</div></div>`:''}
-      ${mine.length?`<div class="kjsec"><b>Your words</b><div class="kjw" lang="ja">${mine.map(c=>esc(c.w)).join('、')}</div></div>`:''}
+      ${knw.length?`<div class="kjsec"><b>Your known words</b><div class="kjw" lang="ja">${kjWords(knw)}</div></div>`:''}
+      ${lrn.length?`<div class="kjsec"><b>Words you're learning</b><div class="kjw" lang="ja">${kjWords(lrn)}</div></div>`:''}
       <div class="srsrow">${card?`<button type="button" id="kjCard">Edit kanji card</button>`:`<button type="button" class="prim" id="kjAdd">+ Add as a card</button>`}</div>
-      <p class="small kjlinks">Look it up: <a href="https://jisho.org/search/${encodeURIComponent(k)}%23kanji" target="_blank" rel="noopener">Jisho</a> · <a href="https://www.kanjidamage.com/kanji/search?utf8=%E2%9C%93&q=${encodeURIComponent(k)}" target="_blank" rel="noopener">Kanji Damage</a> · <a href="https://jiten.moe/kanji/${encodeURIComponent(k)}" target="_blank" rel="noopener">Jiten</a></p>
+      <p class="small kjlinks">Look it up: <a href="https://jisho.org/search/${encodeURIComponent(k)}%23kanji" target="_blank" rel="noopener">Jisho</a> · <a href="https://www.kanjidamage.com/kanji/search?utf8=%E2%9C%93&q=${encodeURIComponent(k)}" target="_blank" rel="noopener">Kanji Damage</a></p>
       <p class="mute small">KANJIDIC2 and KRADFILE (EDRDG, CC BY-SA 4.0). JLPT and Kanken levels: <a href="https://github.com/mifunetoshiro/kanjium" target="_blank" rel="noopener">Kanjium</a> (CC BY-SA 4.0); the JLPT levels are Jonathan Waller's unofficial lists. Stroke order: KanjiVG by Ulrich Apel (CC BY-SA 3.0).</p>`;
     const sv=box.querySelector('#kjSvg');kjSvgFor(k).then(t=>{if(!sv.isConnected)return;const el=kjSvgEl(t);if(!el){sv.innerHTML='';return}sv.innerHTML='';sv.append(el);
       if(!parts.length){const tp=kjTop(el).filter(p=>p!==k);if(tp.length)box.querySelector('#kjParts').innerHTML=`<b>Parts</b><div>${kjChips(tp)}</div>`}})
@@ -67,7 +71,7 @@ async function kjOpen(k){try{await kjLoad()}catch(e){banner("The kanji list coul
     const ad=box.querySelector('#kjAdd');if(ad)ad.onclick=async()=>{await srsAddKanji([k],Date.now());draw(k)};
     const ed=box.querySelector('#kjCard');if(ed)ed.onclick=()=>{sh.close();srsEdit(card.id,!!sv)};
     const bk=box.querySelector('.kjback');if(bk)bk.onclick=()=>{draw(hist.pop())}};
-  box.addEventListener('click',e=>{const b=e.target.closest('[data-kj]');if(b){const cur=box.querySelector('.kjbig').textContent;if(b.dataset.kj!==cur){hist.push(cur);draw(b.dataset.kj);box.closest('.lsheet').scrollTop=0}}});
+  box.addEventListener('click',e=>{const dw=e.target.closest('[data-dw]');if(dw){sh.close();dLookFor(dw.dataset.dw);return}const b=e.target.closest('[data-kj]');if(b){const cur=box.querySelector('.kjbig').textContent;if(b.dataset.kj!==cur){hist.push(cur);draw(b.dataset.kj);box.closest('.lsheet').scrollTop=0}}});
   draw(k)}
 
 // Tatoeba: a sentence with the word, i+1 first (the word is the only one you don't know yet, see ipRank in shadow.js), its English translation (hidden until you point at it or tap it) and a recording when there is one.
@@ -84,7 +88,7 @@ function tbBox(host,c){const w=c.w,hi0=()=>{const s=list[i%list.length];return [
   const one=()=>{const s=list[i%list.length],hi=[c.w,c.w.replace(/[ぁ-ん]+$/,''),c.r].find(x=>x&&s.text.includes(x));
     const jp=hi?esc(s.text.slice(0,s.text.indexOf(hi)))+'<b>'+esc(hi)+'</b>'+esc(s.text.slice(s.text.indexOf(hi)+hi.length)):esc(s.text);
     host.innerHTML=`<div class="tbx"><div class="tbl">Tatoeba example${list.length>1?' <button type="button" class="lnk" data-tb="next">Another</button>':''}</div>
-      <div class="tbj tslook" lang="ja">${jp}${s.audio?` <button type="button" class="dlsay" data-tb="play" aria-label="Play recording">▶</button><button type="button" class="dlsay shbtn" data-tb="sh" aria-pressed="${shHasS(s.id)}" aria-label="${shHasS(s.id)?'In shadowing. Tap to remove':'Add to shadowing'}" title="${shHasS(s.id)?'In shadowing (tap to remove)':'Add to shadowing'}">🎙</button>`:''}</div>
+      <div class="tbj tslook" lang="ja">${jp}${s.audio?` <button type="button" class="dlsay" data-tb="play" aria-label="Play recording">▶</button><button type="button" class="dlsay shbtn" data-tb="sh" aria-pressed="${shHasS(s.id)}" aria-label="${shHasS(s.id)?'In shadowing. Tap to remove':'Add to shadowing'}" title="${shHasS(s.id)?'In shadowing (tap to remove)':'Add to shadowing'}">${SH_MIC}</button>`:''}</div>
       <div class="tbe" tabindex="0" title="Point at it or tap to show the English">${esc(s.en)}</div>
       <div class="tbm mute"><a href="https://tatoeba.org/en/sentences/show/${encodeURIComponent(s.id)}" target="_blank" rel="noopener">Tatoeba #${esc(String(s.id))}</a> · CC BY 2.0 FR${s.audio&&s.by?` · recording by ${esc(s.by)}${s.lic?' ('+esc(s.lic)+')':''}`:''}</div></div>`};
   host.onclick=e=>{const b=e.target.closest('[data-tb]');if(b){e.stopPropagation();if(b.dataset.tb==='next'){i++;one()}else if(b.dataset.tb==='sh'){const s=list[i%list.length];shToggleS({id:s.id,j:s.text,en:s.en,au:s.audio,by:s.by,f:hi0()});one()}else{const s=list[i%list.length];try{new Audio(s.audio).play()}catch(x){}}return}

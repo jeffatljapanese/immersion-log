@@ -359,7 +359,8 @@ input.bad{border-color:var(--red)}
 .brand small.by{font-size:11px;font-weight:500;letter-spacing:.05em;margin-top:3px;text-transform:none}
 .top .topin{padding-top:8px;padding-bottom:8px}
 html:is([data-theme=day],[data-theme=night]) .brand .wm{font-family:"Mr Dafoe","Shippori Mincho",serif;font-weight:400;font-size:38px;line-height:.8;letter-spacing:0;padding-right:2px}
-html:is([data-theme=day],[data-theme=night]) .brand small.by{margin-top:9px}
+html:is([data-theme=day],[data-theme=night]) .brand small.by{margin-top:12px}
+html:is([data-theme=day],[data-theme=night]) .top .topin{padding-top:6px;padding-bottom:6px}
 html[data-theme=day] .brand .wm{text-shadow:2px 2px 0 #e2557f}
 html[data-theme=night] .brand .wm{text-shadow:2px 2px 0 #c0397a}
 .field.ttl{display:block}.field.ttl select{margin-top:8px}
@@ -458,6 +459,7 @@ html[data-theme=night] .brand .wm{text-shadow:2px 2px 0 #c0397a}
 .dltag.t-nc{border-color:#a77bf0;color:#b892f5}.dltag.t-new{border-color:#5b9cf0;color:#7fb6ff}.dltag.t-lrn{border-color:#e09a2d;color:#f6b24f}.dltag.t-due{border-color:#e86a62;color:#ff8a80}.dltag.t-acq,.dltag.t-kn{border-color:var(--grn);color:var(--grn)}
 .dlfq{color:var(--mute);font-variant-numeric:tabular-nums}
 .dlst .dlx{margin:0}
+.dlyou{color:var(--mute)}.dlkj{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px;align-items:center}.dlrom{margin:8px 0 0}
 .dlalt{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin-top:6px;font-size:15px}
 .dlalt .lnk{min-height:28px;padding:0;font-size:15px}
 .dlact{border-top:1px solid var(--line);margin-top:10px;padding-top:10px;display:flex;flex-direction:column;gap:8px}
@@ -541,7 +543,7 @@ html[data-theme=night] .brand .wm{text-shadow:2px 2px 0 #c0397a}
 .kjsvgw{width:120px;height:120px;background:#0a0a0a;border:1px solid var(--line);border-radius:10px}.kjsvg{width:100%;height:100%}
 .kjsvg path{stroke:var(--ink)!important}.kjsvg text{fill:var(--mute)!important;font-size:8px}
 .kjm{font-size:17px;margin:12px 0 4px}.kjr{font-size:15px;color:var(--mute)}.kjsec{margin-top:14px}.kjsec h4{margin:0 0 6px;font-size:13px;color:var(--mute);font-weight:600}
-.kjw{display:block;padding:6px 0;border-top:1px solid var(--line);font-size:15px}.kjback{border:0;padding:0 8px;min-height:36px;color:var(--pur)}
+.kjw{display:flex;flex-wrap:wrap;gap:2px 14px;padding:6px 0;border-top:1px solid var(--line);font-size:16px}.kjwd{min-height:36px;padding:0}.kjback{border:0;padding:0 8px;min-height:36px;color:var(--pur)}
 .kjlinks{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:14px}
 .tbx,.srvtb{margin-top:14px}.tbx{background:var(--card2);border-radius:10px;padding:10px 12px}.tbl{font-size:12px;color:var(--mute);margin-bottom:4px}
 .tbj{font-size:18px;line-height:1.7}.tbj b{color:var(--pur)}.tbe{font-size:15px;color:var(--mute);filter:blur(5px);cursor:pointer;transition:filter .15s;margin-top:4px}
@@ -664,7 +666,9 @@ html[data-theme=night] .brand .wm{text-shadow:2px 2px 0 #c0397a}
 .knvset{display:flex;align-items:flex-end;gap:8px}.knvset .srsl{flex:1;margin-bottom:0}.knvset select{display:block;width:100%;margin-top:4px}
 @media (prefers-reduced-motion:reduce){.kncf{display:none}.kdcard{transition:none}}
 /* Shadowing */
-.shbtn[aria-pressed=true]{background:var(--pur);border-color:var(--pur);filter:none}.shrm{margin-top:4px;font-size:14px}
+.shbtn[aria-pressed=true]{background:var(--pur);border-color:var(--pur);filter:none}.shbtn .shmic{vertical-align:middle;margin-top:-2px}.shbtn[aria-pressed=true]{color:#0b1033}.shbtn[aria-pressed=true] .cap{fill:currentColor}
+.shmici{vertical-align:-2px}
+.shnote{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,8px);z-index:120;background:#1f1f1f;color:#fff;border:1px solid var(--line2);border-radius:999px;padding:9px 16px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s;max-width:calc(100vw - 32px);text-align:center}.shnote.on{opacity:1;transform:translate(-50%,0)}@media(min-width:760px){.shnote{bottom:32px}}.shrm{margin-top:4px;font-size:14px}
 .shchips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.shchip{display:inline-flex;align-items:center;gap:6px;padding:4px 4px 4px 12px;border:1px solid var(--line);border-radius:999px;font-size:17px}.shchip small{color:var(--mute);font-size:12px}
 .shchip button,.shsl button{min-height:32px;min-width:32px;padding:0;border:0;background:none;color:var(--mute);font-size:18px;line-height:1}.shsl{list-style:none;margin:10px 0 0;padding:0}.shsl li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
 .shstart button:disabled{opacity:.45;cursor:default}.subnav button b,.subnav button span{white-space:nowrap}@media(min-width:760px){.subnav{max-width:640px}}
@@ -992,7 +996,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
     </section>
     <section class="card">
       <h2>Your list <span class="jp">リスト</span></h2>
-      <p class="mute small">Add a word with 🎙 on a word card or in a word's popup, and a sentence with 🎙 on a Tatoeba example.</p>
+      <p class="mute small">Add a word with <svg class="shmici" width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="the mic button"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> on a word card or in a word's popup, and a sentence with <svg class="shmici" width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="the mic button"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> on a Tatoeba example.</p>
       <div id="shList"></div>
     </section>
   </div>
@@ -1008,7 +1012,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
     <section class="card" id="mnCard">
       <h2>Ready to mine <span class="jp">採掘</span></h2>
       <details class="srsmore mntop"><summary>Mining rules</summary>
-        <p class="mute small">As you read books, manga and subtitles here, Tsumiage counts each word you meet. A word shows up in this list, and gets a dotted underline in the reader, once you have met it 3 times and it's inside your frequency cutoff. Grammar, old or rare words and words past your cutoff are left out. Easy loanwords, prefixes and suffixes, set phrases and compound verbs get an Acquired button in the word popup instead.</p>
+        <p class="mute small">As you read books, manga and subtitles here, Tsumiage counts each word you meet. A word shows up in this list, and gets a dotted underline in the reader, once you have met it 3 times and it's inside your frequency cutoff. Grammar, old or rare words and words past your cutoff are left out. Easy loanwords, prefixes and suffixes, set phrases and compound verbs get an Acquire button in the word popup instead, since you can usually understand them without a card.</p>
         <label class="chkrow"><input type="checkbox" id="mnOn"><span>Count words as I read and underline the ones ready to add</span></label>
         <label class="srsl">Frequency cutoff<select id="mnCut"><option value="auto">Auto, from your known words</option><option value="1000">Top 1,000 words</option><option value="3000">Top 3,000 words</option><option value="6000">Top 6,000 words</option><option value="10000">Top 10,000 words</option><option value="15000">Top 15,000 words</option><option value="20000">Top 20,000 words</option><option value="25000">Top 25,000 words</option><option value="30000">Top 30,000 words</option><option value="none">No limit</option></select></label>
         <p class="mute small" id="mnCutNow"></p>
@@ -1094,7 +1098,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
 <div class="welcome dictov" id="dictOv" hidden role="dialog" aria-modal="true" aria-labelledby="dictTitle">
   <div class="wcard dictcard">
     <div class="shead"><h2 id="dictTitle">Dictionary <span class="jp">辞書</span></h2><button type="button" class="x" id="dictClose" aria-label="Close dictionary">×</button></div>
-    <input id="srsQ" type="search" lang="ja" placeholder="食べた, たべる" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Look up a word">
+    <input id="srsQ" type="search" lang="ja" placeholder="食べた, たべる, taberu" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Look up a word">
     <div id="srsRes"></div>
   </div>
 </div>
@@ -1128,7 +1132,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
       <p class="mute small" style="margin:6px 0 0">The stages your teacher uses, with tips for each one. Turn it off to just track your known words and kanji.</p>
       <label class="chkrow" style="margin-top:10px"><input type="checkbox" id="kanaTabSet"><span>Keep Kana (かな) under Study after Stage 0</span></label>
       <p class="mute small" style="margin:6px 0 0">Kana shows under Study until you mark that you can read hiragana and katakana. Turn this on to keep it for review.</p>
-      <div class="knvset"><label class="srsl">Kana voice<select id="kanaVoiceSet" aria-label="Japanese voice for kana"></select></label><button type="button" id="kanaVoiceTry">▶ Test</button></div>
+      <div class="knvset"><label class="srsl">Japanese voice<select id="kanaVoiceSet" aria-label="Japanese voice for kana and word audio"></select></label><button type="button" id="kanaVoiceTry">▶ Test</button></div>
       <p class="mute small" style="margin:6px 0 0">The Japanese voices on this device. Microsoft Edge's Natural voices and Chrome's Google voice sound the most natural.</p>
     </section>
     <section class="sset">
@@ -1226,7 +1230,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 154</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 158</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -2986,6 +2990,27 @@ async function dBySeq(ids){const ix=await dSeqIdx(),by=new Map(),out=new Map();f
 function dJitenForm(e,ri){const K=e[1].map(k=>k[0]),fs=[...K,...e[2].map(r=>r[0])],t=fs[ri]||fs[0];if(!t)return null;
   return{w:t,r:ri<K.length||!fs[ri]?dView({e,form:t}).r:t}}
 
+// Romaji typed into the dictionary, as hiragana (Hepburn or the kunrei/wāpuro spellings). Null when it isn't romaji.
+const DRO=(()=>{const m={},V='aiueo',K={'':'あいうえお',k:'かきくけこ',s:'さしすせそ',t:'たちつてと',n:'なにぬねの',h:'はひふへほ',m:'まみむめも',r:'らりるれろ',g:'がぎぐげご',z:'ざじずぜぞ',d:'だぢづでど',b:'ばびぶべぼ',p:'ぱぴぷぺぽ'};
+  for(const c in K)for(let i=0;i<5;i++)m[c+V[i]]=K[c][i];for(let i=0;i<5;i++)m['l'+V[i]]=K.r[i];
+  Object.assign(m,{ya:'や',yu:'ゆ',yo:'よ',wa:'わ',wo:'を',wi:'うぃ',we:'うぇ',shi:'し',chi:'ち',tsu:'つ',fu:'ふ',ji:'じ',si:'し',ti:'ち',tu:'つ',hu:'ふ',zi:'じ',di:'ぢ',du:'づ',dzu:'づ',
+    fa:'ふぁ',fi:'ふぃ',fe:'ふぇ',fo:'ふぉ',vu:'ゔ',va:'ゔぁ',vi:'ゔぃ',ve:'ゔぇ',vo:'ゔぉ',she:'しぇ',je:'じぇ',che:'ちぇ',tsa:'つぁ',thi:'てぃ',dhi:'でぃ',
+    xa:'ぁ',xi:'ぃ',xu:'ぅ',xe:'ぇ',xo:'ぉ',xya:'ゃ',xyu:'ゅ',xyo:'ょ',xtsu:'っ',xtu:'っ',ltsu:'っ',ltu:'っ'});
+  const Y={k:'き',s:'し',t:'ち',n:'に',h:'ひ',m:'み',r:'り',g:'ぎ',z:'じ',d:'ぢ',b:'び',p:'ぴ',sh:'し',ch:'ち',j:'じ',c:'ち'},S={a:'ゃ',u:'ゅ',o:'ょ'};
+  for(const c in Y)for(const v in S)m[c+(c.length>1||c==='j'?'':'y')+v]=Y[c]+S[v];for(const v in S)m['jy'+v]=m['zy'+v]='じ'+S[v],m['cy'+v]='ち'+S[v],m['ly'+v]='り'+S[v];return m})();
+function dRomaji(t){let s=String(t||'').trim().toLowerCase().normalize('NFC');if(!s||!/^[a-zāīūēôâîûêō' -]+$/.test(s)||!/[aiueoāīūēôâîûêō]/.test(s))return null;
+  s=s.replace(/[āâ]/g,'aa').replace(/[īî]/g,'ii').replace(/[ūû]/g,'uu').replace(/[ēê]/g,'ee').replace(/[ōô]/g,'ou').replace(/\s+/g,'');let o='',i=0;
+  while(i<s.length){const c=s[i],n=s[i+1];
+    if(c==='-'){o+='ー';i++;continue}if(c==="'"){i++;continue}
+    if(c==='n'&&n==="'"){o+='ん';i+=2;continue}
+    if(c==='n'&&n==='n'){o+='ん';i+=/[aiueoy]/.test(s[i+2]||'')?1:2;continue}
+    if(c==='n'&&(!n||!/[aiueoy]/.test(n))){o+='ん';i++;continue}
+    if(c===n&&/[bcdfghjklmpqrstvwxyz]/.test(c)){o+='っ';i++;continue}
+    if(c==='t'&&n==='c'){o+='っ';i++;continue}
+    let hit='';for(const L of [4,3,2,1]){const k=s.slice(i,i+L);if(DRO[k]){hit=k;break}}
+    if(!hit)return null;o+=DRO[hit];i+=hit.length}
+  return o}
+
 // Deinflection: turns a conjugated form back into dictionary forms, each with the word class it must have.
 // Written for Tsumiage from the rules of Japanese conjugation. T = what the form is, so rules can chain (食べなかった → 食べない → 食べる).
 const T={V1:1,V5:2,VK:4,VS:8,ADJ:16,TE:32,MASU:64,TERM:128,ALL:255};
@@ -3105,7 +3130,7 @@ function dClose(){if(dPop){dPop.remove();dPop=null}try{CSS.highlights&&CSS.highl
 // A kana-only word with one of those is spoken in katakana, which voices read sound by sound. Set phrases ending in particle は (こんにちは, では) keep "wa".
 function dSpeak(t){t=String(t||'').trim();if(!/^[ぁ-ゖァ-ヺー]+$/.test(t)||!/[はへを]/.test(t))return t;
   const wa=/(にち|ばん|で|と|に|て)は$/.test(t),k=t.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));return wa?k.slice(0,-1)+'ワ':k}
-const dSay=t=>{try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(dSpeak(t));u.lang='ja-JP';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+const dSay=t=>{try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(dSpeak(t));u.lang='ja-JP';u.rate=.9;const v=typeof kBestVoice==='function'&&kBestVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}};
 function dSrc(){try{if(rd)return rd.meta.title||rd.meta.name;if(mg)return mg.meta.title||mg.meta.name;if(yt)return yt.title||'YouTube';if(sc)return sc.title}catch(e){}return ''}
 // The popup itself, dShow, is in words.js.
 function dOn(){try{return localStorage.getItem(STORE+'-look')!=='0'}catch(e){return true}}
@@ -3168,10 +3193,13 @@ const kjTop=svg=>{const top=svg.querySelector('[id^="kvg:StrokePaths"] > g');if(
   return [...top.children].filter(g=>g.nodeName==='g').map(g=>g.getAttribute('kvg:element')).filter(Boolean)};
 
 // The kanji panel: opens as a sheet over whatever is on screen. Tapping a kanji inside moves the panel to it.
+// Your words with this kanji: known means acquired, or reviewed and past learning. Each opens in the dictionary.
+const kjKnown=c=>c.sus===2||c.q.st===2&&c.q.reps>0;
+const kjWords=list=>list.map(c=>`<button type="button" class="lnk kjwd" data-dw="${esc(c.w)}">${esc(c.w)}</button>`).join('');
 async function kjOpen(k){try{await kjLoad()}catch(e){banner("The kanji list couldn't load. Check your connection and try again.",true);return}
   dClose();const sh=lsheet('<div id="kjBody"></div>'),box=sh.el.querySelector('#kjBody'),hist=[];
   const draw=k=>{const x=KJD[k]||[0,0,0,0,0,'','','',''],card=sFindK(k),g20=+x[11]>=5?11-x[11]:0,grade=g20?'school grade '+g20:x[1]?(x[1]<=6?'school grade '+x[1]:x[1]===8?'jōyō, secondary school':'name kanji'):'',
-      rad=x[4]?KRAD[x[4]-1]:'',ui=kjUsedIn(k),like=kjLike(k),mine=sLive().filter(c=>c.t!=='k'&&c.w.includes(k)).slice(0,12),parts=kjParts(k,1);
+      rad=x[4]?KRAD[x[4]-1]:'',ui=kjUsedIn(k),like=kjLike(k),mine=sLive().filter(c=>c.t!=='k'&&c.sus!==3&&c.w.includes(k)),knw=mine.filter(kjKnown).slice(0,16),lrn=mine.filter(c=>!kjKnown(c)).slice(0,16),parts=kjParts(k,1);
     box.innerHTML=`<h3><span>${hist.length?'<button type="button" class="kjback" aria-label="Back">‹</button> ':''}Kanji</span><button class="x" data-close aria-label="Close">×</button></h3>
       <div class="kjtop"><div class="kjbig" lang="ja">${esc(k)}</div><div class="kjsvgw" id="kjSvg"><span class="mute small">Loading stroke order…</span></div><button type="button" class="kjplay" id="kjAnim" aria-label="Play strokes" title="Play strokes">▶</button></div>
       <div class="kjm">${esc(x[7]||'')}</div>
@@ -3180,9 +3208,10 @@ async function kjOpen(k){try{await kjLoad()}catch(e){banner("The kanji list coul
       <div class="kjsec" id="kjParts">${parts.length?`<b>Parts</b><div>${kjChips(parts)}</div>`:''}</div>
       ${ui.list.length?`<div class="kjsec"><b>${ui.label}</b><div>${kjChips(ui.list)}</div></div>`:''}
       ${like.length?`<div class="kjsec"><b>Looks like</b><div>${kjChips(like)}</div></div>`:''}
-      ${mine.length?`<div class="kjsec"><b>Your words</b><div class="kjw" lang="ja">${mine.map(c=>esc(c.w)).join('、')}</div></div>`:''}
+      ${knw.length?`<div class="kjsec"><b>Your known words</b><div class="kjw" lang="ja">${kjWords(knw)}</div></div>`:''}
+      ${lrn.length?`<div class="kjsec"><b>Words you're learning</b><div class="kjw" lang="ja">${kjWords(lrn)}</div></div>`:''}
       <div class="srsrow">${card?`<button type="button" id="kjCard">Edit kanji card</button>`:`<button type="button" class="prim" id="kjAdd">+ Add as a card</button>`}</div>
-      <p class="small kjlinks">Look it up: <a href="https://jisho.org/search/${encodeURIComponent(k)}%23kanji" target="_blank" rel="noopener">Jisho</a> · <a href="https://www.kanjidamage.com/kanji/search?utf8=%E2%9C%93&q=${encodeURIComponent(k)}" target="_blank" rel="noopener">Kanji Damage</a> · <a href="https://jiten.moe/kanji/${encodeURIComponent(k)}" target="_blank" rel="noopener">Jiten</a></p>
+      <p class="small kjlinks">Look it up: <a href="https://jisho.org/search/${encodeURIComponent(k)}%23kanji" target="_blank" rel="noopener">Jisho</a> · <a href="https://www.kanjidamage.com/kanji/search?utf8=%E2%9C%93&q=${encodeURIComponent(k)}" target="_blank" rel="noopener">Kanji Damage</a></p>
       <p class="mute small">KANJIDIC2 and KRADFILE (EDRDG, CC BY-SA 4.0). JLPT and Kanken levels: <a href="https://github.com/mifunetoshiro/kanjium" target="_blank" rel="noopener">Kanjium</a> (CC BY-SA 4.0); the JLPT levels are Jonathan Waller's unofficial lists. Stroke order: KanjiVG by Ulrich Apel (CC BY-SA 3.0).</p>`;
     const sv=box.querySelector('#kjSvg');kjSvgFor(k).then(t=>{if(!sv.isConnected)return;const el=kjSvgEl(t);if(!el){sv.innerHTML='';return}sv.innerHTML='';sv.append(el);
       if(!parts.length){const tp=kjTop(el).filter(p=>p!==k);if(tp.length)box.querySelector('#kjParts').innerHTML=`<b>Parts</b><div>${kjChips(tp)}</div>`}})
@@ -3191,7 +3220,7 @@ async function kjOpen(k){try{await kjLoad()}catch(e){banner("The kanji list coul
     const ad=box.querySelector('#kjAdd');if(ad)ad.onclick=async()=>{await srsAddKanji([k],Date.now());draw(k)};
     const ed=box.querySelector('#kjCard');if(ed)ed.onclick=()=>{sh.close();srsEdit(card.id,!!sv)};
     const bk=box.querySelector('.kjback');if(bk)bk.onclick=()=>{draw(hist.pop())}};
-  box.addEventListener('click',e=>{const b=e.target.closest('[data-kj]');if(b){const cur=box.querySelector('.kjbig').textContent;if(b.dataset.kj!==cur){hist.push(cur);draw(b.dataset.kj);box.closest('.lsheet').scrollTop=0}}});
+  box.addEventListener('click',e=>{const dw=e.target.closest('[data-dw]');if(dw){sh.close();dLookFor(dw.dataset.dw);return}const b=e.target.closest('[data-kj]');if(b){const cur=box.querySelector('.kjbig').textContent;if(b.dataset.kj!==cur){hist.push(cur);draw(b.dataset.kj);box.closest('.lsheet').scrollTop=0}}});
   draw(k)}
 
 // Tatoeba: a sentence with the word, i+1 first (the word is the only one you don't know yet, see ipRank in shadow.js), its English translation (hidden until you point at it or tap it) and a recording when there is one.
@@ -3208,7 +3237,7 @@ function tbBox(host,c){const w=c.w,hi0=()=>{const s=list[i%list.length];return [
   const one=()=>{const s=list[i%list.length],hi=[c.w,c.w.replace(/[ぁ-ん]+$/,''),c.r].find(x=>x&&s.text.includes(x));
     const jp=hi?esc(s.text.slice(0,s.text.indexOf(hi)))+'<b>'+esc(hi)+'</b>'+esc(s.text.slice(s.text.indexOf(hi)+hi.length)):esc(s.text);
     host.innerHTML=`<div class="tbx"><div class="tbl">Tatoeba example${list.length>1?' <button type="button" class="lnk" data-tb="next">Another</button>':''}</div>
-      <div class="tbj tslook" lang="ja">${jp}${s.audio?` <button type="button" class="dlsay" data-tb="play" aria-label="Play recording">▶</button><button type="button" class="dlsay shbtn" data-tb="sh" aria-pressed="${shHasS(s.id)}" aria-label="${shHasS(s.id)?'In shadowing. Tap to remove':'Add to shadowing'}" title="${shHasS(s.id)?'In shadowing (tap to remove)':'Add to shadowing'}">🎙</button>`:''}</div>
+      <div class="tbj tslook" lang="ja">${jp}${s.audio?` <button type="button" class="dlsay" data-tb="play" aria-label="Play recording">▶</button><button type="button" class="dlsay shbtn" data-tb="sh" aria-pressed="${shHasS(s.id)}" aria-label="${shHasS(s.id)?'In shadowing. Tap to remove':'Add to shadowing'}" title="${shHasS(s.id)?'In shadowing (tap to remove)':'Add to shadowing'}">${SH_MIC}</button>`:''}</div>
       <div class="tbe" tabindex="0" title="Point at it or tap to show the English">${esc(s.en)}</div>
       <div class="tbm mute"><a href="https://tatoeba.org/en/sentences/show/${encodeURIComponent(s.id)}" target="_blank" rel="noopener">Tatoeba #${esc(String(s.id))}</a> · CC BY 2.0 FR${s.audio&&s.by?` · recording by ${esc(s.by)}${s.lic?' ('+esc(s.lic)+')':''}`:''}</div></div>`};
   host.onclick=e=>{const b=e.target.closest('[data-tb]');if(b){e.stopPropagation();if(b.dataset.tb==='next'){i++;one()}else if(b.dataset.tb==='sh'){const s=list[i%list.length];shToggleS({id:s.id,j:s.text,en:s.en,au:s.audio,by:s.by,f:hi0()});one()}else{const s=list[i%list.length];try{new Audio(s.audio).play()}catch(x){}}return}
@@ -3365,7 +3394,9 @@ function sHead(k){$('srvN').innerHTML=`<span class="b">${k.nw}</span> new · <sp
   const done=sv.n+sv.kn,left=k.nw+k.lrnDue+k.rev,p=done+left?done/(done+left):0;$('srvP').style.width=Math.round(p*1000)/10+'%'}
 // "Acquired": the student understands the word without study, so it leaves reviews (sus 2, like a Jiten Mastered word).
 // Acquired words are their own count on the Words page; they don't change the known-words number on Stats.
-const sKnBtn='<button type="button" class="srvkn" id="srvK" title="Acquired: you understand it without studying it. It leaves your reviews.">Acquired</button>';
+const sKnBtn='<button type="button" class="srvkn" id="srvK" title="Acquire: you understand it without studying it, so it leaves your reviews.">Acquire</button>';
+// A card's source shows only when it was mined from something you read or watched, not for Jiten or word list imports.
+const sMined=c=>!!(c&&c.src&&c.src!=='Jiten'&&!c.wl&&!/^Genki L\d/.test(c.src));
 async function sKnown(){if(!sv||!sv.card)return;const c=sv.card,before=JSON.parse(JSON.stringify(c));c.sus=2;c.u=Date.now();
   sv.undo={before,known:1};sv.kn++;$('srvU').disabled=false;$('srvF').onclick=null;await sPutCards([c]);srsChanged();sNext()}
 // Swipe the answer side: left for Again, right for Good. Tap the card (not a word to look up) to show the answer.
@@ -3405,7 +3436,7 @@ function sBack(c){const pr=sPref();
   return `<div class="srvr" lang="ja">${esc(c.r&&c.r!==c.w?c.r:'')}<button type="button" class="dlsay" aria-label="Say it" data-say="${esc(c.r||c.w)}">▶</button>${shWBtn(c.w,c.r)}</div><div class="srvm">${esc(c.m)}</div>${c.n?`<div class="srvnote">${esc(c.n)}</div>`:''}
     ${pr.kp&&ks.length?`<div class="srvkj"><span class="mute small">Kanji</span> ${kjChips(ks)}</div>`:''}
     ${pr.tb?'<div class="srvtb"></div>':''}
-    <div class="srvsrc mute small">${c.src?'From '+esc(c.src)+' · ':''}<button type="button" class="lnk" data-ed>Edit card</button></div>`}
+    <div class="srvsrc mute small">${sMined(c)?'Mined from '+esc(c.src)+' · ':''}<button type="button" class="lnk" data-ed>Edit card</button></div>`}
 function sBackWire(b,c,inReview){b.onclick=e=>{const s=e.target.closest('[data-say]');if(s){dSay(s.dataset.say);return}const sw=e.target.closest('[data-shw]');if(sw){shWBtnSet(sw,shToggleW({w:c.w,r:c.r,m:c.m,seq:c.seq}));return}const k=e.target.closest('[data-kj]');if(k){kjOpen(k.dataset.kj);return}
     if(e.target.closest('[data-ed]'))srsEdit(c.id,inReview)};const tb=b.querySelector('.srvtb');if(tb)tbBox(tb,c)}
 
@@ -3415,7 +3446,7 @@ function srsEdit(id,inReview){const c=SR.cards.get(id);if(!c)return;dClose();
     <label class="srsl">Word<input id="seW" lang="ja" value="${esc(c.w)}"></label><label class="srsl">Reading<input id="seR" lang="ja" value="${esc(c.r)}"></label>
     <label class="srsl">Meaning<textarea id="seM" rows="3">${esc(c.m)}</textarea></label><label class="srsl">Sentence<textarea id="seS" lang="ja" rows="2">${esc(c.s)}</textarea></label>
     <label class="srsl">Notes (a mnemonic, a hint)<textarea id="seN" rows="2">${esc(c.n||'')}</textarea></label>
-    <p class="mute small">${c.q.st===0?'New, not studied yet.':`Reviewed ${c.q.reps} time${c.q.reps===1?'':'s'}, forgotten ${c.q.lap}. ${c.q.st===2?'Next review '+new Date(c.q.due).toLocaleDateString()+'.':'In learning.'}`}${c.src?' From '+esc(c.src)+'.':''}</p>
+    <p class="mute small">${c.q.st===0?'New, not studied yet.':`Reviewed ${c.q.reps} time${c.q.reps===1?'':'s'}, forgotten ${c.q.lap}. ${c.q.st===2?'Next review '+new Date(c.q.due).toLocaleDateString()+'.':'In learning.'}`}${sMined(c)?' Mined from '+esc(c.src)+'.':''}</p>
     <div class="srsrow"><button type="button" class="prim" id="seOk">Save</button><button type="button" id="seSus">${c.sus===3?'Take off blacklist':c.sus===2?'Study it again':c.sus?'Unsuspend':'Suspend'}</button>${c.q.st===0?'<button type="button" id="seKn">I know this</button>':''}<button type="button" id="seRe">Start over</button><button type="button" class="danger" id="seDel">Delete</button></div>`);
   const E=s=>sh.el.querySelector(s),done=async()=>{await srsSave(c);sh.close();if(inReview&&sv&&sv.card&&sv.card.id===c.id){if(c.x||c.sus)sNext();else{sv.show=false;sShow(1)}}};
   E('#seOk').onclick=()=>{c.w=E('#seW').value.trim()||c.w;c.r=E('#seR').value.trim();c.m=E('#seM').value.trim();c.s=E('#seS').value.trim();c.n=E('#seN').value.trim();done()};
@@ -3508,12 +3539,13 @@ function srsCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Wo
   $('srsSeg').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;sFilt=b.dataset.f;$('srsSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));srsDraw()};
   let qt;$('srsFind').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{sQ=e.target.value;srsDraw()},200)};
   $('srsList').onclick=e=>{const b=e.target.closest('[data-c]');if(b)srsEdit(b.dataset.c)};
+  window.dLookFor=w=>{$('dictOv').hidden=false;const q=$('srsQ');q.value=w;q.dispatchEvent(new Event('input'))};
   const dOpen=()=>{$('dictOv').hidden=false;const q=$('srsQ');q.focus();q.select()},dShut=()=>{$('dictOv').hidden=true;dClose()};
   $('dictBtn').onclick=dOpen;$('dictClose').onclick=dShut;$('dictOv').addEventListener('click',e=>{if(e.target===$('dictOv'))dShut()});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dictOv').hidden){e.stopImmediatePropagation();if(dPop)dClose();else dShut()}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dictOv').hidden&&!document.querySelector('.lscrim')){e.stopImmediatePropagation();if(dPop)dClose();else dShut()}});
   let lt2,ln=0;$('srsQ').oninput=e=>{clearTimeout(lt2);lt2=setTimeout(async()=>{const v=e.target.value.trim(),n=++ln,out=$('srsRes');if(!v){out.innerHTML='';return}
-    let res=null;try{res=await dLookup(v)}catch(x){out.innerHTML='<p class="mute small">The dictionary couldn\'t load. Check your connection.</p>';return}if(n!==ln)return;
-    out.innerHTML='';if(!res){out.innerHTML='<p class="mute small">No match. Type the word in Japanese (kana or kanji).</p>';return}const el=dShow(res,null,out);el.classList.add('inline');dPop=null},300)};
+    const kv=dRomaji(v);let res=null;try{res=await dLookup(kv||v)}catch(x){out.innerHTML='<p class="mute small">The dictionary couldn\'t load. Check your connection.</p>';return}if(n!==ln)return;
+    out.innerHTML=kv?`<p class="mute small dlrom">Looking up <span lang="ja">${esc(kv)}</span></p>`:'';if(!res){out.innerHTML=`<p class="mute small">No match${kv?' for <span lang="ja">'+esc(kv)+'</span>':''}. Type the word in Japanese (kana or kanji) or in romaji.</p>`;return}const el=dShow(res,null,out);el.classList.add('inline');dPop=null},300)};
   $('srsNw').onchange=e=>{const v=Math.max(0,Math.min(200,Math.round(+e.target.value||0)));st.srs=Object.assign({},st.srs,{nw:v});save();srsDraw();srsBadge()};
   $('srsRet').onchange=e=>{const v=Math.max(70,Math.min(97,Math.round(+e.target.value||90)));st.srs=Object.assign({},st.srs,{ret:v/100});save();srsDraw()};
   $('srsLook').onchange=e=>{try{localStorage.setItem(STORE+'-look',e.target.checked?'1':'0')}catch(x){}};
@@ -3845,9 +3877,9 @@ function mnBook(){if(!rd||!(mnPref().on||wcOn()))return;const mine=!!mnPref().on
 function mnManga(i,count){if(!mg||!(mnPref().on||wcOn()))return;document.querySelectorAll(`#mView .mpg[data-i="${i}"] .mblk`).forEach(el=>mnScan(el,count&&!mg.held&&!mg.idle,mg.meta.title||mg.meta.name))}
 function mnSub(){const el=$('ytSub');if(!el||!yt)return;MN.q=MN.q.then(()=>{mnClear()});mnScan(el,true,yt.title||'YouTube')}
 
-// The lookup popup: one line on what the guide says about this word. Its Acquired button is in the popup itself (words.js).
-const MNSAY={g:'Grammar word. Learn it with your grammar, not as a card.',o:'Old or rare word. Skip it.',l:'Loanword. Mark it Acquired if you know the English.',a:'Prefix or suffix. Mark it Acquired.',
-  p:'Set phrase. If its parts already tell you the meaning, Mark it Acquired.',c:'Compound verb. Mark it Acquired if you know both verbs.'};
+// The lookup popup: one line on what the guide says about this word. Its Acquire button is in the popup itself (words.js).
+const MNSAY={g:'Grammar word. Learn it with your grammar, not as a card.',o:'Old or rare word. Skip it.',l:'Loanword. Mark it acquired if you know the English.',a:'Prefix or suffix. Mark it acquired.',
+  p:'Set phrase. If its parts already tell you the meaning, Mark it acquired.',c:'Compound verb. Mark it acquired if you know both verbs.'};
 async function mnHint(box,it,v,full,ctx){if(!mnPref().on||!box)return;await mnLoad();await SR.ready;try{await mnFreq()}catch(e){}if(!box.isConnected)return;
   const e=it.e,cl=mnClass(e,v.w),rec=MN.w.get(e[0])||{id:e[0],n:0,w:v.w,r:v.r,m:dMeaning(v).slice(0,160),cl,fs:mnForms(e)};if(mnIsKnown(rec))return;
   const r=mnRank(e[0]),cut=mnCut(),inCut=cut===Infinity||r&&r<=cut,seen=`Seen ${rec.n} time${rec.n===1?'':'s'}`,top=mnTop(r);let txt,good=false;
@@ -3879,7 +3911,7 @@ async function mnDraw(){const box=$('mnList');if(!box)return;const pr=mnPref();$
   const show=mnMore?list.slice(0,200):list.slice(0,12);
   box.innerHTML=show.map(r=>`<div class="mnr" data-id="${r.id}"><div class="mnw"><b lang="ja">${esc(r.w)}</b>${r.r&&r.r!==r.w?` <span class="mute" lang="ja">${esc(r.r)}</span>`:''} <span class="mnn">${r.n}×</span>${kn(r)?'<span class="mnkk">known kanji</span>':''}</div>
     <div class="mnm small">${esc(r.m)}</div>${r.s?`<div class="mns small mute" lang="ja">${sHl(r.s,r.f||'',r.w)}</div>`:''}
-    <div class="mnb"><button type="button" class="out" data-mn="add">+ Add</button><button type="button" data-mn="ms">Acquired</button><button type="button" data-mn="sk" aria-label="Skip ${esc(r.w)}">Skip</button></div></div>`).join('')+
+    <div class="mnb"><button type="button" class="out" data-mn="add">+ Add</button><button type="button" data-mn="ms">Acquire</button><button type="button" data-mn="sk" aria-label="Skip ${esc(r.w)}">Skip</button></div></div>`).join('')+
     (list.length>show.length?`<button type="button" class="lnk" id="mnMoreB">Show ${Math.min(200,list.length)-show.length} more</button>`:'')}
 (function mnBind(){const box=$('mnList');if(!box)return;
   box.onclick=async e=>{if(e.target.id==='mnMoreB'){mnMore=true;return mnDraw()}const b=e.target.closest('[data-mn]');if(!b)return;const rec=MN.w.get(+b.closest('.mnr').dataset.id);if(!rec)return;
@@ -3930,6 +3962,10 @@ async function wcNew(v,ctx,sus){await SR.ready;const now=Date.now(),c={id:sId('c
 async function wcSus(c,v,ctx,sus){if(!c){await wcNew(v,ctx,sus);return}c.sus=c.sus===sus?0:sus;if(!c.sus&&c.wn&&c.q.st===0&&!c.q.reps)c.x=1;await srsSave(c)}
 
 // The popup: one word at a time, with where it stands in your cards, its frequency rank and study buttons.
+// Your status for a word, in the dictionary: the tag, then what it means for your reviews.
+const DLK={nc:'Not in your cards',kn:'In your reviews'};
+function dYou(c,k){if(!c)return '';const d=Math.ceil((c.q.due-Date.now())/864e5);
+  return {new:'not studied yet',lrn:'still learning',due:'due now',kn:d<=1?'next review tomorrow':'next review in '+d+' days',acq:'stays out of your reviews',sus:'out of your reviews for now',bl:'never colored or reviewed'}[k]||''}
 // ctx: {x,y,sentence,src,f} for a tap, or null for a search from the Words page.
 function dShow(res,ctx,host){dClose();const el=document.createElement('div');el.className='dlk';el.setAttribute('role','dialog');el.setAttribute('aria-label','Dictionary');el.lang='ja';
   const views=res.items.map(it=>Object.assign(dView(it),{why:it.why,sv:it.sv,it}));let ix=0,more=false,note='';
@@ -3940,12 +3976,13 @@ function dShow(res,ctx,host){dClose();const el=document.createElement('div');el.
     const alt=views.map((x,i)=>i).filter(i=>i!==ix&&(!ctx||views[i].it.len===views[0].it.len));
     el.innerHTML=`<button type="button" class="dlkx" aria-label="Close">×</button>
       <div class="dlh"><b class="dlw">${esc(v.w)}</b>${v.r!==v.w?`<span class="dlr">${esc(v.r)}</span>`:''}<button type="button" class="dlsay" data-say="${esc(v.r)}" aria-label="Say it">▶</button>${shWBtn(v.w,v.r)}</div>
-      <div class="dlst" lang="en"><span class="dltag t-${k}">${WCL[k]}</span>${r?`<span class="dlfq" title="Frequency rank: ${r.toLocaleString()} of the most common words">#${r.toLocaleString()}</span>`:''}${why?`<span class="dlx">${esc(why)}</span>`:''}</div>
+      <div class="dlst" lang="en"><span class="dltag t-${k}">${DLK[k]||WCL[k]}</span>${dYou(c,k)?`<span class="dlyou">${dYou(c,k)}</span>`:''}${r?`<span class="dlfq" title="Frequency rank: ${r.toLocaleString()} of the most common words">#${r.toLocaleString()}</span>`:''}${why?`<span class="dlx">${esc(why)}</span>`:''}</div>
       <ol class="dls" lang="en">${v.senses.slice(0,3).map(s=>{const pt=dPosTxt(s[0]),mt=s[1].split(',').map(x=>DMISC[x]).filter(Boolean).join(', ');return `<li>${pt?`<i>${esc(pt)}</i> `:''}${esc(s[2])}${mt?` <em class="dlm">${esc(mt)}</em>`:''}</li>`}).join('')}</ol>
+      ${kjAny(v.w)?`<div class="dlkj"><span class="mute small" lang="en">Kanji</span>${kjChips([...new Set([...v.w])].filter(ch=>kjAny(ch)))}</div>`:''}
       ${c?'':'<div class="dlmn" lang="en"></div>'}
       ${alt.length?`<div class="dlalt"><span class="mute small" lang="en">Also</span>${alt.map(i=>{const x=views[i],dup=views.filter(y=>y.w===x.w).length>1;return `<button type="button" class="lnk" data-v="${i}">${esc(x.w)}${dup&&x.r!==x.w?` <span class="small">${esc(x.r)}</span>`:''}</button>`}).join('')}</div>`:''}
       <div class="dlact" lang="en">${c&&k!=='bl'?`<div class="dlg">${['Again','Hard','Good','Easy'].map((t,i)=>`<button type="button" class="g${i+1}" data-g="${i+1}">${t}</button>`).join('')}</div>`:''}
-        <div class="dlrow">${c?'':'<button type="button" class="prim" data-do="add">+ Add</button>'}<button type="button" data-do="acq" ${pr(0,k==='acq')} title="You understand it without studying it. It stays out of reviews.">Acquired</button><button type="button" data-do="bl" ${pr(0,k==='bl')} title="Never color or review this word">Blacklist</button>${c?`<button type="button" data-do="more" aria-expanded="${more}" aria-label="More">⋯</button>`:''}</div>
+        <div class="dlrow">${c?'':'<button type="button" class="prim" data-do="add">+ Add</button>'}<button type="button" data-do="acq" ${pr(0,k==='acq')} title="${k==='acq'?'Acquired. Tap to put it back in your reviews.':'Acquire: you understand it without studying it, so it stays out of reviews.'}">${k==='acq'?'Acquired':'Acquire'}</button><button type="button" data-do="bl" ${pr(0,k==='bl')} title="Never color or review this word">Blacklist</button>${c?`<button type="button" data-do="more" aria-expanded="${more}" aria-label="More">⋯</button>`:''}</div>
         ${c&&more?`<div class="dlrow"><button type="button" data-do="sus" ${pr(0,k==='sus')}>Suspend</button><button type="button" data-do="fg" title="Start this card over as new">Forget</button><button type="button" data-do="ed">Edit card</button></div>`:''}
         ${note?`<div class="dlnote" role="status">${esc(note)}</div>`:''}</div>
       <div class="dlf" lang="en">JMdict, CC BY-SA 4.0</div>`;note='';
@@ -3956,6 +3993,7 @@ function dShow(res,ctx,host){dClose();const el=document.createElement('div');el.
     let L=ctx.x+12,Tp=ctx.y+16;if(L+w>W-8)L=Math.max(8,ctx.x-w-12);if(Tp+r.height>H-8)Tp=Math.max(8,ctx.y-r.height-16);el.style.left=L+'px';el.style.top=Tp+'px'}}
   el.onclick=async e=>{e.stopPropagation();if(e.target.closest('.dlkx'))return dClose();const s=e.target.closest('[data-say]');if(s)return dSay(s.dataset.say);
     const sw=e.target.closest('[data-shw]');if(sw){const v=views[ix];return shWBtnSet(sw,shToggleW({w:v.w,r:v.r,m:dMeaning(v),seq:v.seq}))}
+    const kj=e.target.closest('[data-kj]');if(kj)return kjOpen(kj.dataset.kj);
     const a=e.target.closest('[data-v]');if(a){ix=+a.dataset.v;more=false;return draw()}
     const v=views[ix],c=card(v),g=e.target.closest('[data-g]');
     if(g&&c){const at=await wcGrade(c,+g.dataset.g);note=`Next review in ${at}.`;return draw()}
@@ -4768,13 +4806,19 @@ function shD(){let d=st.shd;if(!d||typeof d!=='object')d={};if(!Array.isArray(d.
 const shWi=(w,r)=>shD().w.findIndex(x=>x.w===w&&(x.r||'')===(r&&r!==w?r:''));
 const shHasW=(w,r)=>shWi(w,r)>=0,shHasS=id=>shD().s.some(x=>String(x.id)===String(id));
 function shToggleW(o){const d=shD(),r=o.r&&o.r!==o.w?o.r:'',i=shWi(o.w,r);
-  if(i>=0){d.w.splice(i,1);save();shPanel();banner(`Took ${o.w} off your shadowing list.`);return false}
-  d.w.push({w:o.w,r,m:o.m||'',q:+o.seq||0,a:Date.now(),l:0,n:0});save();shPanel();banner(`Added ${o.w} to shadowing.`);return true}
+  if(i>=0){d.w.splice(i,1);save();shPanel();shNote(`Removed ${o.w} from shadowing`);return false}
+  d.w.push({w:o.w,r,m:o.m||'',q:+o.seq||0,a:Date.now(),l:0,n:0});save();shPanel();shNote(`Added ${o.w} to your shadowing list`);return true}
 function shToggleS(s){const d=shD(),i=d.s.findIndex(x=>String(x.id)===String(s.id));
-  if(i>=0){d.s.splice(i,1);save();shPanel();banner('Took the sentence off your shadowing list.');return false}
-  d.s.push({id:s.id,j:s.j,en:s.en||'',au:s.au,by:s.by||'',f:s.f||'',a:Date.now(),l:0,n:0});save();shPanel();banner('Added the sentence to shadowing.');return true}
+  if(i>=0){d.s.splice(i,1);save();shPanel();shNote('Removed the sentence from shadowing');return false}
+  d.s.push({id:s.id,j:s.j,en:s.en||'',au:s.au,by:s.by||'',f:s.f||'',a:Date.now(),l:0,n:0});save();shPanel();shNote('Added the sentence to your shadowing list');return true}
+// A short note at the bottom of the screen, above popups, so adding from the dictionary or a card shows it worked.
+let shNoteT=0;function shNote(t){let n=$('shNote');if(!n){n=document.createElement('div');n.id='shNote';n.className='shnote';n.setAttribute('role','status');document.body.appendChild(n)}
+  n.textContent=t;n.classList.add('on');clearTimeout(shNoteT);shNoteT=setTimeout(()=>n.classList.remove('on'),2200)}
+// The shadowing mic: a plain outlined microphone. It fills in once the item is on your list.
+const SH_MIC_I='<svg class="shmici" width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="the mic button"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const SH_MIC='<svg class="shmic" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect class="cap" x="9" y="2.5" width="6" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 // The 🎙 button that adds or removes a word, for word cards and the word popup.
-const shWBtn=(w,r)=>{const on=shHasW(w,r);return `<button type="button" class="dlsay shbtn" data-shw aria-pressed="${on}" aria-label="${on?'In shadowing. Tap to remove':'Add to shadowing'}" title="${on?'In shadowing (tap to remove)':'Add to shadowing'}">🎙</button>`};
+const shWBtn=(w,r)=>{const on=shHasW(w,r);return `<button type="button" class="dlsay shbtn" data-shw aria-pressed="${on}" aria-label="${on?'In shadowing. Tap to remove':'Add to shadowing'}" title="${on?'In shadowing (tap to remove)':'Add to shadowing'}">${SH_MIC}</button>`};
 function shWBtnSet(b,on){if(!b)return;b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'In shadowing. Tap to remove':'Add to shadowing');b.title=on?'In shadowing (tap to remove)':'Add to shadowing'}
 // Marks an item as shadowed, so the least recent come up first next time.
 function shMark(it){if(!it)return;const d=shD(),now=Date.now(),x=it.k==='w'?d.w[shWi(it.w,it.rr)]:it.add?d.s.find(z=>String(z.id)===String(it.id)):it.w?d.w[shWi(it.w,it.rr)]:null;
@@ -4820,7 +4864,7 @@ async function shSents(){const d=shD();if(!d.w.length&&!d.s.length)return{items:
   for(let i=0;i<ws.length&&own.length+got.length<10;i+=5){const r=await Promise.all(ws.slice(i,i+5).map(x=>shOneFor(x,taken).catch(()=>null)));
     for(const s of r)if(s&&own.length+got.length<10&&!taken.has(String(s.id))){taken.add(String(s.id));got.push(s)}}
   const items=shShuf(own.concat(got));
-  return{items,note:items.length?'':'Tatoeba has no recorded sentences with your shadowing words yet. Add more words, or add a sentence with 🎙 on a Tatoeba example.'}}
+  return{items,note:items.length?'':'Tatoeba has no recorded sentences with your shadowing words yet. Add more words, or add a sentence with the mic button on a Tatoeba example.'}}
 
 // ----- The Shadowing tab -----
 function shPanel(){const d=shD(),wn=$('shWn'),sn=$('shSn'),l=$('shList');if(!wn)return;
@@ -4874,7 +4918,7 @@ function shRemove(){const it=sh.items[sh.i];if(!it)return;shStopAll();const d=sh
   sh.done=new Set([...sh.done].filter(x=>x!==sh.i).map(x=>x>sh.i?x-1:x));banner('Taken off your shadowing list.');shDraw()}
 function shDraw(){if(!sh)return;const c=$('shC'),S=sh.kind==='s';shWire();
   if(!sh.items.length){$('shN').textContent=S?'Sentences':'Words';
-    c.innerHTML=sh.note==='empty'?`<div class="srvdone"><b>Nothing to shadow yet</b><p class="mute">Add words with 🎙 on a word card or in a word's popup.${S?' Then this finds sentences where your word is the only new word (i+1). You can also add a sentence with 🎙 on a Tatoeba example.':''}</p><div class="srsrow" style="justify-content:center"><button type="button" data-shend>Close</button></div></div>`
+    c.innerHTML=sh.note==='empty'?`<div class="srvdone"><b>Nothing to shadow yet</b><p class="mute">Add words with ${SH_MIC_I} on a word card or in a word's popup.${S?' Then this finds sentences where your word is the only new word (i+1). You can also add a sentence with '+SH_MIC_I+' on a Tatoeba example.':''}</p><div class="srsrow" style="justify-content:center"><button type="button" data-shend>Close</button></div></div>`
       :`<p class="mute">${esc(sh.note||'Nothing to shadow here yet.')}</p>`+(S&&/answer/.test(sh.note)?'<button type="button" data-shmore>Try again</button>':'');shUi();return}
   if(sh.i>=sh.items.length){$('shN').textContent='Done';const n=sh.done.size;
     c.innerHTML=`<div class="srvdone"><b>${n?`You shadowed ${n} of ${sh.items.length}`:'End of the list'}</b><p class="mute">Shadowing works best a few minutes at a time, every day.</p>
