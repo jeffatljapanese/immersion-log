@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><title>OCR accuracy</title>
+<style>body{font:14px system-ui;margin:16px}pre{white-space:pre-wrap;font-size:13px}</style>
+<h3>Manga OCR: standard vs 8-bit on the same bubbles</h3><pre id="o"></pre>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.webgpu.min.js"></script>
+<script>
+const O=document.getElementById('o'),log=s=>{O.textContent+=s+'\n'};
+ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';ort.env.wasm.numThreads=1;
+const OC='https://huggingface.co/onnx-community/manga-ocr-base-ONNX/resolve/main/onnx/',KC='https://huggingface.co/kimchireader/manga-ocr-onnx-q8/resolve/main/onnx/',MVOC='https://huggingface.co/kha-white/manga-ocr-base/resolve/main/vocab.txt';
+const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('download '+r.status);return new Uint8Array(await r.arrayBuffer())};
+// Bubble lines written for this test (not from any book). / splits columns.
+const LINES=['何やってるの？/こんな所で…','あら？','つむじ風か…','キャッ！！','ちょっと待って！/話があるの','もう遅いよ/早く帰ろう','俺のせいじゃない','本当にそう思う？','この町は/何かがおかしい','渦巻きが/見える…','学校の帰りに/寄ってみたの','お父さんは/どこにいるの？','知らないよ','どうして/黙ってたんだ！','ありがとう/助かったわ','気をつけて/ね','いったい/何があったんだ','明日また/来るから','電話が鳴ってる','うそでしょ…/信じられない','ゆっくり休んで','雨が降りそうだ','それは秘密です','誰か/いませんか？','行ってきます！','すみません/道に迷って','大丈夫か？','見てはいけない','先生に/聞いてみよう','ほら、あそこ！'];
+function bubble(text,sz,seed){const cols=text.split('/'),R=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  const rows=Math.max(...cols.map(c=>[...c].length)),W=cols.length*sz*1.25+sz*0.8,H=rows*sz*1.08+sz*0.8,c=document.createElement('canvas');c.width=W;c.height=H;
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#000';g.font=`${sz}px "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif`;g.textAlign='center';g.textBaseline='middle';
+  cols.forEach((col,ci)=>{const x=W-sz*0.4-sz*0.625-ci*sz*1.25;[...col].forEach((ch,i)=>{const y=sz*0.4+sz*0.54+i*sz*1.08;
+    if('ー…〜'.includes(ch)){g.save();g.translate(x,y);g.rotate(Math.PI/2);g.fillText(ch,0,0);g.restore()}
+    else if('、。'.includes(ch))g.fillText(ch,x+sz*.35,y-sz*.35);else g.fillText(ch,x,y)})});
+  const d=g.getImageData(0,0,W,H);for(let k=0;k<d.data.length;k+=4){const n=(R()-.5)*40;for(let j=0;j<3;j++)d.data[k+j]=Math.max(0,Math.min(255,d.data[k+j]+n))}g.putImageData(d,0,0);
+  const N=224,t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d');tg.filter='blur(0.4px)';tg.drawImage(c,0,0,N,N);const p=tg.getImageData(0,0,N,N).data,n=N*N,px=new Float32Array(3*n);
+  for(let k=0;k<n;k++){const y=(0.299*p[k*4]+0.587*p[k*4+1]+0.114*p[k*4+2])/255*2-1;px[k]=px[n+k]=px[2*n+k]=y}return px}
+async function ocr(E,Dc,px){const t0=performance.now();const eo=(await E.run({[E.inputNames[0]]:new ort.Tensor('float32',px,[1,3,224,224])}))[E.outputNames[0]];
+  const L=eo.dims[1],ids=[2],pk=Dc.inputNames.filter(n=>/^past_key_values/.test(n)),one=n=>new ort.Tensor('int64',new BigInt64Array(n).fill(1n),[1,n]);
+  let past=null;if(pk.length){past={};const D=eo.dims[2]/12;for(const n of pk)past[n]=new ort.Tensor('float32',new Float32Array(0),[1,12,0,D])}
+  const lg=Dc.outputNames.find(n=>/logits/.test(n))||Dc.outputNames[0];
+  for(let s=0;s<150;s++){const f={},cur=past&&s>0?[ids[ids.length-1]]:ids;for(const nm of Dc.inputNames){if(/input_ids/.test(nm))f[nm]=new ort.Tensor('int64',BigInt64Array.from(cur.map(BigInt)),[1,cur.length]);
+      else if(/encoder_hidden_states/.test(nm))f[nm]=eo;else if(/encoder_attention_mask/.test(nm))f[nm]=one(L);else if(/attention_mask/.test(nm))f[nm]=one(ids.length);
+      else if(/use_cache_branch/.test(nm))f[nm]=new ort.Tensor('bool',[!!(past&&s>0)],[1]);else if(past&&past[nm])f[nm]=past[nm]}
+    const out=await Dc.run(f),lo=out[lg],V=lo.dims[2],base=(lo.dims[1]-1)*V;let best=0,bv=-Infinity;for(let v=0;v<V;v++){const x=lo.data[base+v];if(x>bv){bv=x;best=v}}
+    if(past)for(const n of Dc.outputNames){if(!/^present/.test(n))continue;const pn=n.replace(/^present/,'past_key_values'),t=out[n];if(/encoder/.test(n)&&s>0&&t.dims[2]===0)continue;past[pn]=t}
+    if(best===3)break;ids.push(best)}return{ids,ms:performance.now()-t0}}
+const norm=s=>s.normalize('NFKC').replace(/[\/\s]/g,'').replace(/\.\.\./g,'…');
+function ed(a,b){a=[...a];b=[...b];const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+(async()=>{try{const voc=new TextDecoder().decode(await get(MVOC)).split(/\r?\n/);
+  const cases=[];LINES.forEach((t,i)=>{cases.push([t,bubble(t,34,i+7)]);cases.push([t,bubble(t,22,i+101)])});
+  const res={};
+  for(const [k,e,d] of [['std',OC+'encoder_model_q4.onnx',OC+'decoder_model_q4.onnx'],['q8',KC+'encoder_model_quantized.onnx',KC+'decoder_model_merged_quantized.onnx']]){
+    log('loading '+k);const E=await ort.InferenceSession.create(await get(e),{executionProviders:['wasm']}),D=await ort.InferenceSession.create(await get(d),{executionProviders:['wasm']});
+    let ex=0,err=0,tot=0,ms=0;res[k]=[];
+    for(const [t,px] of cases){const r=await ocr(E,D,px),s=r.ids.slice(1).filter(i=>i>4).map(i=>voc[i]||'').join(''),g=norm(t),e2=ed(norm(s),g);res[k].push(s);ex+=e2===0;err+=e2;tot+=[...g].length;ms+=r.ms}
+    log(`${k}: exact ${ex}/${cases.length}, character errors ${err}/${tot} (${(100*err/tot).toFixed(1)}%), ${Math.round(ms/cases.length)} ms a bubble`);await E.release();await D.release()}
+  let same=0;cases.forEach(([t],i)=>{if(res.std[i]===res.q8[i])same++;else log(`differ: ${t} | std ${res.std[i]} | q8 ${res.q8[i]}`)});
+  log(`same text from both: ${same}/${cases.length}`);log('Done');document.title='done'}catch(e){log('Error: '+(e.message||e));document.title='error'}})();
+</script>
