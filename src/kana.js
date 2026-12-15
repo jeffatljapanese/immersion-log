@@ -4,7 +4,7 @@
 // Progress lives in st.kanaL and syncs with the profile. Each card's id is the kana itself, and kanaL.k keeps its history,
 // so a spaced-repetition scheduler (like the FSRS one in srs.js) could take over reviews later.
 const KROWS=[
- {id:'a',h:'あいうえお',k:'アイウエオ',r:['a','i','u','e','o'],snd:['"a" in father','"i" in machine','"oo" in good','"e" in egg','"o" in old'],note:'Japanese has only these five vowel sounds. Every other kana is a consonant plus one of them.'},
+ {id:'a',h:'あいうえお',k:'アイウエオ',r:['a','i','u','e','o'],snd:['"a" in father','"i" in machine','"oo" in food','"e" in egg','"o" in go'],note:'Japanese has only these five vowel sounds. Every other kana is a consonant plus one of them.'},
  {id:'k',h:'かきくけこ',k:'カキクケコ',r:['ka','ki','ku','ke','ko'],snd:['"ka" in karma','"key"','"coo"','"ke" in kelp','"co" in coat']},
  {id:'s',h:'さしすせそ',k:'サシスセソ',r:['sa','shi','su','se','so'],snd:['"sa" in salsa','"shee" in sheep','"sue"','"se" in sell','"so" in soda'],note:'し is spelled shi, not si.'},
  {id:'t',h:'たちつてと',k:'タチツテト',r:['ta','chi','tsu','te','to'],snd:['"ta" in taco','"chee" in cheese','"tsu" in tsunami','"te" in telescope','"to" in toe'],note:'つ is new for English speakers. Say it as one beat. ち is spelled chi and つ is spelled tsu.'},
@@ -13,7 +13,7 @@ const KROWS=[
  {id:'m',h:'まみむめも',k:'マミムメモ',r:['ma','mi','mu','me','mo'],snd:['"ma"','"me"','"moo"','"me" in mess','"mo" in more']},
  {id:'y',h:'やゆよ',k:'ヤユヨ',r:['ya','yu','yo'],snd:['"ya" in yacht','"you"','"yo" in yo-yo'],note:'Only three. The old yi and ye are gone.'},
  {id:'r',h:'らりるれろ',k:'ラリルレロ',r:['ra','ri','ru','re','ro'],snd:['a tongue tap, between r and l','','','',''],note:'Not an English r. It\'s a quick tap of the tongue, between r and l.'},
- {id:'w',h:'わをん',k:'ワヲン',r:['wa','o','n'],snd:['"wa" in wasabi','like お','n'],note:'を sounds like お and is used almost only as a particle. Type it as wo. ん is the only kana that\'s just a consonant. Type it as nn before a vowel or y.'}];
+ {id:'w',h:'わをん',k:'ワヲン',r:['wa','o','n'],snd:['"wa" in wasabi','like お','n'],note:'を sounds like お and is used almost only as a particle. In romaji it\'s sometimes written wo. ん is the only kana that\'s just a consonant, and it takes a beat of its own.'}];
 // The 20 columns in teaching order: あ, ア, か, カ ...
 const KCOLS=KROWS.flatMap(R=>[{id:R.id,R,s:'h',ks:[...R.h]},{id:R.id.toUpperCase(),R,s:'k',ks:[...R.k]}]);
 const KCOL=Object.fromEntries(KCOLS.map(c=>[c.id,c]));
@@ -128,57 +128,161 @@ const KPART=['Particles are small grammar words that come right after a word. Th
  'Inside a regular word they keep their normal sound: はな is hana, へや is heya.',
  'こんにちは and こんばんは also end in は read as wa, because that は started out as a particle.',
  'We\'ll go over particles properly when we get to grammar. For now, be on the lookout for them as you read.'];
-const KSENT=[
- {id:'h3',t:'Hiragana practice #3',s:'となりのおばあさんは、まいあさごじにおきて、ねこといっしょにらじおたいそうをしています。|れいぞうこにかくしておいたぷりんを、おとうとがぜんぶたべてしまった。ぜったいにゆるさない。|うちゅうじんにみちをきかれたので、ちかくのこうばんまでつれていってあげました。|しゃちょうがかいぎのとちゅうでねむってしまい、ねごとで「からあげ!」とさけんだ。|ぼくのゆめは、せかいでいちばんおおきいおにぎりをつくって、ぎねすきろくにのることです。|きょうはあめなので、かさのかわりにふらいぱんをもってがっこうへいきました。|たぬきがえきまえのこんびにでばいとをしているといううわさは、ほんとうですか。|ちょっとまって!そのじゃがいも、さっきしゃべってなかった?|いもうとはぴあののれんしゅうがきらいなので、はむすたーにかわりにひかせようとしている。|でんしゃのなかで、しらないおじさんがわたしのおべんとうをじっとみつめていた。|ひゃくえんみせでかったしゃぼんだまをふくと、なぜかきゅうきゅうしゃのおとがする。|あしたのしけんにでるかんじをぜんぶおぼえるまで、ぜったいにねないぞ。...と、きのうもいった。'},
- {id:'h4',t:'Hiragana practice #4',s:'うちのいぬは、ゆうびんやさんがくるたびに、うれしすぎてうたをうたいはじめる。|しゅくだいをわすれたりゆうを、「うちゅうじんにとられました」とせんせいにせつめいした。|おとうさんのいびきがうるさすぎて、となりのいえのにわとりがあさだとかんちがいした。|どうしてもねむれないよるは、ひつじのかわりにぎょうざをかぞえることにしている。|こんびにで「あたためますか」ときかれて、なぜか「はい、こころを」とこたえてしまった。|ゆきだるまをつくったら、つぎのひのあさ、ちゃんとげんかんのまえにたっていた。|ちきゅうがまるいことはしっているけど、じぶんのめでたしかめたことはまだない。|たんじょうびぷれぜんとに、おばあちゃんからなまのたこがいっぴきとどいた。|きっさてんでこーひーをたのんだら、なぜかちゃわんにはいったみそしるがでてきた。|まいばんねるまえに、ぬいぐるみたちとあしたのよていについてかいぎをしています。|ちゅうしゃじょうにとめたじてんしゃが、かえってきたらさんりんしゃになっていた。|しょうらいのゆめは、ねこのことばをほんやくするしごとです。きゅうりょうはにぼしでいいです。'},
- {id:'k1',t:'Katakana practice #1',kt:1,s:'あさごはんに、トーストとベーコンとオレンジジュースをたのんだら、ぜんぶカレーあじだった。|スーパーでアイスクリームをかったら「スプーンはなんぼんいりますか」ときかれたので、「じゅっぽん」とこたえた。|ぼくのペットのハムスターは、ダンスのどうがをみるのがだいすきです。|あしたのミーティングは、ゾンビのコスプレでさんかしてもいいですか。|ホテルのベッドがふかふかすぎて、チェックアウトのじかんまでおきられなかった。|うちのロボットそうじきは、なぜかまいばんソファのうしろでカラオケをしている。|パーティーのケーキに、チョコレートでおおきく「キャンセル」とかいてあった。|タクシーのうんてんしゅさんが、ずっとクラシックをハミングしていて、ちょっとこわかった。|デパートのエレベーターで、サンタクロースとふたりきりになった。しかも、まだじゅうがつだった。|ギターのレッスンにいったら、せんせいがウクレレしかもっていなかった。|ダイエットちゅうなのに、ドーナツのにおいにまけて、メロンパンをみっつたべてしまった。|コンビニのレジで、ペンギンがポイントカードをだしていた。'},
- {id:'k2',t:'Katakana practice #2',kt:1,s:'まいあさジョギングをするつもりでランニングシューズをかってから、もうさんねんたった。|わたしのパソコンは、パスワードをいれるたびに「ほんとうに?」ときいてくる。|メニューに「シェフのきまぐれサラダ」とかいてあったのでたのんだら、レタスがいちまいだけでてきた。|となりのいえのネコは、まいにちうちのベランダでヨガをしている。|カフェでノートパソコンをひらいたら、キーボードのうえでハムスターがねていた。|テレビのリモコンがみつからないとおもったら、れいぞうこのなかでひえていた。|バスケットボールのしあいで、ボールのかわりにパンケーキをなげてしまった。|あたらしいスマホにかえたら、アラームのおとがにわとりのこえになっていた。|クリスマスパーティーで、サンタのぼうしをかぶったゴリラがプレゼントをくばっていた。|エレベーターのボタンをぜんぶおしたのは、たぶんうちのむすこです。ごめんなさい。|ホテルのフロントで「モーニングコールはなんじにしますか」ときかれて、「ごご」とこたえた。|スポーツジムにかよいはじめてから、プロテインのあじにだけくわしくなった。'},
- {id:'k3',t:'Katakana practice #3',kt:1,s:'パーティーのドレスコードが「パジャマ」だったので、ネクタイをしめたペンギンのパジャマでいった。|ファミレスのドリンクバーでぜんぶのジュースをまぜたら、ふしぎなメロンソーダあじになった。|インターネットでフィギュアスケートのどうがをみていたら、いつのまにかあさのごじだった。|うちのおじいちゃんは、スマートフォンのことを「ポケットテレビ」とよんでいる。|コンサートのチケットをかったのに、ひにちをまちがえて、からっぽのホールでひとりでおどった。|ウェイターにフォークをたのんだら、なぜかおたまがでてきた。|スーツケースをあけたら、パスポートのかわりにトースターがはいっていた。|フェリーのなかで、シェフがとつぜんマグロのかいたいショーをはじめた。|カメラマンに「チーズ」といわれたので、ポケットからカマンベールをだした。|コンビニでアルバイトをしているイギリスじんのともだちは、けいごがぼくよりじょうずだ。|マラソンたいかいのスタートでくつひもをむすんでいたら、もうゴールしたひとがもどってきた。|ティッシュがなくなったので、トイレットペーパーではなをかんだ。'}];
-const KL_={ubc:'https://enunciate.arts.ubc.ca/japanese/introduction/46-sounds-of-japanese/',hso:'https://files.tofugu.com/articles/japanese/2016-04-05-hiragana-chart/wikipedia-hiragana-chart.png',kso:'https://files.tofugu.com/articles/japanese/2017-07-13-katakana-chart/wikipedia.svg',
- hmn:'https://www.tofugu.com/japanese/hiragana-chart/#mnemonic-based-hiragana-charts',kmn:'https://www.tofugu.com/japanese/katakana-chart/#mnemonic-based-katakana-charts',
- hps:'http://japanese-lesson.com/resources/pdf/characters/hiragana_writing_practice_sheets.pdf',kps:'http://japanese-lesson.com/resources/pdf/characters/katakana_writing_practice_sheets.pdf',
- vid:'https://www.youtube.com/watch?v=6hD3Ow3uGh4',pro:'https://kana.pro/',rk:'https://realkana.com/',quiz:'https://kana-quiz.tofugu.com/'};
-
 // ---------- State ----------
 const KFAST=2000;
-const kLr=()=>st.kanaL&&typeof st.kanaL==='object'?st.kanaL:{};
-function KL(){if(!st.kanaL||typeof st.kanaL!=='object')st.kanaL={};const l=st.kanaL;['c','k','mn','best','sp'].forEach(x=>{if(!l[x]||typeof l[x]!=='object')l[x]={}});return l}
+const kLr=()=>st&&st.kanaL&&typeof st.kanaL==='object'?st.kanaL:{};
+function KL(){if(!st.kanaL||typeof st.kanaL!=='object')st.kanaL={};const l=st.kanaL;['c','k','best'].forEach(x=>{if(!l[x]||typeof l[x]!=='object')l[x]={}});return l}
 const kCol=id=>(kLr().c||{})[id]||{};
-const kDone=id=>!!kCol(id).d,kLearned=id=>!!(kCol(id).a||kCol(id).d);
+const kDone=id=>!!kCol(id).w;
 const kIsH=s=>/[ぁ-ゟ]/.test(s);
-const kAns=id=>({'を':'o (typed wo)','ヲ':'o (typed wo)','ぢ':'ji (rare, sounds like じ)','ヂ':'ji (rare, sounds like ジ)','づ':'zu (rare, sounds like ず)','ヅ':'zu (rare, sounds like ズ)'})[id]||kRoma(id);
-const kTyped=id=>({'を':'wo','ヲ':'wo','ぢ':'di','ヂ':'di','づ':'du','ヅ':'du'})[id]||kRoma(id);
+const kAns=id=>({'を':'o (also written wo)','ヲ':'o (also written wo)','ぢ':'ji (rare, sounds like じ)','ヂ':'ji (rare, sounds like ジ)','づ':'zu (rare, sounds like ず)','ヅ':'zu (rare, sounds like ズ)'})[id]||kRoma(id);
 const kSnd=id=>{const i=KCOLOF[id];if(i===undefined)return'';const c=KCOLS[i];return c.R.snd[c.ks.indexOf(id)]||''};
-const kMn=id=>((kLr().mn||{})[id]||'');
 const kShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const kPileIds=()=>KCOLS.filter(c=>kLearned(c.id)).flatMap(c=>c.ks);
-let kVoice=null;function kSay(t){if(!('speechSynthesis' in window)){banner('This browser can\'t play sounds. Use the pronunciation guide instead.');return}
-  const vs=speechSynthesis.getVoices();kVoice=vs.find(v=>/^ja/i.test(v.lang))||null;
-  if(!kVoice&&vs.length){banner('This device has no Japanese voice. Use the pronunciation guide instead.');return}
-  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(kVoice)u.voice=kVoice;u.rate=.8;speechSynthesis.speak(u)}
+const kPrefs=()=>Object.assign({snd:true,voice:''},kLr().pr||{});
+// ---------- Voice ----------
+// Uses the best Japanese voice the device has. Edge's online "Natural" voices and Chrome's Google voice sound far better than the old system voices.
+function kVoices(){try{return speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang))}catch(e){return[]}}
+function kVRank(v){const n=v.name+' '+v.voiceURI;return /Online \(Natural\)/i.test(n)?0:/\(Natural\)|Hattori|Google|premium/i.test(n)?1:/enhanced/i.test(n)?2:/Kyoko|O-?Ren|Otoya/i.test(n)?3:/Microsoft/i.test(n)?4:5}
+function kBestVoice(){const vs=kVoices(),p=kPrefs().voice;return vs.find(v=>v.voiceURI===p)||vs.slice().sort((a,b)=>kVRank(a)-kVRank(b))[0]||null}
+function kSay(t,rate){if(!('speechSynthesis' in window)){banner('This browser can\'t play sounds.');return}
+  const v=kBestVoice();if(!v&&speechSynthesis.getVoices().length){banner('This device has no Japanese voice.');return}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(v)u.voice=v;u.rate=rate||(/Natural|Google/.test(v&&v.name||'')?.9:.8);speechSynthesis.speak(u)}
 try{speechSynthesis.getVoices()}catch(e){}
-const kPlay=t=>'speechSynthesis' in window?`<button type="button" class="knplay" data-say="${esc(t)}" aria-label="Play ${esc(t)}">▶</button>`:'';
+const kPlay=(t,r)=>'speechSynthesis' in window?`<button type="button" class="knplay" data-say="${esc(t)}"${r?` data-rate="${r}"`:''} aria-label="Play ${esc(t)}">▶</button>`:'';
 const kA=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+// Sentence sets. Each line: kana sentence, then an English translation (written for this app).
+const KSENT=[
+ {id:'h3',t:'Hiragana set 1',s:[
+  ['となりのおばあさんは、まいあさごじにおきて、ねこといっしょにらじおたいそうをしています。','The old woman next door gets up at five every morning and does radio exercises with her cat.'],
+  ['れいぞうこにかくしておいたぷりんを、おとうとがぜんぶたべてしまった。ぜったいにゆるさない。','My little brother ate all the pudding I hid in the fridge. I will never forgive him.'],
+  ['うちゅうじんにみちをきかれたので、ちかくのこうばんまでつれていってあげました。','An alien asked me for directions, so I walked them to the nearby police box.'],
+  ['しゃちょうがかいぎのとちゅうでねむってしまい、ねごとで「からあげ!」とさけんだ。','The company president fell asleep in the middle of a meeting and shouted "Fried chicken!" in their sleep.'],
+  ['ぼくのゆめは、せかいでいちばんおおきいおにぎりをつくって、ぎねすきろくにのることです。','My dream is to make the world\'s biggest rice ball and get into the Guinness World Records.'],
+  ['きょうはあめなので、かさのかわりにふらいぱんをもってがっこうへいきました。','It\'s raining today, so I took a frying pan to school instead of an umbrella.'],
+  ['たぬきがえきまえのこんびにでばいとをしているといううわさは、ほんとうですか。','Is it true that a tanuki works part-time at the convenience store by the station?'],
+  ['ちょっとまって!そのじゃがいも、さっきしゃべってなかった?','Wait! Didn\'t that potato just talk?'],
+  ['いもうとはぴあののれんしゅうがきらいなので、はむすたーにかわりにひかせようとしている。','My little sister hates piano practice, so she\'s trying to get her hamster to play for her.'],
+  ['でんしゃのなかで、しらないおじさんがわたしのおべんとうをじっとみつめていた。','On the train, a man I didn\'t know kept staring at my lunch box.'],
+  ['ひゃくえんみせでかったしゃぼんだまをふくと、なぜかきゅうきゅうしゃのおとがする。','When I blow the soap bubbles I bought at the 100-yen shop, they make an ambulance sound.'],
+  ['あしたのしけんにでるかんじをぜんぶおぼえるまで、ぜったいにねないぞ。...と、きのうもいった。','I won\'t sleep until I\'ve learned every kanji on tomorrow\'s test... is what I said yesterday too.']]},
+ {id:'h4',t:'Hiragana set 2',s:[
+  ['うちのいぬは、ゆうびんやさんがくるたびに、うれしすぎてうたをうたいはじめる。','Every time the mail carrier comes, our dog gets so happy it starts singing.'],
+  ['しゅくだいをわすれたりゆうを、「うちゅうじんにとられました」とせんせいにせつめいした。','I told the teacher I didn\'t have my homework because "aliens took it."'],
+  ['おとうさんのいびきがうるさすぎて、となりのいえのにわとりがあさだとかんちがいした。','Dad snored so loudly that the rooster next door thought it was morning.'],
+  ['どうしてもねむれないよるは、ひつじのかわりにぎょうざをかぞえることにしている。','On nights when I can\'t sleep, I count gyoza instead of sheep.'],
+  ['こんびにで「あたためますか」ときかれて、なぜか「はい、こころを」とこたえてしまった。','At the convenience store they asked "Should I heat it up?" and I answered "Yes, my heart."'],
+  ['ゆきだるまをつくったら、つぎのひのあさ、ちゃんとげんかんのまえにたっていた。','I built a snowman, and the next morning it was standing right at the front door.'],
+  ['ちきゅうがまるいことはしっているけど、じぶんのめでたしかめたことはまだない。','I know the Earth is round, but I haven\'t checked with my own eyes yet.'],
+  ['たんじょうびぷれぜんとに、おばあちゃんからなまのたこがいっぴきとどいた。','For my birthday, Grandma sent me a whole raw octopus.'],
+  ['きっさてんでこーひーをたのんだら、なぜかちゃわんにはいったみそしるがでてきた。','I ordered coffee at a café, and they brought miso soup in a rice bowl.'],
+  ['まいばんねるまえに、ぬいぐるみたちとあしたのよていについてかいぎをしています。','Every night before bed, I hold a meeting with my stuffed animals about tomorrow\'s plans.'],
+  ['ちゅうしゃじょうにとめたじてんしゃが、かえってきたらさんりんしゃになっていた。','The bike I left in the parking lot was a tricycle when I came back.'],
+  ['しょうらいのゆめは、ねこのことばをほんやくするしごとです。きゅうりょうはにぼしでいいです。','My dream job is translating cat language. I\'m fine being paid in dried sardines.']]},
+ {id:'k1',t:'Katakana set 1',kt:1,s:[
+  ['あさごはんに、トーストとベーコンとオレンジジュースをたのんだら、ぜんぶカレーあじだった。','I ordered toast, bacon and orange juice for breakfast, and it all tasted like curry.'],
+  ['スーパーでアイスクリームをかったら「スプーンはなんぼんいりますか」ときかれたので、「じゅっぽん」とこたえた。','I bought ice cream at the supermarket. They asked how many spoons I wanted, so I said "ten."'],
+  ['ぼくのペットのハムスターは、ダンスのどうがをみるのがだいすきです。','My pet hamster loves watching dance videos.'],
+  ['あしたのミーティングは、ゾンビのコスプレでさんかしてもいいですか。','Can I come to tomorrow\'s meeting dressed as a zombie?'],
+  ['ホテルのベッドがふかふかすぎて、チェックアウトのじかんまでおきられなかった。','The hotel bed was so soft I couldn\'t get up before checkout.'],
+  ['うちのロボットそうじきは、なぜかまいばんソファのうしろでカラオケをしている。','For some reason our robot vacuum does karaoke behind the sofa every night.'],
+  ['パーティーのケーキに、チョコレートでおおきく「キャンセル」とかいてあった。','The party cake said "CANCELED" in big chocolate letters.'],
+  ['タクシーのうんてんしゅさんが、ずっとクラシックをハミングしていて、ちょっとこわかった。','The taxi driver hummed classical music the whole ride, and it was a little scary.'],
+  ['デパートのエレベーターで、サンタクロースとふたりきりになった。しかも、まだじゅうがつだった。','I was alone with Santa Claus in a department store elevator. And it was still October.'],
+  ['ギターのレッスンにいったら、せんせいがウクレレしかもっていなかった。','I went to my guitar lesson, and the teacher only had a ukulele.'],
+  ['ダイエットちゅうなのに、ドーナツのにおいにまけて、メロンパンをみっつたべてしまった。','I\'m on a diet, but the smell of donuts won, and I ate three melon buns.'],
+  ['コンビニのレジで、ペンギンがポイントカードをだしていた。','At the convenience store register, a penguin was showing its point card.']]},
+ {id:'k2',t:'Katakana set 2',kt:1,s:[
+  ['まいあさジョギングをするつもりでランニングシューズをかってから、もうさんねんたった。','It\'s been three years since I bought running shoes to jog every morning.'],
+  ['わたしのパソコンは、パスワードをいれるたびに「ほんとうに?」ときいてくる。','Every time I enter my password, my computer asks "Are you sure?"'],
+  ['メニューに「シェフのきまぐれサラダ」とかいてあったのでたのんだら、レタスがいちまいだけでてきた。','The menu said "Chef\'s whim salad," so I ordered it. It was one leaf of lettuce.'],
+  ['となりのいえのネコは、まいにちうちのベランダでヨガをしている。','The cat next door does yoga on our balcony every day.'],
+  ['カフェでノートパソコンをひらいたら、キーボードのうえでハムスターがねていた。','I opened my laptop at a café, and a hamster was asleep on the keyboard.'],
+  ['テレビのリモコンがみつからないとおもったら、れいぞうこのなかでひえていた。','I couldn\'t find the TV remote. It was chilling in the fridge.'],
+  ['バスケットボールのしあいで、ボールのかわりにパンケーキをなげてしまった。','At the basketball game, I threw a pancake instead of the ball.'],
+  ['あたらしいスマホにかえたら、アラームのおとがにわとりのこえになっていた。','When I switched to a new phone, my alarm turned into a rooster.'],
+  ['クリスマスパーティーで、サンタのぼうしをかぶったゴリラがプレゼントをくばっていた。','At the Christmas party, a gorilla in a Santa hat was handing out presents.'],
+  ['エレベーターのボタンをぜんぶおしたのは、たぶんうちのむすこです。ごめんなさい。','The one who pressed every button in the elevator was probably my son. I\'m sorry.'],
+  ['ホテルのフロントで「モーニングコールはなんじにしますか」ときかれて、「ごご」とこたえた。','The front desk asked what time I wanted my wake-up call, and I said "p.m."'],
+  ['スポーツジムにかよいはじめてから、プロテインのあじにだけくわしくなった。','Since I joined the gym, the only thing I\'ve become an expert in is protein flavors.']]},
+ {id:'k3',t:'Katakana set 3',kt:1,s:[
+  ['パーティーのドレスコードが「パジャマ」だったので、ネクタイをしめたペンギンのパジャマでいった。','The party dress code was "pajamas," so I went in penguin pajamas with a necktie.'],
+  ['ファミレスのドリンクバーでぜんぶのジュースをまぜたら、ふしぎなメロンソーダあじになった。','I mixed every juice at the family restaurant\'s drink bar, and it tasted like melon soda.'],
+  ['インターネットでフィギュアスケートのどうがをみていたら、いつのまにかあさのごじだった。','I was watching figure skating videos online, and suddenly it was 5 a.m.'],
+  ['うちのおじいちゃんは、スマートフォンのことを「ポケットテレビ」とよんでいる。','My grandpa calls smartphones "pocket TVs."'],
+  ['コンサートのチケットをかったのに、ひにちをまちがえて、からっぽのホールでひとりでおどった。','I bought concert tickets but got the date wrong, and danced alone in an empty hall.'],
+  ['ウェイターにフォークをたのんだら、なぜかおたまがでてきた。','I asked the waiter for a fork, and got a ladle.'],
+  ['スーツケースをあけたら、パスポートのかわりにトースターがはいっていた。','I opened my suitcase, and found a toaster where my passport should be.'],
+  ['フェリーのなかで、シェフがとつぜんマグロのかいたいショーをはじめた。','On the ferry, the chef suddenly started a tuna-carving show.'],
+  ['カメラマンに「チーズ」といわれたので、ポケットからカマンベールをだした。','The photographer said "Cheese," so I took a Camembert out of my pocket.'],
+  ['コンビニでアルバイトをしているイギリスじんのともだちは、けいごがぼくよりじょうずだ。','My British friend who works at a convenience store uses polite Japanese better than I do.'],
+  ['マラソンたいかいのスタートでくつひもをむすんでいたら、もうゴールしたひとがもどってきた。','I was still tying my shoes at the marathon start when the finishers came back.'],
+  ['ティッシュがなくなったので、トイレットペーパーではなをかんだ。','I ran out of tissues, so I blew my nose with toilet paper.']]}];
+const KL_={hps:'http://japanese-lesson.com/resources/pdf/characters/hiragana_writing_practice_sheets.pdf',kps:'http://japanese-lesson.com/resources/pdf/characters/katakana_writing_practice_sheets.pdf',
+ vid:'https://www.youtube.com/watch?v=6hD3Ow3uGh4'};
+// Picture hints by Dr. Kazumi Hatasa, in gojūon order. **word** is the sound key.
+const KMNO={h:'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん',k:'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン'};
+const KMN={h:['Ann is good at **ice skating**.','I have big **ears**.','**Ooo!** This is heavy.','I need to **exercise**.','The ball gets **on** the green.','**Karate** kick.','A **key**.','A **cuckoo** bird is singing.','A man with a **cane**.','It\'s a **coin**.',
+  'Don\'t drink too much **sake**.','This is how **she** wears her hair.','**Swimming** is fun.','This is **señor** Garcia.','Zig-zag **sewing**.','**t & a** makes ta.','Being a **cheerleader** isn\'t easy.','A **cat\'s** tail.','This is a **table**.','A thong on my **toe**.',
+  'He\'s taking a **nap**.','Look at my **knees**.','**Noodles** and chopsticks.','Only one fish in the **net**.','It\'s a **no** sign.','I bought a **house**.','**He** is strong.','Mt. **Fuji** is beautiful.','I have a **headache**.','A house becomes a **home** with an antenna.',
+  'My **mother** can\'t sit like this.','Who\'s 21? **Me**!','Cows **moo**.','I got a gold **medal**.','You can catch **more** fish with this.','A **yacht** in the ocean.','I can play the **ukulele**.','I\'m playing with the **yo-yo**.','A **rabbit** with long ears.','This **ribbon** has long tails.',
+  'A **loop** at the end of a rope.','**Let\'s** dance!','I have a **rope**.','**Wa!**','**Wow!** A unicycle is fun.','The **end**.'],
+ k:['An **ice cream** cone.','I need an **easel**.','A **wick** on a candle.','An egg in an **egg** stand.','**O!** What an odd way to walk.','**Karate** kick.','A **key**.','A baby in a **cradle**.','It\'s a crooked **K**.','It has two **corners**.',
+  'A **saddle** on a horse.','Shhh! The **she** cat is sleeping.','A **swing** in a park.','This is **señor** Garcia.','**Sewing** with a needle.','A **tie** blowing in the wind.','A **chick** is trying to fly.','The cat **gets up**.','A **tail** wagging to the left.','A **tomahawk**.',
+  'A sharp **knife**.','A **neat** tennis court.','**Noodles** and chopsticks.','A **neckerchief** around my neck.','A **nose**.','A **hat**.','A **heel**.','Little Red Riding **Hood**.','I have a bad **headache**.','I\'m holding a **holy** cross.',
+  'A giant **mushroom**.','Who is 3? **Me** me!','The **moon** is sleeping.','The knife is **melting**.','A **monster** appears in Tokyo.','A **yacht** in the ocean.','It\'s a **U**-boat.','**Yoga** is tough.','A **rabbit** with long ears.','This **ribbon** has long tails.',
+  'The tree has long **roots**.','**Let\'s** write a capital L.','A **loaf** of bread.','A **wine** glass.','**Wo** (said o).','A needle bent at the **end**.']};
+function kMnOf(id){for(const s of['h','k']){const i=KMNO[s].indexOf(id);if(i>=0)return{s,i,t:KMN[s][i]}}return null}
+function kMnHtml(id){const m=kMnOf(id);if(!m)return'';
+  return `<div class="kdmn"><div class="kdmimg" role="img" aria-label="Picture hint for ${esc(id)}" style="background-image:url(icons/kana/${m.s==='h'?'hira':'kata'}-mn.png);background-position:${-(m.i%10)*150}px ${-Math.floor(m.i/10)*135}px"></div><p>${esc(m.t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')}</p><p class="kdcr">Picture hints by Dr. Kazumi Hatasa</p></div>`}
 
-// ---------- Tab and drawing ----------
-// One thing at a time: the tab opens on the current column and its current step. Everything else waits behind "More".
-let kV={v:'home'},kKeep='';
-const KSTEPS=[['listen','Listen'],['write','Write'],['drill','Drill'],['words','Read']];
-const kFirst=id=>KCOLS[0].id===id;
-function kStep(id){const c=kCol(id);if(c.w)return'done';if(c.d)return'words';if(c.a)return KCOL[id].s==='h'?'words':'drill';if(c.wr)return'drill';if(c.l)return'write';return'listen'}
-const kCur=()=>KCOLS.find(c=>kStep(c.id)!=='done');
-const kAll=()=>KCOLS.every(c=>kDone(c.id));
-const kOpenAll=()=>!!st.kana||!!kLr().open||kAll();
-const kStarted=()=>KCOLS.some(c=>{const x=kCol(c.id);return x.l||x.a||x.d||x.w});
-const kToday=()=>KCOLS.filter(c=>kCol(c.id).w===key(today())).length;
-function kanaNav(){const b=document.querySelector('#subnav [data-sub=kana]');if(!b)return;const on=!st.kana||!!kLr().tab;b.dataset.off=on?'':'1';
-  const cb=$('kanaTabSet');if(cb)cb.checked=!!kLr().tab;if(!on&&!$('p-kana').hidden)show('words');else{const v=document.querySelector('.panel:not([hidden])');if(v)subSync(v.id.slice(2))}}
-function knDraw(){const p=$('p-kana');if(!p||p.hidden)return;const v=kV.v;
-  $('knBody').innerHTML=v==='cols'?knCols():v==='col'?knColView(kV.id,kV.step,true):v==='spell'?knSpell():v==='read'?knRead():v==='intro'?kBack()+knIntro(kV.p||0,false):knHome()}
-const kBack=t=>`<button type="button" class="knback" data-go="home">← ${t||'Back'}</button>`;
-function knWords(list){return `<div class="knws">${list.map(w=>`<div class="knw" lang="ja"><button type="button" class="knwt"><b>${esc(w.k)}</b><span class="knwr">${esc(w.r)}${w.j?` · <span lang="ja">${esc(w.j)}</span>`:''}<br>${esc(w.m)}</span></button>${kPlay(w.k)}</div>`).join('')}</div>`}
-// ---------- Intro (from the kana intro slides) ----------
+// ---------- Spelling-rule columns ----------
+// After the 20 basic columns, each spelling rule is taught the same way, one small column at a time.
+KCOLS.forEach(c=>{c.sec='b';c.wk=c.ks;c.pair=c.s==='k'?c.R.id:null});
+const KSECS={b:'Basic kana',dk:'Dakuten',hk:'Handakuten',tsu:'Small っ',yo:'Combined sounds',lv:'Long vowels',fx:'Katakana for foreign sounds'};
+const KRP={dk:['Two small marks, called dakuten, change the consonant: か becomes が (ga), さ becomes ざ (za), た becomes だ (da), は becomes ば (ba).','じ and ぢ both read ji, and ず and づ both read zu. ぢ and づ are rare: you\'ll see them in words like はなぢ (nosebleed) and つづく (to continue).'],
+ hk:['A small circle, called handakuten, turns the は column into p sounds: は becomes ぱ (pa).'],
+ tsu:KRULES[1].p,yo:KRULES[2].p,lv:KRULES[3].p,fx:KRULES[4].p};
+const kRC=(id,sec,s,ks,o)=>Object.assign({id,sec,s,ks,wk:ks,pair:null,R:{r:ks.map(k=>kAns(k)),snd:[],note:''}},o||{});
+const KRC=[];
+[['ga','がぎぐげご','ガギグゲゴ','dk'],['za','ざじずぜぞ','ザジズゼゾ','dk','じ is spelled ji, not zi.'],['da','だぢづでど','ダヂヅデド','dk','ぢ and づ sound the same as じ and ず. They are rare.'],['ba','ばびぶべぼ','バビブベボ','dk'],['pa','ぱぴぷぺぽ','パピプペポ','hk']]
+ .forEach(([id,h,k,sec,note])=>{KRC.push(kRC(id,sec,'h',[...h])),KRC.push(kRC(id.toUpperCase(),sec,'k',[...k],{pair:id}));if(note)KRC[KRC.length-2].R.note=note});
+KRC.push(kRC('q','tsu','h',['きって','きっぷ','もっと','ずっと','ざっし','みっつ'],{wk:['っ'],lis:[['きて','come','きって','stamp'],['さか','slope','さっか','writer'],['おと','sound','おっと','husband'],['かこ','the past','かっこ','parentheses']],t:'Small っ'}));
+KRC.push(kRC('Q','tsu','k',['カップ','ネット','セット','ベッド','ポケット','ロボット'],{wk:['ッ'],lis:[['バグ','bug','バッグ','bag'],['ハト','pigeon','ハット','hat']],t:'Small ッ'}));
+[...'きしちにひみりぎじびぴ'].forEach((b,i)=>{const B=String.fromCharCode(b.charCodeAt(0)+96),ks=[b+'ゃ',b+'ゅ',b+'ょ',B+'ャ',B+'ュ',B+'ョ'];
+  KRC.push(kRC('y'+kRoma(b+'ゃ'),'yo','m',ks,{wk:i?null:['ゃ','ゅ','ょ','ャ','ュ','ョ']}))});
+KRC.push(kRC('lv','lv','h',['おかあさん','おとうさん','せんせい','がっこう','とけい','ひこうき'],{wk:null,lis:[['おばさん','aunt','おばあさん','grandmother'],['おじさん','uncle','おじいさん','grandfather'],['ゆき','snow','ゆうき','courage'],['ここ','here','こうこう','high school']],t:'Long vowels'}));
+KRC.push(kRC('LV','lv','k',['コーヒー','ケーキ','ゲーム','スーパー','ビール','カード'],{wk:['ー'],lis:[['ビル','building','ビール','beer'],['メモ','memo','メーデー','May Day']],t:'Long vowels in katakana'}));
+KRC.push(kRC('fa','fx','k',['ファ','フィ','フェ','フォ'],{wk:['ァ','ィ','ゥ','ェ','ォ']}));
+KRC.push(kRC('ti','fx','k',['ティ','ディ','トゥ','ウィ','ウェ','ウォ'],{wk:null}));
+KRC.push(kRC('she','fx','k',['シェ','ジェ','チェ','ヴァ'],{wk:null}));
+const KALL=[...KCOLS,...KRC];
+const KNC=Object.fromEntries(KALL.map(c=>[c.id,c]));
+KALL.forEach((c,i)=>{c.i=i;const sec=KALL.filter(x=>x.sec===c.sec);c.n=sec.indexOf(c)+1;c.N=sec.length;c.first=c.n===1});
+// Word lists for the rule columns: words that use the new kana and only what's been learned by then.
+(()=>{const pool=[],seen=new Set();const add=l=>l.forEach(w=>{if(!seen.has(w.k)){seen.add(w.k);pool.push(w)}});
+  KRULES.forEach(r=>r.w.forEach(([,l])=>add(l)));KWMORE.forEach(([,l])=>add(l));Object.values(KWROW).forEach(add);
+  const chars=new Set(),combo=new Set();
+  const ok=w=>{const a=[...w.k];return a.every((ch,j)=>KSMALL.has(ch)?combo.has(a[j-1]+ch):chars.has(ch))};
+  const byRule=id=>{const r=KRULES.find(x=>x.id===id);return r?r.w:[]};
+  KALL.forEach(c=>{c.ks.forEach(x=>{const a=[...x];if(a.length===1)chars.add(x);else if(a.length===2&&KSMALL.has(a[1]))combo.add(x)});(c.wk||[]).forEach(x=>{if(!KSMALL.has(x)||x==='っ'||x==='ッ')chars.add(x)});
+    if(c.sec==='b'){c.words=KWROW[c.id]||[];return}
+    const script=w=>c.s==='m'||(c.s==='h'?kIsH(w.k[0]):!kIsH(w.k[0]));
+    let l;
+    if(c.sec==='tsu')l=byRule('tsu').filter(([t])=>t===(c.s==='h'?'Hiragana':'Katakana')).flatMap(([,x])=>x);
+    else if(c.sec==='lv')l=byRule('long').filter(([t])=>t===(c.s==='h'?'Hiragana':'Katakana')).flatMap(([,x])=>x);
+    else l=pool.filter(w=>c.ks.some(k=>w.k.includes(k))&&script(w));
+    c.words=l.filter(ok).slice(0,12)})})();
+const kName=c=>c.sec==='b'||c.sec==='dk'||c.sec==='hk'||c.sec==='yo'||c.sec==='fx'?`${c.ks[0]} column`:c.t;
+
+
+// ---------- Intro (from the kana intro slides, fact-checked Dec 2026) ----------
 const KIRR=['し','ち','つ','ふ','を','ん'];
+function kChart(){const slot={y:[0,2,4],w:[0,4]};
+  // Vertical layout: columns run right to left, あいうえお top to bottom in the rightmost column, ん far left.
+  const cols=KROWS.map(R=>{const ks=[...R.h],c=['','','','',''],cr=['','','','',''],sl=slot[R.id]||[0,1,2,3,4];sl.forEach((j,i)=>{c[j]=ks[i];cr[j]=R.r[i]});return[c,cr]});
+  cols.push([['ん','','','',''],['n','','','','']]);const rev=cols.slice().reverse();
+  const cell=(k,r)=>k?`<td${KIRR.includes(k)?' class="irr"':''}><b lang="ja">${k}</b><span>${esc(r)}</span></td>`:'<td></td>';
+  return `<div class="knvwrap"><table class="kngrid knvert">${[0,1,2,3,4].map(j=>`<tr>${rev.map(([c,cr])=>cell(c[j],cr[j])).join('')}</tr>`).join('')}</table></div>`}
 const KINTRO=[
  ()=>`<h3 class="knh">Kana</h3><p class="kitop" lang="ja">ひらがな　カタカナ</p>
   <p>Hiragana and katakana, together called kana, are the two sound-based scripts of Japanese.</p>
@@ -199,210 +303,303 @@ const KINTRO=[
   </div>
   <p>Hiragana looks round. Katakana has straight lines and sharp corners.</p>`,
  ()=>`<h3 class="knh">Where kana came from</h3>
-  <p>Kanji came to Japan from China, by way of Korea, around the 5th century. At first Japanese was written with kanji used only for their sound: <span lang="ja">やま</span> (mountain) could be written <span lang="ja">也末</span>, ya + ma.</p>
-  <p>Over time those kanji were simplified. <b>Hiragana</b> came from cursive kanji, which is why it's round. Heian court women wrote in it, and The Tale of Genji is written in it.</p>
-  <p><b>Katakana</b> came from pieces of kanji, which is why it's angular. Buddhist monks used it as shorthand beside Chinese texts. <span lang="ja">エ</span> comes from <span lang="ja">江</span>.</p>`,
- ()=>`<h3 class="knh">Each kana is one beat</h3>
-  <p>Each kana stands for a whole syllable. <span lang="ja">か</span> is "ka" in one character, where English needs two letters.</p>
-  <p>Each kana takes one beat, and every beat is about the same length. That gives Japanese its even rhythm.</p>
-  <div class="knbeats" lang="ja"><div><b>さ・け</b><span>sake, 2 beats</span>${kPlay('さけ')}</div><div><b>ほ・ん</b><span>hon (book), 2 beats</span>${kPlay('ほん')}</div></div>
+  <p>Chinese characters reached Japan from the mainland, and scholars from the Korean kingdom of Baekje helped bring writing to Japan. Japanese was first written with kanji chosen only for their sound. <span lang="ja">やま</span> (mountain) could be written <span lang="ja">也末</span>, ya + ma. This system is called man'yōgana.</p>
+  <p><b>Hiragana</b> grew out of cursive, simplified forms of those kanji in the Heian period (794 to 1185). Women at court wrote much of their poetry and prose in it, including The Tale of Genji.</p>
+  <p><b>Katakana</b> came from parts of those kanji. In the 800s, Buddhist monks used them as shorthand notes for reading Chinese texts in Japanese. <span lang="ja">エ</span> comes from <span lang="ja">江</span>, and <span lang="ja">え</span> from <span lang="ja">衣</span>.</p>`,
+ ()=>`<h3 class="knh">Kana spell beats</h3>
+  <p>An English syllable can hold a lot of sounds: "strength" is one syllable. Japanese is counted in short, even beats instead. A beat is called a mora.</p>
+  <p>Most kana are one beat: a vowel, or a consonant plus a vowel. <span lang="ja">か</span> is "ka" in one character, where English needs two letters. <span lang="ja">ん</span>, small <span lang="ja">っ</span>, and the second half of a long vowel each get a beat of their own. Small <span lang="ja">ゃ ゅ ょ</span> join the kana before them, so <span lang="ja">きゃ</span> is one beat.</p>
+  <div class="knbeats" lang="ja"><div><b>さ・け</b><span>sake, 2 beats</span>${kPlay('さけ')}</div><div><b>ほ・ん</b><span>hon (book), 2 beats</span>${kPlay('ほん')}</div><div><b>に・っ・ぽ・ん</b><span>Nippon, 4 beats</span>${kPlay('にっぽん')}</div></div>
   <p>There are 46 basic hiragana and 46 basic katakana, and they cover the same sounds. Think of them like lowercase and uppercase: same sounds, two shapes. That's why you learn them in pairs.</p>`,
- ()=>{const slot={y:[0,2,4],w:[0,4]};
-  const cell=(k,r)=>k?`<td${KIRR.includes(k)?' class="irr"':''}><b lang="ja">${k}</b><span>${esc(r)}</span></td>`:'<td></td>';
-  const tr=R=>{const ks=[...R.h],rs=R.r,c=['','','','',''],cr=['','','','',''],sl=slot[R.id]||[0,1,2,3,4];
-   sl.forEach((j,i)=>{c[j]=ks[i];cr[j]=rs[i]});return `<tr>${c.map((k,j)=>cell(k,cr[j])).join('')}</tr>`};
-  const rows=KROWS.map(tr).join('')+`<tr>${cell('ん','n')}<td></td><td></td><td></td><td></td></tr>`;
-  return `<h3 class="knh">The chart</h3>
-  <p>The kana chart is called the <span lang="ja">五十音</span> (gojūon), "fifty sounds". Vowels go across, consonants go down. Every row after the first is a consonant plus the same five vowels.</p>
-  <table class="kngrid">${rows}</table>
-  <p class="small mute">Highlighted: spellings that break the pattern. More on those in two screens.</p>`},
+ ()=>`<h3 class="knh">The chart</h3>
+  <p>The kana chart is called the <span lang="ja">五十音</span> (gojūon), "fifty sounds", even though only 46 are used now. It's read like Japanese books: top to bottom, starting from the right.</p>
+  ${kChart()}
+  <p>The vowels <span lang="ja">あいうえお</span> run down the right side. Every column after that is a consonant plus the same five vowels. You may also see the chart turned on its side, with the vowels across the top.</p>
+  <p class="small mute">Highlighted: spellings that break the pattern. More on those in two screens.</p>`,
  ()=>`<h3 class="knh">Five vowels</h3>
-  <p>Japanese has only five vowel sounds. English has around 20. In romaji (Japanese in Roman letters) each vowel always sounds the same.</p>
-  <div class="knrows">${[['あ','a','"a" in father'],['い','i','"i" in machine'],['う','u','"oo" in good'],['え','e','"e" in egg'],['お','o','"o" in old']].map(([k,r,s])=>`<div class="knrow"><b lang="ja">${k}</b><div><span class="knr">${r}</span><br><span class="mute small">${s}</span></div>${kPlay(k)}</div>`).join('')}</div>
-  <p>Every vowel is said, and no letter is silent. Sake is sa-ke.</p>`,
+  <p><b>Romaji</b> is Japanese written in the Roman alphabet, the one English uses. It's how you'll check your answers here.</p>
+  <p>Japanese has only five vowel sounds. English has well over a dozen. In romaji, each vowel always sounds the same.</p>
+  <div class="knrows">${[['あ','a','"a" in father'],['い','i','"i" in machine'],['う','u','"oo" in food'],['え','e','"e" in egg'],['お','o','"o" in go']].map(([k,r,s])=>`<div class="knrow"><b lang="ja">${k}</b><div><span class="knr">${r}</span><br><span class="mute small">${s}</span></div>${kPlay(k)}</div>`).join('')}</div>
+  <p>Keep each vowel short and steady. English vowels often slide into another sound at the end, like the "w" at the end of "go". Japanese vowels don't. There are no silent letters: sake is sa-ke. In everyday speech, i and u can go quiet between some consonants, like the u in <span lang="ja">です</span>. You'll hear it in the audio.</p>`,
  ()=>`<h3 class="knh">Six spellings to know</h3>
   <p>Most kana are spelled the way the chart predicts. These six aren't.</p>
-  <div class="knirr">${[['し','shi','not si'],['ち','chi','not ti'],['つ','tsu','not tu'],['ふ','fu','between f and h'],['を','o','typed wo'],['ん','n','typed nn']].map(([k,r,s])=>`<div><b lang="ja">${k}</b><span class="knr">${r}</span><span class="mute small">${s}</span></div>`).join('')}</div>
-  <p>Romaji is for checking yourself and for typing. Once a kana is instant, you won't need it.</p>`,
+  <div class="knirr">${[['し','shi','not si'],['ち','chi','not ti'],['つ','tsu','not tu'],['ふ','fu','between f and h'],['を','o','sometimes written wo'],['ん','n','a beat on its own']].map(([k,r,s])=>`<div><b lang="ja">${k}</b><span class="knr">${r}</span><span class="mute small">${s}</span></div>`).join('')}</div>
+  <p>Romaji is for checking yourself. Once you can read the kana, you won't need it.</p>`,
  ()=>`<h3 class="knh">How you'll learn them</h3>
   <p>One column of five at a time, each in four steps:</p>
   <ol class="knol"><li><b>Listen</b> to each sound and say it back.</li><li><b>Write</b> each kana in stroke order.</li><li><b>Drill</b> until each one comes to you within 2 seconds.</li><li><b>Read</b> words that use only kana you know.</li></ol>
-  <p>First the hiragana column, then the same column in katakana, then both mixed. Two columns a day is a good pace. <span lang="ja">あ</span> and <span lang="ja">ア</span> count as two.</p>
-  <p class="small">Set up a Japanese keyboard on your phone and computer. You type in romaji: ka gives <span lang="ja">か</span>.</p>`
+  <p>First the hiragana column, then the same column in katakana, then both mixed. Two columns a day is a good pace.</p>
+  <p>After the 46 come the spelling rules, like <span lang="ja">が</span> and <span lang="ja">きゃ</span>, in the same four steps. Then sentences and a final test.</p>`
 ];
 function knIntro(p,fromHome){const n=KINTRO.length;p=Math.max(0,Math.min(n-1,p|0));const last=p===n-1;
   const dots=`<div class="kidots" aria-hidden="true">${KINTRO.map((_,j)=>`<i class="${j===p?'on':j<p?'ok':''}"></i>`).join('')}</div>`;
   const end=fromHome?`<button type="button" class="prim knwide" data-go="start">Start with <span lang="ja">あ</span></button>
-    <button type="button" class="knlink" data-go="open">I already know some kana</button>`:`<button type="button" class="prim knwide" data-go="home">Done</button>`;
+    <button type="button" class="knlink" data-go="known">I already know some kana</button>`:`<button type="button" class="prim knwide" data-go="home">Done</button>`;
   return `<section class="card knhero kintro"><p class="mute small knpos">${p+1} of ${n}</p>${dots}${KINTRO[p]()}
    ${last?end:`<div class="kinav">${p?`<button type="button" data-ip="${p-1}">Back</button>`:'<span></span>'}<button type="button" class="prim" data-ip="${p+1}">Next</button></div>
-   ${fromHome?`<button type="button" class="knlink" data-ip="${n-1}">Skip the intro</button>`:''}`}</section>`}
+   ${fromHome?`<button type="button" class="knlink" data-go="start">Skip the intro</button>`:''}`}</section>`}
+
+// ---------- Path ----------
+// Intro, the 20 basic columns, the spelling-rule columns in Genki order, particles, sentences, the final test, then graduation.
+let kV={v:'home'},kKeep='';
+const KSTEPS=[['listen','Listen'],['write','Write'],['drill','Drill'],['words','Read']];
+const kStepsOf=c=>KSTEPS.filter(([s])=>s!=='write'||c.wk);
+function kStep(id){const c=kCol(id),C=KNC[id];if(c.w)return'done';if(c.d)return'words';if(c.a)return C.pair?'drill':'words';if(c.wr)return'drill';if(c.l)return C.wk?'write':'drill';return'listen'}
+const kCurCol=()=>KALL.find(c=>kStep(c.id)!=='done');
+function kNext(){const L=kLr();if(!L.intro)return{t:'intro'};const c=kCurCol();if(c)return{t:'col',c};
+  if(!L.part)return{t:'part'};if(!L.sent)return{t:'sent'};if(!L.grad)return{t:'test'};return{t:'grad'}}
+const kGrad=()=>!!kLr().grad;
+const kStarted=()=>!!kLr().intro||KALL.some(c=>{const x=kCol(c.id);return x.l||x.a||x.d||x.w});
+const kToday=()=>KALL.filter(c=>{const x=kCol(c.id);return x.w===key(today())&&!x.kn}).length;
+// Every kana the student has drilled, for the daily review.
+const kKnownIds=()=>[...new Set(KALL.filter(c=>{const x=kCol(c.id);return x.a||x.d||x.w}).flatMap(c=>c.sec==='b'||c.sec==='dk'||c.sec==='hk'||c.sec==='yo'||c.sec==='fx'?c.ks:[]))];
+// For the Today quick-start buttons.
+function kQuick(){const n=kNext(),L=kLr();
+  if(n.t==='intro')return{t:kStarted()?'Kana: intro':'Start kana',s:'A short intro, then あいうえお'};
+  if(n.t==='col'){if(kStep(n.c.id)==='listen'&&kToday()>=2&&kKeep!==key(today()))return null;const s=(KSTEPS.find(x=>x[0]===kStep(n.c.id))||[,''])[1];return{t:`Kana: ${kName(n.c)}`,s:'Next step: '+s}}
+  if(n.t==='part')return{t:'Kana: particles',s:'は, へ and を'};if(n.t==='sent')return{t:'Kana: sentences',s:'Read with audio'};if(n.t==='test')return{t:'Kana: final test',s:L.test&&L.test.best!=null?`Best so far ${L.test.best}%`:'60 kana and words'};return null}
+function kanaNav(){const b=document.querySelector('#subnav [data-sub=kana]');if(!b)return;const on=!st.kana||!!kLr().tab;b.dataset.off=on?'':'1';
+  const cb=$('kanaTabSet');if(cb)cb.checked=!!kLr().tab;if(!on&&!$('p-kana').hidden)show('words');else{const v=document.querySelector('.panel:not([hidden])');if(v)subSync(v.id.slice(2))}}
+function knDraw(){const p=$('p-kana');if(!p||p.hidden)return;const v=kV.v;
+  $('knBody').innerHTML=v==='col'?knColView(kV.id,kV.step,true):v==='known'?knKnown():v==='intro'?kBack()+knIntro(kV.p||0,false):v==='part'?kBack()+knPart(true):v==='sent'?kBack()+knSent(true):v==='test'?knTest():v==='chart'?knChartView():knHome()}
+const kBack=t=>`<button type="button" class="knback" data-go="home">← ${t||'Back'}</button>`;
+const knWords=list=>`<div class="knws">${list.map(w=>`<div class="knw" lang="ja"><button type="button" class="knwt"><b>${esc(w.k)}</b><span class="knwr">${esc(w.r)}${w.j?` · <span lang="ja">${esc(w.j)}</span>`:''}<br>${esc(w.m)}</span></button>${kPlay(w.k)}</div>`).join('')}</div>`;
 function knHome(){const L=kLr();
-  if(!kStarted()&&!L.open&&!L.go&&!st.kana)return knIntro(kV.p||0,true);
-  const c=kCur();let top;
-  if(!c)top=`<section class="card knhero"><h2>All 20 columns done</h2><p>You can read every basic hiragana and katakana. Next come the spelling rules: dakuten, small っ, combined sounds, long vowels and katakana for foreign sounds.</p>
-   <button type="button" class="prim knwide" data-go="spell">Spelling rules</button></section>`;
-  else if(kStep(c.id)==='listen'&&kToday()>=2&&kKeep!==key(today()))top=`<section class="card knhero"><h2>That's 2 columns today</h2><p>Come back tomorrow for the <span lang="ja">${c.ks[0]}</span> column. </p>
+  if(kGrad())return knGrad();
+  const n=kNext();if(n.t==='intro')return knIntro(L.ip||0,true);
+  const known=kKnownIds(),td=key(today());let top='';
+  const old=KALL.some(c=>{const x=kCol(c.id),d=x.a||x.w;return d&&d<td});
+  if(known.length>=5&&old&&L.dq!==td&&(n.t==='part'||n.t==='col'&&kStep(n.c.id)==='listen'))top=`<section class="card knhero"><h2>Review first?</h2><p>Drill all ${known.length} kana you know, once each, before anything new.</p>
+   <div class="knbtns"><button type="button" class="prim" data-go="review">Review all ${known.length}</button><button type="button" data-go="noreview">Skip today</button></div></section>`;
+  else if(n.t==='col'&&kStep(n.c.id)==='listen'&&kToday()>=2&&kKeep!==td)top=`<section class="card knhero"><h2>That's 2 columns today</h2><p>Come back tomorrow for ${kNameH(n.c)}.</p>
    <div class="knbtns"><button type="button" data-go="keep">Keep going</button></div></section>`;
-  else top=knColView(c.id,kV.step||kStep(c.id),false);
-  return top+knMore()}
-function knMore(){const any=KCOLS.some(c=>kLearned(c.id)),all=kOpenAll();if(!any&&!all)return'<nav class="knmore" aria-label="More kana"><button type="button" data-go="intro">About kana</button></nav>';
-  return `<nav class="knmore" aria-label="More kana"><button type="button" data-go="cols">All columns</button><button type="button" data-go="intro">About kana</button>${all?'<button type="button" data-go="spell">Spelling rules</button><button type="button" data-go="read">Reading</button>':''}</nav>
-  ${all?'':'<p class="mute small kncenter">Spelling rules and reading practice open after all 20 columns.</p>'}`}
-function knCols(){const cur=kCur();
-  const tile=c=>`<button type="button" class="kntile${kDone(c.id)?' done':kLearned(c.id)?' half':''}${cur&&cur.id===c.id?' nx':''}" data-col="${c.id}" lang="ja"><b>${c.ks.join('')}</b><span>${kDone(c.id)?'✓ ':''}${c.s==='h'?'hiragana':'katakana'}</span></button>`;
-  return kBack()+`<section class="card"><h3>All columns</h3><p class="mute small">${KCOLS.filter(c=>kDone(c.id)).length} of 20 done. Tap a column to go back over it.</p><div class="kntiles">${KCOLS.map(tile).join('')}</div></section>`}
-function knColView(id,step,review){const c=KCOL[id],R=c.R,i=KCOLS.indexOf(c),h=c.s==='h',first=kFirst(id),look=kLookAt(i),mn=kLr().mn||{},cc=kCol(id);
-  if(!step||step==='done')step='listen';
-  const cur=kStep(id),ci=cur==='done'?99:KSTEPS.findIndex(([s])=>s===cur);
-  const dots=`<ol class="knsteps">${KSTEPS.map(([s,t],j)=>{const on=s===step,ok=j<ci;return `<li><button type="button" data-step="${s}"${j>ci?' disabled':''} class="${on?'on':ok?'ok':''}"${on?' aria-current="step"':''}>${ok?'✓ ':''}${j+1}. ${t}</button></li>`}).join('')}</ol>`;
+  else if(n.t==='col')top=knColView(n.c.id,kV.step||kStep(n.c.id),false);
+  else if(n.t==='part')top=knPart(false);else if(n.t==='sent')top=knSent(false);
+  else top=`<section class="card knhero"><h2>Final test</h2><p>60 kana and words from everything you've learned. Type the romaji for each one. Get every one right on the first try to finish kana.</p>
+   ${L.test&&L.test.last!=null?`<p class="small">Last time: ${L.test.last}%. Best: ${L.test.best}%.</p>`:''}<button type="button" class="prim knwide" data-go="test">Start the test</button></section>`;
+  return top+`<nav class="knmore" aria-label="More kana"><button type="button" data-go="intro">About kana</button><button type="button" data-go="known">Mark columns you know</button></nav>`}
+const kNameH=c=>c.sec==='b'||c.sec==='dk'||c.sec==='hk'?`the <span lang="ja">${c.ks[0]}</span> column`:c.sec==='yo'?`<span lang="ja">${c.ks[0]}</span>`:esc(c.t||c.ks[0]);
+function knKnown(){const sec=Object.keys(KSECS);
+  const tile=c=>`<button type="button" class="kntile${kDone(c.id)?' done':''}" data-kn="${c.id}" aria-pressed="${kDone(c.id)}" lang="ja"><b>${esc(c.t&&c.sec!=='b'?c.t:c.ks.slice(0,c.sec==='yo'?3:5).join(''))}</b><span>${kDone(c.id)?'✓ known':c.s==='h'?'hiragana':c.s==='k'?'katakana':'both'}</span></button>`;
+  return kBack('Done')+`<section class="card"><h3>Columns you already know</h3><p class="small">Tap each column you can already read and write. The lessons skip them. Tap again to undo.</p></section>`+
+   sec.map(s=>`<section class="card"><h4 class="knh4">${KSECS[s]}</h4><div class="kntiles kn2col">${KALL.filter(c=>c.sec===s).map(tile).join('')}</div></section>`).join('')}
+
+// ---------- One column: listen, write, drill, read ----------
+function knColView(id,step,review){const c=KNC[id],R=c.R,b=c.sec==='b',h=c.s==='h',cc=kCol(id),steps=kStepsOf(c);
+  if(!step||step==='done'||!steps.some(([s])=>s===step))step='listen';
+  const cur=kStep(id),ci=cur==='done'?99:steps.findIndex(([s])=>s===cur);
+  const dots=`<ol class="knsteps">${steps.map(([s,t],j)=>{const on=s===step,ok=j<ci;return `<li><button type="button" data-step="${s}"${j>ci&&!review?' disabled':''} class="${on?'on':ok?'ok':''}"${on?' aria-current="step"':''}>${ok?'✓ ':''}${j+1}. ${t}</button></li>`}).join('')}</ol>`;
+  const nx=steps[steps.findIndex(([s])=>s===step)+1];
   let body='';
   if(step==='listen'){
-    const rows=c.ks.map((k,j)=>`<div class="knrow"><b lang="ja">${k}</b><div><span class="knr">${esc(R.r[j])}</span><br><span class="mute small">${esc(R.snd[j]||'')}</span></div>${kPlay(k)}</div>`).join('');
-    body=`${h?(R.note?`<p class="small">${esc(R.note)}</p>`:''):`<p class="small">Same sounds as the <span lang="ja">${R.h[0]}</span> column in hiragana.</p>`}
-     <p>Play each sound and say it right back, copying it as closely as you can. Go through all five a few times.</p>
-     ${'speechSynthesis' in window?`<button type="button" class="knplayall" data-sayall="${c.ks.join('')}">▶ Play all five</button>`:''}
+    const intro=c.first&&!b&&!review||(review&&c.first&&!b)?`<div class="knnew"><h3>${KSECS[c.sec]}</h3>${(KRP[c.sec]||[]).map(x=>`<p class="small">${esc(x)}</p>`).join('')}${c.sec==='tsu'||c.sec==='lv'?`<p class="small">${kA(KL_.vid,'This video')} covers small っ and long vowels.</p>`:''}</div>`:'';
+    const pairs=c.lis?`<p>Listen to each pair and say both. They differ by one beat.</p><div class="knpairs">${c.lis.map(([a,am,z,zm])=>`<div class="knpair" lang="ja"><span><b>${a}</b> <span class="mute small">${esc(am)}</span>${kPlay(a)}</span><span><b>${z}</b> <span class="mute small">${esc(zm)}</span>${kPlay(z)}</span></div>`).join('')}</div>`:'';
+    const rows=c.ks.map((k,j)=>`<div class="knrow"><b lang="ja">${k}</b><div><span class="knr">${esc(R.r[j]||kRoma(k))}</span>${R.snd[j]?`<br><span class="mute small">${esc(R.snd[j])}</span>`:''}</div>${kPlay(k)}</div>`).join('');
+    const say=b?`Play each sound and say it right back, copying it as closely as you can. Go through all ${c.ks.length} a few times.`:c.lis?'Now read these words out loud, then play each one to check.':'Play each one and say it right back. Go through them a few times.';
+    body=`${intro}${b?(h?(R.note?`<p class="small">${esc(R.note)}</p>`:''):`<p class="small">Same sounds as the <span lang="ja">${R.h[0]}</span> column in hiragana.</p>`):(R.note?`<p class="small">${esc(R.note)}</p>`:'')}
+     ${pairs}<p>${say}</p>
+     ${'speechSynthesis' in window?`<button type="button" class="knplayall" data-sayall="${esc(c.ks.join('|'))}">▶ Play all</button>`:''}
      <div class="knrows">${rows}</div>
-     <p class="small mute">The ${kA(KL_.ubc,'pronunciation guide')} has recordings of every sound.</p>
-     <button type="button" class="prim knwide" data-step="write" data-mark="l">Next: write them</button>
+     <button type="button" class="prim knwide" data-step="${nx[0]}" data-mark="l">Next: ${nx[0]==='write'?'write them':'drill them'}</button>
      ${kDone(id)?'':'<button type="button" class="knlink" data-know>I already know this column</button>'}`}
   else if(step==='write')body=`<p>Watch the stroke order, then trace each kana on the pad. Write each one ${KWNEED} times. The last time has no guide.</p>
      <div class="kwbox">${knWritePad(c)}</div>
-     <p class="small">Then write each one 5 to 10 times on paper, saying it out loud. ${kA(h?KL_.hps:KL_.kps,'Practice sheet')}</p>
-     <details class="knhelp"><summary>Help with the shapes</summary>
-      <p class="small">If a shape won't stick, look at the ${kA(h?KL_.hmn:KL_.kmn,'mnemonic chart (Tofugu)')} or write your own reminder. Yours shows on the back of the card when you drill.</p>
-      ${c.ks.map(k=>`<label class="knmnr"><b lang="ja">${k}</b><input class="knmn" data-k="${k}" value="${esc(mn[k]||'')}" placeholder="Your reminder" aria-label="Your reminder for ${k}"></label>`).join('')}</details>
-     <button type="button" class="${c.ks.every(x=>(kWp.id===id&&kWp.n[x]||0)>=KWNEED)?'prim ':''}knwide" data-step="drill" data-mark="wr">Next: drill them</button>
+     ${b?`<p class="small">Then write each one 5 to 10 times on paper, saying it out loud. ${kA(h?KL_.hps:KL_.kps,'Practice sheet')}</p>`:'<p class="small">Then write each one a few times on paper, saying it out loud.</p>'}
+     <button type="button" class="${c.wk.every(x=>(kWp.id===id&&kWp.n[x]||0)>=KWNEED)?'prim ':''}knwide" data-step="drill" data-mark="wr">Next: drill them</button>
      <p class="mute small kvgcr">Stroke order from ${kA('https://kanjivg.tagaini.net','KanjiVG')}, CC BY-SA 3.0.</p>`;
-  else if(step==='drill'){const kat=c.s==='k',pair=kat?[...R.h,...R.k]:[];
-    body=(cc.a&&!review&&kat?`<p class="knok">✓ You drilled these ${c.ks.length}.</p>`:`<p>Each card shows one kana. Say it out loud, then tap the card to check. You'll go through them ${KROUNDS} times.</p><p class="small mute">After that, any you didn't read within 2 seconds come back until none are left.</p>
+  else if(step==='drill'){const P=c.pair&&KNC[c.pair],mix=P?[...P.ks,...c.ks]:[],what=c.lis||c.sec==='lv'?'word':'kana';
+    body=(cc.a&&!review&&P?`<p class="knok">✓ You drilled these ${c.ks.length}.</p>`:`<p>Each card shows one ${what}. Say it out loud, then flip the card. You'll go through ${KROUNDS} rounds.</p>
      <button type="button" class="prim knwide" data-drill="col">Drill these ${c.ks.length}</button>`)+
-     (kat&&(cc.a||review)?`<p${review?' class="knh"':''}>Now mix them with the hiragana: <span lang="ja">${R.h} ${R.k}</span>.</p><button type="button" class="${cc.a&&!review?'prim ':''}knwide" data-drill="pair">Drill all ${pair.length}</button>`:'')}
-  else body=`<p>Every word here uses only kana you've learned. Read each one out loud, then tap it to check.</p>${knWords(KWROW[id]||[])}
+     (P&&(cc.a||review)?`<p${review?' class="knh"':''}>Now mix them with the hiragana: <span lang="ja">${P.ks.join('')} ${c.ks.join('')}</span>.</p><button type="button" class="${cc.a&&!review?'prim ':''}knwide" data-drill="pair">Drill all ${mix.length}</button>`:'')}
+  else{const look=b?kLookAt(KCOLS.indexOf(c)):[],nc=KALL[c.i+1];
+    body=`<p>Every word here uses only kana you've learned. Read each one out loud, then tap it to check.</p>${knWords(c.words||[])}
      ${look.length?`<div class="knwatch"><b>Watch out for</b><ul class="knlook">${look.map(([g,t])=>`<li><b lang="ja">${esc(g)}</b>: ${esc(t)}</li>`).join('')}</ul></div>`:''}
-     ${review?'':`<button type="button" class="prim knwide" data-fin>${KCOLS[i+1]?`Done. Next: <span lang="ja">${KCOLS[i+1].ks[0]}</span> column`:'Done'}</button>`}`;
-  return (review?`<button type="button" class="knback" data-go="cols">← All columns</button>`:'')+`<section class="card knhero"><p class="mute small knpos">Column ${i+1} of 20 · ${h?'hiragana':'katakana'}</p>
-   <h2 class="kncolh" lang="ja">${c.ks.join(' ')}</h2>${dots}${body}</section>`}
-let kPick=new Set();
-const kPrefs=()=>Object.assign({mode:'r',snd:false},kLr().pr||{});
-function kSlow(n){const k=kLr().k||{};return Object.entries(k).filter(([,s])=>s.n>=3&&s.t).sort((a,b)=>b[1].t-a[1].t).slice(0,n)}
-function kPile(p){const ids=kPileIds();
-  if(p==='all')return ids;if(p==='h')return ids.filter(kIsH);if(p==='k')return ids.filter(k=>!kIsH(k));
-  if(p==='look')return[...new Set(KLOOK.flatMap(([g])=>g.split(' / ')).filter(k=>ids.includes(k)))];
-  if(p==='slow')return kSlow(10).map(x=>x[0]);if(p==='pick')return KCOLS.filter(c=>kPick.has(c.id)).flatMap(c=>c.ks);
-  if(p==='dk')return KRULES[0].drill.flatMap(x=>[...x[0],...x[1]]);if(p==='dkh')return KRULES[0].drill.flatMap(x=>[...x[0]]);if(p==='dkk')return KRULES[0].drill.flatMap(x=>[...x[1]]);
-  if(p==='yo')return KYO.flat();if(p==='yoh')return KYO.slice(0,11).flat();if(p==='yok')return KYO.slice(11).flat();if(p==='fx')return KFX.slice();return[]}
-const kPileName={all:'Everything you\'ve learned',h:'Hiragana',k:'Katakana',look:'Look-alikes',slow:'Your slowest',pick:'Your columns',dk:'Dakuten and handakuten',dkh:'Dakuten and handakuten',dkk:'Dakuten and handakuten',yoh:'Combined sounds',yok:'Combined sounds',yo:'Combined sounds',fx:'Foreign sounds'};
-function knSpell(){const sp=kLr().sp||{};let vid=false;
-  return kBack()+`<section class="card"><p class="small" style="margin:0">After the basic kana, read Genki I starting on page 20. It covers these in this order. None of them are new characters: each one builds on the 46 you know.</p></section>`+
-  KRULES.map((r,i)=>{const v=r.vid&&!vid;if(r.vid)vid=true;
-    const dr=r.id==='dk'?`<div class="knbtns"><button type="button" data-pile="dkh">Drill hiragana (25)</button><button type="button" data-pile="dkk">Drill katakana (25)</button></div>`:r.id==='yo'?`<div class="knbtns"><button type="button" data-pile="yoh">Drill hiragana (33)</button><button type="button" data-pile="yok">Drill katakana (33)</button></div>`:r.id==='fx'?`<div class="knbtns"><button type="button" data-pile="fx">Drill these (${KFX.length})</button></div>`:'';
-    return `<section class="card"><h3>${i+1}. ${esc(r.t)}${sp[r.id]?' <span class="knok">✓</span>':''}</h3>${r.p.map(x=>`<p class="small">${esc(x)}</p>`).join('')}
-     ${v?`<p class="small">Watch ${kA(KL_.vid,'this video on small っ and long vowels')}, then practice with the words.</p>`:''}${dr}
-     ${r.w.map(([t,l])=>`<h4 class="knh4">${t}</h4>${knWords(l)}`).join('')}</section>`}).join('')}
-function knSents(s){const b=(kLr().best||{})[s.id],run=kTm&&kTm.id===s.id;
-  return `<details class="knset"><summary><b>${esc(s.t)}</b>${b?`<span class="mute small"> · best ${Math.floor(b/60)}:${pad(b%60)}</span>`:''}</summary>
-   ${s.kt?'<p class="small">Spot the katakana words first, then read the whole sentence.</p>':''}
-   <ol class="knsent" lang="ja">${s.s.split('|').map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
-   <button type="button" data-tm="${s.id}" class="${run?'prim':''}">${run?'Stop the timer':'Time me'}</button></details>`}
+     ${review?'':`<button type="button" class="prim knwide" data-fin>${nc?`Done. Next: ${kNameH(nc)}`:'Done'}</button>`}`}
+  return (review?`<button type="button" class="knback" data-go="${kGrad()?'chart':'home'}">← Back</button>`:'')+`<section class="card knhero"><p class="mute small knpos">${KSECS[c.sec]} · column ${c.n} of ${c.N}${c.s==='h'?' · hiragana':c.s==='k'?' · katakana':''}</p>
+   <h2 class="kncolh" lang="ja">${esc(c.sec==='b'||c.sec==='dk'||c.sec==='hk'?c.ks.join(' '):c.t||c.ks.join(' '))}</h2>${dots}${body}</section>`}
+
+// ---------- Particles, sentences ----------
+function knPart(rev){return `<section class="card knhero"><h2>Three tricky particles</h2><p>${esc(KPART[0])}</p><ul>${KPART[1].map(x=>`<li lang="ja">${x}</li>`).join('')}</ul>${KPART.slice(2).map(x=>`<p class="small">${esc(x)}</p>`).join('')}
+  ${rev?'':'<button type="button" class="prim knwide" data-go="partdone">Next: sentences</button>'}</section>`}
 let kTm=null;
-function knRead(){const ok=!!st.kana;
-  return kBack()+`<section class="card"><h3>Reading practice</h3><p class="small">Read each word or sentence out loud. Open one section at a time.</p>
-   <details class="knset"><summary><b>Three tricky particles</b></summary><p class="small">${esc(KPART[0])}</p><ul class="small">${KPART[1].map(x=>`<li lang="ja">${x}</li>`).join('')}</ul>${KPART.slice(2).map(x=>`<p class="small">${esc(x)}</p>`).join('')}</details>
-   <details class="knset"><summary><b>Look-alike kana</b></summary>
-    <h4 class="knh4">Hiragana</h4><ul class="knlook">${KLOOK.filter(([g])=>kIsH(g)).map(([g,t])=>`<li><b lang="ja">${esc(g)}</b>: ${esc(t)}</li>`).join('')}</ul>
-    <h4 class="knh4">Katakana</h4><ul class="knlook">${KLOOK.filter(([g])=>!kIsH(g)).map(([g,t])=>`<li><b lang="ja">${esc(g)}</b>: ${esc(t)}</li>`).join('')}</ul></details></section>
-  <section class="card"><h3>Words</h3><p class="small">Tap a word to check it.</p>
-   ${KWMORE.map(([t,l])=>`<details class="knset"><summary><b>${esc(t)}</b><span class="mute small"> · ${l.length}</span></summary>${knWords(l)}</details>`).join('')}
-   <details class="knset"><summary><b>Words by column</b></summary>${KCOLS.map(c=>`<h4 class="knh4"><span lang="ja">${c.ks[0]}</span> column · ${c.s==='h'?'hiragana':'katakana'}</h4>${knWords(KWROW[c.id]||[])}`).join('')}</details></section>
-  <section class="card"><h3>Sentences</h3><p class="small">Everything here is in kana with no kanji, so you read every character. Don't worry about the meaning; some are silly on purpose. Read a set again until it's smooth, and time yourself to see it get faster.</p>
-   ${KSENT.map(knSents).join('')}</section>
-  <section class="card"><h3>Ready for Stage I?</h3><p class="small">Try to ace the ${kA(KL_.quiz,'Tofugu Kana Test')}. Once you can read the words and sentences here, you're ready for Genki, kanji and grammar.</p>
-   ${ok?'<p class="small knok">✓ You marked that you can read hiragana and katakana.</p>':'<button type="button" class="prim" data-canread>I can read hiragana and katakana</button>'}</section>`}
+function knSet(s){const b=(kLr().best||{})[s.id],run=kTm&&kTm.id===s.id;
+  return `<details class="knset" data-set="${s.id}"><summary><b>${esc(s.t)}</b>${b?`<span class="mute small"> · best ${Math.floor(b/60)}:${pad(b%60)}</span>`:''}</summary>
+   ${s.kt?'<p class="small">Spot the katakana words first, then read the whole sentence.</p>':''}
+   <button type="button" data-tm="${s.id}" class="${run?'prim':''}">${run?'Stop the timer':'Time me'}</button>
+   <ol class="knsent">${s.s.map(([ja,en])=>`<li><p lang="ja">${esc(ja)} ${kPlay(ja,.9)}</p><details class="kntr"><summary>Translation</summary><p class="small">${esc(en)}</p></details></li>`).join('')}</ol></details>`}
+function knSent(rev){return `<section class="card knhero"><h2>Sentence reading</h2><p>Everything here is kana with no kanji, so you read every character. Some are silly on purpose. Read each one out loud first, then play it to check. Read a set again until it's smooth, and time yourself to see it get faster.</p>
+  ${KSENT.map(knSet).join('')}
+  ${rev?'':'<button type="button" class="prim knwide" data-go="sentdone">Next: final test</button>'}</section>`}
+
+// ---------- Final test ----------
+// Like the Tofugu kana quiz: one at a time, type the romaji. Graded on first tries.
+let kT=null;
+function kCanon(s){s=String(s||'').toLowerCase().normalize('NFKC').replace(/[āâ]/g,'aa').replace(/[īî]/g,'ii').replace(/[ūû]/g,'uu').replace(/[ēê]/g,'ee').replace(/[ōô]/g,'oo').replace(/[\s'’\-.]/g,'');
+  return s.replace(/tch|cch/g,'tt').replace(/shi/g,'si').replace(/chi/g,'ti').replace(/tsu/g,'tu').replace(/fu/g,'hu').replace(/ji|di/g,'zi').replace(/du/g,'zu')
+   .replace(/jy/g,'zy').replace(/sh/g,'sy').replace(/ch/g,'ty').replace(/j/g,'zy').replace(/ou/g,'oo').replace(/ei/g,'ee').replace(/wo/g,'o').replace(/nn/g,'n')}
+function kTestItems(){const pick=(a,n)=>kShuf(a).slice(0,n),bh=KCOLS.filter(c=>c.s==='h').flatMap(c=>c.ks),bk=KCOLS.filter(c=>c.s==='k').flatMap(c=>c.ks);
+  const dk=KRC.filter(c=>c.sec==='dk'||c.sec==='hk').flatMap(c=>c.ks),yo=KRC.filter(c=>c.sec==='yo').flatMap(c=>c.ks),fx=KRC.filter(c=>c.sec==='fx').flatMap(c=>c.ks);
+  const w=id=>KNC[id].ks;
+  return kShuf([...pick(bh,20),...pick(bk,16),...pick(dk,8),...pick(yo,8),...pick(fx,3),...pick([...w('q'),...w('Q')],2),...pick([...w('lv'),...w('LV')],3)])}
+function knTest(){const t=kT;
+  if(!t)return kBack()+`<section class="card knhero"><h2>Final test</h2><p>60 kana and words. Type the romaji for each one and press Enter.</p><button type="button" class="prim knwide" data-go="test">Start the test</button></section>`;
+  const N=t.items.length;
+  if(t.i>=N){const sc=N-t.miss.length,pc=Math.round(sc/N*100),L=kLr(),full=sc===N;
+    return `<section class="card knhero"><h2>${sc} of ${N} (${pc}%)</h2>
+     ${full?`<p>Every one right on the first try.</p><button type="button" class="kngradbtn" data-go="graduate">All kana and spelling rules mastered</button>`:`<p>Get every one right on the first try to finish kana.</p>
+      <p class="small">Missed: <span lang="ja">${t.miss.map(x=>`${esc(x)} (${esc(kRoma(x))})`).join(', ')}</span></p>
+      <div class="knbtns"><button type="button" class="prim" data-go="test">Take it again</button><button type="button" data-go="${kGrad()?'home':'testout'}">${kGrad()?'Back':'Not now'}</button></div>`}
+     ${L.test&&L.test.best!=null?`<p class="small mute">Best: ${L.test.best}%</p>`:''}</section>`}
+  const id=t.items[t.i],wrong=t.wrong;
+  return `<button type="button" class="knback" data-go="testout">← Stop</button><section class="card knhero kntest"><p class="mute small knpos">${t.i+1} of ${N} · ${t.r} right so far</p>
+   <div class="kntbar"><i style="width:${(t.i/N*100).toFixed(1)}%"></i></div>
+   <p class="kntq" lang="ja">${esc(id)}</p>
+   ${wrong?`<p class="kntno">It's <b>${esc(kRoma(id))}</b>.</p><button type="button" class="prim knwide" data-tnext>Next</button>`:
+   `<form class="kntf" autocomplete="off"><input id="kntIn" aria-label="Romaji for ${esc(id)}" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="latin" enterkeyhint="go"><button type="submit" class="prim">Check</button></form>`}</section>`}
+function kTestStart(){kT={items:kTestItems(),i:0,r:0,miss:[],wrong:false};kV={v:'test'};knDraw();scrollTo(0,0);setTimeout(()=>{const i=$('kntIn');if(i)i.focus()},50)}
+function kTestAns(v){const t=kT;if(!t||t.wrong)return;const id=t.items[t.i];if(!v.trim())return;
+  if(kCanon(v)===kCanon(kRoma(id))){t.i++;t.r++;kTestFin()}else{t.miss.push(id);t.wrong=true}knDraw();const i=$('kntIn');if(i)i.focus();else{const b=$('knBody').querySelector('[data-tnext]');if(b)b.focus()}}
+function kTestFin(){const t=kT;if(t.i<t.items.length)return;const L=KL(),pc=Math.round((t.items.length-t.miss.length)/t.items.length*100);L.test=Object.assign({},L.test||{});L.test.last=pc;L.test.best=Math.max(pc,L.test.best||0);L.test.d=key(today());save()}
+
+// ---------- Graduation ----------
+function kCheer(){try{const A=window.AudioContext||window.webkitAudioContext;if(A){const a=new A(),t0=a.currentTime+.05;
+  [[523.25,0],[659.25,.14],[783.99,.28],[1046.5,.42],[783.99,.62],[1046.5,.76]].forEach(([f,d],i)=>{const o=a.createOscillator(),g=a.createGain();o.type=i<4?'triangle':'square';o.frequency.value=f;
+    g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.18,t0+d+.02);g.gain.exponentialRampToValueAtTime(.001,t0+d+(i>3?.9:.3));o.connect(g).connect(a.destination);o.start(t0+d);o.stop(t0+d+1)});
+  [523.25,659.25,783.99,1046.5].forEach(f=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t0+.95);g.gain.linearRampToValueAtTime(.08,t0+1);g.gain.exponentialRampToValueAtTime(.001,t0+2.6);o.connect(g).connect(a.destination);o.start(t0+.95);o.stop(t0+2.7)})}}catch(e){}
+  const ov=document.createElement('div');ov.className='kncheer';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Kana mastered');
+  const cols=['#f6c945','#ef6f8f','#5aa9e6','#7bc67b','#b98be8','#f39c5a'];
+  ov.innerHTML=`<div class="kncf" aria-hidden="true">${Array.from({length:90},(_,i)=>`<i style="left:${(Math.random()*100).toFixed(1)}%;background:${cols[i%6]};animation-delay:${(Math.random()*.9).toFixed(2)}s;animation-duration:${(2.2+Math.random()*1.6).toFixed(2)}s;transform:rotate(${Math.round(Math.random()*360)}deg)"></i>`).join('')}</div>
+   <div class="kncbox"><p class="kncbig" lang="ja">かな ✓</p><h2>All kana and spelling rules mastered</h2><p>Your account now shows kana as known. Next is Stage I: words, kanji and grammar.</p><button type="button" class="prim knwide" data-cheer>Continue</button></div>`;
+  document.body.appendChild(ov);const b=ov.querySelector('[data-cheer]');b.focus();b.onclick=()=>{ov.remove();kV={v:'home'};knDraw();scrollTo(0,0)}}
+function kGraduate(){const L=KL();L.grad=key(today());L.tab=true;st.kana=true;refresh();try{kanaNav()}catch(e){}kCheer()}
+let kRW=null;
+function kWordPool(){const s=new Set(),o=[];KALL.forEach(c=>(c.words||[]).forEach(w=>{if(!s.has(w.k)){s.add(w.k);o.push(w)}}));KWMORE.forEach(([,l])=>l.forEach(w=>{if(!s.has(w.k)){s.add(w.k);o.push(w)}}));return o}
+function knGrad(){const L=kLr(),pool=kWordPool();if(!kRW||!kRW.w)kRW={w:pool[Math.floor(Math.random()*pool.length)],open:false};const w=kRW.w;
+  return `<section class="card knhero"><h2>Kana</h2><p class="small">You've finished kana. Come back any time to review.</p>
+   <div class="knrw"><p class="mute small">Random word</p><p class="knrwk" lang="ja">${esc(w.k)} ${kPlay(w.k)}</p>
+    ${kRW.open?`<p class="knrwa"><b>${esc(w.r)}</b>${w.j?` · <span lang="ja">${esc(w.j)}</span>`:''}<br>${esc(w.m)}</p><button type="button" class="prim" data-rw="next">Next word</button>`:`<button type="button" data-rw="ans">Answer</button>`}</div></section>
+  <section class="card"><div class="knbtns kngb"><button type="button" data-go="chart">Review columns</button><button type="button" data-go="sent">Sentence reading</button><button type="button" data-go="test">Final test${L.test&&L.test.best!=null?` · best ${L.test.best}%`:''}</button></div></section>
+  <nav class="knmore" aria-label="More kana"><button type="button" data-go="intro">About kana</button><button type="button" data-go="part">Particles</button></nav>`}
+function knChartView(){const tile=c=>`<button type="button" class="kntile" data-col="${c.id}" lang="ja"><b>${esc(c.sec!=='b'&&c.t?c.t:c.ks.slice(0,c.sec==='yo'?3:5).join(''))}</b><span>${c.s==='h'?'hiragana':c.s==='k'?'katakana':'both'}</span></button>`;
+  return kBack()+`<section class="card"><h3>Review a column</h3><p class="small">Pick a column to go through listen, write, drill and read again.</p></section>`+
+   Object.keys(KSECS).map(s=>`<section class="card"><h4 class="knh4">${KSECS[s]}</h4><div class="kntiles kn2col">${KALL.filter(c=>c.sec===s).map(tile).join('')}</div></section>`).join('')}
 
 // ---------- Flashcard drill ----------
-// One pile: show a card, the student reads it out loud and flips. Right within 2 seconds: set aside. Otherwise it comes back next round.
-let kD=null;
+// Three rounds. Each round shows every kana about three times (15 cards for a column of five), shuffled, never the same card twice in a row.
+let kD=null,kPicOpen=false;
 const kKeys=()=>{try{return matchMedia('(hover:hover)').matches}catch(e){return false}};
-const KROUNDS=15;
-function kDrill(ids,label,onDone,min){ids=[...new Set(ids)];if(!ids.length)return;const pr=kPrefs();
-  kD={ids,label,onDone,min:min||1,mode:pr.mode,snd:pr.snd,pile:kShuf(ids),next:[],round:1,tries:{},slow:{},act:0,tick:Date.now(),cur:null,t0:0,flip:0,msg:'',fin:false};
+const KROUNDS=3;
+function kDeck(ids,reps,prev){const n={};ids.forEach(x=>n[x]=reps);let rem=ids.length*reps;const out=[];
+  while(rem>0){const c=ids.filter(x=>n[x]>0&&x!==prev);let pick;
+    if(!c.length)pick=ids.find(x=>n[x]>0);else{pick=c.find(x=>n[x]*2>rem);if(!pick){let r=Math.random()*c.reduce((s,x)=>s+n[x],0);pick=c.find(x=>(r-=n[x])<0)||c[c.length-1]}}
+    out.push(pick);n[pick]--;rem--;prev=pick}
+  return out}
+function kDrill(ids,label,onDone,rounds){ids=[...new Set(ids)];if(!ids.length)return;const pr=kPrefs();rounds=rounds||KROUNDS;
+  const reps=rounds===1?1:Math.max(1,Math.min(3,Math.round(15/ids.length)));
+  kD={ids,label,onDone,rounds,reps,snd:pr.snd,deck:kDeck(ids,reps),round:1,pos:0,miss:{},slow:{},act:0,tick:Date.now(),cur:null,t0:0,flip:0,fin:false,sw:false};
   $('knDrill').hidden=false;document.body.classList.add('kndr');kShow()}
 function kActive(){const n=Date.now();kD.act+=Math.min(n-kD.tick,30000);kD.tick=n}
 function kShow(){const d=kD,el=$('knDrill');
-  if(!d.pile.length){if(d.round<d.min){d.round++;let p=kShuf(d.ids);if(p.length>1&&p[0]===d.cur)p.push(p.shift());d.pile=p;d.next=[]}else{if(!d.next.length){kEnd(true);return}d.round++;let p=kShuf(d.next);if(p.length>1&&p[0]===d.cur){p.push(p.shift())}d.pile=p;d.next=[];d.msg=(d.msg?d.msg+' ':'')+`Extra round: ${p.length} left.`}}
-  d.cur=d.pile.shift();d.flip=0;d.t0=performance.now();const id=d.cur,w=d.mode==='w',left=d.pile.length+d.next.length+1;
-  el.innerHTML=`<div class="kdtop"><span><b>${esc(d.label)}</b><br><span class="mute small">${d.min>1&&d.round<=d.min?`Round ${d.round} of ${d.min} · ${d.pile.length+1} left this round`:`${left} left`}</span></span><button type="button" data-kd="stop">Stop</button></div>
-   <p class="kdmsg mute small" aria-live="polite">${esc(d.msg)}</p>
-   <button type="button" class="kdcard" data-kd="flip" aria-label="Flip the card"><span class="kdf${w?' kdw':''}" lang="ja">${w?`${esc(kTyped(id))}<small>${kIsH(id)?'hiragana':'katakana'}</small>`:esc(id)}</span><span class="kdb" hidden></span></button>
-   <p class="kdhint mute small">${w?'Write it on paper, then tap the card.':'Say it out loud, then tap the card.'}${kKeys()?' Space flips.':''}</p>
-   <div class="kdans" hidden><button type="button" class="kdno" data-kd="no">Missed <small>1</small></button><button type="button" class="prim kdyes" data-kd="yes">Got it <small>2</small></button></div>`;
-  d.msg=''}
-function kFlip(){const d=kD;if(!d||d.flip||d.fin)return;d.flip=performance.now();const id=d.cur,ms=d.flip-d.t0,el=$('knDrill'),mn=kMn(id),sd=kSnd(id);
+  if(d.pos>=d.deck.length){if(d.round>=d.rounds){kEnd(true);return}d.round++;d.deck=kDeck(d.ids,d.reps,d.cur);d.pos=0}
+  d.cur=d.deck[d.pos++];d.flip=0;d.t0=performance.now();const id=d.cur,N=d.deck.length,big=[...id].length>2;
+  el.innerHTML=`<div class="kdtop"><span><b>${esc(d.label)}</b><br><span class="mute small">${d.rounds>1?`Round ${d.round} of ${d.rounds} · `:''}card ${d.pos} of ${N}</span></span>
+    <span class="kdtb"><button type="button" data-kd="snd" aria-pressed="${d.snd}" title="Play the sound when the card flips">${d.snd?'Sound on':'Sound off'}</button><button type="button" data-kd="stop">Stop</button></span></div>
+   <div class="kdbar"><i style="width:${(((d.round-1)*N+d.pos-1)/(d.rounds*N)*100).toFixed(1)}%"></i></div>
+   <div class="kdcard" role="button" tabindex="0" data-kd="flip" aria-label="Flip the card"><span class="kdf${big?' kdword':''}" lang="ja">${esc(id)}</span><span class="kdb" hidden></span></div>
+   <p class="kdhint mute small">Say it out loud, then tap the card${kKeys()?' or press Space':''}.</p>
+   <div class="kdans" hidden><button type="button" class="kdno" data-kd="no">Missed${kKeys()?' <small>←</small>':''}</button><button type="button" class="prim kdyes" data-kd="yes">Got it${kKeys()?' <small>→</small>':''}</button></div>
+   <p class="kdsw mute small" hidden>Or swipe the card: right if you got it, left if you missed it.</p>
+   <div class="kdpic"></div>`}
+function kFlip(){const d=kD;if(!d||d.flip||d.fin)return;d.flip=performance.now();const id=d.cur,ms=d.flip-d.t0,el=$('knDrill'),sd=kSnd(id);
   const b=el.querySelector('.kdb');b.hidden=false;
-  b.innerHTML=(d.mode==='w'?`<span class="kdbig" lang="ja">${esc(id)}</span><span class="kdr">${esc(kAns(id))}</span>`:`<span class="kdr">${esc(kAns(id))}</span>`)+(sd?`<span class="mute small">${esc(sd)}</span>`:'')+(mn?`<span class="kdmn">${esc(mn)}</span>`:'')+(d.mode==='r'?`<span class="mute small">${(ms/1000).toFixed(1)} s</span>`:'');
-  el.querySelector('.kdans').hidden=false;el.querySelector('.kdhint').hidden=true;if(d.snd)kSay(id)}
-function kAnswer(got){const d=kD;if(!d||!d.flip||d.fin)return;kActive();const id=d.cur,ms=d.flip-d.t0,fast=got&&(d.mode==='w'||ms<=KFAST);
-  d.tries[id]=(d.tries[id]||0)+1;if(!fast)d.slow[id]=(d.slow[id]||0)+1;
-  if(d.mode==='r'){const L=KL(),s=L.k[id]||(L.k[id]={n:0,f:0,m:0,t:0,l:0});s.n++;if(fast)s.f++;else s.m++;if(got)s.t=Math.round(s.t?s.t*.7+ms*.3:ms);s.l=Date.now()}
-  if(!fast&&d.round>=d.min){d.next.push(id);if(got)d.msg=`${(ms/1000).toFixed(1)} s on ${id}, so it comes back.`}
+  b.innerHTML=`<span class="kdr">${esc(kAns(id))}</span>${sd?`<span class="mute small">${esc(sd)}</span>`:''}<span class="mute small">${(ms/1000).toFixed(1)} s</span>`;
+  el.querySelector('.kdcard').classList.add('on');
+  const pl='speechSynthesis' in window?`<button type="button" class="knplay kdplay" data-kd="say" aria-label="Play ${esc(id)}">▶</button>`:'';
+  el.querySelector('.kdans').insertAdjacentHTML('afterbegin',pl);
+  el.querySelector('.kdans').hidden=false;el.querySelector('.kdhint').hidden=true;el.querySelector('.kdsw').hidden=false;
+  if(kMnOf(id))el.querySelector('.kdpic').innerHTML=`<details class="kdhelp"${kPicOpen?' open':''}><summary>Picture hint</summary>${kMnHtml(id)}</details>`;
+  if(d.snd)kSay(id)}
+function kAnswer(got){const d=kD;if(!d||!d.flip||d.fin)return;kActive();const id=d.cur,ms=d.flip-d.t0,fast=got&&ms<=KFAST;
+  if(!got)d.miss[id]=(d.miss[id]||0)+1;else if(!fast)d.slow[id]=(d.slow[id]||0)+1;
+  const L=KL(),s=L.k[id]||(L.k[id]={n:0,f:0,m:0,t:0,l:0});s.n++;if(fast)s.f++;else s.m++;if(got)s.t=Math.round(s.t?s.t*.7+ms*.3:ms);s.l=Date.now();
   kShow()}
 function kEnd(full){const d=kD;if(!d)return;kActive();d.fin=true;const L=KL(),m=d.act+(L.rem||0),mins=Math.floor(m/60000);L.rem=m-mins*60000;
   if(full&&d.onDone)d.onDone();
   if(mins>0){const dk=key(today());let r=st.days.find(x=>x[0]===dk);if(!r){r=[dk,0,0,0,0,0];st.days.push(r)}r[1]=(r[1]||0)+mins;refresh()}else save();
   if(!full){kClose();return}
-  const hard=Object.entries(d.slow).sort((a,b)=>b[1]-a[1]).slice(0,6),sec=Math.round(d.act/1000);
+  const miss=Object.entries(d.miss).sort((a,b)=>b[1]-a[1]),slow=Object.entries(d.slow).filter(([k])=>!d.miss[k]).sort((a,b)=>b[1]-a[1]),sec=Math.round(d.act/1000);
   $('knDrill').innerHTML=`<div class="kdtop"><span><b>${esc(d.label)}</b></span></div>
-   <div class="kddone"><h2>Done</h2><p>${d.ids.length} kana in ${d.round} round${d.round>1?'s':''}, ${Math.floor(sec/60)}:${pad(sec%60)}.</p>
-   ${hard.length?`<p class="small">Missed or slow most often: <span lang="ja">${hard.map(([k,n])=>`${esc(k)} (${n})`).join(', ')}</span></p>`:'<p class="small">Every card read within 2 seconds.</p>'}
-      <div class="knbtns"><button type="button" class="prim" data-kd="close">${d.onDone?'Continue':'Done'}</button><button type="button" data-kd="again">Drill again</button></div></div>`}
+   <div class="kddone"><h2>Done</h2><p>${d.rounds*d.deck.length} cards in ${Math.floor(sec/60)}:${pad(sec%60)}.</p>
+   ${miss.length?`<p class="small">Missed: <span lang="ja">${miss.map(([k,n])=>`${esc(k)} (${n})`).join(', ')}</span></p>`:''}
+   ${slow.length?`<p class="small">Slower than 2 seconds: <span lang="ja">${slow.map(([k])=>esc(k)).join(', ')}</span></p>`:''}
+   ${!miss.length&&!slow.length?'<p class="small">Every card read within 2 seconds.</p>':''}
+   <div class="knbtns"><button type="button" class="prim" data-kd="close">${d.onDone?'Continue':'Done'}</button><button type="button" data-kd="again">Drill again</button></div></div>`}
 function kClose(){$('knDrill').hidden=true;$('knDrill').innerHTML='';document.body.classList.remove('kndr');kD=null;knDraw()}
+// Swipe the card: before it flips, any swipe flips it. After, right is "Got it" and left is "Missed".
+(()=>{const el=$('knDrill');if(!el)return;let x0=null,y0=0,card=null;
+  el.addEventListener('pointerdown',e=>{const c=e.target.closest('.kdcard');if(!c||!kD||kD.fin)return;x0=e.clientX;y0=e.clientY;card=c;kD.sw=false});
+  el.addEventListener('pointermove',e=>{if(x0===null||!card)return;const dx=e.clientX-x0;if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(e.clientY-y0)){card.style.transition='none';card.style.transform=`translateX(${dx}px) rotate(${dx/25}deg)`;card.classList.toggle('kdgo',kD&&kD.flip&&dx>60);card.classList.toggle('kdstop',kD&&kD.flip&&dx<-60)}});
+  const up=e=>{if(x0===null||!card)return;const dx=e.clientX-x0,c=card;x0=null;card=null;c.style.transition='';
+    if(Math.abs(dx)<70||!kD){c.style.transform='';c.classList.remove('kdgo','kdstop');return}
+    kD.sw=true;if(!kD.flip){c.style.transform='';kFlip();return}
+    c.style.transform=`translateX(${dx>0?120:-120}vw) rotate(${dx>0?20:-20}deg)`;setTimeout(()=>kAnswer(dx>0),180)};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',e=>{x0=null;if(card){card.style.transform='';card=null}})})();
 
 // ---------- Events ----------
 (()=>{const p=$('p-kana');if(!p)return;
   const go=v=>{kV=v;knDraw();scrollTo(0,0)};
   const mark=(ids,fs)=>{const L=KL(),d=key(today());ids.forEach(id=>{const c=L.c[id]||(L.c[id]={});fs.forEach(f=>{if(!c[f])c[f]=d})})};
-  const after=(id,s)=>{if(kV.v==='col')kV.step=s;else kV.step=null};
+  const after=s=>{kV.step=s};
   $('knBody').addEventListener('click',e=>{const t=e.target;
-    const say=t.closest('[data-say]');if(say){kSay(say.dataset.say);return}
-    const sa=t.closest('[data-sayall]');if(sa){[...sa.dataset.sayall].forEach((k,j)=>setTimeout(()=>kSay(k),j*1600));return}
+    const say=t.closest('[data-say]');if(say){kSay(say.dataset.say,+say.dataset.rate||0);return}
+    const sa=t.closest('[data-sayall]');if(sa){sa.dataset.sayall.split('|').forEach((k,j)=>setTimeout(()=>kSay(k),j*1700));return}
     const w=t.closest('.knwt');if(w){w.parentNode.classList.toggle('on');return}
-    const ip=t.closest('[data-ip]');if(ip){kV.p=+ip.dataset.ip;knDraw();scrollTo(0,0);return}
-    const g=t.closest('[data-go]');if(g){const v=g.dataset.go;
-      if(v==='start'){const L=KL();L.go=key(today());save();go({v:'home'});return}
-      if(v==='open'){const L=KL();L.open=true;save();go({v:'cols'});return}
+    const ip=t.closest('[data-ip]');if(ip){const n=+ip.dataset.ip;if(kV.v==='intro')kV.p=n;else{KL().ip=n;save()}knDraw();scrollTo(0,0);return}
+    const rw=t.closest('[data-rw]');if(rw){if(rw.dataset.rw==='ans')kRW.open=true;else kRW=null;knDraw();return}
+    const kn=t.closest('[data-kn]');if(kn){const id=kn.dataset.kn,L=KL();if(kDone(id))delete L.c[id];else{mark([id],['l','wr','a','d','w']);L.c[id].kn=1;if(!L.intro)L.intro=key(today())}save();knDraw();return}
+    const g=t.closest('[data-go]');if(g){const v=g.dataset.go,L=KL();
+      if(v==='start'){L.intro=L.intro||key(today());save();go({v:'home'});return}
       if(v==='keep'){kKeep=key(today());go({v:'home'});return}
       if(v==='intro'){go({v:'intro',p:0});return}
+      if(v==='review'){kDrill(kKnownIds(),'Review',()=>{KL().dq=key(today())},1);return}
+      if(v==='noreview'){L.dq=key(today());save();go({v:'home'});return}
+      if(v==='partdone'){L.part=key(today());save();go({v:'home'});return}
+      if(v==='sentdone'){L.sent=key(today());save();go({v:'home'});return}
+      if(v==='test'){kTestStart();return}
+      if(v==='testout'){kT=null;go({v:'home'});return}
+      if(v==='graduate'){kT=null;kGraduate();return}
       go({v});return}
-    const col=t.closest('[data-col]');if(col){const id=col.dataset.col,cur=kCur();
-      if(cur&&cur.id===id)go({v:'home'});else go({v:'col',id,step:kStep(id)==='done'?'listen':kStep(id)});return}
-    const id=kV.v==='col'?kV.id:(kCur()||{}).id;
-    const sp=t.closest('[data-step]');if(sp&&id){if(sp.dataset.mark){mark([id],[sp.dataset.mark]);save()}
-      if(kV.v==='col')kV.step=sp.dataset.step;else kV.step=sp.dataset.mark?null:sp.dataset.step;knDraw();scrollTo(0,0);return}
-    const dr=t.closest('[data-drill]');if(dr&&id){const c=KCOL[id],kat=c.s==='k';
-      if(dr.dataset.drill==='col')kDrill(c.ks,`${c.ks[0]} column`,()=>{mark([id],kat?['l','wr','a']:['l','wr','a','d']);after(id,kat?'drill':'words')},KROUNDS);
-      else{const hid=c.R.id;kDrill([...c.R.h,...c.R.k],`${c.R.h[0]} and ${c.R.k[0]} mixed`,()=>{mark([hid],['l','wr','a','d']);mark([id],['l','wr','a','d']);after(id,'words')},KROUNDS)}return}
-    if(t.closest('[data-fin]')&&id){mark([id],['l','wr','a','d','w']);save();go({v:'home'});return}
-    if(t.closest('[data-know]')&&id){mark([id],['l','wr','a','d','w']);save();banner(`Marked the ${KCOL[id].ks[0]} column as done.`);if(kV.v!=='col')kKeep=key(today());go(kV.v==='col'?{v:'cols'}:{v:'home'});return}
-    const pk=t.closest('[data-pk]');if(pk){const k=pk.dataset.pk;kPick.has(k)?kPick.delete(k):kPick.add(k);knDraw();const d=$('knBody').querySelector('.knmoreopts');if(d)d.open=true;const q=$('knBody').querySelector('.knpick');if(q)q.open=true;return}
-    const md=t.closest('[data-mode]');if(md){const L=KL();L.pr=Object.assign(kPrefs(),{mode:md.dataset.mode});save();knDraw();const d=$('knBody').querySelector('.knmoreopts');if(d)d.open=true;return}
-    const pl=t.closest('[data-pile]');if(pl){const k=pl.dataset.pile,rule=/^dk/.test(k)?'dk':/^yo/.test(k)?'yo':k==='fx'?'fx':null;
-      kDrill(kPile(k),kPileName[k]||'Drill',rule?()=>{KL().sp[rule]=key(today())}:null);return}
+    const col=t.closest('[data-col]');if(col){go({v:'col',id:col.dataset.col,step:'listen'});return}
+    const n=kNext(),id=kV.v==='col'?kV.id:n.t==='col'?n.c.id:null;
+    const sp=t.closest('[data-step]');if(sp&&id){if(sp.dataset.mark){mark([id],[sp.dataset.mark]);save()}kV.step=sp.dataset.step;knDraw();scrollTo(0,0);return}
+    const dr=t.closest('[data-drill]');if(dr&&id){const c=KNC[id],P=c.pair&&KNC[c.pair],lab=c.sec==='b'||c.sec==='dk'||c.sec==='hk'?`${c.ks[0]} column`:c.t||kName(c);
+      if(dr.dataset.drill==='col')kDrill(c.ks,lab,()=>{mark([id],P?['l','wr','a']:['l','wr','a','d']);after(P?'drill':'words')});
+      else kDrill([...P.ks,...c.ks],`${P.ks[0]} and ${c.ks[0]} mixed`,()=>{mark([P.id],['l','wr','a','d']);mark([id],['l','wr','a','d']);after('words')});return}
+    if(t.closest('[data-fin]')&&id){mark([id],['l','wr','a','d','w']);kV.step=null;save();go({v:'home'});return}
+    if(t.closest('[data-know]')&&id){mark([id],['l','wr','a','d','w']);KL().c[id].kn=1;kV.step=null;save();banner(`Marked ${KNC[id].ks[0]} as known.`);go(kV.v==='col'?{v:kGrad()?'chart':'home'}:{v:'home'});return}
+    if(t.closest('[data-tnext]')&&kT){kT.wrong=false;kT.i++;kTestFin();knDraw();const i=$('kntIn');if(i)i.focus();return}
     const tm=t.closest('[data-tm]');if(tm){const tid=tm.dataset.tm;
       if(kTm&&kTm.id===tid){const s=Math.round((Date.now()-kTm.t)/1000),L=KL(),b=L.best[tid];kTm=null;if(s>=5&&(!b||s<b))L.best[tid]=s;save();banner(`${Math.floor(s/60)}:${pad(s%60)}${b&&s>=b?`. Your best is ${Math.floor(b/60)}:${pad(b%60)}.`:s>=5?'. New best.':''}`)}
       else kTm={id:tid,t:Date.now()};
-      const det=tm.closest('details');knDraw();const nd=[...$('knBody').querySelectorAll('[data-tm]')].find(x=>x.dataset.tm===tid);if(nd&&det)nd.closest('details').open=true;return}
-    if(t.closest('[data-canread]')){st.kana=true;refresh();banner('Marked. You\'re on Stage I now. To keep Kana under Study, turn it on in Settings under Learning path.');show('progress')}});
-  $('knBody').addEventListener('change',e=>{const t=e.target;
-    if(t.classList.contains('knmn')){const L=KL(),v=t.value.trim().slice(0,200);if(v)L.mn[t.dataset.k]=v;else delete L.mn[t.dataset.k];save()}
-    if(t.id==='knSnd'){const L=KL();L.pr=Object.assign(kPrefs(),{snd:t.checked});save()}});
+      knDraw();const d=$('knBody').querySelector(`details[data-set="${tid}"]`);if(d)d.open=true;return}});
+  $('knBody').addEventListener('submit',e=>{if(!e.target.classList.contains('kntf'))return;e.preventDefault();const i=$('kntIn');if(i)kTestAns(i.value)});
+  $('knBody').addEventListener('keydown',e=>{if(e.key==='Enter'&&kT&&kT.wrong&&!e.target.closest('input')){e.preventDefault();const b=$('knBody').querySelector('[data-tnext]');if(b)b.click()}});
   $('knDrill').addEventListener('click',e=>{const b=e.target.closest('[data-kd]');if(!b||!kD)return;const a=b.dataset.kd;
-    if(a==='flip')kFlip();else if(a==='yes')kAnswer(true);else if(a==='no')kAnswer(false);else if(a==='stop')kEnd(false);else if(a==='close')kClose();
-    else if(a==='again'){const d=kD;kDrill(d.ids,d.label,d.onDone,d.min)}});
+    if(a==='flip'){if(kD.sw){kD.sw=false;return}kFlip()}else if(a==='yes')kAnswer(true);else if(a==='no')kAnswer(false);else if(a==='stop')kEnd(false);else if(a==='close')kClose();
+    else if(a==='say')kSay(kD.cur);
+    else if(a==='snd'){kD.snd=!kD.snd;const L=KL();L.pr=Object.assign(kPrefs(),{snd:kD.snd});save();b.setAttribute('aria-pressed',kD.snd);b.textContent=kD.snd?'Sound on':'Sound off'}
+    else if(a==='again'){const d=kD;kDrill(d.ids,d.label,d.onDone,d.rounds)}});
+  $('knDrill').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('kdhelp'))kPicOpen=e.target.open},true);
   document.addEventListener('keydown',e=>{if(!kD||$('knDrill').hidden||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
     if(kD.fin){if(k==='Escape'){e.preventDefault();kClose()}return}
     if(k==='Escape'){e.preventDefault();kEnd(false);return}
     if(!kD.flip){if(k===' '||k==='Enter'){e.preventDefault();kFlip()}return}
     if(k==='1'||k==='ArrowLeft'){e.preventDefault();kAnswer(false)}else if(k==='2'||k==='ArrowRight'||k==='Enter'){e.preventDefault();kAnswer(true)}});
   const cb=$('kanaTabSet');if(cb)cb.onchange=()=>{const L=KL();L.tab=cb.checked;save();kanaNav()};
+  // Japanese voice picker in Settings.
+  const vs=$('kanaVoiceSet');if(vs){const fill=()=>{const v=kVoices().sort((a,b)=>kVRank(a)-kVRank(b)),p=kPrefs().voice;
+      vs.innerHTML=`<option value="">Best on this device${v[0]?` (${esc(v[0].name)})`:''}</option>`+v.map(x=>`<option value="${esc(x.voiceURI)}"${x.voiceURI===p?' selected':''}>${esc(x.name)}</option>`).join('');vs.disabled=!v.length};
+    fill();try{speechSynthesis.addEventListener('voiceschanged',fill)}catch(e){}
+    vs.onchange=()=>{const L=KL();L.pr=Object.assign(kPrefs(),{voice:vs.value});save();kSay('こんにちは')};
+    const tb=$('kanaVoiceTry');if(tb)tb.onclick=()=>kSay('こんにちは。ひらがなをよみましょう。')}
   try{kanaNav()}catch(e){}})();

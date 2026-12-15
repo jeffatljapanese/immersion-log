@@ -7,10 +7,7 @@ const QS_VERB=y=>y==='Manga'||y==='Novel'||y==='Graded reader'?'Keep reading':y=
 const qsTimerOn=()=>!!(st.timer&&(st.timer.start||st.timer.acc));
 function qsItems(){const out=[];
   // Kana, only while it's still on the student's Study menu.
-  if(!st.kana&&subOn('kana')){const L=kLr(),c=kCur();
-    if(!kStarted()&&!L.open&&!L.go)out.push({id:'kana',t:'Start kana',s:'A short intro, then あいうえお'});
-    else if(!c)out.push({id:'kana',t:'Kana: spelling rules',s:'All 20 columns done'});
-    else if(!(kStep(c.id)==='listen'&&kToday()>=2)){const s=(KSTEPS.find(x=>x[0]===kStep(c.id))||[,''])[1];out.push({id:'kana',t:`Kana: ${c.ks[0]} column`,s:s?'Next step: '+s:''})}}
+  if(!st.kana&&subOn('kana')){const q=kQuick();if(q)out.push({id:'kana',t:q.t,s:q.s})}
   try{const k=srsCounts(),n=k.rev+k.lrnDue+k.nw;if(n)out.push({id:'srs',t:`Review ${n} card${n===1?'':'s'}`,s:k.nw&&!(k.rev+k.lrnDue)?`${k.nw} new`:''})}catch(e){}
   const i=st.bc.findIndex(x=>!x.st);
   if(i>=0){const x=st.bc[i],el=$('lnow').querySelector(`.lni[data-li="${i}"] [data-rd]`);
@@ -23,7 +20,7 @@ function qsDraw(){const box=$('qs');if(!box)return;const it=qsItems();box._it=it
   const h=it.map((x,n)=>`<button type="button" class="qsb${n?'':' prim qsmain'}" data-q="${n}">${n?`<span class="qst">${esc(x.t)}</span>`:`<b class="qst">${esc(x.t)}</b>${x.s?`<small>${esc(x.s)}</small>`:''}`}</button>`).join('');
   if(box._h!==h){box._h=h;box.innerHTML=h}box.hidden=!it.length}
 $('qs').onclick=async e=>{const b=e.target.closest('[data-q]');if(!b)return;const x=($('qs')._it||[])[+b.dataset.q];if(!x)return;
-  if(x.id==='kana'){kV={v:!kCur()&&kStarted()?'spell':'home'};show('kana');return}
+  if(x.id==='kana'){kV={v:'home'};show('kana');return}
   if(x.id==='srs'){show('words');try{await SR.ready}catch(e){}$('srsGo').click();return}
   if(x.id==='find'){show('read');return}
   if(x.id==='title'){const t=st.bc[x.i];if(!t)return;
