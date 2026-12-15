@@ -2127,63 +2127,73 @@ function mCells(t){const out=[];const a=[...t.replace(/\n/g,'')];for(let i=0;i<a
     out.push({s:c,d:1});i++}return out}
 // Characters that don't start a printed line.
 const mNoStart=/^[、。，．！？!?)）」』】〕ー～ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ…]/;
-function mLines(img,b){try{const NW=img.naturalWidth,NH=img.naturalHeight,bx=b.x*NW,by=b.y*NH,bw=b.w*NW,bh=b.h*NH,s=Math.min(1,320/Math.max(bw,bh)),cw=Math.max(1,Math.round(bw*s)),ch=Math.max(1,Math.round(bh*s));
+function mLines(img,b){try{
+  const NW=img.naturalWidth,NH=img.naturalHeight,bx=b.x*NW,by=b.y*NH,bw=b.w*NW,bh=b.h*NH,s=Math.min(1,480/Math.max(bw,bh)),cw=Math.max(1,Math.round(bw*s)),ch=Math.max(1,Math.round(bh*s)),n=cw*ch;
   const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,bx,by,bw,bh,0,0,cw,ch);const px=g.getImageData(0,0,cw,ch).data;
-  const dark=new Uint8Array(cw*ch);for(let k=0;k<cw*ch;k++)dark[k]=px[k*4]*.299+px[k*4+1]*.587+px[k*4+2]*.114<110?1:0;
-  // Long straight strokes are panel borders, not lettering, even where they touch the art.
+  const G=new Uint8Array(n);for(let k=0;k<n;k++)G[k]=px[k*4]*.299+px[k*4+1]*.587+px[k*4+2]*.114;
+  // Dark enough to be ink: below a threshold set between the paper and the ink of this bubble (Otsu), kept between 90 and 150.
+  let thr=110;{const h=new Float64Array(256);for(let k=0;k<n;k++)h[G[k]]++;let sum=0;for(let i=0;i<256;i++)sum+=i*h[i];let wB=0,sB=0,best=-1;
+    for(let t=0;t<256;t++){wB+=h[t];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=t*h[t];const mB=sB/wB,mF=(sum-sB)/wF,v=wB*wF*(mB-mF)*(mB-mF);if(v>best){best=v;thr=t}}thr=Math.max(90,Math.min(150,thr))}
+  const dark=new Uint8Array(n);for(let k=0;k<n;k++)dark[k]=G[k]<thr?1:0;
+  // Long straight strokes are panel borders, not lettering.
   {const rm=[];for(let y=0;y<ch;y++){let st=-1;for(let x=0;x<=cw;x++){const on=x<cw&&dark[y*cw+x];if(on&&st<0)st=x;if(!on&&st>=0){if(x-st>cw*.45)for(let k=st;k<x;k++)rm.push(y*cw+k);st=-1}}}
    for(let x=0;x<cw;x++){let st=-1;for(let y=0;y<=ch;y++){const on=y<ch&&dark[y*cw+x];if(on&&st<0)st=y;if(!on&&st>=0){if(y-st>ch*.45)for(let k=st;k<y;k++)rm.push(k*cw+x);st=-1}}}for(const k of rm)dark[k]=0}
-  // Split the ink into connected pieces. Lettering is made of many small pieces of about one size. The bubble's outline, panel borders and drawn art are
-  // pieces that are much bigger, stretch across the box, or are solid black, so they are dropped.
-  let gl=0;const T=[];{const lab=new Int32Array(cw*ch),stk=[],P=[];let id=0;for(let k0=0;k0<cw*ch;k0++){if(!dark[k0]||lab[k0])continue;id++;lab[k0]=id;stk.push(k0);const pts=[];let x0=cw,x1=0,y0=ch,y1=0;
-      while(stk.length){const k=stk.pop(),x=k%cw,y=(k-x)/cw;pts.push(k);if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
+  // Pieces of ink. The bubble's outline and drawn art are big pieces that stretch across the box or touch its edge; lettering is many smaller pieces.
+  const P=[];{const lab=new Int32Array(n),stk=[];let id=0;for(let k0=0;k0<n;k0++){if(!dark[k0]||lab[k0])continue;id++;lab[k0]=id;stk.push(k0);let cnt=0,x0=cw,x1=0,y0=ch,y1=0;
+      while(stk.length){const k=stk.pop(),x=k%cw,y=(k-x)/cw;cnt++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;
         for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=cw||yy>=ch)continue;const q=yy*cw+xx;if(dark[q]&&!lab[q]){lab[q]=id;stk.push(q)}}}
-      const w2=x1-x0+1,h2=y1-y0+1;P.push({pts,x0,x1:x1+1,y0,y1:y1+1,w:w2,h:h2,m:Math.max(w2,h2),d:pts.length/(w2*h2),big:Math.max(w2/cw,h2/ch)>.5})}
-    const sz=P.filter(p=>p.m>=4&&!p.big).map(p=>p.m).sort((x,y)=>x-y);gl=sz.length?sz[Math.floor((sz.length-1)*.75)]:Math.min(cw,ch);
-    for(const p of P){const thin=p.m>5*Math.min(p.w,p.h);if((p.big&&(thin||p.d<.25))||p.m>gl*2.2||(p.d>.75&&p.m>gl*.8&&p.m>6))for(const k of p.pts)dark[k]=0;else if(p.pts.length>=2)T.push(p)}}
+      const w=x1-x0+1,h=y1-y0+1,edge=x0===0||y0===0||x1===cw-1||y1===ch-1;
+      if(cnt<2||Math.max(w/cw,h/ch)>.5&&(cnt/(w*h)<.3||Math.min(w,h)<Math.max(w,h)/5)||edge&&(Math.max(w/cw,h/ch)>.12||Math.min(w,h)<Math.max(w,h)/4))continue;
+      P.push({n:cnt,x0,x1:x1+1,y0,y1:y1+1,w,h,m:Math.max(w,h),d:cnt/(w*h)})}}
+  if(!P.length)return null;
+  const T=P;
   const cells=mCells(b.t),N=cells.length,cum=[0];for(const c2 of cells)cum.push(cum[cum.length-1]+c2.d);const ND=cum[N];
-  // Group the pieces into columns (or rows): pieces that overlap side to side belong to the same column.
-  const scan=V=>{if(!T.length)return null;const it=T.map(p=>({a0:V?p.x0:p.y0,a1:V?p.x1:p.y1,q0:V?p.y0:p.x0,q1:V?p.y1:p.x1,n:p.pts.length})).sort((x,y)=>x.a0-y.a0),gr=[];
-    for(const p of it){const g2=gr[gr.length-1];if(g2&&p.a0<g2.a1&&Math.max(g2.a1,p.a1)-g2.a0<=gl*1.4){g2.a1=Math.max(g2.a1,p.a1);g2.p.push(p);g2.m+=p.n}else gr.push({a0:p.a0,a1:p.a1,p:[p],m:p.n})}
-    const mm=Math.max(...gr.map(g2=>g2.m)),strong=gr.filter(g2=>g2.m>=mm*.25),ws=strong.map(g2=>g2.a1-g2.a0).sort((x,y)=>x-y),pitch=Math.max(2,ws[Math.floor((ws.length-1)*.5)])*1.05;
-    // Along each column, keep the longest stretch with no gap bigger than a character, so stray marks above or below don't stretch it.
-    for(const g2 of gr){const ps=g2.p.slice().sort((x,y)=>x.q0-y.q0);let seg=null,best=null;for(const p of ps){if(seg&&p.q0<=seg.q1+pitch*.75){seg.q1=Math.max(seg.q1,p.q1);seg.m+=p.n}else{seg={q0:p.q0,q1:p.q1,m:p.n};if(!best||seg.m>best.m)best=seg}if(seg.m>best.m)best=seg}
-      g2.q0=best.q0;g2.q1=best.q1;g2.m=best.m;g2.sp=ps.filter(p=>p.q0>=best.q0&&p.q1<=best.q1)}
-    // Columns that share the same strip across (a mark drawn above or below a column) keep only the one with more ink.
-    let gs=gr.filter(g2=>g2.a1-g2.a0<=pitch*1.6&&!gr.some(o=>o!==g2&&o.m>g2.m&&Math.min(o.a1,g2.a1)-Math.max(o.a0,g2.a0)>(g2.a1-g2.a0)*.5));
-    // Lettering starts every column at the same line, so a faint mark above that line is art, not text. A faint mark at the far left of a column's
-    // end (a page number, a bit of border) is too; punctuation sits on the right or in the middle.
-    {const tops=gs.filter(g2=>g2.m>=Math.max(...gs.map(o=>o.m))*.5).map(g2=>g2.q0).sort((x,y)=>x-y),top=tops[Math.floor((tops.length-1)/2)];
-      for(const g2 of gs){const cm=g2.m/Math.max(1,(g2.q1-g2.q0)/pitch),c=p=>(p.q0+p.q1)/2;let sp=g2.sp;
-        const hi=sp.filter(p=>c(p)<top-pitch*.4);if(hi.length&&hi.reduce((x,p)=>x+p.n,0)<cm*.35)sp=sp.filter(p=>!hi.includes(p));
-        if(V){const L=sp.filter(p=>c(p)>g2.q1-pitch*.6&&(p.a0+p.a1)/2<g2.a0+(g2.a1-g2.a0)*.3);if(L.length&&L.reduce((x,p)=>x+p.n,0)<cm*.35)sp=sp.filter(p=>!L.includes(p))}
-        if(sp.length&&sp!==g2.sp){g2.q0=Math.min(...sp.map(p=>p.q0));g2.q1=Math.max(...sp.map(p=>p.q1));g2.m=sp.reduce((x,p)=>x+p.n,0)}}}
-    if(!gs.length)return null;const m2=Math.max(...gs.map(g2=>g2.m)),core=gs.filter(g2=>g2.m>=m2*.5),med=a=>a.sort((x,y)=>x-y)[Math.floor((a.length-1)/2)],A0=Math.min(...core.map(g2=>g2.a0)),A1=Math.max(...core.map(g2=>g2.a1)),Q0=med(core.map(g2=>g2.q0)),Q1=med(core.map(g2=>g2.q1));
-    // A column with less ink (dots, a short line) counts if it sits next to the others and lines up with them at the start, middle or end. Other bits are stray marks.
-    // A narrow column tucked close beside a full one is furigana.
-    const cols=gs.filter(g2=>{const w=g2.a1-g2.a0;if(g2.m<m2*.5){const al=Math.min(Math.abs(g2.q0-Q0),Math.abs(g2.q1-Q1),Math.abs((g2.q0+g2.q1-Q0-Q1)/2));
-        if(g2.q1-g2.q0<pitch*.6||g2.p.length<2||g2.a1<A0-pitch*1.3||g2.a0>A1+pitch*1.3||al>pitch*.8||w>pitch*1.3)return false}
-      if(w<pitch*.6&&core.some(o=>o!==g2&&(V?g2.a0-o.a1:o.a0-g2.a1)>=0&&(V?g2.a0-o.a1:o.a0-g2.a1)<pitch*.3&&g2.q1-g2.q0<(o.q1-o.q0)*.9))return false;return g2.q1>g2.q0});
-    if(!cols.length)return null;const est=cols.map(o=>Math.max(1,(o.q1-o.q0)/pitch)),tot=est.reduce((x,y)=>x+y,0);
-    return{V,cols,est,pitch,score:Math.abs(Math.log(tot/Math.max(1,ND)))}};
-  const sv=scan(true),sh=scan(false),wide=b.w*NW>b.h*NH*1.6;
-  let pick=sv&&sh?(sh.score+(wide?-.15:.15)<sv.score?sh:sv):sv||sh;
+  // Group the pieces into printed lines for a given character size: pieces in a line follow one another closely along it and sit at about the same place across.
+  // The character size isn't known, so a range of sizes is tried and the one whose lines best fit the read text wins.
+  const scan=(V,em)=>{
+    const it=T.filter(p=>p.m<=em*1.8&&!(p.d>.8&&p.m>em*.9)).map(p=>({a0:V?p.x0:p.y0,a1:V?p.x1:p.y1,q0:V?p.y0:p.x0,q1:V?p.y1:p.x1,n:p.n}));
+    if(!it.length)return null;const K=it.length,par=it.map((_,i)=>i),G=it.map(p=>({a0:p.a0,a1:p.a1,q0:p.q0,q1:p.q1})),fd=i=>{while(par[i]!==i)i=par[i]=par[par[i]];return i};
+    const E=[];for(let i=0;i<K;i++)for(let j=i+1;j<K;j++){const A=it[i],B=it[j],g=Math.max(A.q0,B.q0)-Math.min(A.q1,B.q1);if(g>em*.7)continue;
+      const ca=(A.a0+A.a1)/2-(B.a0+B.a1)/2,o=Math.min(A.a1,B.a1)-Math.max(A.a0,B.a0);if(Math.abs(ca)<em*.5||o>Math.min(A.a1-A.a0,B.a1-B.a0)*.5)E.push([Math.max(0,g)+Math.abs(ca)*.5,i,j])}
+    E.sort((x,y)=>x[0]-y[0]);for(const [,i,j] of E){const a=fd(i),c2=fd(j);if(a===c2)continue;const A=G[a],B=G[c2],w=Math.max(A.a1,B.a1)-Math.min(A.a0,B.a0);if(w>em*1.6)continue;
+      par[c2]=a;G[a]={a0:Math.min(A.a0,B.a0),a1:Math.max(A.a1,B.a1),q0:Math.min(A.q0,B.q0),q1:Math.max(A.q1,B.q1)}}
+    const by=new Map();it.forEach((p,i)=>{const r=fd(i);if(!by.has(r))by.set(r,[]);by.get(r).push(p)});
+    let cs=[...by.values()].map(ps=>({p:ps,a0:Math.min(...ps.map(p=>p.a0)),a1:Math.max(...ps.map(p=>p.a1)),q0:Math.min(...ps.map(p=>p.q0)),q1:Math.max(...ps.map(p=>p.q1)),m:ps.reduce((x,p)=>x+p.n,0)}));
+    // Pieces of one line that a wider gap kept apart (hand lettering drifts, punctuation sits to one side) are joined back.
+    for(let ch2=true;ch2;){ch2=false;cs.sort((x,y)=>x.q0-y.q0);for(const A of cs)for(const B of cs){if(A===B||A.dead||B.dead||B.q0<A.q0)continue;const gap=B.q0-A.q1,ca=Math.abs((A.a0+A.a1)/2-(B.a0+B.a1)/2),o=Math.min(A.a1,B.a1)-Math.max(A.a0,B.a0),w=Math.max(A.a1,B.a1)-Math.min(A.a0,B.a0);
+        if(gap<em*1.15&&gap>-em*.5&&(ca<em*.6||o>Math.min(A.a1-A.a0,B.a1-B.a0)*.4)&&w<=em*1.8){A.p.push(...B.p);A.a0=Math.min(A.a0,B.a0);A.a1=Math.max(A.a1,B.a1);A.q1=Math.max(A.q1,B.q1);A.m+=B.m;B.dead=1;ch2=true}}cs=cs.filter(o=>!o.dead)}
+    const mm=Math.max(...cs.map(o=>o.m));
+    cs=cs.filter(o=>{const med=o.p.map(p=>Math.max(p.a1-p.a0,p.q1-p.q0)).sort((x,y)=>x-y)[Math.floor((o.p.length-1)/2)];
+      if(o.p.length>6&&med<em*.2)return false; // screentone dots
+      return o.m>=mm*.04||o.q1-o.q0>=em*.5});
+    // A narrow line tucked close beside a full one is furigana.
+    cs=cs.filter(o=>{const w=o.a1-o.a0;if(w>=em*.6)return true;return!cs.some(A=>A!==o&&A.a1-A.a0>=em*.7&&(V?o.a0-A.a1:A.a0-o.a1)>=-em*.15&&(V?o.a0-A.a1:A.a0-o.a1)<em*.45&&Math.min(A.q1,o.q1)-Math.max(A.q0,o.q0)>(o.q1-o.q0)*.6)});
+    // Lines far from the main body of text are art or another bubble's text.
+    if(cs.length>1){const main=cs.reduce((x,y)=>y.m>x.m?y:x),keep=new Set([main]);for(let ch2=true;ch2;){ch2=false;for(const o of cs){if(keep.has(o))continue;
+        if([...keep].some(A=>Math.max(A.a0,o.a0)-Math.min(A.a1,o.a1)<em*1.2&&Math.max(A.q0,o.q0)-Math.min(A.q1,o.q1)<em*1.2)){keep.add(o);ch2=true}}}cs=cs.filter(o=>keep.has(o))}
+    if(!cs.length)return null;
+    const est=cs.map(o=>Math.max(1,(o.q1-o.q0+em*.1)/(em*1.08))),tot=est.reduce((x,y)=>x+y,0),TM=cs.reduce((x,o)=>x+o.m,0);
+    const wfit=cs.reduce((x,o)=>x+o.m*Math.abs(Math.log(Math.max(1,o.a1-o.a0)/(em*.95))),0)/TM;
+    return{V,cols:cs,est,pitch:em,score:Math.abs(Math.log(tot/Math.max(1,ND)))+wfit*.8}};
+  const ems=[];{const lo=Math.max(4,Math.min(cw,ch)/40),hi=Math.max(lo*1.1,Math.min(cw,ch)*.9);for(let e=lo;e<=hi;e*=1.12)ems.push(e)}
+  let sv=null,sh=null;for(const e of ems){const a=scan(true,e),c2=scan(false,e);if(a&&(!sv||a.score<sv.score))sv=a;if(c2&&(!sh||c2.score<sh.score))sh=c2}
+  const wide=bw>bh*1.6;
+  const pick=sv&&sh?(sh.score+(wide?-.2:.2)<sv.score?sh:sv):sv||sh;
   if(!pick)return{v:!wide,L:null};
-  if(pick.score>.75||N<2)return{v:pick.V,L:null};
-  // Vertical columns are read right to left, horizontal lines top to bottom.
+  if(pick.score>1.2)return{v:pick.V,L:null};
   const V=pick.V,ord=pick.cols.map((o,j)=>({o,e:pick.est[j]})).sort((p,q)=>V?q.o.a0-p.o.a0:p.o.a0-q.o.a0),K=Math.min(ord.length,N);
-  const use=ord.length>K?ord.slice().sort((p,q)=>q.e-p.e).slice(0,K).sort((p,q)=>V?q.o.a0-p.o.a0:p.o.a0-q.o.a0):ord;
-  // Share the text across the columns so each holds about as many characters as fit its length, and no column starts with punctuation or a small kana.
-  const eS=use.reduce((x,u)=>x+u.e,0),cost=(i,j,k)=>{const d=(cum[j]-cum[i])-use[k].e*ND/eS;return d*d+(mNoStart.test(cells[i].s)?1.5:0)},INF=1e9,D=[...Array(K+1)].map(()=>new Float64Array(N+1).fill(INF)),P=[...Array(K+1)].map(()=>new Int32Array(N+1));D[0][0]=0;
-  for(let k=1;k<=K;k++)for(let j=k;j<=N-(K-k);j++)for(let i=k-1;i<j;i++){const v=D[k-1][i]+cost(i,j,k-1);if(v<D[k][j]){D[k][j]=v;P[k][j]=i}}
-  const cut=[N];for(let k=K;k>0;k--)cut.unshift(P[k][cut[0]]);
+  if(K<1)return{v:V,L:null};
+  const use=ord.length>K?ord.slice().sort((p,q)=>q.o.m-p.o.m).slice(0,K).sort((p,q)=>V?q.o.a0-p.o.a0:p.o.a0-q.o.a0):ord;
+  const eS=use.reduce((x,u)=>x+u.e,0),cost=(i,j,k)=>{const d=(cum[j]-cum[i])-use[k].e*ND/eS;return d*d+(mNoStart.test(cells[i].s)?1.5:0)},INF=1e9,D=[...Array(K+1)].map(()=>new Float64Array(N+1).fill(INF)),PP=[...Array(K+1)].map(()=>new Int32Array(N+1));D[0][0]=0;
+  for(let k=1;k<=K;k++)for(let j=k;j<=N-(K-k);j++)for(let i=k-1;i<j;i++){const v=D[k-1][i]+cost(i,j,k-1);if(v<D[k][j]){D[k][j]=v;PP[k][j]=i}}
+  const cut=[N];for(let k=K;k>0;k--)cut.unshift(PP[k][cut[0]]);
   const f=pick.pitch/1.05/s/(V?NW:NH);
   const L=use.map((u,k)=>{const {a0,a1,q0,q1}=u.o,part=cells.slice(cut[k],cut[k+1]),X=V?a0:q0,Y=V?q0:a0,WW=V?a1-a0:q1-q0,HH=V?q1-q0:a1-a0;
     return{x:(bx+X/s)/NW,y:(by+Y/s)/NH,w:(WW/s)/NW,h:(HH/s)/NH,t:part.map(c=>c.s).join(''),f}}).filter(l=>l.t);
   return{v:V,L:L.length?L:null}}catch(e){return null}}
 function mSpread(){const p=mg.pref,i=mg.meta.page||0;if(p.scroll)return[i];if(!p.two||i===0)return[i];return i+1<mg.names.length?[i,i+1]:[i]}
 function mPage(i,u){const w=document.createElement('div');w.className='mpg';w.dataset.i=i;const im=document.createElement('img');im.alt='';im.draggable=false;w.append(im);
-  w._draw=()=>{if(!im.complete||!im.naturalWidth)return;w.querySelectorAll('.mblk').forEach(e=>e.remove());let fresh=false;for(const b of mBlocks(i)){if(!b.fs&&b.lv!==3){const r=mLines(im,b);if(r){b.v=r.v;b.L=r.L||0}else b.L=0;b.lv=3;fresh=true}mDrawBlock(w,b,im)}
+  w._draw=()=>{if(!im.complete||!im.naturalWidth)return;w.querySelectorAll('.mblk').forEach(e=>e.remove());let fresh=false;for(const b of mBlocks(i)){if(!b.fs&&b.lv!==4){const r=mLines(im,b);if(r){b.v=r.v;b.L=r.L||0}else b.L=0;b.lv=4;fresh=true}mDrawBlock(w,b,im)}if(location.hash==='#mdebug'&&mg&&mg.meta.ocr){let e=document.getElementById('mdbg');if(!e){e=document.createElement('textarea');e.id='mdbg';e.setAttribute('aria-label','debug');$('mgr').append(e)}const R=v=>Math.round(v*1e4)/1e4,o={};for(const k in mg.meta.ocr)o[k]=mg.meta.ocr[k].filter(b=>b.a).map(b=>[R(b.x),R(b.y),R(b.w),R(b.h),b.v?1:0,b.t]);e.value=JSON.stringify(o)}
     if(fresh)mMetaPut(mg.meta).catch(()=>{});mnManga(i,false)};
   im.onload=()=>{if(mg&&!mg.ar){mg.ar=im.naturalHeight/im.naturalWidth;$('mView').style.setProperty('--ar',mg.ar)}w.classList.add('in');w._draw()};if(u)im.src=u;w._img=im;return w}
 function mRedraw(i){const w=document.querySelector(`#mView .mpg[data-i="${i}"]`);if(w&&w._draw)w._draw()}
