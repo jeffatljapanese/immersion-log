@@ -4,7 +4,7 @@
 // Progress lives in st.kanaL and syncs with the profile. Each card's id is the kana itself, and kanaL.k keeps its history,
 // so a spaced-repetition scheduler (like the FSRS one in srs.js) could take over reviews later.
 const KROWS=[
- {id:'a',h:'あいうえお',k:'アイウエオ',r:['a','i','u','e','o'],snd:['"a" in father','"i" in machine','"oo" in food','"e" in egg','"o" in go'],note:'Japanese has only these five vowel sounds. Every other kana is a consonant plus one of them.'},
+ {id:'a',h:'あいうえお',k:'アイウエオ',r:['a','i','u','e','o'],snd:['"a" in father','"i" in machine','"oo" in food','"e" in egg','"o" in go'],note:'Japanese has only these five vowel sounds. Every other kana except ん is a consonant plus one of them.'},
  {id:'k',h:'かきくけこ',k:'カキクケコ',r:['ka','ki','ku','ke','ko'],snd:['"ka" in karma','"key"','"coo"','"ke" in kelp','"co" in coat']},
  {id:'s',h:'さしすせそ',k:'サシスセソ',r:['sa','shi','su','se','so'],snd:['"sa" in salsa','"shee" in sheep','"sue"','"se" in sell','"so" in soda'],note:'し is spelled shi, not si.'},
  {id:'t',h:'たちつてと',k:'タチツテト',r:['ta','chi','tsu','te','to'],snd:['"ta" in taco','"chee" in cheese','"tsu" in tsunami','"te" in telescope','"to" in toe'],note:'つ is new for English speakers. Say it as one beat. ち is spelled chi and つ is spelled tsu.'},
@@ -386,11 +386,11 @@ function knColView(id,step,review){const c=KNC[id],R=c.R,b=c.sec==='b',h=c.s==='
   const nx=steps[steps.findIndex(([s])=>s===step)+1];
   let body='';
   if(step==='listen'){
-    const intro=c.first&&!b&&!review||(review&&c.first&&!b)?`<div class="knnew"><h3>${KSECS[c.sec]}</h3>${(KRP[c.sec]||[]).map(x=>`<p class="small">${esc(x)}</p>`).join('')}${c.sec==='tsu'||c.sec==='lv'?`<p class="small">${kA(KL_.vid,'This video')} covers small っ and long vowels.</p>`:''}</div>`:'';
+    const intro=c.first&&!b&&!review||(review&&c.first&&!b)?`<div class="knnew"><h3>${KSECS[c.sec]}</h3>${(KRP[c.sec]||[]).map(x=>`<p>${esc(x)}</p>`).join('')}${c.sec==='tsu'||c.sec==='lv'?`<p class="small">${kA(KL_.vid,'This video')} covers small っ and long vowels.</p>`:''}</div>`:'';
     const pairs=c.lis?`<p>Listen to each pair and say both. They differ by one beat.</p><div class="knpairs">${c.lis.map(([a,am,z,zm])=>`<div class="knpair" lang="ja"><span><b>${a}</b> <span class="mute small">${esc(am)}</span>${kPlay(a)}</span><span><b>${z}</b> <span class="mute small">${esc(zm)}</span>${kPlay(z)}</span></div>`).join('')}</div>`:'';
     const rows=c.ks.map((k,j)=>`<div class="knrow"><b lang="ja">${k}</b><div><span class="knr">${esc(R.r[j]||kRoma(k))}</span>${R.snd[j]?`<br><span class="mute small">${esc(R.snd[j])}</span>`:''}</div>${kPlay(k)}</div>`).join('');
     const say=b?`Play each sound and say it right back, copying it as closely as you can. Go through all ${c.ks.length} a few times.`:c.lis?'Now read these words out loud, then play each one to check.':'Play each one and say it right back. Go through them a few times.';
-    body=`${intro}${b?(h?(R.note?`<p class="small">${esc(R.note)}</p>`:''):`<p class="small">Same sounds as the <span lang="ja">${R.h[0]}</span> column in hiragana.</p>`):(R.note?`<p class="small">${esc(R.note)}</p>`:'')}
+    body=`${intro}${b?(h?(R.note?`<p>${esc(R.note)}</p>`:''):`<p>Same sounds as the <span lang="ja">${R.h[0]}</span> column in hiragana.</p>`):(R.note?`<p>${esc(R.note)}</p>`:'')}
      ${pairs}<p>${say}</p>
      ${'speechSynthesis' in window?`<button type="button" class="knplayall" data-sayall="${esc(c.ks.join('|'))}">▶ Play all</button>`:''}
      <div class="knrows">${rows}</div>
