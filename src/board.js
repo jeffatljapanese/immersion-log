@@ -70,7 +70,7 @@ async function lbLoad(force){const id=lbId();if(lbBusy||!id||!tokenOk()||!naviga
 async function lbMineKey(){const c=st.shc;if(!c||!c.id||!c.lb){lbMine='';return''}if(!lbMine)lbMine=await lbHash(c.id);return lbMine}
 
 function lbRow(x,me){return`<li class="lbrow${me?' me':''}"><span class="lbrk">${x[0]}</span><span class="lbnm">${esc(x[1])}${me?' <em>you</em>':''}</span><span class="lbd"><b>${x[2]}</b> ${x[2]===1?'day':'days'}</span><span class="lbm">${minTxt(x[3])}</span></li>`}
-async function lbDraw(noLoad){const card=$('lbCard');if(!card)return;const signed=everSigned()&&!!ls.get(K.sid),jeff=signed&&await lbJeff(),c=st.shc||{};
+async function lbDraw(noLoad){const card=$('lbCard');if(!card||!window.__syncReady)return;const signed=everSigned()&&!!ls.get(K.sid),jeff=signed&&await lbJeff(),c=st.shc||{};
   const run=!!(st.lbr&&st.lbr.on),id=lbId();
   card.hidden=!signed||!(jeff||c.lb||st.lbv);if(card.hidden)return;
   const mine=await lbMineKey(),d=lbData&&lbData.id===id?lbData:null;let body='',note='';
