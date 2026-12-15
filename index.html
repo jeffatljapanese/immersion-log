@@ -4402,18 +4402,18 @@ const KINTRO=[
   <p>Hiragana looks round. Katakana has straight lines and sharp corners.</p>`,
  ()=>`<h3 class="knh">Where kana came from</h3>
   <p>Japan first borrowed kanji from China and used some of them just for their sounds. Over time, those kanji were simplified into kana.</p>
-  <p><b>Hiragana</b> came from flowing, handwritten forms of whole kanji. <span lang="ja">あ</span> comes from <span lang="ja">安</span>.</p>
-  <p><b>Katakana</b> came from parts of kanji. <span lang="ja">ア</span> comes from the left side of <span lang="ja">阿</span>.</p>`,
- ()=>`<h3 class="knh">The chart</h3>
-  <p>Hiragana and katakana each have 46 basic kana, and they cover the same sounds. The chart is read like a Japanese book: top to bottom, starting from the right.</p>
-  ${kChart()}
-  <p>The first column on the right is the five vowels <span lang="ja">あいうえお</span>. Each column after it adds one consonant to the same five vowels: <span lang="ja">かきくけこ</span> is ka ki ku ke ko. You may also see the chart turned on its side, with the vowels across the top.</p>
-  <p>The highlighted kana break the pattern: <span lang="ja">し</span> is shi, <span lang="ja">ち</span> is chi, <span lang="ja">つ</span> is tsu, <span lang="ja">ふ</span> is fu, <span lang="ja">を</span> is read o, and <span lang="ja">ん</span> (n) stands on its own.</p>`,
+  <p><b>Hiragana</b> came from flowing, handwritten forms of whole kanji. Women at the imperial court wrote poetry and stories in it, like The Tale of Genji, and it was once called "women's hand." <span lang="ja">あ</span> comes from <span lang="ja">安</span>.</p>
+  <p><b>Katakana</b> came from parts of kanji. Buddhist monks used it as shorthand, writing notes on how to read Chinese texts in Japanese. <span lang="ja">ア</span> comes from the left side of <span lang="ja">阿</span>.</p>`,
  ()=>`<h3 class="knh">Romaji</h3>
   <p><b>Romaji</b> is Japanese written in the Roman alphabet, the one English uses. It's how you'll check your answers here. Once you can read the kana, you won't need it.</p>
   <p>Japanese has only five vowel sounds. English has well over a dozen. In romaji, each vowel always sounds the same.</p>
   <div class="knrows">${[['あ','a','"a" in father'],['い','i','"i" in machine'],['う','u','"oo" in food'],['え','e','"e" in egg'],['お','o','"o" in go']].map(([k,r,s])=>`<div class="knrow"><b lang="ja">${k}</b><div><span class="knr">${r}</span><br><span class="mute small">${s}</span></div>${kPlay(k)}</div>`).join('')}</div>
   <p>Keep each vowel short and steady. English vowels often slide into another sound at the end, like the "w" at the end of "go". Japanese vowels don't. There are no silent letters: sake is sa-ke. In everyday speech, i and u can go quiet between some consonants, like the u in <span lang="ja">です</span>. You'll hear it in the audio.</p>`,
+ ()=>`<h3 class="knh">The chart</h3>
+  <p>Hiragana and katakana each have 46 basic kana, and they cover the same sounds. The chart is read like a Japanese book: top to bottom, starting from the right.</p>
+  ${kChart()}
+  <p>The first column on the right is the five vowels <span lang="ja">あいうえお</span>. Each column after it adds one consonant to the same five vowels: <span lang="ja">かきくけこ</span> is ka ki ku ke ko. You may also see the chart turned on its side, with the vowels across the top.</p>
+  <p>The highlighted kana break the pattern: <span lang="ja">し</span> is shi, <span lang="ja">ち</span> is chi, <span lang="ja">つ</span> is tsu, <span lang="ja">ふ</span> is fu, <span lang="ja">を</span> is read o, and <span lang="ja">ん</span> (n) stands on its own.</p>`,
  ()=>`<h3 class="knh">How you'll learn them</h3>
   <p>One column of five at a time, each in four steps:</p>
   <ol class="knol"><li><b>Listen</b> to each sound and repeat it out loud.</li><li><b>Write</b> each kana in stroke order.</li><li><b>Drill</b> until each one comes to you within 2 seconds.</li><li><b>Read</b> words that use only kana you know.</li></ol>
