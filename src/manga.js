@@ -287,9 +287,9 @@ function mDetMerge(found,W,H){
     .sort((p,q)=>(q.x+q.w)-(p.x+p.w)||p.y-q.y)}
 function mDetMergeOld(found,W,H){found.sort((p,q)=>q.s-p.s);const keep=[];for(const b of found){if(keep.some(k=>{const o=mIoU(b,k);return o.iou>0.45||o.inB>0.7}))continue;keep.push(b)}
   return keep.map(b=>{const px=b.w*.06,py=b.h*.06;return{x:Math.max(0,b.x-px),y:Math.max(0,b.y-py),w:Math.min(W,b.x+b.w+px)-Math.max(0,b.x-px),h:Math.min(H,b.y+b.h+py)-Math.max(0,b.y-py)}})}
-async function mDetDump(){const o={old:{},neu:{}},R=Math.round;let e=document.getElementById('mdbg');if(!e){e=document.createElement('textarea');e.id='mdbg';e.setAttribute('aria-label','debug');$('mgr').append(e)}
+async function mDetDump(){const o={old:{},neu:{},raw:{}},R=Math.round;let e=document.getElementById('mdbg');if(!e){e=document.createElement('textarea');e.id='mdbg';e.setAttribute('aria-label','debug');$('mgr').append(e)}
   for(let i=0;i<mg.names.length;i++){const img=new Image();img.src=await mUrl(i);await img.decode();const f=await mDetRaw(img),W=img.naturalWidth,H=img.naturalHeight,P=bs=>bs.map(b=>[R(b.x),R(b.y),R(b.w),R(b.h)]);
-    o.old[mg.names[i]]=P(mDetMergeOld(f.map(b=>({...b})),W,H));o.neu[mg.names[i]]=P(mDetMerge(f.map(b=>({...b})),W,H));e.value='working '+i}
+    o.raw[mg.names[i]]=f.map(b=>[R(b.x),R(b.y),R(b.w),R(b.h),Math.round(b.s*1000),b.c]);o.old[mg.names[i]]=P(mDetMergeOld(f.map(b=>({...b})),W,H));o.neu[mg.names[i]]=P(mDetMerge(f.map(b=>({...b})),W,H));e.value='working '+i}
   e.value=JSON.stringify(o)}
 function mQueue(list){for(const i of list){const nm=mg.names[i];if(mg.meta.auto&&mg.meta.auto[nm])continue;if(!mg.q.includes(i))mg.q.push(i)}if(!mg.qRun)mRunQ()}
 async function mRunQ(){if(!mg)return;mg.qRun=true;const me=mg;
