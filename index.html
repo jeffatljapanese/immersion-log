@@ -2358,8 +2358,16 @@ async function mDetRaw(img){const ses=await mDetLoad();mg&&(mg.step='finding tex
     for(let r=0;r<R;r++){const b=r*C,ob=mSig(v[b+4]),c1=mSig(v[b+6]),c2=mSig(v[b+7]),sc=ob*Math.max(c1,c2);if(sc<0.35||ob*mSig(v[b+5])>sc)continue;
       const w=v[b+2],h=v[b+3],x0=v[b]-w/2,y0=v[b+1]-h/2;if(w<4||h<4||x0>cw||y0>ch)continue;const c=(x0<3&&x>0?'L':'')+(x0+w>cw-3&&x+cw<sw?'R':'')+(y0<3&&y>0?'T':'')+(y0+h>ch-3&&y+ch<sh?'B':'');found.push({x:(x+x0)/S,y:(y+y0)/S,w:w/S,h:h/S,s:sc,c})}}
   return found}
+// The page is read in overlapping tiles, so a bubble that crosses a tile's edge comes back cut short from that tile.
+// A box from a tile that holds the whole bubble wins over a cut one, even at a slightly lower score; where no tile holds the
+// whole bubble, the cut pieces from each tile are joined. Then overlapping boxes are thinned, best first.
 function mDetMerge(found,W,H){
-  found.sort((p,q)=>q.s-p.s);const keep=[];for(const b of found){if(keep.some(k=>{const o=mIoU(b,k);return o.iou>0.45||o.inB>0.7}))continue;keep.push(b)}
+  const ov=(a,b)=>{const ix=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)),iy=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));return ix*iy/Math.min(a.w*a.h,b.w*b.h)};
+  const whole=found.filter(b=>!b.c),cut=found.filter(b=>b.c).sort((p,q)=>q.s-p.s),joined=[];
+  for(const b of cut){const g=joined.find(j=>ov(j,b)>.3);if(!g){joined.push({...b,n:1});continue}
+    const x0=Math.min(g.x,b.x),y0=Math.min(g.y,b.y),x1=Math.max(g.x+g.w,b.x+b.w),y1=Math.max(g.y+g.h,b.y+b.h);Object.assign(g,{x:x0,y:y0,w:x1-x0,h:y1-y0,s:Math.max(g.s,b.s),c:g.c+b.c,n:g.n+1})}
+  whole.sort((p,q)=>q.s-p.s);joined.sort((p,q)=>q.s-p.s);const keep=[];
+  for(const b of whole.concat(joined)){if(keep.some(k=>{const o=mIoU(b,k);return o.iou>0.45||o.inB>0.7}))continue;keep.push(b)}
   return keep.map(b=>{const px=b.w*.06,py=b.h*.06;return{x:Math.max(0,b.x-px),y:Math.max(0,b.y-py),w:Math.min(W,b.x+b.w+px)-Math.max(0,b.x-px),h:Math.min(H,b.y+b.h+py)-Math.max(0,b.y-py)}})
     .sort((p,q)=>(q.x+q.w)-(p.x+p.w)||p.y-q.y)}
 function mQueue(list){for(const i of list){const nm=mg.names[i];if(mg.meta.auto&&mg.meta.auto[nm])continue;if(!mg.q.includes(i))mg.q.push(i)}if(!mg.qRun)mRunQ()}
