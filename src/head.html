@@ -516,7 +516,7 @@ input.bad{border-color:var(--red)}
 .knparts{display:grid;gap:8px;margin:12px 0}.knparts>div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;background:var(--card2);border-radius:10px;padding:8px 10px}
 .knparts b{font-size:20px;font-weight:500;text-align:center;white-space:nowrap}.knparts i{font-style:normal;font-weight:700}
 .knbeats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.knbeats>div{background:var(--card2);border-radius:10px;padding:10px;display:grid;justify-items:center;gap:4px}
-.knbeats b{font-size:28px;font-weight:500}.knbeats span{font-size:13px;color:var(--mute)}
+.knbeats>div:last-child{grid-column:1/-1}.knbeats b{font-size:28px;font-weight:500;white-space:nowrap}.knbeats span{font-size:13px;color:var(--mute)}
 .kngrid{width:100%;border-collapse:separate;border-spacing:3px;margin:10px 0;table-layout:fixed}
 .kngrid td{background:var(--card2);border-radius:6px;text-align:center;padding:3px 0;line-height:1.15}.kngrid td:empty{background:none}
 .kngrid b{display:block;font-size:20px;font-weight:500}.kngrid span{font-size:11px;color:var(--mute)}
@@ -596,7 +596,7 @@ input.bad{border-color:var(--red)}
 .kdhelp .kdmn{display:flex;align-items:center;gap:12px;text-align:left;max-width:none;background:var(--card2);border-radius:10px;padding:8px}.kdhelp .kdmn p{margin:0}
 .kdmimg{flex:0 0 150px;width:150px;height:135px;background-size:1500px 675px;background-repeat:no-repeat;background-color:#fff;border-radius:8px}
 .kdcr{font-size:11px;color:var(--mute);margin-top:4px!important}.kdhelp .kdmn{flex-wrap:wrap}.kdhelp .kdmn>p:not(.kdcr){flex:1 1 160px}.kdhelp .kdcr{flex:1 1 100%}
-.knvwrap{overflow-x:auto}.knvert{min-width:430px}.knvert b{font-size:18px}
+.knvwrap{overflow-x:auto;direction:rtl}.knvert{direction:ltr;min-width:300px;border-spacing:2px}.knvert td{padding:3px 0}.knvert b{font-size:clamp(14px,4.2vw,18px)}.knvert span{font-size:10px}
 .knnew{background:var(--card2);border-left:3px solid var(--pur);border-radius:10px;padding:10px 14px;margin:0 0 14px}.knnew h3{margin:0 0 4px;font-size:17px}.knnew p{margin:6px 0 0}
 .knpairs{display:grid;gap:8px;margin:8px 0 14px}.knpair{display:grid;grid-template-columns:1fr 1fr;gap:8px}.knpair>span{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card2);border-radius:10px;padding:6px 10px}.knpair b{font-size:22px;font-weight:500}.knpair .knplay{margin-left:auto}
 .knrow>b:only-child,.knrow b{word-break:keep-all}

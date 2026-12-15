@@ -4,7 +4,7 @@
 // Progress lives in st.kanaL and syncs with the profile. Each card's id is the kana itself, and kanaL.k keeps its history,
 // so a spaced-repetition scheduler (like the FSRS one in srs.js) could take over reviews later.
 const KROWS=[
- {id:'a',h:'あいうえお',k:'アイウエオ',r:['a','i','u','e','o'],snd:['"a" in father','"i" in machine','"oo" in good','"e" in egg','"o" in old'],note:'Japanese has only these five vowel sounds. Every other kana is a consonant plus one of them.'},
+ {id:'a',h:'あいうえお',k:'アイウエオ',r:['a','i','u','e','o'],snd:['"a" in father','"i" in machine','"oo" in food','"e" in egg','"o" in go'],note:'Japanese has only these five vowel sounds. Every other kana is a consonant plus one of them.'},
  {id:'k',h:'かきくけこ',k:'カキクケコ',r:['ka','ki','ku','ke','ko'],snd:['"ka" in karma','"key"','"coo"','"ke" in kelp','"co" in coat']},
  {id:'s',h:'さしすせそ',k:'サシスセソ',r:['sa','shi','su','se','so'],snd:['"sa" in salsa','"shee" in sheep','"sue"','"se" in sell','"so" in soda'],note:'し is spelled shi, not si.'},
  {id:'t',h:'たちつてと',k:'タチツテト',r:['ta','chi','tsu','te','to'],snd:['"ta" in taco','"chee" in cheese','"tsu" in tsunami','"te" in telescope','"to" in toe'],note:'つ is new for English speakers. Say it as one beat. ち is spelled chi and つ is spelled tsu.'},
@@ -308,7 +308,7 @@ const KINTRO=[
   <p><b>Katakana</b> came from parts of those kanji. In the 800s, Buddhist monks used them as shorthand notes for reading Chinese texts in Japanese. <span lang="ja">エ</span> comes from <span lang="ja">江</span>, and <span lang="ja">え</span> from <span lang="ja">衣</span>.</p>`,
  ()=>`<h3 class="knh">Kana spell beats</h3>
   <p>An English syllable can hold a lot of sounds: "strength" is one syllable. Japanese is counted in short, even beats instead. A beat is called a mora.</p>
-  <p>Most kana are one beat: a vowel, or a consonant plus a vowel. <span lang="ja">か</span> is "ka" in one character, where English needs two letters. <span lang="ja">ん</span>, small <span lang="ja">っ</span>, and the second half of a long vowel each get a beat of their own.</p>
+  <p>Most kana are one beat: a vowel, or a consonant plus a vowel. <span lang="ja">か</span> is "ka" in one character, where English needs two letters. <span lang="ja">ん</span>, small <span lang="ja">っ</span>, and the second half of a long vowel each get a beat of their own. Small <span lang="ja">ゃ ゅ ょ</span> join the kana before them, so <span lang="ja">きゃ</span> is one beat.</p>
   <div class="knbeats" lang="ja"><div><b>さ・け</b><span>sake, 2 beats</span>${kPlay('さけ')}</div><div><b>ほ・ん</b><span>hon (book), 2 beats</span>${kPlay('ほん')}</div><div><b>に・っ・ぽ・ん</b><span>Nippon, 4 beats</span>${kPlay('にっぽん')}</div></div>
   <p>There are 46 basic hiragana and 46 basic katakana, and they cover the same sounds. Think of them like lowercase and uppercase: same sounds, two shapes. That's why you learn them in pairs.</p>`,
  ()=>`<h3 class="knh">The chart</h3>
@@ -319,8 +319,8 @@ const KINTRO=[
  ()=>`<h3 class="knh">Five vowels</h3>
   <p><b>Romaji</b> is Japanese written in the Roman alphabet, the one English uses. It's how you'll check your answers here.</p>
   <p>Japanese has only five vowel sounds. English has well over a dozen. In romaji, each vowel always sounds the same.</p>
-  <div class="knrows">${[['あ','a','"a" in father'],['い','i','"i" in machine'],['う','u','"oo" in good'],['え','e','"e" in egg'],['お','o','"o" in old']].map(([k,r,s])=>`<div class="knrow"><b lang="ja">${k}</b><div><span class="knr">${r}</span><br><span class="mute small">${s}</span></div>${kPlay(k)}</div>`).join('')}</div>
-  <p>There are no silent letters. Sake is sa-ke. In everyday speech, i and u can go quiet between some consonants, like the u in <span lang="ja">です</span>. You'll hear it in the audio.</p>`,
+  <div class="knrows">${[['あ','a','"a" in father'],['い','i','"i" in machine'],['う','u','"oo" in food'],['え','e','"e" in egg'],['お','o','"o" in go']].map(([k,r,s])=>`<div class="knrow"><b lang="ja">${k}</b><div><span class="knr">${r}</span><br><span class="mute small">${s}</span></div>${kPlay(k)}</div>`).join('')}</div>
+  <p>Keep each vowel short and steady. English vowels often slide into another sound at the end, like the "w" at the end of "go". Japanese vowels don't. There are no silent letters: sake is sa-ke. In everyday speech, i and u can go quiet between some consonants, like the u in <span lang="ja">です</span>. You'll hear it in the audio.</p>`,
  ()=>`<h3 class="knh">Six spellings to know</h3>
   <p>Most kana are spelled the way the chart predicts. These six aren't.</p>
   <div class="knirr">${[['し','shi','not si'],['ち','chi','not ti'],['つ','tsu','not tu'],['ふ','fu','between f and h'],['を','o','sometimes written wo'],['ん','n','a beat on its own']].map(([k,r,s])=>`<div><b lang="ja">${k}</b><span class="knr">${r}</span><span class="mute small">${s}</span></div>`).join('')}</div>
