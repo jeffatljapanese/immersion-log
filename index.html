@@ -182,7 +182,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 .ltop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}.ltop h2{margin:0}.lnowh{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap;margin:0 0 14px}.lnowh h2{margin:0}.lnowh button{min-height:36px;padding:0 12px}
 .lnow{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .posjump{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);z-index:96;max-width:90vw;padding:10px 16px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:14px}.posjump[hidden]{display:none}
-.rdser h3{margin:0 0 4px;font-size:16px}.rdrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.rdser h3+.rdrow{border-top:0}
+.rdser h3{margin:0 0 4px;font-size:16px}.rdrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.rdser h3+.rdrow,.rdser>.rdrow:first-child{border-top:0}.rdser>.rdrow:first-child{padding-top:0}.rdser>.rdrow:last-child{padding-bottom:0}
 .rdcov{flex:0 0 48px;height:68px;border-radius:6px;overflow:hidden;background:var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--mute)}.rdcov img{width:100%;height:100%;object-fit:cover}
 .rdb{flex:1;min-width:0}.rdb b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rdb .lbar{margin-top:6px}.rdbtn{display:flex;gap:6px;align-items:center}#p-read .ltopb{display:flex;gap:8px;flex-wrap:wrap}
 .lmode{margin:0 0 12px}
@@ -1267,7 +1267,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 174</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 175</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -1984,7 +1984,20 @@ async function rEpub(buf){const z=await rUnzip(buf),td=new TextDecoder(),txt=asy
   opf.querySelectorAll('manifest > item').forEach(it=>man[it.getAttribute('id')]={h:rRel(base,it.getAttribute('href')),t:it.getAttribute('media-type')||''});
   const spine=[...opf.querySelectorAll('spine > itemref')].map(r=>man[r.getAttribute('idref')]).filter(Boolean);
   const tEl=opf.getElementsByTagNameNS('*','title')[0],sp=opf.querySelector('spine');
-  return{z,txt,spine,title:(tEl&&tEl.textContent||'').trim(),rtl:!!sp&&sp.getAttribute('page-progression-direction')==='rtl'}}
+  return{z,txt,spine,opf,man,title:(tEl&&tEl.textContent||'').trim(),rtl:!!sp&&sp.getAttribute('page-progression-direction')==='rtl'}}
+// The book's cover, as a small picture: the image the manifest marks as the cover, or the one <meta name="cover"> points to,
+// or else the first picture on the book's first pages. Null when the book has none.
+async function rEpubCover(bk){const items=[...bk.opf.querySelectorAll('manifest > item')],img=it=>it&&/^image\//.test(bk.man[it.getAttribute('id')].t)?bk.man[it.getAttribute('id')].h:null;
+  let h=img(items.find(it=>(it.getAttribute('properties')||'').split(/\s+/).includes('cover-image')));
+  if(!h){const mt=[...bk.opf.getElementsByTagNameNS('*','meta')].find(x=>x.getAttribute('name')==='cover'),c=mt&&mt.getAttribute('content');
+    if(c)h=img(items.find(it=>it.getAttribute('id')===c))||img(items.find(it=>(it.getAttribute('href')||'').endsWith(c)))}
+  if(!h)for(const it of bk.spine.slice(0,3)){if(!/html|xml/.test(it.t))continue;const src=await bk.txt(it.h);if(src==null)continue;
+    let d=new DOMParser().parseFromString(src,'application/xhtml+xml');if(d.querySelector('parsererror'))d=new DOMParser().parseFromString(src,'text/html');
+    const el=d.getElementsByTagNameNS('*','img')[0]||d.getElementsByTagNameNS('*','image')[0];
+    const r=el&&(el.getAttribute('src')||el.getAttribute('href')||el.getAttributeNS('http://www.w3.org/1999/xlink','href'));if(r&&!/^[a-z]+:/i.test(r)){h=rRel(it.h.replace(/[^/]*$/,''),r);break}}
+  return h?rdCover(bk.z,h):null}
+// Saves a book's cover on its details once ('' when it has none), so the book list can show it.
+async function rCovFill(m,bk){if(m.cov!=null)return false;let c=null;try{c=await rEpubCover(bk)}catch(e){}m.cov=c||'';return true}
 // Rebuild each chapter from an allowlist of tags, so nothing in the book can run code or load anything from the internet.
 const RKEEP=new Set('p div span br ruby rt rp rb h1 h2 h3 h4 h5 h6 em strong b i u s small sub sup section article blockquote ul ol li figure figcaption hr table tbody tr td th'.split(' ')),
   RDROP=new Set('script style iframe object embed link meta head title form input button video audio noscript template'.split(' ')),
@@ -2056,7 +2069,7 @@ async function rOpen(id){await posFresh();const m=(await rMetaAll()).find(x=>x.i
   if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('rLink').innerHTML=rLinkOpts(m,'Reading only')}}
   try{const bk=await rEpub(f.buf),tx=$('rTxt');tx.innerHTML='';for(const it of bk.spine){if(!/html|xml/.test(it.t))continue;const s=await rChapter(bk,it,rd.urls);if(s)tx.append(s)}
     let c=0;rd.leaves=[...tx.querySelectorAll(RBLK)].filter(el=>!el.querySelector(RBLK)&&(el.textContent.trim()||el.querySelector('img')));
-    for(const el of rd.leaves){el.dataset.c=c;c+=rCount(el)}m.total=c;if(!m.fp)m.fp='b'+fpHash((bk.title||'')+'|'+c+'|'+rd.leaves.length);drvNote(m);
+    for(const el of rd.leaves){el.dataset.c=c;c+=rCount(el)}m.total=c;await rCovFill(m,bk);if(!m.fp)m.fp='b'+fpHash((bk.title||'')+'|'+c+'|'+rd.leaves.length);drvNote(m);
     const P=posNewer(m,rd.pos);if(P&&P.p<=c){rd.pos=rd.p0=rd.hi=m.pos=P.p;m.pt=P.t;posTip('rJump','Picked up where you stopped on your other device.')}await rMetaPut(m).catch(()=>{});
     const at=[...rd.leaves].reverse().find(el=>+el.dataset.c<=rd.pos);if(at&&rd.pos>0)at.scrollIntoView({block:'start',inline:'start'});setTimeout(()=>{if(rd)mnBook()},800)}
   catch(e){$('rTxt').innerHTML=`<p>${esc(e.message||'This book could not be opened.')}</p>`}
@@ -2471,7 +2484,15 @@ async function readDraw(){const box=$('rdList');if(!box||$('p-read').hidden)retu
   $('rdEmpty').hidden=!!items.length;
   const groups=new Map();for(const it of items){const s=rdSeries(it.title),g=groups.get(s)||[];g.push(it);groups.set(s,g)}
   const order=[...groups.entries()].map(([s,g])=>[s,g.sort((a,b)=>rdNum(a.title)-rdNum(b.title)||mColl.compare(a.title,b.title)),Math.max(...g.map(it=>Math.max((it.m&&it.m.opened)||0,(it.m&&it.m.pt)||0,((pos[(it.m&&it.m.fp)||(it.e&&it.e.f)]||{}).t)||0)))]).sort((a,b)=>b[2]-a[2]||mColl.compare(a[0],b[0]));
-  box.innerHTML=order.map(([s,g])=>`<section class="card rdser"><h3>${esc(s)} <span class="mute small">${g.length>1?g.length+' volumes':''}</span></h3>${g.map(rdRow).join('')}</section>`).join('')}
+  // A series with one volume shows its title once, on the row.
+  box.innerHTML=order.map(([s,g])=>`<section class="card rdser">${g.length>1?`<h3>${esc(s)} <span class="mute small">${g.length} volumes</span></h3>`:''}${g.map(rdRow).join('')}</section>`).join('');
+  rdCovs(bl)}
+// Books saved before covers were kept get theirs here, one at a time, then the list redraws.
+let rdCovRun=false;
+async function rdCovs(bl){if(rdCovRun)return;const todo=bl.filter(m=>m.cov==null);if(!todo.length)return;rdCovRun=true;let any=false;
+  try{for(const m0 of todo){try{const f=await rFileGet(m0.id);if(!f)continue;const bk=await rEpub(f.buf),c=await rEpubCover(bk).catch(()=>null);
+      const m=(await rMetaAll()).find(x=>x.id===m0.id);if(!m||m.cov!=null)continue;m.cov=c||'';await rMetaPut(m);if(c)any=true}catch(e){}}}
+  finally{rdCovRun=false}if(any)readDraw()}
 function rdRow(it){const {e,m,k}=it,fp=(m&&m.fp)||(e&&e.f),P=fp&&(st.pos||{})[fp];
   let pct=0,where='';
   if(k==='m'){const pages=(m&&m.pages)||(e&&e.p)||0;let pg=m?(m.page||0):0;if(P&&(!m||(+P.t||0)>(m.pt||0)))pg=P.p;if(pages){pct=Math.min(100,Math.round((pg+1)/pages*100));where=`Page ${pg+1} of ${pages}`}}
