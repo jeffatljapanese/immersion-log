@@ -272,7 +272,7 @@ async function mRunQ(){if(!mg)return;mg.qRun=true;const me=mg;
         const out=await pipe(c);const t=mClean((out&&out[0]&&out[0].generated_text)||'');
         if(t)res.push({x:b.x/img.naturalWidth,y:b.y/img.naturalHeight,w:b.w/img.naturalWidth,h:b.h/img.naturalHeight,v:b.w<=b.h*1.6,t,a:1})}
       if(me!==mg)return;mg.meta.ocr=mg.meta.ocr||{};mg.meta.ocr[nm]=((mg.meta.ocr[nm])||[]).filter(x=>!x.a).concat(res);(mg.meta.auto=mg.meta.auto||{})[nm]=1;
-      mMetaPut(mg.meta).catch(()=>{});mRedraw(i);mCount(i);
+      mMetaPut(mg.meta).catch(()=>{});mRedraw(i);mCount(i);if(location.hash==='#mdebug'){let e=document.getElementById('mdbg');if(!e){e=document.createElement('textarea');e.id='mdbg';e.setAttribute('aria-label','debug');$('mgr').append(e)}e.value=JSON.stringify(mg.meta.ocr)}
       mg.ocrMsg=`Read page ${i+1} (${boxes.length} bubbles) in ${Math.round((performance.now()-t0)/1000)} s with the ${mOcrSet==='q8'?'8-bit':'standard'} model on the ${mOcrGpu?'graphics card':'processor'}`+(mg.q8fail?'. The 8-bit files didn\'t work in this browser, so the standard model was used':'');mStatus()}
     if(me===mg)mStatus()}
   catch(e){console.error('Tsumiage page reading failed while '+(me.step||'starting'),e);if(me===mg){mg.ocrMsg=`Couldn't read the pages. It failed while ${mg.step||'starting'}: ${String((e&&e.message)||e).slice(0,160)}`;mStatus()}}
