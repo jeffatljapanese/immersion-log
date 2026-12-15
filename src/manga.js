@@ -260,7 +260,9 @@ async function mCached(u){let c=null;try{c=await caches.open('tsumiage-models');
 async function mDetLoad(){if(!mDetP)mDetP=(async()=>{mg&&(mg.step='downloading the bubble finder');const buf=await mCached(MDET);mg&&(mg.step='starting the bubble finder');await mWork('loadDet',{buf},[buf.buffer]);return{run:a=>mWork('det',{a},[a.buffer])}})();
   try{return await mDetP}catch(e){mDetP=null;throw e}}
 const mSig=x=>x>=0&&x<=1?x:1/(1+Math.exp(-x)),mIoU=(a,b)=>{const ix=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)),iy=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)),I=ix*iy;return{iou:I/(a.w*a.h+b.w*b.h-I),inB:I/(a.w*a.h)}};
-async function mDetect(img){const ses=await mDetLoad();mg&&(mg.step='finding text');const W=img.naturalWidth,H=img.naturalHeight,S=896/W,sw=896,sh=Math.max(1,Math.round(H*S)),T=448,step=336;
+async function mDetect(img){return mDetMerge(await mDetRaw(img),img.naturalWidth,img.naturalHeight)}
+// Every bubble the finder sees in each 448-pixel tile, before boxes are merged. c notes which sides the tile cut off (L, R, T, B).
+async function mDetRaw(img){const ses=await mDetLoad();mg&&(mg.step='finding text');const W=img.naturalWidth,H=img.naturalHeight,S=896/W,sw=896,sh=Math.max(1,Math.round(H*S)),T=448,step=336;
   const full=document.createElement('canvas');full.width=sw;full.height=sh;full.getContext('2d').drawImage(img,0,0,sw,sh);
   const at=len=>{const a=[];if(len<=T)return[0];for(let p=0;;p+=step){if(p+T>=len){a.push(len-T);break}a.push(p)}return[...new Set(a)]};
   const tc=document.createElement('canvas');tc.width=tc.height=T;const g=tc.getContext('2d',{willReadFrequently:true}),found=[];
@@ -268,7 +270,9 @@ async function mDetect(img){const ses=await mDetLoad();mg&&(mg.step='finding tex
     const d=g.getImageData(0,0,T,T).data,n=T*T,a=new Float32Array(3*n);for(let k=0;k<n;k++){a[k]=d[k*4+2];a[n+k]=d[k*4+1];a[2*n+k]=d[k*4]}
     const o=await ses.run(a),v=o.data,R=o.dims[1],C=o.dims[2];
     for(let r=0;r<R;r++){const b=r*C,ob=mSig(v[b+4]),c1=mSig(v[b+6]),c2=mSig(v[b+7]),sc=ob*Math.max(c1,c2);if(sc<0.35||ob*mSig(v[b+5])>sc)continue;
-      const w=v[b+2],h=v[b+3],x0=v[b]-w/2,y0=v[b+1]-h/2;if(w<4||h<4||x0>cw||y0>ch)continue;found.push({x:(x+x0)/S,y:(y+y0)/S,w:w/S,h:h/S,s:sc})}}
+      const w=v[b+2],h=v[b+3],x0=v[b]-w/2,y0=v[b+1]-h/2;if(w<4||h<4||x0>cw||y0>ch)continue;const c=(x0<3&&x>0?'L':'')+(x0+w>cw-3&&x+cw<sw?'R':'')+(y0<3&&y>0?'T':'')+(y0+h>ch-3&&y+ch<sh?'B':'');found.push({x:(x+x0)/S,y:(y+y0)/S,w:w/S,h:h/S,s:sc,c})}}
+  return found}
+function mDetMerge(found,W,H){
   found.sort((p,q)=>q.s-p.s);const keep=[];for(const b of found){if(keep.some(k=>{const o=mIoU(b,k);return o.iou>0.45||o.inB>0.7}))continue;keep.push(b)}
   return keep.map(b=>{const px=b.w*.06,py=b.h*.06;return{x:Math.max(0,b.x-px),y:Math.max(0,b.y-py),w:Math.min(W,b.x+b.w+px)-Math.max(0,b.x-px),h:Math.min(H,b.y+b.h+py)-Math.max(0,b.y-py)}})
     .sort((p,q)=>(q.x+q.w)-(p.x+p.w)||p.y-q.y)}
