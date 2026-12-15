@@ -1,0 +1,39 @@
+# Makes the word recordings in audio/v with the VOICEVOX engine (VOICEVOX:四国めたん), in batches that are
+# committed as they finish. Run it by hand (Actions > Word audio > Run workflow); it skips files that already exist.
+name: Word audio
+on:
+  workflow_dispatch:
+    inputs:
+      batch:
+        description: Files per commit
+        default: '3000'
+permissions:
+  contents: write
+concurrency:
+  group: voicevox
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start VOICEVOX engine
+        run: |
+          docker run -d --name vv -p 50021:50021 voicevox/voicevox_engine:cpu-latest
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Make files in batches
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          start=$(date +%s)
+          while [ $(( $(date +%s) - start )) -lt 18000 ]; do
+            python3 tools/voicevox_make.py "${{ github.event.inputs.batch }}" | tee run.log
+            git add audio
+            if ! git diff --cached --quiet; then
+              git commit -q -m "Word audio: VOICEVOX recordings ($(grep -c '' audio/v.txt) files)"
+              for i in 1 2 3 4; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 10; done
+            fi
+            grep -q ', 0 left' run.log && break
+            grep -q ' 0 to make this run' run.log && break
+            grep -q '^0 made' run.log && break
+          done
