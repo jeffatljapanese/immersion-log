@@ -1,7 +1,8 @@
 // ---------- Quick start (top of Today) ----------
 // In place of a splash screen: up to three buttons for what to do next, picked from the student's own state.
-// Order: the next kana step (while learning kana), due cards, the title they're on (or something to read), then Log time manually.
+// Order: the next kana step (while learning kana), due cards, the title they're on (or something to read).
 // The first is the one main action; the others are quieter. No pop-up, nothing to dismiss.
+// Log time manually is the card below, so it gets no button up here.
 const QS_VERB=y=>y==='Manga'||y==='Novel'||y==='Graded reader'?'Keep reading':y==='Podcast'?'Keep listening':y==='Game'?'Keep playing':'Keep watching';
 const qsTimerOn=()=>!!(st.timer&&(st.timer.start||st.timer.acc));
 function qsItems(){const out=[];
@@ -17,7 +18,6 @@ function qsItems(){const out=[];
     const on=qsTimerOn()&&st.timer.t===x.t,k=KIND(x.y),rd=k==='manga'||k==='book'||k==='game';
     out.push({id:'title',t:el?`${QS_VERB(x.y)} ${x.t}`:on?`Timer running: ${x.t}`:`Start timer: ${x.t}`,s:el?'Opens the reader':on?'':rd?'Counts as Reading':'Counts as Listening',i,rd:el?el.dataset.rd:''})}
   else if(st.kana)out.push({id:'find',t:'Find something to read',s:'Books and videos by level'});
-  out.push({id:'log',t:'Log time manually',s:'Type in time you already did'});
   return out.slice(0,3)}
 function qsDraw(){const box=$('qs');if(!box)return;const it=qsItems();box._it=it;
   const h=it.map((x,n)=>`<button type="button" class="qsb${n?'':' prim qsmain'}" data-q="${n}">${n?`<span class="qst">${esc(x.t)}</span>`:`<b class="qst">${esc(x.t)}</b>${x.s?`<small>${esc(x.s)}</small>`:''}`}</button>`).join('');
@@ -26,7 +26,6 @@ $('qs').onclick=async e=>{const b=e.target.closest('[data-q]');if(!b)return;cons
   if(x.id==='kana'){kV={v:!kCur()&&kStarted()?'spell':'home'};show('kana');return}
   if(x.id==='srs'){show('words');try{await SR.ready}catch(e){}$('srsGo').click();return}
   if(x.id==='find'){show('read');return}
-  if(x.id==='log'){const c=document.querySelector('.a-man');const f=$('manFold');if(f)f.open=true;c.scrollIntoView({behavior:'smooth',block:'start'});pop(c);return}
   if(x.id==='title'){const t=st.bc[x.i];if(!t)return;
     if(x.rd){show('read');rdOpen(x.rd,null);return}
     const tm=$('timer');tm.scrollIntoView({behavior:'smooth',block:'center'});

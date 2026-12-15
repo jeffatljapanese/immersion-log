@@ -103,7 +103,9 @@ input:focus{border-color:var(--pur)}
 .save{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
 .go{background:var(--grn);color:#0c2a17;border-color:var(--grn);font-size:17px;min-height:50px;flex:1 1 200px}#status{font-size:14px}
 .share2{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.share2 button{background:transparent;border-color:var(--pur);color:var(--pur)}
-pre#sharePrev{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px;line-height:1.7;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 14px}
+pre#sharePrev{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px;line-height:1.7;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:6px 0 0}
+details.shpv{margin:0 0 14px}details.shpv>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;cursor:pointer;color:var(--mute);font-size:15px}
+details.shpv>summary::-webkit-details-marker{display:none}details.shpv>summary::after{content:"›";font-size:20px;line-height:1;transition:transform .15s}details.shpv[open]>summary::after{transform:rotate(90deg)}
 details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 /* progress */
 .stagehead{display:flex;gap:18px;align-items:center}

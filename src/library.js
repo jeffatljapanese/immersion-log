@@ -33,7 +33,7 @@ function lsheet(html,onclick){const s=document.createElement('div');s.className=
   s.onclick=e=>{if(e.target===s||e.target.closest('[data-close]'))return close();onclick&&onclick(e,close)};document.body.append(s);const f=s.querySelector('input,button.prim');if(f&&f.tagName==='INPUT')setTimeout(()=>f.focus(),30);return{el:s,close}}
 const lt=m=>{banner(m)};
 // ---------- now ----------
-// Logging time against a title: the "What was it?" picker under Add time by hand. The time added counts toward the title (x.min), and "Now at" moves its progress.
+// Logging time against a title: the "What was it?" picker under Log time manually. The time added counts toward the title (x.min), and "Now at" moves its progress.
 const TTL=STORE+'-ttl';
 function ttlFill(){const sel=$('fT');if(!sel)return;const now=st.bc.map((b,i)=>[b,i]).filter(([b])=>!b.st);$('ttlRow').hidden=!now.length;
   let want=sel.value?((st.bc[+sel.value]||{}).t):null;

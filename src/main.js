@@ -94,15 +94,18 @@ function recap(){const s=series(),t=today(),mk=(y,mo)=>{const a=s.filter(x=>x.d.
    ${ch!==null&&A.mins?`<p><span class="${ch>=0?'up':'down'}">${ch===0?'Same as':Math.abs(ch)+'% '+(ch>0?'more than':'less than')}</span> ${nm(p2)} (${hr(B.mins)})</p>`:''}
    <p class="mute" style="margin-top:12px">${nm(t)} so far: ${C.mins?`${hr(C.mins)} on ${dd(C.days)}`:'nothing yet'}</p></div>`}
 // ---------- share ----------
-function shareText(){const w=week(),s0=parse(w.start),e0=new Date(s0);e0.setDate(e0.getDate()+6);const f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+// Share covers the last 7 days, today included, not the calendar week.
+function last7(){const e0=today(),s0=new Date(e0);s0.setDate(s0.getDate()-6);const a=key(s0),b=key(e0),wk=series().filter(x=>{const k=key(x.d);return k>=a&&k<=b});
+  return{mins:wk.reduce((p,x)=>p+tot(x),0),days:wk.filter(x=>tot(x)>0).length,lis:wk.reduce((p,x)=>p+x.lis,0),read:wk.reduce((p,x)=>p+x.read,0),srs:wk.reduce((p,x)=>p+x.srs,0),start:a,s0,e0}}
+function shareText(){const w=last7(),s0=w.s0,e0=w.e0;const f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
   const fin=st.finished.filter(r=>r[0]>=w.start).map(r=>r[2]+' ('+r[1]+')'),nb=Object.entries(st.bd||{}).filter(([,d])=>d>=w.start).map(([id])=>BADGES.find(b=>b[0]===id[0])[4](+id.slice(1)));
-  const i=curStage();return [`My week in Japanese (${f(s0)} to ${f(e0)})`,`⏱ ${hm(w.mins)} total · ${w.days} of 7 days`,`🎧 Listening ${hm(w.lis)} · 📖 Reading ${hm(w.read)} · 🧠 SRS and Grammar ${hm(w.srs)}`,
+  const i=curStage();return [`My last 7 days in Japanese (${f(s0)} to ${f(e0)})`,`⏱ ${hm(w.mins)} total · ${w.days} of 7 days`,`🎧 Listening ${hm(w.lis)} · 📖 Reading ${hm(w.read)} · 🧠 SRS and Grammar ${hm(w.srs)}`,
     fin.length?'✅ Finished: '+fin.join(', '):'',nb.length?'🏅 New badges: '+nb.join(', '):'',
     i>=1?`📈 ${STAGES[i].n} · ${(st.words||0).toLocaleString()} words · ${(st.kanji||0).toLocaleString()} kanji`:'',st._streak?`🔥 ${st._streak}-day streak`:''].filter(Boolean).join('\n')}
 function share(){$('sharePrev').textContent=shareText()}
 $('shareBtn').onclick=async()=>{const t=shareText();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
   if(!ok){const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
-  $('shareMsg').textContent=ok?'Copied. Paste it in Discord.':'Could not copy. Select the text above and copy it.';if(ok)pop($('shareBtn'))};
+  $('shareMsg').textContent=ok?'Copied. Paste it in Discord.':'Could not copy. Open Preview and copy it from there.';if(ok)pop($('shareBtn'))};
 // ---------- timer ----------
 let tick=null,tcat='1';const tEl=()=>st.timer||{acc:0,start:0,cat:tcat};
 const segs=[...document.querySelectorAll('.seg button')];function setCat(c){tcat=String(c);segs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===tcat))}

@@ -59,7 +59,7 @@
 
 
     <section class="card a-man">
-      <details class="fold" id="manFold"><summary><span>Add time by hand</span></summary>
+      <details class="fold" id="manFold"><summary><span>Log time manually</span></summary>
       <p class="mute small" style="margin:4px 0 12px">Type minutes or hours: 45, 1:30 or 1.5h.</p>
       <div class="datebar"><button id="prev" aria-label="Previous day">‹</button><input type="date" id="date" aria-label="Date"><button id="next" aria-label="Next day">›</button></div>
       <form id="form" autocomplete="off">
@@ -73,7 +73,7 @@
     </section>
     <section class="card a-share">
       <h2>Share your week <span class="jp">共有</span></h2>
-      <pre id="sharePrev" aria-label="What gets shared"></pre>
+      <details class="shpv"><summary>Preview</summary><pre id="sharePrev" aria-label="What gets shared"></pre></details>
       <div class="share2"><button type="button" id="shareBtn">Copy my week</button><button type="button" id="dcBtn" hidden>Post to Discord</button><span id="shareMsg" class="mute small"></span></div>
       <p class="mute small" id="dcHint" hidden></p>
     </section>
