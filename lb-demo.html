@@ -6,11 +6,11 @@ const q=new URLSearchParams(location.search),AS=q.get('as')||'jeff',S='tsumiage-
 const now=Date.now(),D=n=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const ST=[['Aiko Tanaka','Aiko',1,0,[30,40,0,25,50,60,20,0,0,10,30,30,40,20]],['Marcus Lee','Marcus',1,0,[0,0,20,0,15,0,0,30,0,10,0,20,0,0]],['Priya Shah','Priya',1,0,[45,0,30,40,0,25,35,10,20,0,30,20,10,0]],['Dan Ortiz','',1,0,[90,120,0,0,0,0,0,0,0,0,0,0,0,0]],['Sofia Romano','Sof',1,0,[20,15,25,10,20,15,30,0,0,0,0,10,0,0]],['Ken Mori','Ken',0,0,[60,60,60,60,60,60,60,0,0,0,0,0,0,0]],
  ['Lena Park','Lena',1,0,[10,0,10,0,10,0,10,0,0,0,0,0,0,0]],['Omar Haddad','Omar',1,0,[0,20,20,20,0,20,0,0,0,0,0,0,0,0]],['Yuki Sato','Yuki',1,0,[25,25,25,25,25,0,0,0,0,0,0,0,0,0]],['Ben Carter','Ben',1,0,[5,0,0,0,0,0,0,0,0,0,0,0,0,0]],['Mia Rossi','Mia',1,0,[15,15,15,0,15,15,15,0,0,0,0,0,0,0]],['Tom Nguyen','Tom',1,0,[0,0,0,0,0,0,0,30,30,0,0,0,0,0]]];
-if(localStorage.getItem(S+'-demoAs')!==AS){localStorage.clear();localStorage.setItem(S+'-demoAs',AS);
+if(localStorage.getItem(S+'-demoAs')!==location.search){localStorage.clear();localStorage.setItem(S+'-demoAs',location.search);
  const days=[];for(let i=40;i>=0;i--){if(i%6===3)continue;days.push([D(i),15+(i*7)%20,30+(i*13)%50,20+(i*11)%40,0,0])}
  const base={days,goal:60,wgoal:2.5,words:3420,kanji:910,kana:true,finished:[],bc:[],wH:[],kH:[],pace:false};
  if(AS==='jeff')Object.assign(base,{shc:{},sw:ST.map((s,i)=>({i:'s'+(i+1),n:s[0]})),lbr:AS==='jeff'&&q.get('on')?{on:1}:{}});
- else Object.assign(base,{shc:{id:'s3',n:'Priya Shah',lb:1,lbn:'Priya'},lbv:q.get('nopick')?undefined:'board1'});
+ else Object.assign(base,{shc:{id:q.get('me')||'s3',n:'Priya Shah',lb:1,lbn:'Priya'},lbv:q.get('nopick')?undefined:'board1'});
  localStorage.setItem(S,JSON.stringify(base));
  localStorage.setItem(S+'-tok',JSON.stringify({t:'demo',exp:now+36e5}));localStorage.setItem(S+'-acct','1');localStorage.setItem(S+'-sid','demoSheet');localStorage.setItem(S+'-tab','progress');localStorage.setItem(S+'-rtab','demoSheet')}
 window.google={accounts:{oauth2:{initTokenClient:()=>({requestAccessToken(){}}),revoke(){}}}};
