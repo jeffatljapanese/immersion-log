@@ -354,7 +354,7 @@ input.bad{border-color:var(--red)}
 .brand .bk{font-family:var(--serif);font-weight:600;font-size:13px;color:#c7cdf5;margin-left:8px;letter-spacing:.08em}
 /* Wordmark: Tsumiage with a Beta tag beside it and "by ATLJapanese" small underneath. In the city pop themes (day, night) the name is in Mr Dafoe, a brush script; other themes keep the serif. */
 .brand h1{display:flex;align-items:center;gap:8px;line-height:1;white-space:nowrap}
-.brand .bk{margin-left:0}
+.brand small.by .bk{display:inline;font-size:12px;letter-spacing:.06em;margin:0}.brand small.by i{font-style:normal;margin:0 5px;opacity:.7}
 .brand .beta{align-self:flex-start;font:800 9px/1 "Noto Sans JP",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:#ff4f8b;padding:3px 4px 3px 6px;border-radius:2px;margin-top:2px}
 .brand small.by{font-size:11px;font-weight:500;letter-spacing:.05em;margin-top:3px;text-transform:none}
 .top .topin{padding-top:8px;padding-bottom:8px}
@@ -746,7 +746,6 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
 .brand{margin-right:auto}.streak{margin-left:0}
 .gear{position:relative}
 @media(max-width:759px){
- .brand .bk{display:none}
  html:root body #sync{display:none!important}
  .gear[data-sync]:not([data-sync=local])::after{content:"";position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#a3a3a3;box-shadow:0 0 0 2px var(--card,#1b1640)}
  .gear[data-sync=ok]::after{background:var(--grn)}.gear[data-sync=busy]::after{background:var(--srs)}.gear[data-sync=warn]::after{background:#fbbf24}.gear[data-sync=bad]::after{background:var(--red)}
