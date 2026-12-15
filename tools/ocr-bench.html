@@ -6,7 +6,7 @@
 const O=document.getElementById('o'),log=s=>{O.textContent+=s+'\n'};
 ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';ort.env.wasm.numThreads=1;
 const MOCR='https://huggingface.co/onnx-community/manga-ocr-base-ONNX/resolve/main/onnx/',MVOC='https://huggingface.co/kha-white/manga-ocr-base/resolve/main/vocab.txt',MDET='https://huggingface.co/drmzero/ascon-bubble/resolve/main/ascon-bubble-tiny-int8.onnx';
-const get=async u=>new Uint8Array(await (await fetch(u)).arrayBuffer());
+const get=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('download '+r.status+' '+u.split('/').pop());return new Uint8Array(await r.arrayBuffer())};
 function crop(){const c=document.createElement('canvas');c.width=110;c.height=330;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,110,330);g.fillStyle='#000';g.font='bold 30px sans-serif';
   const cols=['こんにちは元気','ですか今日は'];cols.forEach((s,ci)=>[...s].forEach((ch,i)=>g.fillText(ch,62-ci*44,40+i*40)));
   const N=224,t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d');tg.drawImage(c,0,0,N,N);const d=tg.getImageData(0,0,N,N).data,n=N*N,px=new Float32Array(3*n);
@@ -30,10 +30,14 @@ async function ocr(E,Dc,px){const t0=performance.now();const eo=(await E.run({[E
   await det.run({[det.inputNames[0]]:new ort.Tensor('float32',a,[1,3,448,448])});let ts=[];
   for(let r=0;r<3;r++){const t=performance.now();await det.run({[det.inputNames[0]]:new ort.Tensor('float32',a,[1,3,448,448])});ts.push(performance.now()-t)}
   const dt=Math.min(...ts);log(`  ${Math.round(dt)} ms per tile, about ${(dt*12/1000).toFixed(1)} s per page`);
-  const cfgs=[['8-bit on processor','encoder_model_quantized.onnx','decoder_model_merged_quantized.onnx','wasm'],['standard (4-bit) on processor','encoder_model_q4.onnx','decoder_model_merged_q4.onnx','wasm']];
-  if(navigator.gpu)cfgs.push(['standard (4-bit) on graphics card','encoder_model_q4.onnx','decoder_model_merged_q4.onnx','webgpu'],['8-bit on graphics card','encoder_model_quantized.onnx','decoder_model_merged_quantized.onnx','webgpu']);
+  const OC=MOCR,KC='https://huggingface.co/kimchireader/manga-ocr-onnx-q8/resolve/main/onnx/',LG='https://huggingface.co/l0wgear/manga-ocr-2025-onnx/resolve/main/';
+  const cfgs=[['A. what the app runs now: 4-bit picture part + 4-bit plain text part',OC+'encoder_model_q4.onnx',OC+'decoder_model_q4.onnx','wasm'],
+    ['B. 4-bit picture part + 8-bit text part',OC+'encoder_model_q4.onnx',OC+'decoder_model_quantized.onnx','wasm'],
+    ['C. 8-bit both parts (kimchireader export)',KC+'encoder_model_quantized.onnx',KC+'decoder_model_merged_quantized.onnx','wasm'],
+    ['D. full size both parts',OC+'encoder_model.onnx',OC+'decoder_model.onnx','wasm'],
+    ['E. manga-ocr 2025 (l0wgear, small picture part)',LG+'encoder_model.onnx',LG+'decoder_model.onnx','wasm']];
   for(const [nm,e,d,ep] of cfgs){log('\n'+nm);try{const t=performance.now();
-      const E=await ort.InferenceSession.create(await get(MOCR+e),{executionProviders:[ep]}),D=await ort.InferenceSession.create(await get(MOCR+d),{executionProviders:[ep]});
+      const E=await ort.InferenceSession.create(await get(e),{executionProviders:[ep]}),D=await ort.InferenceSession.create(await get(d),{executionProviders:[ep]});
       log(`  loaded in ${((performance.now()-t)/1000).toFixed(1)} s`);await ocr(E,D,px);let best=null;
       for(let r=0;r<3;r++){const x=await ocr(E,D,px);if(!best||x.enc+x.dec<best.enc+best.dec)best=x}
       log(`  one bubble: ${Math.round(best.enc+best.dec)} ms (picture ${Math.round(best.enc)} ms, ${best.steps} characters ${Math.round(best.dec)} ms, ${Math.round(best.dec/Math.max(1,best.steps))} ms each)`);
