@@ -2583,6 +2583,14 @@ async function gvList(body){const {s,j}=await gvCall('/students',body?{method:'P
 $('gvOn').onchange=()=>{ls.set(GV_K,$('gvOn').checked?'1':'0');gvStop=0;gvWhy=''};
 $('gvAddB').onclick=async()=>{const add=$('gvAdd').value.split(/[\s,;]+/).filter(Boolean);if(!add.length)return;$('gvAddB').disabled=true;try{await gvList({add});$('gvAdd').value=''}finally{$('gvAddB').disabled=false}};
 $('gvList').onclick=e=>{const b=e.target.closest('[data-gvrm]');if(b)gvList({remove:[b.dataset.gvrm]})};
+// TEST ONLY: #gvmock fakes the server and a sign-in so the setting can be tried without Google.
+if(/gvmock/.test(location.hash)){tok={t:'mock',exp:Date.now()+36e5};ls.set(K.acct,'1');const S={students:['amy@example.com'],used:{'jeff@example.com':2,'amy@example.com':99},day:7},me=/student/.test(location.hash)?'amy@example.com':'jeff@example.com',of=window.fetch;
+  window.fetch=async(u,o={})=>{u=String(u);if(!u.startsWith('https://mock.gv'))return of(u,o);await new Promise(r=>setTimeout(r,200));const p=u.slice(15),R=(j,s=200)=>new Response(JSON.stringify(j),{status:s});
+    const adm=me==='jeff@example.com',ok=adm||S.students.includes(me);
+    if(p==='/status')return R({email:me,admin:adm,approved:ok,used:S.used[me]||0,cap:100,dayUsed:S.day,dayCap:300});
+    if(p==='/students'){if(!adm)return R({err:'admin'},403);if(o.method==='POST'){const b=JSON.parse(o.body);(b.add||[]).forEach(e=>{e=e.toLowerCase();if(!S.students.includes(e))S.students.push(e)});S.students=S.students.filter(e=>!(b.remove||[]).includes(e))}
+      return R({students:S.students.map(e=>({email:e,added:'2026-12-15',used:S.used[e]||0})),cap:100,dayUsed:S.day,dayCap:300})}
+    return R({err:'not found'},404)}}
 // ---------- Immersion tab, Read section: uploaded books and manga, plus volumes picked from Google Drive ----------
 // Drive volumes are listed in st.drv ({i: Drive file id, n: name, z: size, k: 'm' or 'b', f: fingerprint, p: pages, g: 1 when i is a folder of page images}),
 // which syncs through the sheet, so every device sees the list. The files stay in Drive; a device downloads a volume
