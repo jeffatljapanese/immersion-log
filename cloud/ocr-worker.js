@@ -3,8 +3,8 @@
 //
 // Settings (Worker > Settings > Variables and secrets):
 //   VISION_KEY  (secret)  Google Cloud API key, limited to the Cloud Vision API
-//   CLIENT_ID             the app's Google sign-in client id (same as in src/sync.js)
-//   ADMINS                comma-separated Google accounts that can approve students (always allowed)
+//   CLIENT_ID             the app's Google sign-in client id (default: Tsumiage's, same as in src/sync.js)
+//   ADMINS                comma-separated Google accounts that can approve students, always allowed (default: the teacher in src/sync.js)
 //   PAGE_CAP              pages per student per month (default 100)
 //   DAY_CAP               pages for everyone together per day, the hard stop on spending (default 300)
 //   ORIGINS               comma-separated sites allowed to call this (default https://tsumiage.atljapanese.com)
@@ -15,6 +15,7 @@
 
 const MONTH=()=>new Date().toISOString().slice(0,7),DAY=()=>new Date().toISOString().slice(0,10);
 const list=s=>String(s||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean);
+const CID='913414363085-ae9r9j5vkg98ajqen56l8uiifr7gufe8.apps.googleusercontent.com',TEACHER='jeffatljapanese@gmail.com';
 const seen=new Map(); // token -> {email,until}, so a page doesn't cost two Google lookups
 
 async function setup(env){await env.DB.batch([
@@ -25,12 +26,12 @@ async function setup(env){await env.DB.batch([
 async function who(req,env,fx){const m=(req.headers.get('Authorization')||'').match(/^Bearer (.+)$/);if(!m)return null;const tok=m[1],c=seen.get(tok);
   if(c&&c.until>Date.now())return c.email;
   const ti=await fx('https://oauth2.googleapis.com/tokeninfo?access_token='+encodeURIComponent(tok));if(!ti.ok)return null;const t=await ti.json();
-  if(t.aud!==env.CLIENT_ID&&t.azp!==env.CLIENT_ID)return null;
+  const cid=env.CLIENT_ID||CID;if(t.aud!==cid&&t.azp!==cid)return null;
   const ab=await fx('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)',{headers:{Authorization:'Bearer '+tok}});if(!ab.ok)return null;
   const email=String(((await ab.json()).user||{}).emailAddress||'').toLowerCase();if(!email)return null;
   seen.set(tok,{email,until:Date.now()+Math.min(600,+t.expires_in||0)*1000});if(seen.size>500)seen.delete(seen.keys().next().value);return email}
 
-async function state(env,email){const admin=list(env.ADMINS).includes(email);
+async function state(env,email){const admin=list(env.ADMINS||TEACHER).includes(email);
   const ok=admin||!!(await env.DB.prepare('SELECT 1 FROM students WHERE email=?').bind(email).first());
   const u=await env.DB.prepare('SELECT n FROM usage WHERE email=? AND month=?').bind(email,MONTH()).first(),d=await env.DB.prepare('SELECT n FROM daily WHERE day=?').bind(DAY()).first();
   return{admin,approved:ok,used:u?u.n:0,cap:+env.PAGE_CAP||100,dayUsed:d?d.n:0,dayCap:+env.DAY_CAP||300}}
