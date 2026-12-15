@@ -174,7 +174,7 @@
 </section>
 
 <section class="panel" id="p-library" hidden>
-  <div class="ltop"><h2>Titles <span class="jp">作品</span></h2><span class="ltopb"><button type="button" class="prim" id="libAdd">+ Add a title</button></span></div>
+  <div class="ltop"><h2>Titles <span class="jp">作品</span></h2><span class="ltopb"><button type="button" id="flAdd" hidden>Add a list</button><button type="button" class="prim" id="libAdd">+ Add a title</button></span></div>
   <div class="lseg lmode" id="lmode" role="tablist" aria-label="Which titles"><button type="button" role="tab" data-mode="now" aria-selected="true">Now <span class="jp">途中</span></button><button type="button" role="tab" data-mode="fin" aria-selected="false">Finished <span class="jp">完了</span></button></div>
   <div id="lm-now"><section class="card"><div id="lnow" class="lnow"></div></section></div>
   <div id="lm-fin" hidden>
@@ -369,6 +369,11 @@
       <h3>Look</h3>
       <div class="lopt" id="thSet" style="flex-direction:row;flex-wrap:wrap;margin:0"><button data-th="auto">City pop, automatic</button><button data-th="day">City pop day</button><button data-th="night">City pop night</button><button data-th="autopaper">Paper, automatic</button><button data-th="paper">Paper day</button><button data-th="pnight">Paper night</button><button data-th="classic">Classic</button></div>
       <p class="mute small" style="margin:6px 0 0">Automatic uses the day version from 6 am to 6 pm and the night version the rest of the time.</p>
+    </section>
+    <section class="sset">
+      <h3>Help</h3>
+      <p class="mute small" style="margin:0 0 10px">A short walk through each part of the app.</p>
+      <button type="button" id="tourGo">Take the tour</button>
     </section>
     <section class="sset">
       <h3>Learning path</h3>

@@ -789,6 +789,26 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
  .gear[data-sync]:not([data-sync=local])::after{content:"";position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#a3a3a3;box-shadow:0 0 0 2px var(--card,#1b1640)}
  .gear[data-sync=ok]::after{background:var(--grn)}.gear[data-sync=busy]::after{background:var(--srs)}.gear[data-sync=warn]::after{background:#fbbf24}.gear[data-sync=bad]::after{background:var(--red)}
 }
+/* First-run tour */
+.tour{position:fixed;inset:0;z-index:130}
+.tspot{position:fixed;border-radius:12px;box-shadow:0 0 0 200vmax rgba(0,0,0,.55);outline:2px solid var(--ver);outline-offset:0;transition:left .25s,top .25s,width .25s,height .25s;pointer-events:none}
+.tcard{position:fixed;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:14px;padding:12px 16px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tcard .thd{display:flex;justify-content:space-between;align-items:center;margin:-4px -8px 0 0}.tcard .thd .x{min-height:36px}
+.tcard h3{margin:0 0 6px;font-size:17px}.tcard p{margin:0;line-height:1.5;font-size:15px}
+.tnav{display:flex;gap:8px;align-items:center;margin-top:14px}.tnav span{flex:1}.tnav .tskip{border:0;padding:0 4px;color:var(--mute);font-weight:400}
+@media(prefers-reduced-motion:reduce){.tspot{transition:none}}
+/* Finished list (setup step 2 and Titles > Finished > Add a list) */
+.fltys{margin:0 0 8px}
+#flTa{width:100%;resize:vertical;min-height:92px;padding:10px 12px;border-radius:8px;border:1px solid var(--line2);background:#0a0a0a;color:inherit;font:inherit;font-size:16px;line-height:1.5}
+.flrow0{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 12px}.flrow0 button{flex:none}
+.flhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 2px}.flhead .fla{margin:0 0 0 12px;color:var(--pur);min-height:36px}
+.fllist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.flit{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:6px}
+.flt{display:flex;gap:6px;align-items:center}.flt input{flex:1;font-weight:600;min-height:40px}.flt .x{min-height:36px}
+.flm{display:flex;gap:8px}.flm select{flex:1;min-height:40px}.flm input{width:6.5em;min-height:40px}
+.fll{display:flex;gap:8px;align-items:center}.flc{display:flex;gap:6px;align-items:center;font-size:14px;min-height:40px}.flc input{width:20px;height:20px;min-height:0;padding:0}
+.fln{width:6em!important;min-height:40px}
+.flhow{margin-top:-2px}.flsum{margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -967,7 +987,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
 </section>
 
 <section class="panel" id="p-library" hidden>
-  <div class="ltop"><h2>Titles <span class="jp">作品</span></h2><span class="ltopb"><button type="button" class="prim" id="libAdd">+ Add a title</button></span></div>
+  <div class="ltop"><h2>Titles <span class="jp">作品</span></h2><span class="ltopb"><button type="button" id="flAdd" hidden>Add a list</button><button type="button" class="prim" id="libAdd">+ Add a title</button></span></div>
   <div class="lseg lmode" id="lmode" role="tablist" aria-label="Which titles"><button type="button" role="tab" data-mode="now" aria-selected="true">Now <span class="jp">途中</span></button><button type="button" role="tab" data-mode="fin" aria-selected="false">Finished <span class="jp">完了</span></button></div>
   <div id="lm-now"><section class="card"><div id="lnow" class="lnow"></div></section></div>
   <div id="lm-fin" hidden>
@@ -1164,6 +1184,11 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
       <p class="mute small" style="margin:6px 0 0">Automatic uses the day version from 6 am to 6 pm and the night version the rest of the time.</p>
     </section>
     <section class="sset">
+      <h3>Help</h3>
+      <p class="mute small" style="margin:0 0 10px">A short walk through each part of the app.</p>
+      <button type="button" id="tourGo">Take the tour</button>
+    </section>
+    <section class="sset">
       <h3>Learning path</h3>
       <label class="chkrow"><input type="checkbox" id="pathSet"><span>Show the ATLJapanese learning path (stages 0 to VI)</span></label>
       <p class="mute small" style="margin:6px 0 0">The stages your teacher uses, with tips for each one. Turn it off to just track your known words and kanji.</p>
@@ -1270,7 +1295,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 178</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 179</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -1598,13 +1623,14 @@ function tlBack(d,amt,dry){const out=[];let left=amt;for(let i=(st.tl||[]).lengt
   if(!dry)st.tl=(st.tl||[]).filter(e=>e[2]>0);const by={};out.forEach(([t,m])=>by[t]=(by[t]||0)+m);return Object.entries(by)}
 function ttlApply(delta){const sel=$('fT');if(!sel||!sel.value)return null;const x=st.bc[+sel.value];if(!x)return null;
   if(delta>0){x.min=(x.min||0)+delta;tlAdd($('date').value,x.t,delta)}const pv=parseInt($('fTr').value,10);if(pv>=0)x.r=x.v?Math.min(x.v,pv):pv;$('fTr').value='';sel.value='';ttlShow();return x}
-// First-run setup for a brand-new student, after the welcome screen. One sheet, three steps:
+// First-run setup for a brand-new student, after the welcome screen. One sheet, four steps:
 // 1. bring in history from apps they already use (opens the Import panel in Settings on that app's tab), or a rough total of hours;
-// 2. kana, known words and kanji (skipped when an import already filled them), daily goal; 3. what they're reading or watching now.
+// 2. titles they've already finished, as a pasted list (finlist.js); 3. kana, known words and kanji (skipped when an import already filled them), daily goal;
+// 4. what they're reading or watching now. Done or Skip on the last step starts the tour (tour.js).
 function maybeSetup(){try{if(localStorage.getItem(STORE+'-setup'))return}catch(e){}if(st.days.length||st.words||st.kana||st.finished.length||st.bc.length)return;
   try{localStorage.setItem(STORE+'-setup','1')}catch(e){}
   const start={d:st.days.length,t:st.bc.length+st.finished.length},OBM=[['toggl','Toggl'],['ttsu','ttsu'],['mokuro','mokuro'],['anilist','AniList'],['mal','MyAnimeList'],['nat','Natively'],['gr','Goodreads'],['wk','WaniKani'],['jpdb','JPDB'],['anki','Anki']];
-  let step=1,kana=null,goal=st.goal||30,more=false,hrs=false,inSet=false,ask=null;
+  let step=1,kana=null,goal=st.goal||30,more=false,hrs=false,inSet=false,ask=null;const fo={ty:'Manga'};
   const sh=lsheet('<div id="ob"></div>',(e,close)=>{const s=sh.el,b=e.target.closest('button');if(!b)return;
     if(b.dataset.imp)return obImp(b.dataset.imp);
     if(b.dataset.ob==='more'){more=!more;return draw()}if(b.dataset.ob==='hrs'){hrs=!hrs;draw();const i=s.querySelector('#obH');return i&&i.focus()}
@@ -1612,14 +1638,14 @@ function maybeSetup(){try{if(localStorage.getItem(STORE+'-setup'))return}catch(e
     if(b.dataset.g){goal=+b.dataset.g;s.querySelectorAll('[data-g]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
     if(b.id==='obAdd')return $('libAdd').onclick();
     if(b.id==='obBack'){keep();step--;return draw()}
-    if(b.id==='obNext'){keep();if(step===1)ask={k:!st.kana&&!(st.words>0),w:!st.words&&!st.kanji};if(step<3){step++;return draw()}close();refresh();banner(st.bc.some(x=>!x.st)?'All set. Log your first study time below.':'All set. Add what you\'re reading or watching on the Titles tab anytime.')}});
+    if(b.id==='obNext'){keep();if(step===2&&fo.rows&&fo.rows.length)flSave(fo.rows);if(step===1)ask={k:!st.kana&&!(st.words>0),w:!st.words&&!st.kanji};if(step<4){step++;sh.el.querySelector('.lsheet').scrollTop=0;return draw()}close();refresh();banner(st.bc.some(x=>!x.st)?'All set. Log your first study time below.':'All set. Add what you\'re reading or watching on the Titles tab anytime.');setTimeout(()=>{try{tourStart()}catch(e){}},350)}});
   const num=id=>{const i=sh.el.querySelector(id);return i?Math.max(0,parseInt(i.value.replace(/,/g,''),10)||0):null};
   // Save what's typed on the current step before moving on.
   function keep(){if(step===1){const h=num('#obH');if(h!==null){st.pre=h;refresh()}}
-    if(step===2){const w=num('#suW'),j=num('#suJ');if(kana!==null)st.kana=kana;if(w){st.words=w;st.wH=snap(st.wH,w)}if(j){st.kanji=j;st.kH=snap(st.kH,j)}st.goal=goal;if(!st.kana&&kana===null&&st.words>0)st.kana=true;refresh()}}
+    if(step===3){const w=num('#suW'),j=num('#suJ');if(kana!==null)st.kana=kana;if(w){st.words=w;st.wH=snap(st.wH,w)}if(j){st.kanji=j;st.kH=snap(st.kH,j)}st.goal=goal;if(!st.kana&&kana===null&&st.words>0)st.kana=true;refresh()}}
   function got(){const p=[],d=st.days.length-start.d,t=st.bc.length+st.finished.length-start.t;
     if(st.words)p.push(st.words.toLocaleString()+' words');if(st.kanji)p.push(st.kanji.toLocaleString()+' kanji');if(d>0)p.push(d+(d===1?' day':' days')+' of study time');if(t>0)p.push(t+(t===1?' title':' titles'));if(st.pre)p.push(st.pre.toLocaleString()+' hours from before');return p}
-  function draw(){const el=sh.el.querySelector('#ob'),hd=t=>`<h3>${t}<button class="x" data-close aria-label="Close">×</button></h3><p class="mute small" style="margin:-6px 0 10px">Step ${step} of 3</p>`,
+  function draw(){const el=sh.el.querySelector('#ob'),hd=t=>`<h3>${t}<button class="x" data-close aria-label="Close">×</button></h3><p class="mute small" style="margin:-6px 0 10px">Step ${step} of 4</p>`,
       nav=(lbl)=>`<div class="obnav">${step>1?'<button id="obBack">Back</button>':''}<button class="prim" id="obNext">${lbl}</button></div>`;
     if(step===1){const g=got();el.innerHTML=hd('Already tracking somewhere?')+`<p class="mute small" style="margin:0 0 4px">Bring in what you logged in other apps. You can skip this and do it later in Settings → Import.</p>
       <div class="lopt"><button data-imp="jiten">Jiten<small>Known words and kanji, plus past review time</small></button><button data-imp="csv">Spreadsheet<small>An old study log from Google Sheets or Excel</small></button>
@@ -1627,13 +1653,16 @@ function maybeSetup(){try{if(localStorage.getItem(STORE+'-setup'))return}catch(e
       <button data-ob="more" aria-expanded="${more}">More apps<small>${OBM.map(x=>x[1]).join(', ')}</small></button></div>
       ${more?`<div class="srcs">${OBM.map(([k,l])=>`<button data-imp="${k}">${l}</button>`).join('')}</div>`:''}
       ${g.length?`<p class="small" style="margin:6px 0 0">Brought in: ${esc(g.join(', '))}.</p>`:''}`+nav(g.length||st.pre?'Next':'Skip')}
-    if(step===2){const askK=ask.k,askW=ask.w;el.innerHTML=hd('A few quick questions')+`<p class="mute small" style="margin:0 0 12px">These set your stage and daily goal. You can change them anytime in Stats &gt; Progress.</p>
+    if(step===2){const n=st.finished.length;el.innerHTML=hd('Anything you\'ve already finished?')+`<p class="mute small" style="margin:0 0 10px">Manga, books, shows, movies or games you've finished in Japanese. Pick a type, then paste your list. You can skip this and add more later on the Titles tab.</p>
+      ${n?`<p class="small" style="margin:0 0 10px">Already on your shelf: ${n} ${n===1?'title':'titles'}.</p>`:''}<div id="flBox"></div>`+nav('Skip');
+      const nx=()=>el.querySelector('#obNext');flBox(el.querySelector('#flBox'),Object.assign(fo,{onDraw:k=>{const b=nx();if(b)b.textContent=k?`Add ${k}`:'Skip'}}))}
+    if(step===3){const askK=ask.k,askW=ask.w;el.innerHTML=hd('A few quick questions')+`<p class="mute small" style="margin:0 0 12px">These set your stage and daily goal. You can change them anytime in Stats &gt; Progress.</p>
       ${askK?`<b>Can you read hiragana and katakana?</b><div class="lopt" id="suK" style="margin:6px 0 14px"><button data-kana="1" aria-pressed="${kana===true}">Yes</button><button data-kana="0" aria-pressed="${kana===false}">Not yet</button></div>`:''}
       ${askW?`<b>About how many words and kanji do you know?</b><p class="mute small" style="margin:2px 0 6px">Your Jiten profile shows both. Not sure? Leave them blank.</p>
       <div class="lform2" style="margin-bottom:14px"><label>Known words<input id="suW" inputmode="numeric" placeholder="0" value="${st.words||''}"></label><label>Known kanji<input id="suJ" inputmode="numeric" placeholder="0" value="${st.kanji||''}"></label></div>`:''}
       <b style="display:block">Daily goal</b><p class="mute small" style="margin:2px 0 6px">20 to 30 minutes a day is a good start.</p>
       <div class="lopt" id="suG">${[15,20,30,45,60].map(n=>`<button data-g="${n}" aria-pressed="${n===goal}">${n} min</button>`).join('')}</div>`+nav('Next')}
-    if(step===3){const now=st.bc.filter(x=>!x.st);el.innerHTML=hd('What are you reading or watching now?')+`<p class="mute small" style="margin:0 0 10px">Add one to three titles so you can log time to them.</p>
+    if(step===4){const now=st.bc.filter(x=>!x.st);el.innerHTML=hd('What are you reading or watching now?')+`<p class="mute small" style="margin:0 0 10px">Add one to three titles so you can log time to them.</p>
       ${now.length?`<ul class="oblist">${now.slice(0,8).map(x=>`<li>${esc(x.t)} <span class="mute small">· ${esc(tyl(x.y))}</span></li>`).join('')}${now.length>8?`<li class="mute small">and ${now.length-8} more</li>`:''}</ul>`:''}
       <button id="obAdd" style="width:100%">${now.length?'Add another':'Add a title'}</button>`+nav(now.length?'Done':'Skip for now')}
     const h=el.querySelector('#obH');if(h)h.oninput=()=>{st.pre=num('#obH');el.querySelector('#obNext').textContent=h.value.trim()||got().length?'Next':'Skip'}}
@@ -1641,8 +1670,8 @@ function maybeSetup(){try{if(localStorage.getItem(STORE+'-setup'))return}catch(e
   function obImp(src){keep();const t=document.querySelector(`.srcs button[data-src="${src}"]`);if(t)t.click();$('impDet').open=true;$('obRet').hidden=false;sh.el.hidden=true;inSet=true;openSettings();
     setTimeout(()=>$('impSec').scrollIntoView({block:'start'}),60)}
   new MutationObserver(()=>{if(inSet&&$('settings').hidden&&document.body.contains(sh.el)){inSet=false;$('obRet').hidden=true;sh.el.hidden=false;draw()}}).observe($('settings'),{attributes:true,attributeFilter:['hidden']});
-  // Titles added from step 3 (or by an import) redraw the list.
-  new MutationObserver(()=>{if(step===3&&!sh.el.hidden&&document.body.contains(sh.el))draw()}).observe($('lnow'),{childList:true});
+  // Titles added from step 4 (or by an import) redraw the list.
+  new MutationObserver(()=>{if(step===4&&!sh.el.hidden&&document.body.contains(sh.el))draw()}).observe($('lnow'),{childList:true});
   draw()}
 $('obRetB').onclick=()=>closeSettings();
 // Rough hours from before Tsumiage (Settings → Import). Counts toward all-time hours and Hours badges only.
@@ -1857,7 +1886,7 @@ function drawLYear(){const ys=anyYears();if(!ys.length){$('lv-year').innerHTML='
   const txt=[`My ${libYear} in Japanese`,T?`⏱️ ${H(T).toLocaleString()} hours${vs}: listening ${H(L)}, reading ${H(R)}, SRS and grammar ${H(S)}`:'',T?`📅 ${dn} ${dn===1?'day':'days'} with study, longest streak ${sk} ${sk===1?'day':'days'}`:'',f.length?`📚 ${f.length} ${f.length===1?'title':'titles'} finished (${ktxt})`:'',top&&top[1].length>1?`Most read: ${top[0]}, ${top[1].length} volumes`:''].filter(Boolean).join('\n');
   $('lv-year').innerHTML=chips+(T||f.length?timeCard+titles+`<button class="prim" id="lyshare" style="margin-top:8px">Copy for Discord</button><pre class="small mute" style="white-space:pre-wrap;margin:12px 0 0;font-family:inherit">${esc(txt)}</pre>`:'<p class="mute small">Nothing logged this year yet.</p>');
   const sb=$('lyshare');if(sb)sb.onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>banner('Copied. Paste it in Discord.'),()=>banner('Copy the text below the button.',true))}}
-function libDraw(){$('lm-now').hidden=libMode!=='now';$('lm-fin').hidden=libMode!=='fin';document.querySelectorAll('#lmode button').forEach(b=>b.setAttribute('aria-selected',b.dataset.mode===libMode));drawShelf()}
+function libDraw(){$('lm-now').hidden=libMode!=='now';if($('flAdd'))$('flAdd').hidden=libMode!=='fin';$('lm-fin').hidden=libMode!=='fin';document.querySelectorAll('#lmode button').forEach(b=>b.setAttribute('aria-selected',b.dataset.mode===libMode));drawShelf()}
 document.querySelectorAll('#lmode button').forEach(b=>b.onclick=()=>{libMode=b.dataset.mode;libSave();libDraw()});
 $('lv-stats').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){libYear=b.dataset.y;drawLStats()}});$('lv-year').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){libYear=b.dataset.y;drawLYear()}});
 // ---------- search ----------
@@ -6184,6 +6213,127 @@ $('qs').onclick=async e=>{const b=e.target.closest('[data-q]');if(!b)return;cons
     const k=KIND(t.y);setCat(k==='manga'||k==='book'||k==='game'?2:1);st.timer={acc:0,start:Date.now(),cat:tcat,t:t.t};save();tLoop();pop(tm)}};
 // Cards load from this browser's storage after the first draw, so draw again once they're in.
 SR.ready.then(()=>setTimeout(()=>{try{qsDraw()}catch(e){}},0));
+// ---------- Finished list: add many finished titles at once ----------
+// Used as step 2 of first-run setup and from Titles > Finished > Add a list.
+// One title per line, with a year after it if known ("君の名は。 2019"); no year means "Date unknown".
+// Each title is looked up for its length (AniList, Google Books, Apple TV), and the student picks which ones count toward totals.
+// Pages go on the shelf entry (m.p), so they count in "pages in finished books". Time goes into st.pre (hours from before Tsumiage),
+// so it counts toward all-time hours and Hours badges without adding days, streaks or averages. It's also kept on the entry as m.min.
+const FLTY=[['Manga','Manga'],['Novel','Books'],['Anime','Anime series'],['Movie','Movies'],['Drama','Dorama'],['Game','Games']];
+const FLMV=190;// pages in a typical manga volume, for a series where only the volume count is known
+const flPages=y=>y==='Manga'||y==='Novel'||y==='Graded reader';
+const flHrs=m=>{m=Math.round(m||0);const h=Math.floor(m/60),r=m%60;return h?(r?`${h} h ${r} min`:`${h} h`):`${r} min`};
+function flParse(txt,y){return String(txt||'').split(/\r?\n/).map(l=>l.trim()).filter(Boolean).map(l=>{
+    let t=l,d='';const m=l.match(/^(.*?)[\s,、，\t(（\-–]*((?:19|20)\d{2})\s*[)）]?\s*$/);if(m&&m[1].trim()&&+m[2]<=today().getFullYear()){t=m[1].trim();d=m[2]}
+    else{const u=l.match(/^(.*?)[\s,、，\t(（\-–]*(?:unknown|\?|不明)\s*[)）]?\s*$/i);if(u&&u[1].trim())t=u[1].trim()}
+    return{t:t.replace(/[\s,、，\t]+$/,''),y,d,on:false,st:'look'}}).filter(r=>r.t)}
+async function flAL(q,type){const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+    body:JSON.stringify({query:'query($q:String,$t:MediaType){Page(perPage:5){media(search:$q,type:$t,sort:SEARCH_MATCH){format episodes volumes duration countryOfOrigin coverImage{large}}}}',variables:{q,t:type}})});
+  if(!r.ok)throw new Error('anilist '+r.status);const j=await r.json();const ms=((j.data&&j.data.Page&&j.data.Page.media)||[]);return ms.find(m=>m.countryOfOrigin==='JP')||ms[0]||null}
+async function flIT(q,ent){const j=await(await fetch('https://itunes.apple.com/search?media='+(ent==='tvSeason'?'tvShow':'movie')+'&entity='+ent+'&limit=3&country=jp&lang=ja_jp&term='+encodeURIComponent(q))).json();return(j.results||[])[0]||null}
+// Fills r.n (pages, or minutes for time) and r.how (where the number came from). Titles with nothing found are left for the student to type.
+async function flLook(r){r.n=0;r.how='';r.c='';const y=r.y;
+  try{if(y==='Manga'){const v=volOf(r.t);if(v!=null&&v<300){const b=(await gbSearch(r.t).catch(()=>[]))[0];if(b&&b.pages){r.n=b.pages;r.how=`${b.pages} pages, from Google Books`;r.c=b.c||''}else{r.n=FLMV;r.how='About one volume'}r.one=true}
+      else{const m=await flAL(r.t,'MANGA');if(m){r.c=(m.coverImage||{}).large||'';if(m.volumes>1){r.n=m.volumes*FLMV;r.how=`About ${m.volumes} volumes, from AniList`}else if(m.volumes===1){r.n=FLMV;r.how='About one volume, from AniList'}}}}
+    else if(y==='Novel'||y==='Graded reader'){const b=(await gbSearch(r.t).catch(()=>[]))[0];if(b){r.c=b.c||'';if(b.pages){r.n=b.pages;r.how=`${b.pages} pages, from Google Books`}}}
+    else if(y==='Anime'){const m=await flAL(r.t,'ANIME');if(m){if(m.format==='MOVIE')r.y='Movie';r.c=(m.coverImage||{}).large||'';const e=m.episodes||(m.format==='MOVIE'?1:0),du=m.duration||(m.format==='MOVIE'?0:24);if(e&&du){r.n=e*du;r.how=e>1?`${e} episodes × ${du} min, from AniList`:`${du} min, from AniList`}}}
+    else if(y==='Movie'){const x=await flIT(r.t,'movie').catch(()=>null);if(x&&x.trackTimeMillis){r.n=Math.round(x.trackTimeMillis/6e4);r.how=`${r.n} min, from Apple TV`;r.c=(x.artworkUrl100||'').replace(/\/\d+x\d+bb\./,'/600x600bb.')}
+      else{const m=await flAL(r.t,'ANIME').catch(()=>null);if(m&&m.format==='MOVIE'&&m.duration){r.n=m.duration;r.how=`${m.duration} min, from AniList`;r.c=(m.coverImage||{}).large||''}}}
+    else if(y==='Drama'){const x=await flIT(r.t,'tvSeason').catch(()=>null);if(x){r.c=(x.artworkUrl100||'').replace(/\/\d+x\d+bb\./,'/600x600bb.');if(x.trackCount){r.n=x.trackCount*45;r.how=`${x.trackCount} episodes × about 45 min, from Apple TV`}}}}
+  catch(e){}r.st=r.n?'ok':'none';r.on=false}
+// Draws the list into box. o.done(n) runs after the titles are saved (standalone sheet); in setup, flSave is called by the Next button.
+function flBox(box,o){o=o||{};const L=o.rows||(o.rows=[]);let ty=o.ty||'Manga',q=[],busy=0;
+  const run=()=>{while(busy<3&&q.length){const r=q.shift();busy++;flLook(r).then(()=>{busy--;rowUpd(r);run()})}};
+  const add=()=>{const ta=box.querySelector('#flTa'),rs=flParse(ta.value,ty);if(!rs.length){ta.focus();return}const have=new Set([...st.finished.map(f=>f[2]),...L.map(r=>r.t)]);
+    const nw=rs.filter(r=>!have.has(r.t)),sk=rs.length-nw.length;L.push(...nw);q.push(...nw);ta.value='';draw();run();if(sk)banner(sk===1?'One title was already there, so it was left out.':`${sk} titles were already there, so they were left out.`)};
+  function lenHTML(r,i){const pg=flPages(r.y),lk=r.st==='look',val=r.n?(pg?r.n:Math.round(r.n/6)/10):'';
+    return `<label class="flc"><input type="checkbox" data-fc="${i}"${r.on?' checked':''}${lk?' disabled':''}>Count</label><input class="fln" data-fn="${i}" inputmode="decimal" value="${val}" placeholder="${lk?'…':'0'}" aria-label="${pg?'Pages':'Hours'} for ${esc(r.t)}"${lk?' disabled':''}><span class="mute small">${pg?'pages':'hours'}</span>`}
+  const howTxt=r=>r.st==='look'?'Looking it up…':r.typed?'':r.how?esc(r.how)+'. Change it if it looks off.':`Not found. Type the ${flPages(r.y)?'pages':'hours'} if you know them.`;
+  // A finished lookup redraws only that row's count line, so typing elsewhere in the list isn't interrupted.
+  function rowUpd(r){const i=L.indexOf(r),li=box.querySelector(`[data-fi="${i}"]`);if(!li)return;const se=li.querySelector('select');if(se&&se.value!==r.y)se.value=r.y;li.querySelector('.fll').innerHTML=lenHTML(r,i);li.querySelector('.flhow').innerHTML=howTxt(r);const sm=box.querySelector('.flsum');if(sm)sm.textContent=sumTxt()}
+  function sumTxt(){const s=sum();return `${L.length} ${L.length===1?'title':'titles'}`+(s.p||s.m?`. Counting ${[s.p?s.p.toLocaleString()+' pages':'',s.m?flHrs(s.m):''].filter(Boolean).join(' and ')}.`:'. Nothing counted yet.')}
+  function sum(){let p=0,m=0;L.forEach(r=>{if(!r.on||!r.n)return;flPages(r.y)?p+=r.n:m+=r.n});return{p,m}}
+  function draw(){const s=sum();
+    box.innerHTML=`<div class="lchips fltys" role="group" aria-label="Type for the titles you paste">${FLTY.map(([k,l])=>`<button type="button" data-fty="${k}" aria-pressed="${k===ty}">${l}</button>`).join('')}</div>
+      <textarea id="flTa" rows="4" placeholder="${ty==='Manga'?'よつばと! 1, 2023\nハイキュー!!, 2021':ty==='Anime'?'葬送のフリーレン, 2024\nけいおん!':ty==='Movie'?'君の名は。, 2019\n千と千尋の神隠し':ty==='Drama'?'逃げるは恥だが役に立つ, 2022\nアンナチュラル':ty==='Game'?'ペルソナ5, 2020\nドラゴンクエストXI':'コンビニ人間, 2023\n魔女の宅急便'}" aria-label="Finished titles, one per line"></textarea>
+      <div class="flrow0"><span class="mute small">One title per line. Add the year if you know it.</span><button type="button" id="flGo">Add to list</button></div>
+      ${L.length?`<div class="flhead"><b>Count their pages and time?</b><span><button type="button" class="textbtn fla" data-fall="1">All</button><button type="button" class="textbtn fla" data-fall="0">None</button></span></div>
+      <p class="mute small" style="margin:0 0 8px">Counted pages and hours go into your all-time totals and badges. Your streak and daily log stay as they are.${st.pre?` Your rough total of ${Math.round(st.pre).toLocaleString()} hours may already include some of these.`:''}</p>
+      <ul class="fllist">${L.map((r,i)=>`<li class="flit" data-fi="${i}">
+        <div class="flt"><input data-ft="${i}" value="${esc(r.t)}" aria-label="Title"><button type="button" class="x" data-fx="${i}" aria-label="Remove ${esc(r.t)}">×</button></div>
+        <div class="flm"><select data-fy="${i}" aria-label="Type">${tyOpts(r.y)}</select><input data-fd="${i}" value="${esc(r.d)}" inputmode="numeric" maxlength="4" placeholder="Year" aria-label="Year finished, blank if unknown"></div>
+        <div class="fll">${lenHTML(r,i)}</div><div class="mute small flhow">${howTxt(r)}</div></li>`).join('')}</ul>
+      <p class="small flsum">${sumTxt()}</p>`:''}
+      ${o.solo&&L.length?`<button type="button" class="prim" id="flSave" style="width:100%;margin-top:6px">Add ${L.length} to my shelf</button>`:''}`;
+    if(o.onDraw)o.onDraw(L.length)}
+  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.fty){ty=b.dataset.fty;o.ty=ty;const v=box.querySelector('#flTa').value;draw();box.querySelector('#flTa').value=v;return}
+    if(b.id==='flGo')return add();
+    if(b.dataset.fx){L.splice(+b.dataset.fx,1);return draw()}
+    if(b.dataset.fall){const on=b.dataset.fall==='1';L.forEach(r=>{if(r.st!=='look')r.on=on&&!!r.n});return draw()}
+    if(b.id==='flSave'){const n=flSave(L);if(o.done)o.done(n)}};
+  box.onchange=e=>{const t=e.target,i=+(t.dataset.ft||t.dataset.fy||t.dataset.fd||t.dataset.fc||t.dataset.fn),r=L[i];if(!r)return;
+    // Text boxes and the checkbox update in place, so tabbing through the list keeps its place.
+    if(t.dataset.ft!=null){r.t=t.value.trim()||r.t;t.value=r.t}
+    else if(t.dataset.fy!=null){r.y=t.value;r.st='look';r.on=false;r.typed=false;rowUpd(r);flLook(r).then(()=>rowUpd(r));return}
+    else if(t.dataset.fd!=null){const v=t.value.trim();r.d=/^(19|20)\d{2}$/.test(v)?v:'';t.value=r.d}
+    else if(t.dataset.fc!=null){r.on=t.checked;if(r.on&&!r.n){const n=box.querySelector(`[data-fn="${i}"]`);if(n)n.focus()}}
+    else if(t.dataset.fn!=null){const v=Math.max(0,parseFloat(t.value.replace(/,/g,''))||0);r.n=flPages(r.y)?Math.round(v):Math.round(v*60);r.on=r.n>0;r.typed=true;const c=box.querySelector(`[data-fc="${i}"]`);if(c)c.checked=r.on;const hw=t.closest('li').querySelector('.flhow');if(hw)hw.innerHTML=howTxt(r)}
+    const sm=box.querySelector('.flsum');if(sm)sm.textContent=sumTxt()};
+  box.addEventListener('keydown',e=>{if(e.target.id==='flTa'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();add()}});
+  draw();q.push(...L.filter(r=>r.st==='look'));run();return{rows:L,draw}}
+// Saves the listed titles to the shelf and adds counted time to hours from before. Returns how many were added.
+function flSave(L){let n=0,mins=0,pages=0;const today_=key(today());L.forEach(r=>{if(!r.t)return;const m={};if(r.c)m.c=r.c;
+    if(r.on&&r.n){if(flPages(r.y)){m.p=r.n;pages+=r.n}else{m.min=r.n;mins+=r.n}}
+    if(r.y==='Manga'&&!r.one&&volOf(r.t)==null)m.s=r.t;const d=r.d&&r.d<=today_.slice(0,4)?r.d:'';
+    st.finished.push([d,r.y,r.t,...(Object.keys(m).length?[m]:[])]);n++});
+  if(!n)return 0;st.finished.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);if(mins)st.pre=Math.round(((st.pre||0)+mins/60)*10)/10;L.length=0;refresh();
+  banner(`Added ${n} ${n===1?'title':'titles'} to your shelf`+(pages||mins?`, counting ${[pages?pages.toLocaleString()+' pages':'',mins?flHrs(mins):''].filter(Boolean).join(' and ')}.`:'.'));return n}
+function flOpen(){const sh=lsheet(`<h3>Add finished titles<button class="x" data-close aria-label="Close">×</button></h3><div id="flBox"></div>`,()=>{});
+  flBox(sh.el.querySelector('#flBox'),{solo:true,done:n=>{if(n){sh.close();try{confetti(center(),60,1.2)}catch(e){}}}});setTimeout(()=>{const t=sh.el.querySelector('#flTa');if(t)t.focus()},40)}
+if($('flAdd'))$('flAdd').onclick=flOpen;
+// ---------- Tour: one short card at a time, pointing at each part of the app ----------
+// Starts after first-run setup, and from Settings > Help. Skip or × ends it anytime; Esc too, and the arrow keys move between stops.
+// Each stop opens its tab, then lights up one thing there. A stop whose thing isn't on screen (hidden for this student) points at its tab button instead.
+const TOUR=[
+  {tab:'today',sel:'#p-today .hero',h:'Today 今日',x:'Your daily goal and how this week is going. Tap Change goal to set a new one.'},
+  {tab:'today',sel:'#p-today .a-timer',h:'Timer',x:'Pick Listening, Reading or SRS & Grammar, then press Start. Forgot to time something? Log time manually is just below.'},
+  {tab:'study',sel:'#subnav',h:'Study 勉強',x:'Words is your flashcard review. Grammar has drills for each Genki lesson. Shadowing has you say lines back after the audio. Kana shows here until you can read it.'},
+  {tab:'read',sel:'#imSeg',h:'Immersion 多読多聴',x:'Read books and manga, watch YouTube and play podcasts in the app, with free material sorted by level. Time here counts on its own.'},
+  {tab:'library',sel:'#lmode',h:'Titles 作品',x:'What you\'re reading or watching now, and a shelf of everything you\'ve finished. Use + Add a title to start one.'},
+  {tab:'stats',sel:'#stageCard',h:'Stats 記録',x:'Your stage on the learning path, averages and badges, plus charts of your time and the titles you\'ve finished. Time charts show up after 14 days of logging.'},
+  {sel:'#dictBtn',h:'Dictionary',x:'Look up any word from anywhere in the app.'},
+  {sel:'#sync',h:'Sync',x:()=>{let s=false;try{s=everSigned()&&!!ls.get(K.sid)}catch(e){}return s?'Shows whether your log is saved to your Google sheet. Tap it to sync now.':'Your log is saved in this browser. Sign in from Settings to keep it in your Google Drive and use it on other devices.'}},
+  {sel:'#gear',h:'Settings 設定',x:'Themes, backups, imports from other apps, and this tour again under Help.'}];
+let tourOn=null;
+function tourStart(){if(tourOn)return;let i=0;const back=document.querySelector('.panel:not([hidden])'),was=back?back.id.slice(2):'today';
+  try{if(!$('settings').hidden)closeSettings()}catch(e){}
+  const el=document.createElement('div');el.className='tour';el.innerHTML='<div class="tspot" aria-hidden="true"></div><div class="tcard" role="dialog" aria-modal="true" aria-labelledby="tH" aria-describedby="tX"></div>';document.body.append(el);
+  const spot=el.querySelector('.tspot'),card=el.querySelector('.tcard');let tgt=null;
+  function end(){el.remove();removeEventListener('resize',place);removeEventListener('keydown',key,true);tourOn=null;try{localStorage.setItem(STORE+'-tour','1')}catch(e){}show(was);scrollTo(0,0)}
+  function target(s){if(s.tab)show(s.tab);let t=document.querySelector(s.sel);const vis=t&&!t.hidden&&t.getClientRects().length&&t.getBoundingClientRect().width>0;
+    if(!vis)t=s.tab?document.querySelector(`.nav [data-tab="${s.tab}"]`):null;return t}
+  function go(n){i=n;const s=TOUR[i];tgt=target(s);const last=i===TOUR.length-1;
+    card.innerHTML=`<div class="thd"><span class="mute small">${i+1} of ${TOUR.length}</span><button type="button" class="x" data-t="x" aria-label="Close the tour">×</button></div>
+      <h3 id="tH">${esc(s.h)}</h3><p id="tX">${esc(typeof s.x==='function'?s.x():s.x)}</p>
+      <div class="tnav">${last?'':'<button type="button" class="tskip" data-t="x">Skip tour</button>'}<span></span>${i?'<button type="button" data-t="b">Back</button>':''}<button type="button" class="prim" data-t="n">${last?'Done':'Next'}</button></div>`;
+    // A tall card (like Stage) starts just under the sticky header, so its heading stays in view and the tour card sits over its lower part.
+    if(tgt&&tgt.closest('.top')==null){if(tgt.getBoundingClientRect().height>innerHeight*.45){tgt.scrollIntoView({block:'start'});scrollBy(0,-(headB()+10))}else tgt.scrollIntoView({block:'center'})}else scrollTo(0,0);
+    requestAnimationFrame(()=>{place();card.querySelector('[data-t=n]').focus({preventScroll:true})})}
+  // Light up the target and put the card below it, or above it when there's no room below. With no room either side, the card sits at the bottom, over the target's lower part.
+  function place(){const vw=innerWidth,vh=innerHeight,cw=Math.min(360,vw-24);card.style.width=cw+'px';
+    if(!tgt){spot.style.opacity=0;card.style.left=(vw-cw)/2+'px';card.style.top=Math.max(12,(vh-card.offsetHeight)/2)+'px';return}
+    const r=tgt.getBoundingClientRect(),pad=6,top=Math.max(tgt.closest('.top')?4:headB()+2,r.top-pad),bot=Math.min(vh-4,r.bottom+pad),h=bot-top;spot.style.opacity=1;
+    Object.assign(spot.style,{left:Math.max(4,r.left-pad)+'px',top:top+'px',width:Math.min(vw-8,r.width+pad*2)+'px',height:Math.max(0,h)+'px'});
+    const ch=card.offsetHeight,below=vh-bot-12,above=top-12;let y;
+    if(below>=ch)y=bot+10;else if(above>=ch)y=top-10-ch;else y=vh-ch-12;
+    card.style.top=Math.max(12,Math.min(vh-ch-12,y))+'px';card.style.left=Math.max(12,Math.min(vw-cw-12,r.left+r.width/2-cw/2))+'px'}
+  // Bottom of the sticky header and tab bar, so the light never runs under them.
+  function headB(){const n=document.querySelector('.top');if(!n)return 0;const b=n.getBoundingClientRect().bottom;return b>0?b:0}
+  function key(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end()}else if(e.key==='ArrowRight'){e.preventDefault();i<TOUR.length-1?go(i+1):end()}else if(e.key==='ArrowLeft'&&i){e.preventDefault();go(i-1)}}
+  card.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const a=b.dataset.t;if(a==='x')return end();if(a==='b')return go(i-1);i<TOUR.length-1?go(i+1):end()};
+  addEventListener('resize',place);addEventListener('keydown',key,true);tourOn={end};go(0)}
+if($('tourGo'))$('tourGo').onclick=()=>tourStart();
 
 $('wGoal').onchange=()=>{const v=parseFloat($('wGoal').value);if(v>0&&v<=100){st.wgoal=Math.round(v*4)/4;refresh()}else $('wGoal').value=st.wgoal};
 $('gEdit').onclick=()=>{const b=$('gBox'),o=b.hidden;b.hidden=!o;$('gEdit').setAttribute('aria-expanded',o);$('gEdit').textContent=o?'Done':'Change goal';if(o)$('gMin').focus()};

@@ -771,5 +771,25 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
  .gear[data-sync]:not([data-sync=local])::after{content:"";position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#a3a3a3;box-shadow:0 0 0 2px var(--card,#1b1640)}
  .gear[data-sync=ok]::after{background:var(--grn)}.gear[data-sync=busy]::after{background:var(--srs)}.gear[data-sync=warn]::after{background:#fbbf24}.gear[data-sync=bad]::after{background:var(--red)}
 }
+/* First-run tour */
+.tour{position:fixed;inset:0;z-index:130}
+.tspot{position:fixed;border-radius:12px;box-shadow:0 0 0 200vmax rgba(0,0,0,.55);outline:2px solid var(--ver);outline-offset:0;transition:left .25s,top .25s,width .25s,height .25s;pointer-events:none}
+.tcard{position:fixed;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:14px;padding:12px 16px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.tcard .thd{display:flex;justify-content:space-between;align-items:center;margin:-4px -8px 0 0}.tcard .thd .x{min-height:36px}
+.tcard h3{margin:0 0 6px;font-size:17px}.tcard p{margin:0;line-height:1.5;font-size:15px}
+.tnav{display:flex;gap:8px;align-items:center;margin-top:14px}.tnav span{flex:1}.tnav .tskip{border:0;padding:0 4px;color:var(--mute);font-weight:400}
+@media(prefers-reduced-motion:reduce){.tspot{transition:none}}
+/* Finished list (setup step 2 and Titles > Finished > Add a list) */
+.fltys{margin:0 0 8px}
+#flTa{width:100%;resize:vertical;min-height:92px;padding:10px 12px;border-radius:8px;border:1px solid var(--line2);background:#0a0a0a;color:inherit;font:inherit;font-size:16px;line-height:1.5}
+.flrow0{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:6px 0 12px}.flrow0 button{flex:none}
+.flhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 2px}.flhead .fla{margin:0 0 0 12px;color:var(--pur);min-height:36px}
+.fllist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.flit{border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:6px}
+.flt{display:flex;gap:6px;align-items:center}.flt input{flex:1;font-weight:600;min-height:40px}.flt .x{min-height:36px}
+.flm{display:flex;gap:8px}.flm select{flex:1;min-height:40px}.flm input{width:6.5em;min-height:40px}
+.fll{display:flex;gap:8px;align-items:center}.flc{display:flex;gap:6px;align-items:center;font-size:14px;min-height:40px}.flc input{width:20px;height:20px;min-height:0;padding:0}
+.fln{width:6em!important;min-height:40px}
+.flhow{margin-top:-2px}.flsum{margin:10px 0 0}
 </style>
 </head>
