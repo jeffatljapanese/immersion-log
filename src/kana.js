@@ -144,7 +144,9 @@ const kPrefs=()=>Object.assign({snd:true,voice:''},kLr().pr||{});
 function kVoices(){try{return speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang))}catch(e){return[]}}
 function kVRank(v){const n=v.name+' '+v.voiceURI;return /Online \(Natural\)/i.test(n)?0:/\(Natural\)|Hattori|Google|premium/i.test(n)?1:/enhanced/i.test(n)?2:/Kyoko|O-?Ren|Otoya/i.test(n)?3:/Microsoft/i.test(n)?4:5}
 function kBestVoice(){const vs=kVoices(),p=kPrefs().voice;return vs.find(v=>v.voiceURI===p)||vs.slice().sort((a,b)=>kVRank(a)-kVRank(b))[0]||null}
-function kSay(t,rate){if(!('speechSynthesis' in window)){banner('This browser can\'t play sounds.');return}
+// Kana and words play the VOICEVOX recording (vvPlay in lookup.js) when there is one, else the device voice below.
+function kSay(t,rate){const go=()=>vvPlay(t,()=>kDevSay(t,rate));if(vvSet)go();else{const p=vvLoad();p?p.then(go):kDevSay(t,rate)}}
+function kDevSay(t,rate){if(!('speechSynthesis' in window)){banner('This browser can\'t play sounds.');return}
   const v=kBestVoice();if(!v&&speechSynthesis.getVoices().length){banner('This device has no Japanese voice.');return}
   speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';if(v)u.voice=v;u.rate=rate||(/Natural|Google/.test(v&&v.name||'')?.9:.8);speechSynthesis.speak(u)}
 try{speechSynthesis.getVoices()}catch(e){}
@@ -594,6 +596,6 @@ function kClose(){$('knDrill').hidden=true;$('knDrill').innerHTML='';document.bo
   const vs=$('kanaVoiceSet');if(vs){const fill=()=>{const v=kVoices().sort((a,b)=>kVRank(a)-kVRank(b)),p=kPrefs().voice;
       vs.innerHTML=`<option value="">Best on this device${v[0]?` (${esc(v[0].name)})`:''}</option>`+v.map(x=>`<option value="${esc(x.voiceURI)}"${x.voiceURI===p?' selected':''}>${esc(x.name)}</option>`).join('');vs.disabled=!v.length};
     fill();try{speechSynthesis.addEventListener('voiceschanged',fill)}catch(e){}
-    vs.onchange=()=>{const L=KL();L.pr=Object.assign(kPrefs(),{voice:vs.value});save();kSay('こんにちは')};
-    const tb=$('kanaVoiceTry');if(tb)tb.onclick=()=>kSay('こんにちは。ひらがなをよみましょう。')}
+    vs.onchange=()=>{const L=KL();L.pr=Object.assign(kPrefs(),{voice:vs.value});save();kDevSay('こんにちは')};
+    const tb=$('kanaVoiceTry');if(tb)tb.onclick=()=>kDevSay('こんにちは。ひらがなをよみましょう。')}
   try{kanaNav()}catch(e){}})();
