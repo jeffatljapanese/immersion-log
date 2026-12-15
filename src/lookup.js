@@ -145,7 +145,11 @@ function dSentence(p,len){const b=p.before,a=p.txt,s=b.search(/[^。！？!?\n�
 let dPop=null,dLast=null;
 function dMark(p,len){try{if(window.CSS&&CSS.highlights&&window.Highlight){const r=document.createRange(),e=p.map[Math.min(len,p.map.length)-1];r.setStart(p.map[0][0],p.map[0][1]);r.setEnd(e[0],e[1]+1);CSS.highlights.set('tslook',new Highlight(r))}}catch(e){}}
 function dClose(){if(dPop){dPop.remove();dPop=null}try{CSS.highlights&&CSS.highlights.delete('tslook')}catch(e){}}
-const dSay=t=>{try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+// Device voices read a word's hiragana reading like a sentence, so a は, へ or を in it can come out as the particle (はくい as "wakui").
+// A kana-only word with one of those is spoken in katakana, which voices read sound by sound. Set phrases ending in particle は (こんにちは, では) keep "wa".
+function dSpeak(t){t=String(t||'').trim();if(!/^[ぁ-ゖァ-ヺー]+$/.test(t)||!/[はへを]/.test(t))return t;
+  const wa=/(にち|ばん|で|と|に|て)は$/.test(t),k=t.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+96));return wa?k.slice(0,-1)+'ワ':k}
+const dSay=t=>{try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(dSpeak(t));u.lang='ja-JP';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
 function dSrc(){try{if(rd)return rd.meta.title||rd.meta.name;if(mg)return mg.meta.title||mg.meta.name;if(yt)return yt.title||'YouTube';if(sc)return sc.title}catch(e){}return ''}
 // The popup itself, dShow, is in words.js.
 function dOn(){try{return localStorage.getItem(STORE+'-look')!=='0'}catch(e){return true}}

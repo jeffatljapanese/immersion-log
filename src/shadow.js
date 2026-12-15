@@ -89,7 +89,7 @@ function shModel(it){return new Promise(ok=>{if(!sh)return ok(0);const t0=Date.n
   if(it.au){const a=sh.ma;a.onended=a.onerror=end;if(a.src!==it.au)a.src=it.au;try{a.currentTime=0}catch(e){}a.playbackRate=slow?.75:1;try{a.preservesPitch=true}catch(e){}
     stop=()=>{a.pause();end()};sh.stopM=stop;a.play().catch(end);return}
   if(!('speechSynthesis' in window)){banner("This browser can't play the word. Try Sentences instead.",true);return ok(0)}
-  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(it.say||it.j),v=speechSynthesis.getVoices().find(x=>/^ja/i.test(x.lang));u.lang='ja-JP';if(v)u.voice=v;u.rate=slow?.6:.85;
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(it.say?dSpeak(it.say):it.j),v=speechSynthesis.getVoices().find(x=>/^ja/i.test(x.lang));u.lang='ja-JP';if(v)u.voice=v;u.rate=slow?.6:.85;
   // Some browsers never fire the end event, so a timer ends it after a fair guess at the length.
   const cap=setTimeout(end,Math.max(2500,[...(it.say||it.j)].length*(slow?420:300)+1500));u.onend=u.onerror=()=>{clearTimeout(cap);end()};
   stop=()=>{clearTimeout(cap);speechSynthesis.cancel();end()};sh.stopM=stop;speechSynthesis.speak(u)})}
