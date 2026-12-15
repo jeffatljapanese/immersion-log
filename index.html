@@ -2328,28 +2328,32 @@ async function mClose(){if(!mg)return;clearInterval(mg.tick);mCommit(true);mPosW
   mg.urls.forEach(u=>u&&URL.revokeObjectURL(u));if(mg.obs)mg.obs.forEach(o=>o.disconnect());if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.removeEventListener(ev,mg.act));$('mgr').remove();mg=null;mnClear();rSavedNote(added,lk);mnAfter()}
 // Reading a bubble: crop the box from the full-size page and run manga-ocr (the model mokuro uses) in the browser.
 // All model work runs in a background worker, so the page never freezes (Chrome closes tabs that stop responding).
-const MWORK=`importScripts('ORTBASEort.webgpu.min.js');ort.env.wasm.wasmPaths='ORTBASE';ort.env.wasm.numThreads=1;let det,enc,dec,runs=0;const o={executionProviders:['wasm']};
+const MWORK=`importScripts('ORTBASEort.webgpu.min.js');ort.env.wasm.wasmPaths='ORTBASE';ort.env.wasm.numThreads=1;let det,enc,dec,runs=0,ST={det:0,nd:0,enc:0,dec:0,steps:0,n:0};const o={executionProviders:['wasm']};
 onmessage=async e=>{const d=e.data;try{let res=true,tr=[];
   if(d.cmd==='loadDet')det=await ort.InferenceSession.create(d.buf,o);
   else if(d.cmd==='loadEnc'||d.cmd==='loadDec'){let s,gpu=false;if(!d.cpu&&self.navigator&&navigator.gpu){try{s=await ort.InferenceSession.create(d.buf.slice(0),{executionProviders:['webgpu']});gpu=true}catch(e){}}
     if(!s)s=await ort.InferenceSession.create(d.buf,o);const prev=d.cmd==='loadEnc'?enc:dec;if(d.cmd==='loadEnc')enc=s;else dec=s;if(prev&&prev!==s&&!runs)try{await prev.release()}catch(e){}res=gpu}
-  else if(d.cmd==='det'){const out=(await det.run({[det.inputNames[0]]:new ort.Tensor('float32',d.a,[1,3,448,448])}))[det.outputNames[0]];res={data:out.data,dims:out.dims};}
-  else if(d.cmd==='ocr'){const E=enc,Dc=dec;runs++;try{const eo=(await E.run({[E.inputNames[0]]:new ort.Tensor('float32',d.px,[1,3,224,224])}))[E.outputNames[0]],L=eo.dims[1],ids=[2],pk=Dc.inputNames.filter(n=>/^past_key_values/.test(n)),one=n=>new ort.Tensor('int64',new BigInt64Array(n).fill(1n),[1,n]);
+  else if(d.cmd==='stats'){res={...ST};ST={det:0,nd:0,enc:0,dec:0,steps:0,n:0}}
+  else if(d.cmd==='det'){const t0=performance.now(),out=(await det.run({[det.inputNames[0]]:new ort.Tensor('float32',d.a,[1,3,448,448])}))[det.outputNames[0]];res={data:out.data,dims:out.dims};ST.det+=performance.now()-t0;ST.nd++}
+  else if(d.cmd==='ocr'){const E=enc,Dc=dec;runs++;const t0=performance.now();let t1=0;try{const eo=(await E.run({[E.inputNames[0]]:new ort.Tensor('float32',d.px,[1,3,224,224])}))[E.outputNames[0]],L=eo.dims[1],ids=[2],pk=Dc.inputNames.filter(n=>/^past_key_values/.test(n)),one=n=>new ort.Tensor('int64',new BigInt64Array(n).fill(1n),[1,n]);
     // A decoder with past keys keeps what it worked out for earlier characters, so each new character costs one step instead of rereading the whole line.
     let past=null;if(pk.length){past={};const D=eo.dims[2]/12;for(const n of pk)past[n]=new ort.Tensor('float32',new Float32Array(0),[1,12,0,D])}
-    const lg=Dc.outputNames.find(n=>/logits/.test(n))||Dc.outputNames[0];
+    t1=performance.now();ST.enc+=t1-t0;const lg=Dc.outputNames.find(n=>/logits/.test(n))||Dc.outputNames[0];
     for(let s=0;s<150;s++){const f={},cur=past&&s>0?[ids[ids.length-1]]:ids;for(const nm of Dc.inputNames){if(/input_ids/.test(nm))f[nm]=new ort.Tensor('int64',BigInt64Array.from(cur.map(BigInt)),[1,cur.length]);
         else if(/encoder_hidden_states/.test(nm))f[nm]=eo;else if(/encoder_attention_mask/.test(nm))f[nm]=one(L);
         else if(/attention_mask/.test(nm))f[nm]=one(ids.length);else if(/use_cache_branch/.test(nm))f[nm]=new ort.Tensor('bool',[!!(past&&s>0)],[1]);else if(past&&past[nm])f[nm]=past[nm]}
       const out=await Dc.run(f),lo=out[lg],V=lo.dims[2],base=(lo.dims[1]-1)*V;let best=0,bv=-Infinity;for(let v=0;v<V;v++){const x=lo.data[base+v];if(x>bv){bv=x;best=v}}
       if(past)for(const n of Dc.outputNames){if(!/^present/.test(n))continue;const pn=n.replace(/^present/,'past_key_values'),t=out[n];if(/encoder/.test(n)&&s>0&&t.dims[2]===0)continue;past[pn]=t}
-      if(best===3)break;ids.push(best)}res=ids}finally{runs--}}
+      if(best===3)break;ids.push(best)}ST.dec+=performance.now()-t1;ST.steps+=ids.length;ST.n++;res=ids}finally{runs--}}
   postMessage({id:d.id,res},tr)}catch(err){postMessage({id:d.id,err:String((err&&err.message)||err)})}};`;
-let mW=null,mWid=0,mOcrGpu=false;const mWcb=new Map();
-function mWork(cmd,data={},tr=[]){if(!mW){mW=new Worker(URL.createObjectURL(new Blob([MWORK.replaceAll('ORTBASE',MORT)],{type:'text/javascript'})));
+let mW=null,mWid=0,mOcrGpu=false;const mWcb=new Map(),mPool=[],mPN=Math.max(1,+((location.hash.match(/pool=(\d)/)||[])[1]||1));
+function mWork(cmd,data={},tr=[],wk){if(wk)return wk.call(cmd,data,tr);if(!mW){mW=new Worker(URL.createObjectURL(new Blob([MWORK.replaceAll('ORTBASE',MORT)],{type:'text/javascript'})));
     mW.onmessage=e=>{const c=mWcb.get(e.data.id);if(!c)return;mWcb.delete(e.data.id);e.data.err?c[1](new Error(e.data.err)):c[0](e.data.res)};
     mW.onerror=e=>{const m=new Error('The model worker stopped: '+(e.message||'unknown error'));mWcb.forEach(c=>c[1](m));mWcb.clear();mW=null;mDetP=null;mOcrP=null}}
   return new Promise((ok,no)=>{const id=++mWid;mWcb.set(id,[ok,no]);mW.postMessage({id,cmd,...data},tr)})}
+function mNewW(){const w=new Worker(URL.createObjectURL(new Blob([MWORK.replaceAll('ORTBASE',MORT)],{type:'text/javascript'}))),cb=new Map();let id=0;
+  const o={busy:0,call:(cmd,data={},tr=[])=>new Promise((ok,no)=>{const k=++id;o.busy++;cb.set(k,[x=>{o.busy--;ok(x)},x=>{o.busy--;no(x)}]);w.postMessage({id:k,cmd,...data},tr)})};
+  w.onmessage=e=>{const c=cb.get(e.data.id);if(!c)return;cb.delete(e.data.id);e.data.err?c[1](new Error(e.data.err)):c[0](e.data.res)};return o}
 // manga-ocr (kha-white/manga-ocr-base, the model mokuro uses) as ONNX. Standard: the 4-bit files from onnx-community, on the graphics card where
 // the browser allows it. 8-bit (a reader setting): kimchireader's export, both halves 8-bit, on the processor. In testing on a processor it read a
 // bubble in about half the time (1.2 s against 2.6 s) with the same text. onnx-community's own 8-bit picture half can't load in the browser
@@ -2361,10 +2365,11 @@ const MSETS={q8:{e:MOCR8+'encoder_model_quantized.onnx',d:MOCR8+'decoder_model_m
 let mOcrSet='';
 async function mOcrTry(k){const S=MSETS[k];mg&&(mg.step='downloading manga-ocr ('+S.nm+', about 100 MB the first time)');
   const [eb,db,vt]=await Promise.all([mCached(S.e),mCached(S.d),mCached(MVOC)]);const voc=new TextDecoder().decode(vt).split(/\r?\n/);
-  mg&&(mg.step='starting manga-ocr');const g1=await mWork('loadEnc',{buf:eb,cpu:!!S.cpu},[eb.buffer]),g2=await mWork('loadDec',{buf:db,cpu:!!S.cpu},[db.buffer]);mOcrGpu=g1&&g2;
+  mg&&(mg.step='starting manga-ocr');mPool.length=0;for(let k2=1;k2<mPN;k2++){const w=mNewW();await w.call('loadEnc',{buf:eb.slice(),cpu:!!S.cpu});await w.call('loadDec',{buf:db.slice(),cpu:!!S.cpu});mPool.push(w)}
+  const g1=await mWork('loadEnc',{buf:eb,cpu:!!S.cpu},[eb.buffer]),g2=await mWork('loadDec',{buf:db,cpu:!!S.cpu},[db.buffer]);mOcrGpu=g1&&g2;mPool.push({busy:0,call:(c2,d2,t2)=>{const o=mPool[mPool.length-1];o.busy++;return mWork(c2,d2,t2).finally(()=>o.busy--)}});
   const run=async c=>{const N=224,t=document.createElement('canvas');t.width=t.height=N;const g=t.getContext('2d',{willReadFrequently:true});g.drawImage(c,0,0,N,N);
     const d=g.getImageData(0,0,N,N).data,n=N*N,px=new Float32Array(3*n);for(let k2=0;k2<n;k2++){const y=(0.299*d[k2*4]+0.587*d[k2*4+1]+0.114*d[k2*4+2])/255*2-1;px[k2]=px[n+k2]=px[2*n+k2]=y}
-    const ids=await mWork('ocr',{px},[px.buffer]);return[{generated_text:ids.slice(1).filter(i=>i>4).map(i=>voc[i]||'').join('')}]};
+    const wk=mPool.reduce((a,b)=>b.busy<a.busy?b:a);const ids=await mWork('ocr',{px},[px.buffer],wk);return[{generated_text:ids.slice(1).filter(i=>i>4).map(i=>voc[i]||'').join('')}]};
   // One test read on a blank square, so a file that loads but can't run is found now and not halfway through a page.
   const z=document.createElement('canvas');z.width=z.height=32;const zg=z.getContext('2d');zg.fillStyle='#fff';zg.fillRect(0,0,32,32);await run(z);
   console.log('Tsumiage manga-ocr',S.nm,'on',g1?'graphics card':'processor');mOcrSet=k;return run}
@@ -2465,12 +2470,16 @@ const MAUTO=2;
 function mQueue(list){for(const i of list){const nm=mg.names[i];if(mg.meta.auto&&mg.meta.auto[nm]>=MAUTO)continue;if(!mg.q.includes(i))mg.q.push(i)}if(!mg.qRun)mRunQ()}
 async function mRunQ(){if(!mg)return;mg.qRun=true;const me=mg;
   try{while(me===mg&&mg.q.length&&mg.pref.auto){const i=mg.q.shift(),nm=mg.names[i];if(mg.meta.auto&&mg.meta.auto[nm]>=MAUTO)continue;
-      const t0=performance.now(),img=new Image();img.src=await mUrl(i);await img.decode();mg.ocrMsg=`Finding text on page ${i+1}…`;mStatus();const boxes=await mDetect(img);if(me!==mg)return;
-      mg.step='loading manga-ocr';const pipe=await mOcrLoad(),res=[];let k=0;mg.step='reading bubbles';
-      for(const b of boxes){if(me!==mg||!mg.pref.auto)return;mg.ocrMsg=`Reading page ${i+1}: ${++k} of ${boxes.length} bubbles`;mStatus();
+      const t0=performance.now(),img=new Image();img.src=await mUrl(i);await img.decode();const tImg=performance.now();mg.ocrMsg=`Finding text on page ${i+1}…`;mStatus();const boxes=await mDetect(img);const tDet=performance.now();if(me!==mg)return;
+      mg.step='loading manga-ocr';const pipe=await mOcrLoad(),tLoad=performance.now(),res=[];let k=0;mg.step='reading bubbles';const outs=new Array(boxes.length);let nx=0;
+      const one=async()=>{while(nx<boxes.length){const j=nx++,b=boxes[j];if(me!==mg||!mg.pref.auto)return;mg.ocrMsg=`Reading page ${i+1}: ${++k} of ${boxes.length} bubbles`;mStatus();
         const c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.w));c.height=Math.max(1,Math.round(b.h));c.getContext('2d').drawImage(img,b.x,b.y,b.w,b.h,0,0,c.width,c.height);
-        const out=await pipe(c);const t=mClean((out&&out[0]&&out[0].generated_text)||'');
-        if(t)res.push({x:b.x/img.naturalWidth,y:b.y/img.naturalHeight,w:b.w/img.naturalWidth,h:b.h/img.naturalHeight,v:b.w<=b.h*1.6,t,a:1})}
+        outs[j]=await pipe(c)}};await Promise.all(Array.from({length:mPool.length||1},one));if(me!==mg||!mg.pref.auto)return;
+      boxes.forEach((b,j)=>{const out=outs[j];const t=mClean((out&&out[0]&&out[0].generated_text)||'');
+        if(t)res.push({x:b.x/img.naturalWidth,y:b.y/img.naturalHeight,w:b.w/img.naturalWidth,h:b.h/img.naturalHeight,v:b.w<=b.h*1.6,t,a:1})});
+      {const tEnd=performance.now(),st=await Promise.all(mPool.map(w=>w.call('stats'))),sum=st.reduce((a,x)=>{for(const k3 in x)a[k3]=(a[k3]||0)+x[k3];return a},{}),r=v=>Math.round(v);
+        (window.MTIME=window.MTIME||[]).push({page:i+1,boxes:boxes.length,img:r(tImg-t0),detect:r(tDet-tImg),load:r(tLoad-tDet),ocrWall:r(tEnd-tLoad),encSum:r(sum.enc),decSum:r(sum.dec),detRun:r(sum.det),steps:sum.steps,chars:res.reduce((a,x)=>a+x.t.length,0),pool:mPool.length,cores:navigator.hardwareConcurrency,model:mOcrSet,gpu:mOcrGpu});
+        const ta=document.getElementById('mdbg')||Object.assign(document.body.appendChild(document.createElement('textarea')),{id:'mdbg'});ta.value=JSON.stringify(window.MTIME)}
       if(me!==mg)return;mg.meta.ocr=mg.meta.ocr||{};mg.meta.ocr[nm]=((mg.meta.ocr[nm])||[]).filter(x=>!x.a).concat(res);(mg.meta.auto=mg.meta.auto||{})[nm]=MAUTO;
       mMetaPut(mg.meta).catch(()=>{});mRedraw(i);mCount(i);
       mg.ocrMsg=`Read page ${i+1} (${boxes.length} bubbles) in ${Math.round((performance.now()-t0)/1000)} s with the ${mOcrSet==='q8'?'8-bit':'standard'} model on the ${mOcrGpu?'graphics card':'processor'}`+(mg.q8fail?'. The 8-bit files didn\'t work in this browser, so the standard model was used':'');mStatus()}
