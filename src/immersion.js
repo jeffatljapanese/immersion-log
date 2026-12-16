@@ -8,7 +8,7 @@
 const IMM=__CATALOG__;
 const AZ_RAW='https://raw.githubusercontent.com/aozorahack/aozorabunko_text/0984f7dc18a2270bdfd2ff99bf14fd1b3ebb4f65/';
 // Every item has a JLPT level, 5 for N5 down to 1 for N1, plus 6 (N6) for titles marked below N5 or complete beginner and 0 (N0) for
-// titles marked native. Levels come from what the video, playlist or site title says, and Tadoku "Start" books sit in N6. Each section lists N6 first and N0 last, and opens the levels that fit
+// titles marked native. Levels come from what the video, playlist or site title says, except books with a Natively level (nl), which sit at the JLPT level Natively gives (L0-12 N5, L13-19 N4, L20-26 N3, L27-33 N2, L34-40 N1, L41+ N0; Tadoku books at L0 go in N6). Each section lists N6 first and N0 last, and opens the levels that fit
 // the student's stage. Jeff's own picks come first in each level; the rest are extras from Tofugu and other lists.
 // Tadoku books are ordered by their Natively level (nl), easiest first.
 function imPref(){let p={};try{p=JSON.parse(localStorage.getItem(STORE+'-imm')||'{}')}catch(e){}return p}
