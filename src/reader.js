@@ -73,10 +73,15 @@ function recPill(el,p){if(!el)return;const off=!p.on,w=off?p.off||'Paused':'Logg
   const h=`<i class="dot"></i><span>${w}</span><b>${rClock(p.sec)}</b><span class="rrk">${off?'Resume':'Pause'}</span>`;if(el._h!==h){el._h=h;el.innerHTML=h}
   el.title=off?w:`${w}. It goes to ${p.to} on your Today page`;el.setAttribute('aria-label',off?w+'. Resume':w+'. Pause')}
 function rRecPill(o,el){recPill(el,{sec:o.sec,on:!(o.held||o.idle),verb:'reading',to:'Reading',off:o.held?'Paused':'Paused, you seemed away'})}
-// After Save: how much time went where, so nobody thinks it was lost.
-function rSavedNote(min,link){const t=min>0?`${min>=60?hm(min)+' hr':min+' min'} added to Reading${link?' and to '+link:''}.`:'Less than a minute, so no time was added.';
-  const el=document.createElement('div');el.className='svnote';el.setAttribute('role','status');el.textContent=t;document.body.append(el);
-  setTimeout(()=>el.classList.add('out'),3500);setTimeout(()=>el.remove(),4200)}
+// After Save in any reader or player: what was saved, for a few seconds, with Undo. o: {m minutes, cat (1 Listening, 2 Reading),
+// to (the title it counted for), from, more (a second sentence), undo}. Under a minute, nothing was added, so there is nothing to undo.
+function savedNote(o){document.querySelectorAll('.svnote').forEach(e=>e.remove());const m=Math.round(o.m||0),cat=['SRS and Grammar','Listening','Reading'][o.cat]||'Listening';
+  const t=(m>0?`Saved ${m>=60?hm(m)+' hr':m+' min'} of ${cat}${o.to?' to '+o.to:o.from?' from '+o.from:''}.`:'Less than a minute, so no time was added.')+(o.more?' '+o.more:'');
+  const el=document.createElement('div');el.className='svnote';el.setAttribute('role','status');const sp=document.createElement('span');sp.textContent=t;el.append(sp);
+  const fade=ms=>{clearTimeout(el._a);clearTimeout(el._b);el._a=setTimeout(()=>el.classList.add('out'),ms);el._b=setTimeout(()=>el.remove(),ms+700)};
+  if(m>0&&o.undo){const b=document.createElement('button');b.type='button';b.textContent='Undo';
+    b.onclick=()=>{b.remove();o.undo();sp.textContent=`Took the ${m>=60?hm(m)+' hr':m+' min'} back off.`;fade(2000)};el.append(b)}
+  document.body.append(el);fade(m>0&&o.undo?6000:3500)}
 // Speed shows after 3 minutes of logged time, since the first minutes swing a lot. It is characters moved past, per logged minute.
 function rStatus(){if(!rd)return;const ch=rd.chs,pg=Math.round(rd.pgA),pct=rd.meta.total?Math.min(100,Math.floor(rd.pos/rd.meta.total*100)):0,sp=rd.sec>=180?Math.round(ch/(rd.sec/60)):0;
   rRecPill(rd,$('rRec'));$('rPg').style.width=pct+'%';
@@ -93,7 +98,7 @@ function rPosCheck(){if(!rd||!rd.leaves.length)return;const P=posNewer(rd.meta,r
   posTip('rJump','Your other device is further along. Go there',()=>{rd.pos=rd.hi=rd.meta.pos=P.p;rd.reb=true;rd.meta.pt=P.t;const at=[...rd.leaves].reverse().find(el=>+el.dataset.c<=P.p);if(at)at.scrollIntoView({block:'start',inline:'start'});rMetaPut(rd.meta).catch(()=>{})})}
 async function rClose(){if(!rd)return;clearInterval(rd.tick);rCommit(true);rPosWrite(true);const m=rd.meta,s=rd.sec,added=Math.round(rd.done/60),lk=m.link&&st.bc.some(b=>b.t===m.link&&!b.st)?m.link:'';
   m.sec=(m.sec||0)+s;m.ch=(m.ch||0)+rd.chs;rsNote(rd);
-  await rMetaPut(m).catch(()=>{});mnClear();rd.urls.forEach(u=>URL.revokeObjectURL(u));['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.removeEventListener(ev,rd.act));if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('rdr').remove();rd=null;wcDrop(null);rSavedNote(added,lk);mnAfter()}
+  await rMetaPut(m).catch(()=>{});mnClear();rd.urls.forEach(u=>URL.revokeObjectURL(u));['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.removeEventListener(ev,rd.act));if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('rdr').remove();rd=null;wcDrop(null);const d=key(today());savedNote({m:added,cat:2,to:lk||tagless(m.title||m.name||''),undo:()=>ssBack(d,2,added,lk)});mnAfter()}
 // Full screen (F): fills the screen and hides the bars. They come back when the pointer reaches the top or bottom edge.
 function rFocus(on){const w=$('rdr');if(!w||!rd)return;on=on===undefined?!w.classList.contains('focus'):on;const at=rd.leaves.find(el=>+el.dataset.c>=rd.pos);
   w.classList.toggle('focus',on);w.classList.remove('peek');$('rFs').setAttribute('aria-pressed',on);rd.reb=true;

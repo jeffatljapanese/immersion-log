@@ -230,8 +230,8 @@ async function ytOpen(o,name,addName){ytClose();const lg=lgNew(name,(st.bc.find(
     <details class="how ytmore"><summary>More</summary><label class="mute small ythov"><input type="checkbox" id="ytHov" checked> Pause while I point at the line</label>
       <p class="mute small">Keys: Space play or pause · ← → 5 seconds · Shift ← → line by line · R replay the line · L loop it · V hide the line · B black bar · Z X move the subtitles earlier or later · [ ] slower or faster · M mute · F full screen. Click outside the video first.</p>
       <button type="button" id="ytSubX" hidden>Remove subtitles</button></details></div>`;
-  document.body.append(w);yt={lg,w,o,name,add:addName,t:setInterval(ytTick,1000),sub:setInterval(subTick,200),kd:ytKey};
-  $('ytX').onclick=ytClose;$('ytRec').onclick=ytHold;$('ytFs').onclick=ytFull;$('ytFsX').onclick=ytFull;subBind();ybBind();subUi();document.addEventListener('keydown',ytKey);$('ytLink').onchange=e=>{const v=e.target.value;lg.save=v==='+vid';lg.link=lg.save?null:v||null;e.target.innerHTML=ytLinkOpts(lg)};
+  document.body.append(w);yt={lg,w,o,name,add:addName,fin0:JSON.stringify(st.finished),t:setInterval(ytTick,1000),sub:setInterval(subTick,200),kd:ytKey};
+  $('ytX').onclick=()=>ytClose();$('ytRec').onclick=ytHold;$('ytFs').onclick=ytFull;$('ytFsX').onclick=ytFull;subBind();ybBind();subUi();document.addEventListener('keydown',ytKey);$('ytLink').onchange=e=>{const v=e.target.value;lg.save=v==='+vid';lg.link=lg.save?null:v||null;e.target.innerHTML=ytLinkOpts(lg)};
   try{const YT=await ytLoad();if(!yt||yt.w!==w)return;const pv={rel:0,playsinline:1,fs:0,iv_load_policy:3,hl:'ja',cc_lang_pref:'ja',cc_load_policy:1};if(o.list&&!o.v){pv.listType='playlist';pv.list=o.list}else if(o.list)pv.list=o.list;if(o.ids&&o.ids.length)pv.playlist=o.ids.join(',');
     yt.p=new YT.Player('ytP',{width:'100%',height:'100%',videoId:o.v||undefined,playerVars:pv,events:{onReady:()=>{ytSay();ycPost({type:'ping'})},onStateChange:e=>{lg.on=e.data===1||e.data===2&&!!yt&&!!(yt.hp||yt.lp);if(yt)yt.look=lg.on&&e.data!==1;if(e.data===1&&yt)yt.lp=false;if(e.data===0||e.data===2)lgCommit(lg,false);if(e.data===0){if(yt)yt.end=true;try{const v=yt.p.getVideoData().video_id;if(v){imDoneSet('ytv:'+v,true);imDoneUi('ytv:'+v,true)}}catch(_){}}ytSay()},onError:()=>{$('ytSt').textContent="YouTube can't play this here. The owner may have turned off playing on other sites. Use the YouTube button to watch it there."}}})}
   catch(e){$('ytSt').textContent="The YouTube player didn't load. Check your connection and try again."}}
@@ -252,8 +252,9 @@ function ytRec(){const c=yt&&yt.cur;if(!c||!yt.lg.save)return;const sec=yt.lg.se
   const f=st.finished.find(f=>f[1]==='YouTube'&&meta(f).v===c.v);if(f){const m=meta(f);m.min=(m.min||0)+min;if(f[0]<d)f[0]=d;f[3]=m}
   else{const m={v:c.v,min,c:'https://i.ytimg.com/vi/'+c.v+'/mqdefault.jpg'};if(c.ch)m.s=c.ch;st.finished.push([d,'YouTube',c.t,m])}
   st.finished.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);c.s0=yt.lg.sec;yt.end=false;yt.saved=(yt.saved||0)+1;yt.savedT=c.t}
-function ytClose(){if(!yt)return;clearInterval(yt.t);clearInterval(yt.sub);clearTimeout(yt.ot);if(yt.ro)yt.ro.disconnect();document.removeEventListener('keydown',yt.kd);if(document.fullscreenElement&&yt.w.contains(document.fullscreenElement))document.exitFullscreen().catch(()=>{});
-  lgCommit(yt.lg,true);ytRec();const n=yt.saved,nt=yt.savedT;try{yt.p&&yt.p.destroy()}catch(e){}yt.w.remove();yt=null;if(n){refresh();banner(n>1?`Saved ${n} videos to Finished on the Titles tab.`:`Saved ${nt} to Finished on the Titles tab.`)}mnAfter()}
+function ytClose(toScene){if(!yt)return;clearInterval(yt.t);clearInterval(yt.sub);clearTimeout(yt.ot);if(yt.ro)yt.ro.disconnect();document.removeEventListener('keydown',yt.kd);if(document.fullscreenElement&&yt.w.contains(document.fullscreenElement))document.exitFullscreen().catch(()=>{});
+  lgCommit(yt.lg,true);ytRec();const n=yt.saved,nt=yt.savedT,lg=yt.lg,fin0=yt.fin0,m=Math.round(lg.done/60),d=key(today());try{yt.p&&yt.p.destroy()}catch(e){}yt.w.remove();yt=null;if(n)refresh();
+  if(!toScene||m>0||n)savedNote({m,cat:lg.cat||1,to:lg.link||(n===1?nt:''),more:n>1?`${n} videos are on your Finished shelf.`:n?`${lg.link?nt:'It'} is on your Finished shelf.`:'',undo:()=>{if(n)st.finished=JSON.parse(fin0);ssBack(d,lg.cat||1,m,lg.link)}});mnAfter()}
 // Player keys follow mpv's, with JitenMPV's line keys. YouTube's frame keeps the keyboard after a click on the video, so these work once the page has it back.
 function ytPaused(){try{return yt.p.getPlayerState()!==1}catch(e){return true}}
 function ytKey(e){if(!yt||!yt.p||!yt.p.getCurrentTime||e.metaKey||e.altKey||document.querySelector('.lscrim'))return;const tg=(e.target&&e.target.tagName)||'';
@@ -357,8 +358,9 @@ function podSync(){if(!pod)return;const want=!pod.a.paused&&!pod.a.ended&&!rdOpe
   else{if(!t||!t.start)return;t.acc+=Date.now()-t.start;t.start=0}
   save();tLoop()}
 function podSave(){const t=podT();if(!t)return;const m=Math.round((t.acc+(t.start?Date.now()-t.start:0))/60000);st.timer=null;
-  if(m>=1)ssLog(1,m,{t:(pod&&pod.lg&&pod.lg.name)||t.t||'',src:(pod&&pod.lg&&pod.lg.src)||'Podcast',link:t.t});
-  tLoop();refresh()}
+  const nm=(pod&&pod.lg&&pod.lg.name)||t.t||'',lk=t.t&&st.bc.some(b=>b.t===t.t&&!b.st)?t.t:'',d=key(today());
+  if(m>=1)ssLog(1,m,{t:nm,src:(pod&&pod.lg&&pod.lg.src)||'Podcast',link:t.t});
+  tLoop();refresh();savedNote({m,cat:1,to:lk||nm,undo:()=>ssBack(d,1,m,lk)})}
 // After the app was closed mid-episode, stop the timer where the episode was last heard playing and leave it paused to save.
 function podTimerFix(){const t=podT();if(t&&t.start){t.acc+=Math.max(0,(t.seen||t.start)-t.start);t.start=0}if(t)delete t.pod}
 

@@ -26,7 +26,8 @@ function outOpen(u,cat,name){cat=+cat||1;
 function outPause(){const t=st.timer;if(!t||t.pod)return;if(t.start){t.acc+=Date.now()-t.start;t.start=0}else t.start=Date.now();save();tLoop();outDraw()}
 function outSave(){if(!st.timer)return;const m=Math.round((st.timer.acc+(st.timer.start?Date.now()-st.timer.start:0))/60000),c=+st.timer.cat,nm=st.timer.n||st.timer.t||'';
   if(outWin)outMsg={m:m<1?'Nothing added':'Saved '+outMin(m),l:(OUT_CAT[c]||'Listening')+(nm?' · '+nm:''),until:Date.now()+2500};
-  $('tStop').click();outPend=null;banner(m<1?'Less than a minute, so nothing was added.':`Saved ${outMin(m)} of ${OUT_CAT[c]||'Listening'}.`);
+  const lk=st.timer.t&&st.bc.some(b=>b.t===st.timer.t&&!b.st)?st.timer.t:'',d=key(today());
+  $('tStop').click();outPend=null;savedNote({m,cat:c,to:lk||nm,undo:()=>ssBack(d,c,m,lk)});
   outDraw()}
 // The small window. It shares this page's code, so it reads the same timer.
 async function outPop(){if(outWin){outDraw();return}
