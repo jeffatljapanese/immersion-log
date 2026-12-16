@@ -25,7 +25,7 @@ function ssTrim(d,cat,amt){const a=st.ss||[];for(let i=a.length-1;i>=0&&amt>0;i-
 // The next save of the Log time form came from the Today timer, so its session gets the timer's start time.
 let ssNext=null;
 function ssForm(d,was,now,title){const o=ssNext&&ssNext.d===d?ssNext:null;ssNext=null;
-  for(let c=0;c<3;c++){const dl=(now[c]||0)-(was[c]||0);if(dl>0)ssNote(c,dl,{d,t:title||'',link:title||'',src:o?'Timer':'By hand',past:!o&&d!==key(today()),start:o&&o.start});else if(dl<0)ssTrim(d,c,-dl)}}
+  for(let c=0;c<3;c++){const dl=(now[c]||0)-(was[c]||0);if(dl>0)ssNote(c,dl,{d,t:title||o&&o.n||'',link:title||'',src:o?o.src||'Timer':'By hand',past:!o&&d!==key(today()),start:o&&o.start});else if(dl<0)ssTrim(d,c,-dl)}}
 
 // Changes one session and keeps its day and linked title in step.
 function ssEdit(id,ch){const a=st.ss||[],i=a.findIndex(x=>x[0]===id);if(i<0)return;const s=a[i],d=s[1],r=dayRow(d);

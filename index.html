@@ -213,7 +213,7 @@ body.ja .jp,body.ja .nav button span{display:none}
 .subnav{margin:14px 0 16px}#p-kana>.ltop,#p-grammar>.ltop{display:none}@media(min-width:760px){.subnav{max-width:460px}}.subnav[hidden],.subnav button[hidden]{display:none!important}.subnav button{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px}.subnav button b{font-weight:700}.subnav .nbadge{top:-7px;left:auto;right:-4px}body.ja .subnav button span{display:none}
 @media(max-width:600px){.subnav button{flex-direction:column;gap:0;font-size:13px;min-height:48px}.subnav button b{font-size:14px}}
 #p-read h3{margin:0}.imh{margin:22px 0 4px!important;font-size:17px}#im-read>.ltop{margin-top:6px}
-.imtimer{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;padding:10px 14px}
+.runbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;margin-bottom:16px;font-variant-numeric:tabular-nums}.runbar[hidden]{display:none}#runTxt{flex:1 1 12em;min-width:0}.runbtns{display:flex;gap:8px;margin-left:auto}.runbtns button{min-height:40px;padding:0 14px}.rundot{width:9px;height:9px;border-radius:50%;background:var(--red,#ef4444);flex:0 0 auto;animation:rundot 1.6s ease-in-out infinite}.runbar.off .rundot{animation:none;background:var(--mute)}@keyframes rundot{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.rundot{animation:none}}
 details.imlvl{border:1px solid var(--line);border-radius:12px;padding:0 14px;margin:10px 0;background:var(--card)}
 details.imlvl>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:10px;list-style:none}details.imlvl>summary::-webkit-details-marker{display:none}
 details.imlvl>summary::after{content:'›';margin-left:auto;color:var(--mute);transition:transform .15s}details.imlvl[open]>summary::after{transform:rotate(90deg)}
@@ -868,6 +868,7 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
 <div class="rebar" id="rebar" hidden><span id="rebarTxt">Your Google sign-in expired, so this device stopped saving to your sheet.</span><button type="button" id="rebarGo">Reconnect</button></div>
 <main class="wrap">
 <div class="banner" id="banner" role="status"></div>
+<div class="card runbar" id="runBar" hidden><span class="rundot" aria-hidden="true"></span><span id="runTxt"></span><span class="runbtns"><button type="button" id="runPop" hidden title="Keep the timer on top of other tabs">Pop out</button><button type="button" id="runPause">Pause</button><button type="button" class="prim" id="runSave">Save</button></span></div>
 <div class="lseg subnav" id="subnav" role="tablist" hidden>
   <button type="button" role="tab" data-sub="kana" aria-selected="false"><b lang="ja">かな</b><span>Kana</span></button>
   <button type="button" role="tab" data-sub="words" aria-selected="false"><b lang="ja">単語</b><span>Words</span><i class="nbadge srsb" hidden></i></button>
@@ -1038,7 +1039,6 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
 <section class="panel" id="p-read" hidden>
   <div class="ltop"><h2>Immersion <span class="jp">多読多聴</span></h2></div>
   <div class="lseg" id="imSeg" role="tablist" aria-label="Immersion sections"><button type="button" role="tab" data-s="read" aria-selected="true">Read 読む</button><button type="button" role="tab" data-s="watch" aria-selected="false">Watch 見る</button><button type="button" role="tab" data-s="listen" aria-selected="false">Listen 聴く</button></div>
-  <div class="card imtimer" id="imTimer" hidden><span id="imTimerTxt"></span><button type="button" class="prim" id="imTimerStop">Stop and save</button></div>
   <div id="im-read">
     <div class="ltop"><h3>My books and manga</h3><span class="ltopb"><button type="button" class="prim" id="rdDrive">Add from Google Drive</button><button type="button" id="rdUp">Upload a file</button></span></div>
     <div class="mute small" id="rdEmpty"><p>Add books (EPUB) and manga (CBZ, ZIP or images).</p><details class="how"><summary>How it works</summary><p>Add from Google Drive or this device. Your Drive files show on all your devices. Each device keeps a copy the first time you open a volume, so it opens quickly after that. If the same file is on two devices, your bookmarked page carries over.</p></details></div>
@@ -1349,7 +1349,7 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 184</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 185</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -1556,11 +1556,11 @@ let tick=null,tcat='1';const tEl=()=>st.timer||{acc:0,start:0,cat:tcat};
 const segs=[...document.querySelectorAll('.seg button')];function setCat(c){tcat=String(c);segs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===tcat))}
 function tElapsed(){const t=tEl();return t.acc+(t.start?Date.now()-t.start:0)}
 function tShow(){const ms=tElapsed(),s=Math.floor(ms/1000),h=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;$('tClock').textContent=(h?h+':'+pad(mm):mm)+':'+pad(ss);
-  const t=tEl();$('timer').classList.toggle('run',!!t.start);$('tGo').textContent=t.start?'Pause':ms?'Resume':'Start';$('tStop').disabled=!ms;setCat(t.cat);$('tHint').textContent=t.pod?(t.start?'Timing your podcast. It stops when the episode pauses.':'Podcast paused. Tap Save on the player to save its time.'):t.start?(t.t?'Timing '+t.t+'. ':'Running. ')+'It keeps counting if your screen locks.':ms?'Paused.':'Start it when your episode, chapter or reviews begin.'}
-function tLoop(){clearInterval(tick);if(tEl().start)tick=setInterval(tShow,1000);tShow();try{qsDraw()}catch(e){}}
+  const t=tEl();$('timer').classList.toggle('run',!!t.start);$('tGo').textContent=t.start?'Pause':ms?'Resume':'Start';$('tStop').disabled=!ms;setCat(t.cat);$('tHint').textContent=t.pod?(t.start?'Timing your podcast. It stops when the episode pauses.':'Podcast paused. Tap Save on the player to save its time.'):t.start?(t.t||t.n?'Timing '+(t.t||t.n)+'. ':'Running. ')+'It keeps counting if your screen locks.':ms?'Paused.':'Start it when your episode, chapter or reviews begin.'}
+function tLoop(){clearInterval(tick);if(tEl().start)tick=setInterval(tShow,1000);tShow();try{qsDraw()}catch(e){}try{outDraw()}catch(e){}}
 $('tGo').onclick=()=>{if(st.timer&&st.timer.pod&&pod){pod.a.paused?pod.a.play().catch(()=>{}):pod.a.pause();return}const t=tEl();if(t.start){t.acc+=Date.now()-t.start;t.start=0}else t.start=Date.now();t.cat=tcat;st.timer=t;save();tLoop()};
 segs.forEach(b=>b.onclick=()=>{setCat(b.dataset.cat);if(st.timer){st.timer.cat=tcat;save()}});
-$('tStop').onclick=()=>{if(st.timer&&st.timer.pod&&pod){pod.a.pause();podSave();$('status').textContent='Saved your listening time.';return}const mins=Math.round(tElapsed()/60000),cat=+tEl().cat,tt=tEl().t;ssNext={d:key(today()),start:Date.now()-tElapsed()};st.timer=null;tLoop();
+$('tStop').onclick=()=>{if(st.timer&&st.timer.pod&&pod){pod.a.pause();podSave();$('status').textContent='Saved your listening time.';return}const mins=Math.round(tElapsed()/60000),cat=+tEl().cat,tt=tEl().t;ssNext={d:key(today()),start:Date.now()-tElapsed(),n:tEl().n,src:tEl().src};st.timer=null;tLoop();
   if(mins<1){ssNext=null;save();$('status').textContent='Less than a minute, so nothing was added.';return}
   setDate(today());const id=['f0','f1','f2'][cat],cur=toMin($(id).value);if(tt){const o=[...$('fT').options].find(o=>o.value&&(st.bc[+o.value]||{}).t===tt);if(o){$('fT').value=o.value;ttlShow()}}$(id).value=hm((isNaN(cur)?0:cur)+mins);$('form').requestSubmit?$('form').requestSubmit():$('form').dispatchEvent(new Event('submit',{cancelable:true}))};
 function goal(){const g=st.goal||30,s=series(),last=s[s.length-1]||{lis:0,read:0,srs:0},mn=tot(last);
@@ -2784,7 +2784,7 @@ function imDoneUi(k,on){
 function imDraw(){if(!$('p-read')||$('p-read').hidden)return;const sec=imPref().sec||'read';
   document.querySelectorAll('#imSeg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===sec));
   ['read','watch','listen'].forEach(s=>{const el=$('im-'+s);if(el)el.hidden=s!==sec});
-  imTimerBar();if(sec==='read')readDraw();imLevels(sec)}
+  if(sec==='read')readDraw();imLevels(sec)}
 const imDrawListen=()=>imLevels('listen');
 const imFind=id=>IMM.read.concat(IMM.watch,IMM.listen).find(x=>x.id===id);
 const lbxFor=azid=>IMM.listen.find(x=>x.az===azid);
@@ -2824,14 +2824,7 @@ async function ytVids(xid,more){const x=imFind(xid),box=$('yv-'+xid);if(!x||!box
   const need=shown.filter(v=>!ytTitles()[v]);let i=0;const work=async()=>{while(i<need.length){const v=need[i++],t=await ytTitle(v);box.querySelectorAll(`.ytvrow[data-vid="${v}"] .ytvt`).forEach(b=>b.textContent=t||'Untitled video')}};
   await Promise.all([work(),work(),work(),work()])}
 
-// ---- Link-outs: open in a new tab and start the timer ----
-function imTimerBar(){const bar=$('imTimer');if(!bar)return;const t=st.timer;bar.hidden=!(t&&(t.start||t.acc))||!!(t.pod&&pod);if(bar.hidden)return;
-  const ms=t.acc+(t.start?Date.now()-t.start:0),s=Math.floor(ms/1000);$('imTimerTxt').textContent=`Timer for ${['SRS and Grammar','Listening','Reading'][+t.cat]||'Listening'}: ${Math.floor(s/60)}:${pad(s%60)}${t.start?'':' (paused)'}`}
-setInterval(()=>{if($('imTimer')&&!$('p-read').hidden)imTimerBar()},1000);
-function imOpenOut(u,cat,name){window.open(u,'_blank','noopener');const t=st.timer;
-  if(t&&(t.start||t.acc)){banner(`Opened ${name}. Your timer was already running, so it keeps going.`);return}
-  st.timer={acc:0,start:Date.now(),cat:String(cat)};save();tLoop();imTimerBar();banner(`Opened ${name} in a new tab. The timer is running for ${cat==2?'Reading':'Listening'}. Stop and save it here or on Today when you're done.`)}
-
+// ---- Link-outs: outOpen (outtimer.js) opens the site and starts the timer ----
 // ---- Aozora Bunko: text file to EPUB ----
 const xesc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function azRuby(s){s=s.replace(/｜([^｜《》]+)《([^》]+)》/g,(m,a,b)=>`<ruby>${a}<rt>${b}</rt></ruby>`);
@@ -2987,9 +2980,9 @@ function epPosSet(g,o){const p=epPos();p[g]=Object.assign(p[g]||{},o,{at:Date.no
 async function podEps(id,force){const x=imFind(id),box=$('pe-'+id);if(!x||!box)return;box.innerHTML='<p class="mute small">Getting episodes…</p>';
   try{const v=await podLoad(x,force),P=epPos();pc[id]=v;
     box.classList.toggle('long',!!v.st);
-    box.innerHTML=(v.all?`<p class="mute small">The episode titles don't name a level, so this shows them all.</p>`:'')+`<p class="mute small">${esc(v.by)}${v.ap?` · <a href="${esc(v.ap)}" target="_blank" rel="noopener">Apple Podcasts</a>`:''}${x.u?` · <a href="${esc(x.u)}" target="_blank" rel="noopener">${v.st?'Recording page':'Show page'}</a>`:''}${x.az?` · <button type="button" class="linkb" data-azo="${esc(x.az)}">Read the text</button>`:''}</p>`+(v.st?v.eps:v.eps.slice(0,20)).map((e,i)=>{const p=P[e.g]||{},done=p.done,pct=!done&&e.s&&p.t?Math.min(99,Math.round(p.t/e.s*100)):0;
+    box.innerHTML=(v.all?`<p class="mute small">The episode titles don't name a level, so this shows them all.</p>`:'')+`<p class="mute small">${esc(v.by)}${v.ap?` · <a href="${esc(v.ap)}" target="_blank" rel="noopener" data-out="1" data-on="${esc(x.t)}">Apple Podcasts</a>`:''}${x.u?` · <a href="${esc(x.u)}" target="_blank" rel="noopener" data-out="1" data-on="${esc(x.t)}">${v.st?'Recording page':'Show page'}</a>`:''}${x.az?` · <button type="button" class="linkb" data-azo="${esc(x.az)}">Read the text</button>`:''}</p>`+(v.st?v.eps:v.eps.slice(0,20)).map((e,i)=>{const p=P[e.g]||{},done=p.done,pct=!done&&e.s&&p.t?Math.min(99,Math.round(p.t/e.s*100)):0;
       return `<div class="rdrow imrow"><div class="rdb"><b>${esc(e.t)}</b><div class="mute small">${e.d?new Date(e.d).toLocaleDateString():''}${e.s?' · '+Math.round(e.s/60)+' min':''}${done?' · Played':pct?` · ${pct}% played`:''}</div></div><span class="rdbtn"><button type="button" class="out" data-ep="${esc(id)}|${i}">Play</button></span></div>`}).join('')}
-  catch(e){box.innerHTML=`<p class="mute small">The episode list didn't load${e&&e.message==='notfound'?" because Apple's podcast directory didn't find this show":''}.${x.u?` You can listen on the <a href="${esc(x.u)}" target="_blank" rel="noopener">show's page</a> and use the timer.`:''} <button type="button" class="linkb" data-podr="${esc(id)}">Try again</button></p>`}}
+  catch(e){box.innerHTML=`<p class="mute small">The episode list didn't load${e&&e.message==='notfound'?" because Apple's podcast directory didn't find this show":''}.${x.u?` You can listen on the <a href="${esc(x.u)}" target="_blank" rel="noopener" data-out="1" data-on="${esc(x.t)}">show's page</a>, and the timer starts when you open it.`:''} <button type="button" class="linkb" data-podr="${esc(id)}">Try again</button></p>`}}
 let pod=null;
 function podPlay(id,i,link){const v=pc[id],x=imFind(id);if(!v||!v.eps[i])return;const e=v.eps[i],tt=podTitle(x),ty=x.az?'Novel':'Podcast';
   if(pod&&pod.e.g===e.g){pod.a.paused?pod.a.play().catch(()=>{}):pod.a.pause();return}podClose();
@@ -3026,10 +3019,10 @@ function podSync(){if(!pod)return;const want=!pod.a.paused&&!pod.a.ended&&!rdOpe
   if(want){if(!podTimerFree())return;if(!t)t=st.timer={acc:0,start:0,cat:'1',pod:1};t.t=pod.lg.link||undefined;t.seen=Date.now();
     if(t.start){if(!pod.hb||Date.now()-pod.hb>15000){pod.hb=Date.now();save()}return}t.start=Date.now()}
   else{if(!t||!t.start)return;t.acc+=Date.now()-t.start;t.start=0}
-  save();tLoop();imTimerBar()}
+  save();tLoop()}
 function podSave(){const t=podT();if(!t)return;const m=Math.round((t.acc+(t.start?Date.now()-t.start:0))/60000);st.timer=null;
   if(m>=1)ssLog(1,m,{t:(pod&&pod.lg&&pod.lg.name)||t.t||'',src:'Podcast',link:t.t});
-  tLoop();imTimerBar();refresh()}
+  tLoop();refresh()}
 // After the app was closed mid-episode, stop the timer where the episode was last heard playing and leave it paused to save.
 function podTimerFix(){const t=podT();if(t&&t.start){t.acc+=Math.max(0,(t.seen||t.start)-t.start);t.start=0}if(t)delete t.pod}
 
@@ -3108,10 +3101,10 @@ async function tdkShow(i){if(!tk)return;const {x}=tk;i=Math.max(0,i);if(tk.n)i=M
   else if(!end){const known=tdkKnown(x)[i-1];if(!known)box.innerHTML='<p class="mute">Finding the page on Tadoku\'s site…</p>';
     const f=known||await tdkPage(x,i);if(!tk||my!==tk.seq)return;
     if(f)src=TDK+f;
-    else if(i===1){box.innerHTML=`<p class="mute">This book's pages didn't load from Tadoku's site. Check your connection, or <a href="${book}" target="_blank" rel="noopener">read the book on Tadoku</a>.</p>`;tdkNav(i,false);return}
+    else if(i===1){box.innerHTML=`<p class="mute">This book's pages didn't load from Tadoku's site. Check your connection, or <a href="${book}" target="_blank" rel="noopener" data-out="2" data-on="${esc(x.t)}">read the book on Tadoku</a>.</p>`;tdkNav(i,false);return}
     else{tk.n=i+1;end=true}}
   if(!end){box.innerHTML=`<img src="${src}" alt="${i?'Page '+i:'Cover'}" referrerpolicy="no-referrer">`;
-    box.firstChild.onerror=()=>{box.innerHTML=`<p class="mute">This page didn't load from Tadoku's site. Check your connection, or <a href="${book}" target="_blank" rel="noopener">read the book on Tadoku</a>.</p>`};
+    box.firstChild.onerror=()=>{box.innerHTML=`<p class="mute">This page didn't load from Tadoku's site. Check your connection, or <a href="${book}" target="_blank" rel="noopener" data-out="2" data-on="${esc(x.t)}">read the book on Tadoku</a>.</p>`};
     tdkPage(x,i+1).then(f=>{if(!tk||tk.x!==x)return;if(f){const im=new Image();im.referrerPolicy='no-referrer';im.src=TDK+f}else if(i>0&&!tk.n&&tdkCount(x)){tk.n=tdkCount(x)+2;if(tk.i===i)tdkNav(i,false)}})}
   else box.innerHTML=`<div class="tdend"><h3>${esc(x.t)}</h3>${x.cr?`<p>${esc(x.cr)}</p>`:''}<p>発行：NPO多言語多読</p>
     <p>この作品は <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ja" target="_blank" rel="noopener">クリエイティブ・コモンズ 表示-非営利-改変禁止 4.0 国際ライセンス</a> の下に提供されています。</p>
@@ -3240,16 +3233,15 @@ function ybBind(){const el=$('ytBar');el.onpointerdown=e=>{if(!yt||!yt.bar||e.bu
 // ---- Events ----
 if($('p-read')){
   $('imSeg').onclick=e=>{const b=e.target.closest('button[data-s]');if(!b)return;imPrefSet({sec:b.dataset.s});imDraw()};
-  $('imTimerStop').onclick=()=>{show('today');$('tStop').click()};
   $('ytGo').onclick=()=>{const o=ytParse($('ytQ').value);if(!o){banner('Paste a YouTube video or playlist link, like https://www.youtube.com/watch?v=…',true);return}$('ytQ').value='';ytOpen(o,'YouTube video')};
   $('p-read').addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
     if(d.done!==undefined)imDoneTap(t);else if(d.azo)azOpen(d.azo,t);else if(d.wp)wpOpen(d.wp);else if(d.imadd)imAddTitle(d.imadd,d.y);
-    else if(d.imgo){const x=imFind(d.imgo);if(x)imOpenOut(x.u,x.c,x.t)}
+    else if(d.imgo){const x=imFind(d.imgo);if(x)outOpen(x.u,x.c,x.t)}
     else if(d.yt){const x=imFind(d.yt);if(x){if(ytPlain(x))ytOpen({list:ytListOf(x)},x.t,x.t);else{const v=ytMerged[x.id];if(v&&v.length)ytOpen({v:v[0],ids:v.slice(1,150)},x.t,x.t)}}}
     else if(d.ytch){const open=imPref().ytch===d.ytch?'':d.ytch;imPrefSet({ytch:open});document.querySelectorAll('[data-ytch]').forEach(b=>b.setAttribute('aria-expanded',b.dataset.ytch===open));document.querySelectorAll('.ytvs').forEach(b=>b.hidden=b.id!=='yv-'+open);if(open)ytVids(open)}
     else if(d.ytmore)ytVids(d.ytmore,true);
     else if(d.ytv){const x=imFind(d.ytn),row=t.closest('.ytvrow'),tt=row&&row.querySelector('.ytvt').textContent;ytOpen({v:d.ytv},tt&&!/Loading/.test(tt)?tt:(x?x.t:'YouTube video'),x?x.t:undefined)}
-    else if(d.ytgo){const x=imFind(d.ytgo);if(x)imOpenOut(x.u||'https://www.youtube.com/channel/'+x.ch,1,x.t)}
+    else if(d.ytgo){const x=imFind(d.ytgo);if(x)outOpen(x.u||'https://www.youtube.com/channel/'+x.ch,1,x.t)}
     else if(d.podt){const open=imPref().pod===d.podt?'':d.podt;imPrefSet({pod:open});document.querySelectorAll('[data-podt]').forEach(b=>b.setAttribute('aria-expanded',b.dataset.podt===open));document.querySelectorAll('.podeps:not(.ytvs)').forEach(b=>b.hidden=b.id!=='pe-'+open);if(open)podEps(open)}
     else if(d.podr)podEps(d.podr,true);
     else if(d.tdkm)tdkManga(d.tdkm,t);else if(d.tdk)tdkOpen(d.tdk);else if(d.azl)azListen(d.azl,t);
@@ -6384,7 +6376,7 @@ function ssTrim(d,cat,amt){const a=st.ss||[];for(let i=a.length-1;i>=0&&amt>0;i-
 // The next save of the Log time form came from the Today timer, so its session gets the timer's start time.
 let ssNext=null;
 function ssForm(d,was,now,title){const o=ssNext&&ssNext.d===d?ssNext:null;ssNext=null;
-  for(let c=0;c<3;c++){const dl=(now[c]||0)-(was[c]||0);if(dl>0)ssNote(c,dl,{d,t:title||'',link:title||'',src:o?'Timer':'By hand',past:!o&&d!==key(today()),start:o&&o.start});else if(dl<0)ssTrim(d,c,-dl)}}
+  for(let c=0;c<3;c++){const dl=(now[c]||0)-(was[c]||0);if(dl>0)ssNote(c,dl,{d,t:title||o&&o.n||'',link:title||'',src:o?o.src||'Timer':'By hand',past:!o&&d!==key(today()),start:o&&o.start});else if(dl<0)ssTrim(d,c,-dl)}}
 
 // Changes one session and keeps its day and linked title in step.
 function ssEdit(id,ch){const a=st.ss||[],i=a.findIndex(x=>x[0]===id);if(i<0)return;const s=a[i],d=s[1],r=dayRow(d);
@@ -6692,6 +6684,73 @@ function tourStart(){if(tourOn)return;let i=0;const back=document.querySelector(
   card.onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;const a=b.dataset.t;if(a==='x')return end();if(a==='b')return go(i-1);i<TOUR.length-1?go(i+1):end()};
   addEventListener('resize',place);addEventListener('keydown',key,true);tourOn={end};go(0)}
 if($('tourGo'))$('tourGo').onclick=()=>tourStart();
+// ---------- Timer for outside sites ----------
+// When Tsumiage sends a student to another site (an Immersion link, a YouTube channel, a podcast's own page, a Tadoku
+// book that didn't load here), the Today timer starts so the time counts. Where the browser can keep a small window on
+// top of other tabs (Chrome and Edge on a computer), that window shows the time with Pause and Save. A browser lets a
+// tap open only one new window, so the first tap opens the small window and its Open button opens the site. Once the
+// small window is up, later links open in one tap. Phones and other browsers can't float a window over another site:
+// there the bar at the top of Tsumiage shows the time, with Pause and Save, when the student comes back.
+const OUT_CAT=['SRS and Grammar','Listening','Reading'];
+let outWin=null,outPend=null,outNoPop=false,outMsg=null,extHere=false;
+const outCan=()=>!outNoPop&&'documentPictureInPicture' in window;
+const outHost=u=>{try{return new URL(u).hostname.replace(/^(www\d*|m)\./,'')}catch(e){return ''}};
+// The extension counts these sites itself, so the timer stays off there and the time isn't counted twice.
+const outExtSite=u=>/(^|\.)(youtube\.com|youtu\.be|netflix\.com|crunchyroll\.com|twitch\.tv)$/.test(outHost(u));
+const outOn=()=>!!(st.timer&&(st.timer.start||st.timer.acc));
+const outMin=m=>m<60?m+' min':hm(m);
+function outClock(){const ms=st.timer?st.timer.acc+(st.timer.start?Date.now()-st.timer.start:0):0,s=Math.floor(ms/1000),h=Math.floor(s/3600);
+  return (h?h+':'+pad(Math.floor(s%3600/60)):Math.floor(s/60))+':'+pad(s%60)}
+function outStart(u,cat,name){
+  if(outOn()){banner(`Opened ${name}. Your timer was already running, so it keeps going.`);return}
+  st.timer={acc:0,start:Date.now(),cat:String(cat),n:name,src:outHost(u)};save();tLoop();outDraw();
+  banner(outWin?`Opened ${name}. The timer is running for ${OUT_CAT[cat]||'Listening'}.`:`Opened ${name} in a new tab. The timer is running for ${OUT_CAT[cat]||'Listening'}. Pause or save it at the top of Tsumiage when you're back.`)}
+function outOpen(u,cat,name){cat=+cat||1;
+  if(extHere&&outExtSite(u)){window.open(u,'_blank','noopener');banner(`Opened ${name}. The Tsumiage extension counts your watch time there.`);return}
+  if(outWin||!outCan()){window.open(u,'_blank','noopener');outStart(u,cat,name);return}
+  outPend={u,cat,name};outPop()}
+function outPause(){const t=st.timer;if(!t||t.pod)return;if(t.start){t.acc+=Date.now()-t.start;t.start=0}else t.start=Date.now();save();tLoop();outDraw()}
+function outSave(){if(!st.timer)return;const m=Math.round((st.timer.acc+(st.timer.start?Date.now()-st.timer.start:0))/60000),c=+st.timer.cat,nm=st.timer.n||st.timer.t||'';
+  if(outWin)outMsg={m:m<1?'Nothing added':'Saved '+outMin(m),l:(OUT_CAT[c]||'Listening')+(nm?' · '+nm:''),until:Date.now()+2500};
+  $('tStop').click();outPend=null;banner(m<1?'Less than a minute, so nothing was added.':`Saved ${outMin(m)} of ${OUT_CAT[c]||'Listening'}.`);
+  outDraw()}
+// The small window. It shares this page's code, so it reads the same timer.
+async function outPop(){if(outWin){outDraw();return}
+  try{const w=await documentPictureInPicture.requestWindow({width:280,height:150});outWin=w;outBuild(w);
+    w.addEventListener('pagehide',()=>{outWin=null;outPend=null;outDraw()});outDraw()}
+  catch(e){outNoPop=true;const p=outPend;outPend=null;if(p){window.open(p.u,'_blank','noopener');outStart(p.u,p.cat,p.name)}}}
+function outBuild(w){const d=w.document,v=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),bs=getComputedStyle(document.body);
+  const acc=getComputedStyle(document.querySelector('.prim')||document.body),s=d.createElement('style');
+  s.textContent=`html,body{margin:0;height:100%}body{background:${v('--card')||bs.backgroundColor};color:${v('--ink')||bs.color};font:15px/1.3 ${bs.fontFamily};display:flex;align-items:center;justify-content:center;user-select:none}
+.ow{width:100%;padding:10px 14px;box-sizing:border-box;text-align:center}.ol{font-size:13px;color:${v('--mute')||'inherit'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oc{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;margin:2px 0 8px}.oc.off{opacity:.55}
+.ob{display:flex;gap:8px}.ob button{flex:1;min-height:38px;border-radius:8px;border:1px solid ${v('--line2')||'#888'};background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.ob .p{background:${acc.backgroundColor};border-color:${acc.backgroundColor};color:${acc.color}}`;
+  d.head.append(s);d.title='Tsumiage timer';
+  d.body.innerHTML='<div class="ow"><div class="ol" id="ol"></div><div class="oc" id="oc">0:00</div><div class="ob" id="ob"></div></div>';
+  d.body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
+    if(a==='go'&&outPend){const p=outPend;outPend=null;window.open(p.u,'_blank','noopener');outStart(p.u,p.cat,p.name)}
+    else if(a==='pause')outPause();else if(a==='save')outSave()})}
+function outDraw(){runBar();if(!outWin)return;if(outMsg&&(outOn()||outPend||Date.now()>outMsg.until))outMsg=null;const msg=outMsg&&outMsg.m,lbl=outMsg&&outMsg.l;const d=outWin.document,t=st.timer,on=outOn(),p=outPend,cat=p?p.cat:t?+t.cat:1,name=p?p.name:t&&(t.n||t.t)||'';
+  if(!on&&!p&&!msg){outWin.close();return}
+  d.getElementById('ol').textContent=msg?lbl||'':(OUT_CAT[cat]||'Listening')+(name?' · '+name:'')+(on&&!t.start&&!p?' · Paused':'');
+  const c=d.getElementById('oc');c.textContent=msg||outClock();c.classList.toggle('off',!!msg||!!(on&&!t.start));c.style.fontSize=msg?'22px':'';
+  const h=msg?'':p?'<button type="button" class="p" data-a="go">Open</button>':`<button type="button" data-a="pause">${t.start?'Pause':'Resume'}</button><button type="button" class="p" data-a="save">Save</button>`;
+  const ob=d.getElementById('ob');if(ob._h!==h){ob._h=h;ob.innerHTML=h}}
+// The bar at the top of every page but Today (Today has the full timer). A podcast's own player shows its time instead.
+function runBar(){const bar=$('runBar');if(!bar)return;const t=st.timer,today=!$('p-today').hidden;
+  bar.hidden=today||!outOn()||!!(t.pod&&typeof pod!=='undefined'&&pod);if(bar.hidden)return;
+  $('runTxt').textContent=`${OUT_CAT[+t.cat]||'Listening'}${t.n||t.t?' · '+(t.n||t.t):''} · ${outClock()}${t.start?'':' · Paused'}`;
+  const pb=$('runPause');pb.textContent=t.start?'Pause':'Resume';pb.hidden=!!t.pod;bar.classList.toggle('off',!t.start);
+  $('runPop').hidden=!outCan()||!!outWin||!!t.pod}
+setInterval(()=>{if(outOn()||outWin)outDraw()},500);
+$('runPause').onclick=outPause;$('runSave').onclick=outSave;$('runPop').onclick=()=>{outPend=null;outPop()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)outDraw()});
+document.querySelectorAll('.nav button,#subnav').forEach(b=>b.addEventListener('click',()=>setTimeout(runBar,0)));
+window.addEventListener('message',e=>{if(e.source===window&&e.data&&e.data.from==='tsumiage-ext')extHere=true});
+// Links marked data-out (a podcast's own page, a Tadoku book that didn't load here) go through outOpen too.
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-out]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;
+  e.preventDefault();outOpen(a.href,a.dataset.out,a.dataset.on||a.textContent.trim())});
 
 $('wGoal').onchange=()=>{const v=parseFloat($('wGoal').value);if(v>0&&v<=100){st.wgoal=Math.round(v*4)/4;refresh()}else $('wGoal').value=st.wgoal};
 $('gEdit').onclick=()=>{const b=$('gBox'),o=b.hidden;b.hidden=!o;$('gEdit').setAttribute('aria-expanded',o);$('gEdit').textContent=o?'Done':'Change goal';if(o)$('gMin').focus()};
@@ -7566,7 +7625,7 @@ function subSync(t){const g=grpOf(t),sn=$('subnav');if(!sn)return;const on=g?GRP
   sn.setAttribute('aria-label',g==='study'?'Study':'Stats')}
 function show(t){if(GRP[t])t=subPick(t);else{const g=grpOf(t);if(g&&!subOn(t))t=subPick(g)}
   const g=grpOf(t);if(g)try{localStorage.setItem(STORE+'-sub-'+g,t)}catch(e){}
-  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===(g||t)));subSync(t);document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='today')try{qsDraw()}catch(e){}try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{try{inDraw()}catch(e){}draw();drawAll();heatmap()});if(t==='hist')histDraw();if(t==='library')libDraw();if(t==='tstats')drawLStats();if(t==='year')drawLYear();if(t==='read')setTimeout(()=>imDraw(),0);if(t==='kana')setTimeout(()=>knDraw(),0);if(t==='grammar')setTimeout(()=>{try{grDraw()}catch(e){}},0);if(t==='progress')setTimeout(()=>{try{swDraw()}catch(e){}try{lbDraw()}catch(e){}},0);if(t==='shadow')setTimeout(()=>{try{shPanel()}catch(e){}},0);if(t==='words')setTimeout(()=>{try{srsDraw()}catch(e){}try{mnDraw()}catch(e){}},0);scrollTo(0,0)}
+  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===(g||t)));subSync(t);document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='today')try{qsDraw()}catch(e){}try{runBar()}catch(e){}try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{try{inDraw()}catch(e){}draw();drawAll();heatmap()});if(t==='hist')histDraw();if(t==='library')libDraw();if(t==='tstats')drawLStats();if(t==='year')drawLYear();if(t==='read')setTimeout(()=>imDraw(),0);if(t==='kana')setTimeout(()=>knDraw(),0);if(t==='grammar')setTimeout(()=>{try{grDraw()}catch(e){}},0);if(t==='progress')setTimeout(()=>{try{swDraw()}catch(e){}try{lbDraw()}catch(e){}},0);if(t==='shadow')setTimeout(()=>{try{shPanel()}catch(e){}},0);if(t==='words')setTimeout(()=>{try{srsDraw()}catch(e){}try{mnDraw()}catch(e){}},0);scrollTo(0,0)}
 tabs.forEach(b=>b.onclick=()=>show(b.dataset.tab));
 $('subnav').onclick=e=>{const b=e.target.closest('[data-sub]');if(b)show(b.dataset.sub)};
 st=load();setDate(today());try{const t=localStorage.getItem(STORE+'-tab');if(t)show(t)}catch(e){}

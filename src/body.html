@@ -20,6 +20,7 @@
 <div class="rebar" id="rebar" hidden><span id="rebarTxt">Your Google sign-in expired, so this device stopped saving to your sheet.</span><button type="button" id="rebarGo">Reconnect</button></div>
 <main class="wrap">
 <div class="banner" id="banner" role="status"></div>
+<div class="card runbar" id="runBar" hidden><span class="rundot" aria-hidden="true"></span><span id="runTxt"></span><span class="runbtns"><button type="button" id="runPop" hidden title="Keep the timer on top of other tabs">Pop out</button><button type="button" id="runPause">Pause</button><button type="button" class="prim" id="runSave">Save</button></span></div>
 <div class="lseg subnav" id="subnav" role="tablist" hidden>
   <button type="button" role="tab" data-sub="kana" aria-selected="false"><b lang="ja">かな</b><span>Kana</span></button>
   <button type="button" role="tab" data-sub="words" aria-selected="false"><b lang="ja">単語</b><span>Words</span><i class="nbadge srsb" hidden></i></button>
@@ -190,7 +191,6 @@
 <section class="panel" id="p-read" hidden>
   <div class="ltop"><h2>Immersion <span class="jp">多読多聴</span></h2></div>
   <div class="lseg" id="imSeg" role="tablist" aria-label="Immersion sections"><button type="button" role="tab" data-s="read" aria-selected="true">Read 読む</button><button type="button" role="tab" data-s="watch" aria-selected="false">Watch 見る</button><button type="button" role="tab" data-s="listen" aria-selected="false">Listen 聴く</button></div>
-  <div class="card imtimer" id="imTimer" hidden><span id="imTimerTxt"></span><button type="button" class="prim" id="imTimerStop">Stop and save</button></div>
   <div id="im-read">
     <div class="ltop"><h3>My books and manga</h3><span class="ltopb"><button type="button" class="prim" id="rdDrive">Add from Google Drive</button><button type="button" id="rdUp">Upload a file</button></span></div>
     <div class="mute small" id="rdEmpty"><p>Add books (EPUB) and manga (CBZ, ZIP or images).</p><details class="how"><summary>How it works</summary><p>Add from Google Drive or this device. Your Drive files show on all your devices. Each device keeps a copy the first time you open a volume, so it opens quickly after that. If the same file is on two devices, your bookmarked page carries over.</p></details></div>

@@ -12,6 +12,7 @@ Open the app: https://tsumiage.atljapanese.com
 - Keep a log for your book club
 - Check off each Genki chapter: grammar drills, dialogue video, two graded readers, My Kikitori listening (Genki I), workbook and review, with mock JLPT N5 and N4 at the end of each book
 - See your 7-day, 30-day, and past-year averages, where your time goes (sources, time of day, session length), and your next hours milestone with a projected date
+- Open a book, video or podcast on another site from Immersion and the timer starts. In Chrome and Edge on a computer, a small timer window stays on top of the other site with Pause and Save; elsewhere the timer shows at the top of Tsumiage
 - Make a recap picture of a week, month, year or all time to save, copy or share
 - Installs to the home screen on phones and laptops, and works offline
 - The Tsumiage extension for Chrome: logs Japanese watch time on Netflix, YouTube, Crunchyroll, Twitch and sites you add, and on Netflix lets you tap subtitles to look words up and save them to your cards. See [extension/README.md](extension/README.md)
