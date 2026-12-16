@@ -147,13 +147,19 @@ async function lnowRead(){let bk=[],mn=[];try{bk=await rMetaAll()}catch(e){}try{
       if(pr&&(m.pos||m.page))mt.textContent=`${tyl(x.y)} · ${pr}${x.min?` · ${hm(x.min)} logged`:''}`}}
     const cv=cvFor(hit.k,hit.m),mt=el.querySelector('.lnb > .mute.small');if(cv&&mt&&!el.querySelector('.cvp'))mt.insertAdjacentHTML('afterend',`<div>${cv}</div>`)});
   // Titles with no file on this device can still match a volume in the Drive list; Read downloads it in the Immersion tab.
-  const dl=(typeof drvList==='function'?drvList():[]);$('lnow').querySelectorAll('.lni[data-li]').forEach(el=>{if(el.querySelector('[data-rd]'))return;const x=st.bc[+el.dataset.li];if(!x)return;
-    const kt=lnowKey(x.t),e=dl.find(e=>{const kd=lnowKey(e.n);return kd.length>2&&kt.length>2&&(kd===kt||kd.includes(kt)||kt.includes(kd))});if(!e)return;
-    const b=document.createElement('button');b.type='button';b.className='prim lread';b.dataset.rd='d:'+e.i;b.textContent='Read';b.title='Open '+e.n+' in the Immersion tab';const s=el.querySelector('.lstep');if(s)s.prepend(b)});try{qsDraw()}catch(e){}}
+  // Volumes in the library folder in Drive match the same way, and an anime or drama gets Watch for its next episode in My videos.
+  const dl=(typeof drvList==='function'?drvList():[]).map(e=>({id:'d:'+e.i,n:e.n})).concat(typeof lb==='object'?lb.items.filter(e=>e.k==='m'||e.k==='b').map(e=>({id:'l:'+e.i,n:e.n,s:e.s})):[]);
+  const vs=typeof vdAll==='function'?vdAll():[],near=(a,kt)=>{const kd=lnowKey(a||'');return kd.length>2&&kt.length>2&&(kd===kt||kd.includes(kt)||kt.includes(kd))};
+  $('lnow').querySelectorAll('.lni[data-li]').forEach(el=>{if(el.querySelector('[data-rd],[data-vw]'))return;const x=st.bc[+el.dataset.li];if(!x)return;const kt=lnowKey(x.t),s=el.querySelector('.lstep');
+    if(/^(Anime|Drama|Movie)$/.test(x.y)){const g=vs.filter(v=>near(v.s,kt));if(!g.length)return;g.sort((a,b)=>vEp(a.n)-vEp(b.n));const v=g.find(v=>!(vdPos(v.id)||{}).d)||g[0];
+      const b=document.createElement('button');b.type='button';b.className='prim lread';b.dataset.vw=v.id;b.textContent='Watch';b.title='Play '+v.n;if(s)s.prepend(b);return}
+    const e=dl.find(e=>near(e.n,kt)||near(e.s,kt));if(!e)return;
+    const b=document.createElement('button');b.type='button';b.className='prim lread';b.dataset.rd=e.id;b.textContent='Read';b.title='Open '+e.n+' in the Immersion tab';if(s)s.prepend(b)});try{qsDraw()}catch(e){}}
 function libFinish(i,d,pre){const snap=pre||libSnap(),x=st.bc.splice(i,1)[0],m={};if(x.c)m.c=x.c;if(x.min)m.min=x.min;if(x.lv)m.lv=x.lv;if(x.s)m.s=x.s;if(uOf(x)==='pages')m.p=x.v;
   st.finished.push([d||key(today()),x.y,x.t,...(Object.keys(m).length?[m]:[])]);st.finished.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);const fe=st.finished.find(f=>f[2]===x.t&&f[1]===x.y&&f[0]===(d||key(today())));refresh();undoBar(d?`Finished ${x.t}. It's on your shelf.`:`Finished ${x.t} today. It's on your shelf.`,snap,['Change date',()=>{const i=st.finished.indexOf(fe);if(i>=0)tileSheet([i])}]);setTimeout(()=>confetti(center(),140,1.6),30)}
 $('lnow').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.rd){show('read');rdOpen(b.dataset.rd,null);return}
+  if(b.dataset.vw){const li=b.closest('[data-li]'),x=li&&st.bc[+li.dataset.li];vdPlay(b.dataset.vw,b,x&&x.t);return}
   if(b.dataset.a){const i=+b.dataset.i,x=st.bc[i],rc=b.getBoundingClientRect(),pre=libSnap(),before=x.r;x.r=Math.max(0,x.v?Math.min(x.v,x.r+ +b.dataset.a):x.r+ +b.dataset.a);const step=x.r-before,rt=rtOf(x);
     if(step&&rt){addToday(1,step*rt);x.min=Math.max(0,(x.min||0)+step*rt)}
     if(x.v&&x.r>=x.v)return libFinish(i,null,pre);if(step>0){floatAt(rc,rt?'+'+hm(rt):'+1','#7c9cff');confetti(rc,12,.8)}}

@@ -76,8 +76,7 @@ function lbBar(t,pct){let b=$('lbBar');if(t==null){if(b)b.remove();return}
 window.addEventListener('beforeunload',e=>{if(lbJob){e.preventDefault();e.returnValue=''}});
 
 // ---- Videos added on this device only. They play until the app is closed; nothing is stored. ----
-const lbSess=new Map();// id -> {file, n, s, sub}
-let lbSessN=0;
+const lbSess=new Map();// 'w' + name|size -> {file, n, s, sub}. The id stays the same if the file is added again, so its place is kept.
 
 // ---- Add sheet: from Google Drive, from this device, or a shared class folder ----
 function lbAdd(){const sh=lsheet(`<h3>Add to your library<button class="x" data-close aria-label="Close">×</button></h3>
@@ -120,7 +119,7 @@ function lbLocal(fs,sh){const list=lbGroup(fs),err=sh.el.querySelector('#lbErr')
   const total=list.reduce((a,x)=>a+x.z,0),signed=everSigned(),hasV=list.some(x=>x.k==='v'),onlyV=list.every(x=>x.k==='v');
   sh.el.querySelector('.lsheet').innerHTML=`<h3>Add ${list.length===1?'1 file':list.length+' files'}<button class="x" data-close aria-label="Close">×</button></h3>
     <ul class="lbfound">${rows}</ul>
-    <label class="chkrow"><input type="checkbox" id="lbToD"${signed?'':' disabled'}><span>Save to my Google Drive <span class="mute small">(${mb(total)||'0 MB'})</span></span></label>
+    <label class="chkrow"><input type="checkbox" id="lbToD"${signed?'':' disabled'}><span>Save to my Google Drive <span class="mute small">(${total>=1e9?(total/1073741824).toFixed(1)+' GB':mb(total)||'0 MB'})</span></span></label>
     <p class="mute small" id="lbToDn">${signed?'Saves a copy in the Tsumiage library folder in your Drive, so it opens on all your devices.':'Sign in with Google (Settings) to save to your Drive and open it on all your devices.'}</p>
     ${hasV?`<p class="mute small" id="lbVn">Videos kept only on this device play until you close Tsumiage.</p>`:''}
     <p id="lbErr" class="small err" role="status"></p>
@@ -132,23 +131,24 @@ function lbLocal(fs,sh){const list=lbGroup(fs),err=sh.el.querySelector('#lbErr')
 
 // Adds each file: books and manga are kept on this device as before, and with Drive on, each file is also uploaded to the library.
 async function lbAddRun(list,toD){if(lbJob){banner('Wait for the files being added now to finish.',true);return}
-  lbJob={stop:false};const job=lbJob,all=list.reduce((a,x)=>a+x.z,0);let doneZ=0,n=0,added=0,failed=0,lastErr='',firstLocal=null;
+  lbJob={stop:false};const job=lbJob,all=list.reduce((a,x)=>a+x.z,0);let doneZ=0,n=0,added=0,have=0,failed=0,lastErr='',firstLocal=null;
   const say=(x,cur)=>lbBar(`${toD?'Saving to Google Drive':'Adding'} · ${n} of ${list.length} · ${tagless(x.n)}`,all?(doneZ+cur)/all*100:n/list.length*100);
   try{for(const x of list){if(job.stop)break;n++;say(x,0);
       try{let file=x.file;if(x.pages){file=new File([await mZip(x.pages)],x.n,{type:'application/zip'});x.z=file.size}
         let did='';
-        if(toD){const par=await lbDir(x.s);if(lb.items.some(y=>y.p===par&&y.n===x.n&&(!y.z||y.z===file.size))){doneZ+=x.z;continue}
+        if(toD){const par=await lbDir(x.s);if(lb.items.some(y=>y.p===par&&y.n===x.n&&(!y.z||y.z===file.size))){doneZ+=x.z;have++;continue}
           const j=await lbPut(file,x.n,par,l=>say(x,l));did=j.id;lb.items.push({i:did,c:did,n:x.n,s:x.s,k:x.k,z:file.size,p:par});
           for(const extra of [x.sub,x.mk].filter(Boolean)){try{const e2=await lbPut(extra,x.k==='m'?lbBase(x.n)+'.mokuro':lbBase(x.n)+extra.name.slice(extra.name.lastIndexOf('.')),par);lb.items.push({i:e2.id,c:e2.id,n:extra.name,s:x.s,k:lbKind(extra.name),z:extra.size,p:par})}catch(e){if(e&&e.stop)throw e}}
           lbSave()}
-        if(x.k==='v'){if(!did){const id='w'+(++lbSessN);lbSess.set(id,{file,n:x.n,s:x.s,sub:x.sub})}}
+        if(x.k==='v'){if(!did)lbSess.set('w'+(x.n+'|'+file.size).slice(-120),{file,n:x.n,s:x.s,sub:x.sub})}
         else{const id=await lbKeep(x,file,did);firstLocal=firstLocal||{k:x.k,id}}
         added++}
       catch(e){if(e&&e.stop)break;if(e&&e.auth){lastErr='Your Google sign-in expired. Tap Sync to reconnect, then add the rest again.';failed+=list.length-n+1;break}failed++;lastErr=(e&&e.message)||'A file could not be added.'}
       doneZ+=x.z}}
   finally{lbJob=null;lbBar(null)}
   lb.t=Date.now();lbSave();readDraw();vdDraw();
-  banner(job.stop?`Stopped. Added ${added} of ${list.length}.`:failed?`Added ${added} of ${list.length}. ${lastErr}`:`Added ${added===1?'1 file':added+' files'}${toD?' to your library in Google Drive':''}.`,!!failed);
+  const already=have?(added?` ${have} ${have===1?'was':'were'} already there.`:` ${have===1?'It was':'They were'} already in your library.`):'';
+  banner(job.stop?`Stopped. Added ${added} of ${list.length}.`:failed?`Added ${added} of ${list.length}. ${lastErr}`:(added?`Added ${added===1?'1 file':added+' files'}${toD?' to your library in Google Drive':''}.`:'Nothing new to add.')+already,!!failed);
   if(list.length===1&&added===1&&firstLocal&&!job.stop)firstLocal.k==='b'?rOpen(firstLocal.id):mOpen(firstLocal.id)}
 
 // Keeps a book or manga volume on this device, linked to its Drive copy when there is one, and returns its id.
@@ -201,16 +201,16 @@ function vdAll(){const out=[];for(const x of lb.items)if(x.k==='v')out.push({id:
   for(const [id,x] of lbSess)out.push({id,n:x.n,s:x.s,z:x.file.size,src:'w'});return out}
 function vdDraw(){const box=$('vdBox');if(!box||$('im-watch').hidden)return;const all=vdAll();
   const by=new Map();all.forEach(v=>{const g=by.get(v.s)||[];g.push(v);by.set(v.s,g)});
-  const open=imPref().vdOpen||'';
+  const open=new Set([].concat(imPref().vdOpen||[]));
   box.innerHTML=`<div class="ltop"><h3>My videos</h3><span class="ltopb"><button type="button" class="prim" data-vdadd>Add</button></span></div>`+
     (all.length?[...by].sort((a,b)=>mColl.compare(a[0],b[0])).map(([s,g])=>{g.sort((a,b)=>vEp(a.n)-vEp(b.n)||mColl.compare(a.n,b.n));const seen=g.filter(v=>(vdPos(v.id)||{}).d).length,next=g.find(v=>!(vdPos(v.id)||{}).d)||g[0];
-      return `<details class="card rdser vdser"${open===s?' open':''} data-vds="${esc(s)}"><summary><b>${esc(tagless(s))}</b> <span class="mute small">${g.length===1?'1 video':g.length+' videos'}${seen?` · ${seen} watched`:''}</span></summary>
+      return `<details class="card rdser vdser"${open.has(s)?' open':''} data-vds="${esc(s)}"><summary><b>${esc(tagless(s))}</b> <span class="mute small">${g.length===1?'1 video':g.length+' videos'}${seen?` · ${seen} watched`:''}</span></summary>
         ${g.map(v=>{const P=vdPos(v.id)||{},ep=vEp(v.n);return `<div class="rdrow vdrow${P.d?' isdone':''}" data-vdi="${esc(v.id)}"><div class="rdb"><b>${esc(g.length>1&&ep?`Episode ${ep}`:tagless(lbBase(v.n)))}</b><div class="mute small">${P.d?'Watched':P.p?`Stopped at ${lgClock(Math.floor(P.p))}`:''}${v.src==='w'?(P.d||P.p?' · ':'')+'On this device until you close the app':''}</div></div>
           <span class="rdbtn"><button type="button" class="${v===next?'prim':'out'}" data-vdp="${esc(v.id)}">${P.p&&!P.d?'Resume':'Play'}</button>${v.src==='d'?`<button type="button" class="x" data-vdx="${esc(v.id)}" aria-label="Remove ${esc(v.n)} from your library">×</button>`:''}</span></div>`}).join('')}</details>`}).join('')
     :`<p class="mute small">Add anime, dramas or movies from Google Drive or this device. Each plays here with its subtitle line, and time counts toward Listening.</p>`)}
 $('vdBox')&&($('vdBox').onclick=async e=>{const a=e.target.closest('[data-vdadd]'),p=e.target.closest('[data-vdp]'),x=e.target.closest('[data-vdx]');
   if(a)return lbAdd();if(p)return vdPlay(p.dataset.vdp,p);if(x){if(await lbRemove(x.dataset.vdx))vdDraw()}});
-$('vdBox')&&$('vdBox').addEventListener('toggle',e=>{const d=e.target.closest('details[data-vds]');if(d)imPrefSet({vdOpen:d.open?d.dataset.vds:''})},true);
+$('vdBox')&&$('vdBox').addEventListener('toggle',e=>{const d=e.target.closest('details[data-vds]');if(!d)return;const o=new Set([].concat(imPref().vdOpen||[]));d.open?o.add(d.dataset.vds):o.delete(d.dataset.vds);imPrefSet({vdOpen:[...o].slice(-20)})},true);
 
 // A subtitle file next to the video: same name, or the same episode number in the same folder.
 function vdSubFor(v){const b=lbBase(v.n).toLowerCase(),ss=lb.items.filter(x=>x.k==='s'&&x.p===v.p);
@@ -219,16 +219,16 @@ async function vdText(id){const r=await fetch(`${LBDRV}/${encodeURIComponent(id)
 // Drive videos stream through the app's service worker, which adds the Google sign-in to each request, so a long episode starts at once and can be skipped through.
 async function vdSwTok(){const c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return false;c.postMessage({drvTok:tok.t});return true}
 if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.want==='drvTok'&&e.ports[0])e.ports[0].postMessage(tokenOk()?tok.t:null)});
-async function vdPlay(id,btn){const all=vdAll(),v=all.find(x=>x.id===id);if(!v)return;let src='',cues=null,subName='';
+async function vdPlay(id,btn,as){const all=vdAll(),v=all.find(x=>x.id===id);if(!v)return;let src='',cues=null,subName='';
   if(v.src==='w'){const x=lbSess.get(id);src=URL.createObjectURL(x.file);if(x.sub){try{cues=subParse(await x.sub.text());subName=x.sub.name}catch(e){}}}
   else{if(!tokenOk()){try{await requestToken(false)}catch(e){banner('Sign in with Google to play this from your Drive.',true);return}}
     if(!await vdSwTok()){banner('Close and reopen Tsumiage once, then play this again. The app needs a moment to set up video from Drive.',true);return}
     src='__drive/'+encodeURIComponent(id);const s=vdSubFor(v);if(s){btn&&(btn.disabled=true);try{cues=subParse(await vdText(s.i));subName=s.n}catch(e){}btn&&(btn.disabled=false)}}
-  const P=vdPos(id)||{},ser=tagless(v.s);
-  ytOpen({src,vid:'f:'+id,fid:id,cues:cues&&cues.length?cues:null,subName,at:P.d?0:(P.p||0),y:'Anime',kind:v.src},`${ser}${vEp(v.n)?' · Episode '+vEp(v.n):''}`,ser)}
+  const P=vdPos(id)||{},ser=tagless(v.s),t=as&&st.bc.find(b=>b.t===as&&!b.st);
+  ytOpen({src,vid:'f:'+id,fid:id,cues:cues&&cues.length?cues:null,subName,at:P.d?0:(P.p||0),y:t?t.y:'Anime',kind:v.src},`${ser}${vEp(v.n)?' · Episode '+vEp(v.n):''}`,t?t.t:ser)}
 // The YouTube player's controls, keys and subtitle line drive a plain video element through this.
 function vdAdapt(o,lg){const holder=$('ytP'),v=document.createElement('video');v.id='ytP';v.playsInline=true;v.controls=true;v.preload='auto';holder.replaceWith(v);
-  let saved=0;const keep=()=>{if(!o.fid||!v.duration)return;const t=v.currentTime,d=v.ended||t>v.duration-90;if(d||Math.abs(t-saved)>=10){saved=t;vdPosSet(o.fid,d?{p:0,d:1}:{p:Math.floor(t)})}};
+  let saved=0;const keep=()=>{if(!o.fid||!v.duration)return;const t=v.currentTime,d=v.ended||(v.duration>600?t>v.duration-90:t>v.duration*.97);if(d||Math.abs(t-saved)>=10){saved=t;vdPosSet(o.fid,d?{p:0,d:1}:{p:Math.floor(t)})}};
   const fire=()=>{const s=v.ended?0:v.paused?2:1;lg.on=s===1;if(s!==1){lgCommit(lg,false);keep()}ytSay()};
   ['play','playing','pause','ended'].forEach(ev=>v.addEventListener(ev,fire));v.addEventListener('timeupdate',()=>{if(!v.paused)keep()});
   v.addEventListener('loadedmetadata',()=>{if(o.at&&o.at<v.duration-5)v.currentTime=o.at;ytSay()},{once:true});
