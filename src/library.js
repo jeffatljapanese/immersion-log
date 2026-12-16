@@ -141,6 +141,9 @@ async function lnowRead(){let bk=[],mn=[];try{bk=await rMetaAll()}catch(e){}try{
     const kt=lnowKey(x.t),hit=all.find(({m})=>m.link===x.t)||all.find(({m})=>{if(m.link)return false;const km=lnowKey(m.title||m.name||'');return km.length>2&&kt.length>2&&(km===kt||km.includes(kt)||kt.includes(km))});if(!hit)return;
     const b=document.createElement('button');b.type='button';b.className='prim lread';b.dataset.rd=hit.k+':'+hit.m.id;b.textContent='Read';b.title='Open '+(hit.m.title||hit.m.name)+' in the reader';
     const s=el.querySelector('.lstep');if(s)s.prepend(b);used.add(hit.k+':'+hit.m.id);
+    // No cover saved for the title: show the file's own cover (its first page, or the EPUB's cover) from this browser.
+    // It isn't saved to the title, so the synced sheet stays small; other devices show it once the file is there too.
+    {const cv=el.querySelector('.lcv');if(!x.c&&hit.m.cov&&cv&&!cv.querySelector('img'))cv.insertAdjacentHTML('beforeend',`<img src="${esc(hit.m.cov)}" alt="">`)}
     // How many of its words the student knows, under the title.
     // The counter is still at 0 but the reader knows how far they are: show that instead of "0 pages so far".
     {const mt=el.querySelector('.lnb > .mute.small'),u=uOf(x),m=hit.m;if(mt&&!x.r&&u!=='none'){const pr=hit.k==='b'?(m.total?Math.min(100,Math.floor((m.pos||0)/m.total*100))+'% read in the reader':''):(m.pages?`Page ${(m.page||0)+1} of ${m.pages} in the reader`:'');

@@ -50,6 +50,19 @@ const DLK={nc:'Not in your cards',kn:'In your reviews'};
 function dYou(c,k){if(!c)return '';const d=Math.ceil((c.q.due-Date.now())/864e5);
   return {new:'not studied yet',lrn:'still learning',due:'due now',kn:d<=1?'next review tomorrow':'next review in '+d+' days',acq:'stays out of your reviews',sus:'out of your reviews for now',bl:'never colored or reviewed'}[k]||''}
 // ctx: {x,y,sentence,src,f} for a tap, or null for a search from the Words page.
+// A manga lookup: the popup goes beside the tapped bubble (A, its box on screen), never over it. It takes the spot that shows
+// the most of it: right or left of the bubble when it fits there whole, otherwise below or above, and it scrolls inside
+// if the room is short. On a phone it's the smaller look and sits in the room above or below. Anchored at the bubble's edge,
+// so it grows away from the bubble when it gets taller (More, a grade).
+function dBeside(el,A,y,W,H){const m=10,ph=W<640;if(ph)el.classList.add('tight');const w=Math.min(ph?340:400,W-2*m);
+  Object.assign(el.style,{width:w+'px',maxHeight:'none',left:'',right:'',top:'',bottom:''});const h=Math.min(el.getBoundingClientRect().height,ph?H*.5:H*.7),cap=ph?'50vh':'70vh';
+  const cx=Math.round(Math.min(Math.max(m,A.left+A.width/2-w/2),W-w-m)),R={r:W-A.right-2*m,l:A.left-2*m,b:H-A.bottom-2*m,a:A.top-2*m};
+  const spots=[];if(R.r>=w)spots.push(['r',h]);if(R.l>=w)spots.push(['l',h]);spots.push(['b',Math.min(h,R.b)],['a',Math.min(h,R.a)]);
+  let [at,show]=spots.reduce((x,s)=>s[1]>x[1]+1?s:x);
+  // A bubble that leaves no room anywhere (a page zoomed in): the half of the screen away from the tapped word.
+  if(show<Math.min(h,120)){el.style.left=cx+'px';el.style.maxHeight=Math.round(H/2-2*m)+'px';if(y>H/2)el.style.top=m+'px';else el.style.bottom=m+'px';return}
+  if(at==='r'||at==='l'){const t=Math.round(Math.min(Math.max(m,A.top),H-h-m));el.style.left=Math.round(at==='r'?A.right+m:A.left-m-w)+'px';el.style.top=t+'px';el.style.maxHeight=`min(${cap},${H-t-m}px)`}
+  else{el.style.left=cx+'px';el.style.maxHeight=`min(${cap},${Math.round(R[at])}px)`;if(at==='b')el.style.top=Math.round(A.bottom+m)+'px';else el.style.bottom=Math.round(H-A.top+m)+'px'}}
 function dShow(res,ctx,host){dClose();const el=document.createElement('div');el.className='dlk';el.setAttribute('role','dialog');el.setAttribute('aria-label','Dictionary');el.lang='ja';
   const views=res.items.map(it=>Object.assign(dView(it),{why:it.why,sv:it.sv,it}));let ix=0,more=false,note='';
   const card=v=>wcCard(v.seq,v.w)||srsFind(v.w,v.r);
@@ -72,7 +85,7 @@ function dShow(res,ctx,host){dClose();const el=document.createElement('div');el.
     const mb=el.querySelector('.dlmn');if(mb&&!(ctx&&ctx.noMine))mnHint(mb,v.it,v,true,ctx).catch(()=>{})};
   draw();if(!MN.fq)mnFreq().then(()=>{if(dPop===el)draw()}).catch(()=>{});
   (host||document.fullscreenElement||document.body).append(el);dPop=el;
-  if(ctx&&ctx.x!=null){const W=innerWidth,H=innerHeight;if(W<640){el.classList.add('sheet')}else{const w=Math.min(420,W-16);el.style.width=w+'px';const r=el.getBoundingClientRect();
+  if(ctx&&ctx.x!=null){const W=innerWidth,H=innerHeight;if(ctx.avoid)dBeside(el,ctx.avoid,ctx.y,W,H);else if(W<640){el.classList.add('sheet')}else{const w=Math.min(420,W-16);el.style.width=w+'px';const r=el.getBoundingClientRect();
     let L=ctx.x+12,Tp=ctx.y+16;if(L+w>W-8)L=Math.max(8,ctx.x-w-12);if(Tp+r.height>H-8)Tp=Math.max(8,ctx.y-r.height-16);el.style.left=L+'px';el.style.top=Tp+'px'}}
   el.onclick=async e=>{e.stopPropagation();if(e.target.closest('.dlkx'))return dClose();const s=e.target.closest('[data-say]');if(s)return dSay(s.dataset.say);
     const sw=e.target.closest('[data-shw]');if(sw){const v=views[ix];return shWBtnSet(sw,shToggleW({w:v.w,r:v.r,m:dMeaning(v),seq:v.seq}))}

@@ -386,7 +386,8 @@ html[data-theme=night] .brand .wm{text-shadow:2px 2px 0 #c0397a}
 #mgr .rst{padding:6px 12px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);background:var(--card)}
 #mgr #mAuto[aria-pressed=true],#mgr #mOcrB[aria-pressed=true]{background:var(--acc,#7c9cff);color:var(--on,#000);border-color:var(--acc,#7c9cff)}
 .mview{flex:1;display:flex;justify-content:center;align-items:center;gap:0;overflow:hidden;outline:none;user-select:text;background:#111}
-.mpg{position:relative;height:100%;display:flex;align-items:center}.mpg img{max-height:calc(100vh - 110px);max-width:100%;display:block;user-select:none}
+/* A page is as big as its picture, so text boxes (placed in % of the page) sit on the picture even when it's shorter than the screen (a phone). */
+.mpg{position:relative;display:flex;align-items:center}.mpg img{max-height:calc(100vh - 110px);max-width:100%;display:block;user-select:none}
 .mview .mpg:only-child img{max-width:100vw}
 .mblk{position:absolute;color:transparent;-webkit-text-fill-color:currentColor;line-height:1.1;letter-spacing:0;font-family:"Noto Sans JP",sans-serif;white-space:pre-wrap;overflow:hidden;z-index:2;display:block;box-sizing:border-box}
 .mblk.v{writing-mode:vertical-rl;text-orientation:mixed}.mblk:hover{color:#000;background:#fff;z-index:3;box-shadow:0 0 0 2px #fff}
@@ -470,6 +471,15 @@ details.recfold{margin:14px 0 0}details.recfold[hidden],#badgeCard[hidden]{displ
 .mnm{margin-top:2px}.mns{margin-top:2px}.mns b{color:var(--ink)}.mnb{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.mnb button{min-height:32px;font-size:14px;padding:0 12px}
 .dlk{position:fixed;z-index:97;background:var(--card);border:1px solid var(--line2);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:12px 14px 8px;max-height:min(70vh,520px);overflow:auto;color:var(--ink);font-size:15px;line-height:1.45;text-align:left;writing-mode:horizontal-tb}
 .dlk.sheet{left:0;right:0;bottom:0;top:auto;border-radius:16px 16px 0 0;max-height:60vh;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+/* Smaller popup for a manga page on a phone (words.js, dBeside): tighter spacing and type, same buttons. */
+.dlk.tight{padding:8px 10px 6px;font-size:14px;line-height:1.35;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.dlk.tight .dlkx{top:2px;right:2px;min-height:30px;width:30px;font-size:18px}.dlk.tight .dlh{gap:4px 8px;padding-right:26px}
+.dlk.tight .dlw{font-size:19px}.dlk.tight .dlr{font-size:14px}.dlk.tight .dlsay{min-height:30px;width:30px}
+.dlk.tight .dlst{font-size:12px;margin-top:2px}.dlk.tight .dltag{font-size:11px}.dlk.tight .dls{margin-top:4px;padding-left:18px}
+.dlk.tight .dlkj{margin:4px 0 0;gap:4px}.dlk.tight .kjc{min-height:30px;min-width:30px;font-size:16px;padding:0 6px;border-radius:8px}
+.dlk.tight .dlmn{font-size:12px}.dlk.tight .dlalt,.dlk.tight .dlalt .lnk{font-size:14px}
+.dlk.tight .dlact{margin-top:6px;padding-top:6px;gap:6px}.dlk.tight .dlg button{min-height:34px;font-size:13px}
+.dlk.tight .dlrow button{min-height:32px;font-size:13px;padding:0 10px}.dlk.tight .dlf{font-size:10px;margin-top:2px}
 .dlk.inline{position:static;box-shadow:none;max-height:none;margin-top:12px;background:var(--card2)}.dlk.inline .dlkx{display:none}
 .dlkx{position:absolute;top:4px;right:4px;border:0;background:none;min-height:32px;width:32px;padding:0;font-size:20px;color:var(--mute)}
 .dle+.dle{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
