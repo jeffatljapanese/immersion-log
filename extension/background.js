@@ -104,11 +104,10 @@ function clean(p) {
   if (!/^\d{4}-\d\d-\d\d$/.test(d) || !(sec > 0 && sec <= 3600)) return null;
   return {
     sid: cut(p.sid, 30) || Date.now().toString(36), d, start: +p.start || 0, end: +p.end || Date.now(), sec,
-    src: cut(p.src, 60), ch: cut(p.ch, 120), name: cut(p.name, 120), t: cut(p.t, 120), lang: cut(p.lang, 12), bg: p.bg ? 1 : 0
+    src: cut(p.src, 60), ch: cut(p.ch, 120), name: cut(p.name, 120), t: cut(p.t, 120), lang: cut(p.lang, 12)
   };
 }
 async function answers() { return (await chrome.storage.local.get('ans')).ans || {}; }
-async function settings() { return (await chrome.storage.local.get('set')).set || {}; }
 function askTab(sender, a) {
   try {
     const id = sender.tab && sender.tab.id;
@@ -143,8 +142,6 @@ const handlers = {
     const tabId = sender && sender.tab && sender.tab.id;
     if (!p.ch && tabMeta.has(tabId)) { const x = tabMeta.get(tabId); p = Object.assign(p, { ch: x.ch, name: x.name, t: x.t, lang: p.lang || x.lang }); }
     if (!p.ch && !p.t) return { ok: false };
-    const set = await settings();
-    if (p.bg && set.bgOff) return { ok: false };
     const key = chKey(p), ans = await answers();
     let ja = p.lang ? p.lang === 'ja' : (key in ans ? !!ans[key].ja : null);
     if (ja === false) return { ok: false };
@@ -186,14 +183,6 @@ const handlers = {
   },
   // The toolbar popup lists the answers, so a wrong one can be changed.
   async chans() { return { ans: await answers() }; },
-  // From the app: whether to count a tab behind others.
-  async prefs(m) {
-    const set = await settings();
-    set.bgOff = !!m.bgOff;
-    await chrome.storage.local.set({ set });
-    if (set.bgOff) await withQ(q => { for (const [k, p] of Object.entries(q.s)) if (p.bg) delete q.s[k]; for (const k of Object.keys(q.p)) { q.p[k] = q.p[k].filter(p => !p.bg); if (!q.p[k].length) delete q.p[k]; } });
-    return { ok: true };
-  },
   take() {
     return withQ(q => {
       giveBack(q);
@@ -201,13 +190,13 @@ const handlers = {
       // Whole minutes go to the app. A session over for 6 minutes rounds 30 seconds or more up to a minute;
       // less carries over to the next session on the same day, site and channel.
       for (const [sid, p] of Object.entries(q.s)) {
-        const g = [p.d, p.src, p.ch, p.bg].join('|');
+        const g = [p.d, p.src, p.ch].join('|');
         let sec = p.sec + (q.r[g] || 0);
         delete q.r[g];
         let mins = Math.floor(sec / 60), rem = sec - mins * 60;
         const done = now - p.end > 6 * 60e3;
         if (done && rem >= 30) { mins++; rem = 0; }
-        if (mins >= 1) ss.push({ sid, d: p.d, start: p.start, end: p.end, m: mins, src: p.src, t: p.t || p.name, bg: p.bg });
+        if (mins >= 1) ss.push({ sid, d: p.d, start: p.start, end: p.end, m: mins, src: p.src, t: p.t || p.name });
         if (done) { delete q.s[sid]; if (rem > 0) q.r[g] = rem; }
         else p.sec = rem;
       }

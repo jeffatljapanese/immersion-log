@@ -1,5 +1,5 @@
 // ---------- sessions (Stats > History) ----------
-// Each sitting is kept as a session: [id, date, start ms, cat, minutes, title, source, background, end ms, linked title].
+// Each sitting is kept as a session: [id, date, start ms, cat, minutes, title, source, 0 (unused), end ms, linked title].
 // cat is 0 SRS and Grammar, 1 Listening, 2 Reading (the order of a Days row). A session's minutes are also in its day's
 // totals, so changing or deleting a session here changes the day too. Start is 0 when the time of day isn't known
 // (time typed in for an earlier day). Imported time, and time from before sessions were kept, has no session.
@@ -8,13 +8,13 @@ const SS_GAP=30*60000,SS_CAT=['SRS and Grammar','Listening','Reading'];
 function ssId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function dayRow(d){let r=st.days.find(z=>z[0]===d);if(!r){r=[d,0,0,0,0,0];st.days.push(r)}return r}
 // The session part only: adds m minutes to a matching session that ended in the last 30 minutes, or starts a new one.
-// o: {d, t title, src source, bg, link, id (a session id from the extension), start, end}
+// o: {d, t title, src source, link, id (a session id from the extension), start, end}
 function ssNote(cat,m,o){o=o||{};m=Math.round(m);if(!(m>0))return null;const a=st.ss=st.ss||[],now=Date.now(),d=o.d||key(today()),t=String(o.t||'').slice(0,160),src=String(o.src||'').slice(0,60);
   let s=o.id?a.find(x=>x[0]===o.id):null;
-  if(!s&&!o.id&&!o.past)for(let i=a.length-1;i>=0&&i>=a.length-40;i--){const x=a[i];if(x[1]===d&&x[3]===cat&&x[5]===t&&x[6]===src&&!!x[7]===!!o.bg&&(x[9]||'')===(o.link||'')&&x[8]&&now-x[8]<=SS_GAP){s=x;break}}
+  if(!s&&!o.id&&!o.past)for(let i=a.length-1;i>=0&&i>=a.length-40;i--){const x=a[i];if(x[1]===d&&x[3]===cat&&x[5]===t&&x[6]===src&&(x[9]||'')===(o.link||'')&&x[8]&&now-x[8]<=SS_GAP){s=x;break}}
   if(s){s[4]+=m;if(o.end||!o.past)s[8]=Math.max(s[8]||0,o.end||now);if(o.start&&(!s[2]||o.start<s[2]))s[2]=o.start;return s}
   const end=o.past?0:(o.end||now),start=o.past?0:(o.start||end-m*60000);
-  s=[o.id||ssId(),d,start,cat,m,t,src,o.bg?1:0,end,o.link||''];a.push(s);return s}
+  s=[o.id||ssId(),d,start,cat,m,t,src,0,end,o.link||''];a.push(s);return s}
 // Adds time to a day and to a session, and to a linked title. This is how players, readers, reviews and the extension log time.
 function ssLog(cat,m,o){o=o||{};m=Math.round(m);if(!(m>0))return null;const d=o.d||key(today()),r=dayRow(d);r[cat+1]=(+r[cat+1]||0)+m;
   let link=o.link||'';if(link){const x=st.bc.find(b=>b.t===link&&!b.st);if(x){x.min=(x.min||0)+m;tlAdd(d,x.t,m)}else link=''}
@@ -32,7 +32,6 @@ function ssEdit(id,ch){const a=st.ss||[],i=a.findIndex(x=>x[0]===id);if(i<0)retu
   r[s[3]+1]=Math.max(0,(+r[s[3]+1]||0)-s[4]);ssUnlink(s);
   if(ch.del){a.splice(i,1);return}
   if(ch.cat!=null)s[3]=ch.cat;if(ch.m!=null)s[4]=Math.max(1,Math.round(ch.m));if(ch.t!=null){s[5]=String(ch.t).slice(0,160);const x=st.bc.find(b=>b.t===s[5]&&!b.st);s[9]=x?x.t:s[9]===s[5]?'':s[9]}
-  if(ch.bg!=null)s[7]=ch.bg&&s[3]===1?1:0;
   if(ch.m!=null&&s[2]&&s[8])s[8]=s[2]+s[4]*60000;
   r[s[3]+1]=(+r[s[3]+1]||0)+s[4];ssRelink(s)}
 function ssUnlink(s){if(!s[9])return;const x=st.bc.find(b=>b.t===s[9]);if(x)x.min=Math.max(0,(x.min||0)-s[4]);
@@ -53,7 +52,7 @@ function histDraw(){const box=$('hiList');if(!box)return;const f=hiFind.trim().t
   const byDay=new Map();a.forEach(s=>{if(!byDay.has(s[1]))byDay.set(s[1],[]);byDay.get(s[1]).push(s)});
   const days=[...byDay.keys()],shown=days.slice(0,hiDays),tk=key(today()),yk=key(new Date(today().getTime()-864e5));
   box.innerHTML=shown.map(d=>{const L=byDay.get(d),sum=L.reduce((p,s)=>p+s[4],0),dn=d===tk?'Today':d===yk?'Yesterday':parse(d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
-    return `<div class="hiday"><div class="hidh"><b>${dn}</b><span class="mute">${dur(sum)}</span></div>${L.map(s=>`<button type="button" class="hirow" data-ss="${esc(s[0])}"><span class="hit">${esc(ssClock(s[2]))}</span><span class="hin"><b>${esc(ssLabel(s))}</b><small>${esc([s[6],s[5]?SS_CAT[s[3]]:'',s[7]?'background':''].filter(Boolean).join(' · '))}</small></span><span class="hid">${dur(s[4])}</span></button>`).join('')}</div>`}).join('');
+    return `<div class="hiday"><div class="hidh"><b>${dn}</b><span class="mute">${dur(sum)}</span></div>${L.map(s=>`<button type="button" class="hirow" data-ss="${esc(s[0])}"><span class="hit">${esc(ssClock(s[2]))}</span><span class="hin"><b>${esc(ssLabel(s))}</b><small>${esc([s[6],s[5]?SS_CAT[s[3]]:''].filter(Boolean).join(' · '))}</small></span><span class="hid">${dur(s[4])}</span></button>`).join('')}</div>`}).join('');
   $('hiMore').hidden=days.length<=hiDays}
 function histOpen(id){const s=(st.ss||[]).find(x=>x[0]===id);if(!s)return;let cat=s[3];
   const when=parse(s[1]).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+(s[2]?', '+ssClock(s[2])+(s[8]?' to '+ssClock(s[8]):''):'');
@@ -63,14 +62,13 @@ function histOpen(id){const s=(st.ss||[]).find(x=>x[0]===id);if(!s)return;let ca
     <label class="hif">Minutes<input id="hiM" inputmode="numeric" value="${s[4]}"></label>
     <label class="hif">Title<input id="hiT" value="${esc(s[5])}" placeholder="${esc(SS_CAT[s[3]])}" list="hiTl" autocomplete="off"></label>
     <datalist id="hiTl">${st.bc.filter(b=>!b.st).map(b=>`<option value="${esc(b.t)}">`).join('')}</datalist>
-    <label class="chkrow" id="hiBgRow"${cat===1?'':' hidden'}><input type="checkbox" id="hiBg"${s[7]?' checked':''}><span>Background listening (another tab was in front)</span></label>
     <p class="mute small" id="hiNote" style="margin:6px 0 0">${s[9]?'This time also counts toward '+esc(s[9])+' on the Titles tab.':''}</p>
     <div class="obnav"><button type="button" class="prim" data-act="save">Save</button></div>
     <button type="button" class="textbtn" data-act="del">Delete this session</button>`,(e,close)=>{
-      const c=e.target.closest('[data-cat]');if(c){cat=+c.dataset.cat;sh.el.querySelectorAll('.hiseg button').forEach(b=>b.setAttribute('aria-selected',b===c));sh.el.querySelector('#hiBgRow').hidden=cat!==1;return}
+      const c=e.target.closest('[data-cat]');if(c){cat=+c.dataset.cat;sh.el.querySelectorAll('.hiseg button').forEach(b=>b.setAttribute('aria-selected',b===c));return}
       const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;
       if(act==='save'){const m=toMin(sh.el.querySelector('#hiM').value);if(!(m>0)||m>1440){sh.el.querySelector('#hiM').classList.add('bad');return}
-        ssEdit(id,{cat,m,t:sh.el.querySelector('#hiT').value.trim(),bg:sh.el.querySelector('#hiBg').checked});close();refresh();histDraw();banner('Session saved.')}
+        ssEdit(id,{cat,m,t:sh.el.querySelector('#hiT').value.trim()});close();refresh();histDraw();banner('Session saved.')}
       else if(act==='del'){if(b.dataset.sure){ssEdit(id,{del:1});close();refresh();histDraw();banner(`Deleted. ${dur(s[4])} came off ${parse(s[1]).toLocaleDateString('en-US',{month:'short',day:'numeric'})}.`)}else{b.dataset.sure='1';b.textContent=`Delete, and take ${dur(s[4])} off that day`}}})}
 $('hiList').onclick=e=>{const b=e.target.closest('[data-ss]');if(b)histOpen(b.dataset.ss)};
 $('hiFind').oninput=()=>{hiFind=$('hiFind').value;hiDays=21;histDraw()};

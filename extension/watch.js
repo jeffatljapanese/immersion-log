@@ -2,7 +2,7 @@
 // sites), Crunchyroll, Twitch, and sites the student adds from the toolbar button. Only Japanese video counts:
 // the language comes from the site when it says (YouTube's automatic captions or audio track, Twitch's 日本語 tag,
 // a "Dub" on Crunchyroll), and otherwise the student is asked once per channel or series.
-// A tab in front counts as focused listening; a tab behind others counts as background listening.
+// A tab behind others counts the same as the tab in front.
 // The seconds go to the background worker, which keeps them until the Tsumiage app is open.
 (() => {
   if (window.__tsumiageWatch) return;
@@ -81,7 +81,7 @@
   }
 
   // ---- counting ----
-  // A session is one stretch on one channel or series, in front or behind; a break over 30 minutes starts a new one.
+  // A session is one stretch on one channel or series; a break over 30 minutes starts a new one.
   const sid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   let last = Date.now(), cur = null, lastCount = 0, lastMeta = '';
   function tick() {
@@ -94,10 +94,10 @@
     // Crunchyroll's player is in a frame: this page tells the worker what's playing, so the frame's time gets its name.
     if (top && site === 'cr' && m) { const k = JSON.stringify(m); if (k !== lastMeta) { lastMeta = k; bg({ k: 'meta', meta: m }); } }
     if (!v || isAd(v) || (site !== 'cr' && !m) || (m && m.ad)) return;
-    const b = document.hidden ? 1 : 0, ck = (m ? m.ch : '') + '|' + b;
+    const ck = m ? m.ch : '';
     if (!cur || cur.ck !== ck || now - lastCount > 30 * 60e3 || cur.d !== dateKey(new Date(now))) {
       flush();
-      cur = { ck, id: sid(), d: dateKey(new Date(now)), start: now - dt, ms: 0, m, bg: b };
+      cur = { ck, id: sid(), d: dateKey(new Date(now)), start: now - dt, ms: 0, m };
     }
     if (m) cur.m = m;
     cur.ms += dt;
@@ -108,7 +108,7 @@
     if (!cur || cur.ms < 1000 || !alive()) return;
     const m = cur.m || {}, sec = Math.round(cur.ms / 1000);
     cur.ms -= sec * 1000;
-    bg({ k: 'watch', p: { sid: cur.id, d: cur.d, start: cur.start, end: Date.now(), sec, src: SRC, ch: m.ch || '', name: m.name || '', t: m.t || '', lang: m.lang || '', bg: cur.bg } });
+    bg({ k: 'watch', p: { sid: cur.id, d: cur.d, start: cur.start, end: Date.now(), sec, src: SRC, ch: m.ch || '', name: m.name || '', t: m.t || '', lang: m.lang || '' } });
   }
   document.addEventListener('visibilitychange', flush);
   window.addEventListener('pagehide', flush);

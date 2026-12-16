@@ -19,10 +19,10 @@ async function extTake(m){await SR.ready;const tok=String(m.tok||'').slice(0,40)
   for(const o of (Array.isArray(m.t)?m.t:[]).slice(0,400)){if(!o||!/^\d{4}-\d\d-\d\d$/.test(o.d))continue;const n=Math.round(+o.m||0);if(!(n>0&&n<=1440))continue;
     ssLog(1,n,{d:o.d,t:cut(o.t,120),src:'Netflix',link:match(o.t),past:o.d!==key(today())});mins+=n}
   for(const o of (Array.isArray(m.s)?m.s:[]).slice(0,400)){if(!o||!/^\d{4}-\d\d-\d\d$/.test(o.d))continue;const n=Math.round(+o.m||0);if(!(n>0&&n<=1440))continue;
-    if(o.bg&&st.bgOff)continue;const start=+o.start||0,end=+o.end||0,okT=start>0&&end>=start&&end-start<2*864e5;
-    ssLog(1,n,{d:o.d,id:cut(o.sid,30)||undefined,t:cut(o.t,120),src:cut(o.src,60),bg:o.bg?1:0,link:match(o.t),start:okT?start:0,end:okT?end:0,past:!okT});mins+=n}
+    const start=+o.start||0,end=+o.end||0,okT=start>0&&end>=start&&end-start<2*864e5;
+    ssLog(1,n,{d:o.d,id:cut(o.sid,30)||undefined,t:cut(o.t,120),src:cut(o.src,60),link:match(o.t),start:okT?start:0,end:okT?end:0,past:!okT});mins+=n}
   if(mins)refresh();if(added.length||mins){srsChanged();banner('From the extension: '+[added.length?added.length+(added.length===1?' word':' words'):'',mins?mins+' min of listening':''].filter(Boolean).join(' and ')+'.')}
   extPost({type:'ack',tok,cards:extCards()})}
 window.addEventListener('message',e=>{if(e.source!==window||e.origin!==location.origin)return;const m=e.data;if(!m||m.from!=='tsumiage-ext')return;
-  if(m.type==='ping')SR.ready.then(()=>{extPost({type:'hello',cards:extCards()});extPost({type:'prefs',bgOff:!!st.bgOff})});else if(m.type==='items')extTake(m).catch(()=>{})});
-SR.ready.then(()=>{extPost({type:'hello',cards:extCards()});extPost({type:'prefs',bgOff:!!st.bgOff})});
+  if(m.type==='ping')SR.ready.then(()=>extPost({type:'hello',cards:extCards()}));else if(m.type==='items')extTake(m).catch(()=>{})});
+SR.ready.then(()=>extPost({type:'hello',cards:extCards()}));

@@ -444,7 +444,7 @@ em{color:#b9b2a8;font-size:12px}
     if (V.sec < 1 || !alive()) return;
     const sec = V.sec, t = V.title || 'Netflix';
     V.sec = 0;
-    bg({ k: 'watch', p: { sid: V.sid, d: V.sd, start: V.sStart, end: Date.now(), sec, src: 'Netflix', ch: t, name: t, t, lang: 'ja', bg: 0 } });
+    bg({ k: 'watch', p: { sid: V.sid, d: V.sd, start: V.sStart, end: Date.now(), sec, src: 'Netflix', ch: t, name: t, t, lang: 'ja' } });
   }
   function logTick() {
     if (!alive()) return stop();

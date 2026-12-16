@@ -24,19 +24,19 @@ const ytPlayer=(w,o)=>{const p=w.document.getElementById('movie_player');p.getPl
 const run=(P,files)=>files.forEach(f=>P.w.eval(fs.readFileSync(EXT+'/'+f,'utf8')));
 const secs=()=>Object.values(store.q&&store.q.s||{}).reduce((a,b)=>a+b.sec,0);
 (async()=>{
-  // 1. YouTube with Japanese automatic captions: counts, as focused listening, under the channel's name.
+  // 1. YouTube with Japanese automatic captions: counts under the channel's name.
   let P=page('https://www.youtube.com/watch?v=v1','<div id="movie_player" class="html5-video-player"><video></video></div>',w=>ytPlayer(w,{ch:'UC1',name:'ゆる言語学ラジオ',asr:'ja'}));
   run(P,['ytpage.js','watch.js']);await sleep(4300);P.flush();await sleep(300);
-  let ps=Object.values(store.q.s);console.log('  sessions:',JSON.stringify(ps.map(p=>[p.src,p.t,p.sec,p.bg])));
-  ok(ps.length===1&&ps[0].src==='YouTube'&&ps[0].t==='ゆる言語学ラジオ'&&ps[0].sec>=3&&ps[0].bg===0&&ps[0].start>0,'a Japanese YouTube video counts under its channel, in front');
+  let ps=Object.values(store.q.s);console.log('  sessions:',JSON.stringify(ps.map(p=>[p.src,p.t,p.sec])));
+  ok(ps.length===1&&ps[0].src==='YouTube'&&ps[0].t==='ゆる言語学ラジオ'&&ps[0].sec>=3&&ps[0].start>0,'a Japanese YouTube video counts under its channel');
   // 2. Muted, then an ad: nothing counts.
   let before=secs();P.S.muted=true;await sleep(2200);P.S.muted=false;P.w.document.getElementById('movie_player').classList.add('ad-showing');await sleep(2200);P.flush();await sleep(300);
   ok(secs()===before,'muted video and ads are not counted');P.w.document.getElementById('movie_player').classList.remove('ad-showing');
   // 3. Paused: nothing counts.
   P.S.paused=true;await sleep(2200);P.flush();await sleep(300);ok(secs()===before,'paused video is not counted');P.S.paused=false;
-  // 4. The tab goes behind others: a new session, marked background.
-  P.hide(true);await sleep(3300);P.flush();await sleep(300);ps=Object.values(store.q.s);
-  ok(ps.length===2&&ps.some(p=>p.bg===1&&p.sec>=2),'a tab behind others is a separate background session');P.w.close();
+  // 4. The tab goes behind others: it keeps counting in the same session.
+  before=secs();P.hide(true);await sleep(3300);P.flush();await sleep(300);ps=Object.values(store.q.s);
+  ok(ps.length===1&&secs()>=before+2&&!ps.some(p=>'bg' in p),'a tab behind others keeps counting as plain Listening');P.w.close();
   // 5. YouTube with English automatic captions: not counted, and nobody is asked.
   before=secs();P=page('https://www.youtube.com/watch?v=v2','<div id="movie_player" class="html5-video-player"><video></video></div>',w=>ytPlayer(w,{ch:'UC2',name:'English Channel',asr:'en'}));
   run(P,['ytpage.js','watch.js']);await sleep(3300);P.flush();await sleep(300);
@@ -60,11 +60,9 @@ const secs=()=>Object.values(store.q&&store.q.s||{}).reduce((a,b)=>a+b.sec,0);
   F.w.eval(fs.readFileSync(EXT+'/watch.js','utf8'));await sleep(2300);F.flush();await sleep(300);
   console.log('  held:',JSON.stringify(Object.keys(store.q.p)));ok(!!store.q.p['Crunchyroll|G1'],'Crunchyroll time is held under the series from the page around the player');
   await send({k:'answer',key:'Crunchyroll|G1',ja:true});ok(Object.values(store.q.s).some(p=>p.t==='Frieren'&&p.src==='Crunchyroll'),'after Yes it counts under Frieren');P.w.close();F.w.close();
-  // 9. Setting from the app: no background time.
-  await send({k:'prefs',bgOff:true});ok(!Object.values(store.q.s).some(p=>p.bg),'turning off background time drops what was waiting');await send({k:'prefs',bgOff:false});
-  // 10. Into the app: sessions land in History with their source, start time and background mark.
+  // 9. Into the app: sessions land in History with their source and start time.
   const now=Date.now();for(const p of Object.values(store.q.s)){p.sec=Math.max(p.sec,125);p.start=now-20*60e3;p.end=now-7*60e3}
-  await send({k:'watch',p:{sid:'bgone',d:Object.values(store.q.s)[0].d,start:now-30*60e3,end:now-8*60e3,sec:600,src:'YouTube',ch:'UC1',name:'ゆる言語学ラジオ',t:'ゆる言語学ラジオ',lang:'ja',bg:1}});
+  await send({k:'watch',p:{sid:'bgone',d:Object.values(store.q.s)[0].d,start:now-30*60e3,end:now-8*60e3,sec:600,src:'YouTube',ch:'UC1',name:'ゆる言語学ラジオ',t:'ゆる言語学ラジオ',lang:'ja'}});
   const want=Object.values(store.q.s).length;
   const html=fs.readFileSync(REPO+'/index.html','utf8');const vc=new VirtualConsole();vc.on('jsdomError',e=>console.log('  app error:',e.message.slice(0,200)));
   const seed={days:[],bc:[{t:'Frieren',y:'TV',v:0,r:0}],finished:[]};
@@ -74,9 +72,9 @@ const secs=()=>Object.values(store.q&&store.q.s||{}).reduce((a,b)=>a+b.sec,0);
   const w=dom.window;await sleep(1500);
   w.postMessage=(data,origin)=>setTimeout(()=>w.dispatchEvent(new w.MessageEvent('message',{data,origin:'https://tsumiage.atljapanese.com',source:w})),0);
   w.chrome={runtime:{id:'ext',sendMessage:m=>send(m)},storage};w.eval(fs.readFileSync(EXT+'/bridge.js','utf8'));await sleep(2000);
-  const S=JSON.parse(w.localStorage.getItem('tsumiage-v1'));console.log('  app sessions:',JSON.stringify((S.ss||[]).map(s=>[s[6],s[5],s[4],s[7],s[2]>0])));
+  const S=JSON.parse(w.localStorage.getItem('tsumiage-v1'));console.log('  app sessions:',JSON.stringify((S.ss||[]).map(s=>[s[6],s[5],s[4],s[2]>0])));
   ok((S.ss||[]).length===want,'every session from the extension is in History ('+(S.ss||[]).length+' of '+want+')');
-  ok(S.ss.some(s=>s[6]==='YouTube'&&s[7]===1&&s[2]===now-30*60e3)&&S.ss.every(s=>s[2]>0),'sessions keep their start times, and the background one its mark');
+  ok(S.ss.some(s=>s[6]==='YouTube'&&s[2]===now-30*60e3)&&S.ss.every(s=>s[2]>0&&s[7]===0),'sessions keep their start times');
   ok(S.bc[0].min>0&&S.ss.some(s=>s[9]==='Frieren'),'Crunchyroll time counts toward Frieren on the Titles tab');
   const lis=S.days.reduce((a,r)=>a+(r[2]||0),0),sm=S.ss.reduce((a,s)=>a+s[4],0);ok(lis===sm,'day totals match the sessions ('+lis+' min)');
   process.exit();

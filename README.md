@@ -14,7 +14,7 @@ Open the app: https://tsumiage.atljapanese.com
 - See your 7-day, 30-day, and past-year averages, where your time goes (sources, time of day, session length), and your next hours milestone with a projected date
 - Make a recap picture of a week, month, year or all time to save, copy or share
 - Installs to the home screen on phones and laptops, and works offline
-- The Tsumiage extension for Chrome: logs Japanese watch time on Netflix, YouTube, Crunchyroll, Twitch and sites you add, as focused or background listening, and on Netflix lets you tap subtitles to look words up and save them to your cards. See [extension/README.md](extension/README.md)
+- The Tsumiage extension for Chrome: logs Japanese watch time on Netflix, YouTube, Crunchyroll, Twitch and sites you add, and on Netflix lets you tap subtitles to look words up and save them to your cards. See [extension/README.md](extension/README.md)
 
 Your log is saved to a sheet called "Tsumiage" in your own Google Drive (drive.file access only). There's no server, and nobody else can see your data unless you share the sheet. See the [privacy page](https://tsumiage.atljapanese.com/privacy.html).
 

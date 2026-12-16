@@ -11,9 +11,9 @@ function inDraw(){const card=$('inCard');if(!card)return;card.hidden=!(st.ss||[]
   if(!a.length){box.innerHTML=`<p class="mute">No sessions in ${inRngName()}.</p>`;return}
   box.innerHTML=inView==='time'?inTime(a):inView==='len'?inLen(a):inSrc(a)}
 function inSrc(a){const tot=a.reduce((p,s)=>p+s[4],0),by=(f)=>{const m=new Map();a.forEach(s=>{const k=f(s);if(k)m.set(k,(m.get(k)||0)+s[4])});return[...m.entries()].sort((x,y)=>y[1]-x[1])};
-  const src=by(s=>s[6]||'Other'),ttl=by(s=>s[5]),lis=a.filter(s=>s[3]===1).reduce((p,s)=>p+s[4],0),bg=a.filter(s=>s[7]).reduce((p,s)=>p+s[4],0);
+  const src=by(s=>s[6]||'Other'),ttl=by(s=>s[5]),lis=a.filter(s=>s[3]===1).reduce((p,s)=>p+s[4],0);
   const sMax=src.length?src[0][1]:0,tMax=ttl.length?ttl[0][1]:0;
-  return `<div class="figs infigs"><div class="fig1"><b>${dur(tot)}</b><span>${a.length} ${a.length===1?'session':'sessions'}</span></div><div class="fig1"><b>${dur(lis-bg)}</b><span>Focused listening</span></div><div class="fig1"><b>${dur(bg)}</b><span>Background</span></div></div>
+  return `<div class="figs infigs"><div class="fig1"><b>${dur(tot)}</b><span>${a.length} ${a.length===1?'session':'sessions'}</span></div><div class="fig1"><b>${dur(lis)}</b><span>Listening</span></div></div>
     <h4 class="ih">Where</h4>${src.slice(0,8).map(([k,m])=>inBar(esc(k),m,sMax,tot)).join('')}
     ${ttl.length?`<h4 class="ih">What</h4>${ttl.slice(0,10).map(([k,m])=>inBar(esc(k),m,tMax,tot,'',`data-hi="${esc(k)}" title="See these sessions"`)).join('')}${ttl.length>10?`<p class="mute small" style="margin:6px 0 0">And ${ttl.length-10} more in History.</p>`:''}`:''}`}
 // Minutes spread over the hours each session ran, by weekday (Monday first) and hour.
@@ -57,9 +57,8 @@ function myDraw(){const t=today(),box=$('myBars');if(!box)return;$('mGoal').valu
 function goalIn(id,k,max){$(id).onchange=()=>{const raw=$(id).value.trim(),v=parseFloat(raw);if(!raw||v===0){st[k]=null;refresh()}else if(v>0&&v<=max){st[k]=Math.round(v*4)/4;refresh()}else $(id).value=st[k]||''}}
 goalIn('mGoal','mgoal',744);goalIn('yGoal','ygoal',8784);
 
-// ---------- Settings: background listening, sessions as CSV ----------
-$('bgSet').onchange=()=>{st.bgOff=!$('bgSet').checked;save();try{extPost({type:'prefs',bgOff:!!st.bgOff})}catch(e){}};
-$('exSess').onclick=()=>{const rows=ssNorm(st.ss).map(x=>[x[1],x[2]?ssClock(x[2]):'',SS_CAT[x[3]],x[4],x[5],x[6],x[7]?'yes':'',x[9]]);
-  dl(`tsumiage-sessions-${stamp()}.csv`,csvOut([['Date','Start','Activity','Minutes','Title','Source','Background','Counts toward'],...rows]),'text/csv');say('exSt',rows.length?'Sessions downloaded.':'No sessions yet. The file has just the headings.')};
+// ---------- Settings: sessions as CSV ----------
+$('exSess').onclick=()=>{const rows=ssNorm(st.ss).map(x=>[x[1],x[2]?ssClock(x[2]):'',SS_CAT[x[3]],x[4],x[5],x[6],x[9]]);
+  dl(`tsumiage-sessions-${stamp()}.csv`,csvOut([['Date','Start','Activity','Minutes','Title','Source','Counts toward'],...rows]),'text/csv');say('exSt',rows.length?'Sessions downloaded.':'No sessions yet. The file has just the headings.')};
 
-function insRefresh(){myDraw();msDraw();$('bgSet').checked=!st.bgOff;if(!$('p-charts').hidden)inDraw();if(!$('p-hist').hidden)histDraw()}
+function insRefresh(){myDraw();msDraw();if(!$('p-charts').hidden)inDraw();if(!$('p-hist').hidden)histDraw()}

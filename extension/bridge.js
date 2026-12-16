@@ -25,8 +25,6 @@
       ready = true;
       if (Array.isArray(m.cards)) bg({ k: 'known', list: m.cards });
       deliver();
-    } else if (m.type === 'prefs') {
-      bg({ k: 'prefs', bgOff: !!m.bgOff });
     } else if (m.type === 'ack' && typeof m.tok === 'string') {
       bg({ k: 'ack', tok: m.tok }).then(() => deliver());
       if (Array.isArray(m.cards)) bg({ k: 'known', list: m.cards });
