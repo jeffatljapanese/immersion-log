@@ -381,7 +381,7 @@ html[data-theme=night] .brand .wm{text-shadow:2px 2px 0 #c0397a}
 #dcBtn[hidden],#dcHint[hidden]{display:none!important}.share2{flex-wrap:wrap}
 #rdr,#mgr{position:fixed;inset:0;z-index:90;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
 #mgr .rbar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--card)}
-#mgr .rbar button{min-height:36px;padding:0 10px}#mgr .rttl{flex:1;min-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mgr select{max-width:16em;min-height:36px}#mgr .rtools{display:flex;gap:6px;flex-wrap:wrap}
+#mgr .rbar button{min-height:36px;padding:0 10px}#mgr .rttl{flex:1;min-width:8em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mgr select{max-width:16em;min-height:36px}#mgr .rtools{display:flex;gap:6px;flex-wrap:wrap}#mgr .rsess,#ytw .rsess{display:flex;gap:8px;align-items:center}
 #mgr .rst{padding:6px 12px;border-top:1px solid var(--line);font-size:13px;color:var(--mute);background:var(--card)}
 #mgr #mAuto[aria-pressed=true],#mgr #mOcrB[aria-pressed=true]{background:var(--acc,#7c9cff);color:var(--on,#000);border-color:var(--acc,#7c9cff)}
 .mview{flex:1;display:flex;justify-content:center;align-items:center;gap:0;overflow:hidden;outline:none;user-select:text;background:#111}
@@ -2324,12 +2324,17 @@ function mLines(img,b){try{const NW=img.naturalWidth,NH=img.naturalHeight,bx=b.x
     for(const p of it){const g2=gr[gr.length-1];if(g2&&p.a0<g2.a1&&Math.max(g2.a1,p.a1)-g2.a0<=gl*1.4){g2.a1=Math.max(g2.a1,p.a1);g2.p.push(p);g2.m+=p.n}else gr.push({a0:p.a0,a1:p.a1,p:[p],m:p.n})}
     const mm=Math.max(...gr.map(g2=>g2.m)),strong=gr.filter(g2=>g2.m>=mm*.25),ws=strong.map(g2=>[g2.a1-g2.a0,g2.m]).sort((x,y)=>x[0]-y[0]),wt=ws.reduce((x,w)=>x+w[1],0);let acc=0,pw=ws[Math.floor((ws.length-1)*.5)][0];if(V)for(const w of ws){acc+=w[1];if(acc>=wt/2){pw=w[0];break}}const pitch=Math.max(2,pw)*1.05;
     // Along each column, keep the longest stretch with no gap bigger than a character, so stray marks above or below don't stretch it.
-    for(const g2 of gr){const ps=g2.p.slice().sort((x,y)=>x.q0-y.q0);let seg=null,best=null;for(const p of ps){if(seg&&p.q0<=seg.q1+pitch*.75){seg.q1=Math.max(seg.q1,p.q1);seg.m+=p.n}else{seg={q0:p.q0,q1:p.q1,m:p.n};if(!best||seg.m>best.m)best=seg}if(seg.m>best.m)best=seg}
-      g2.q0=best.q0;g2.q1=best.q1;g2.m=best.m;g2.sp=ps.filter(p=>p.q0>=best.q0&&p.q1<=best.q1)}
+    // A space after 、 or ！ leaves a gap of one or two characters inside a line; lettering on both sides of such a gap stays one column, and the gap is
+    // counted as blank cells so it doesn't take a character's place when the text is shared out.
+    for(const g2 of gr){const ps=g2.p.slice().sort((x,y)=>x.q0-y.q0),segs=[];let seg=null;for(const p of ps){if(seg&&p.q0<=seg.q1+pitch*.75){seg.q1=Math.max(seg.q1,p.q1);seg.m+=p.n}else{seg={q0:p.q0,q1:p.q1,m:p.n};segs.push(seg)}}
+      let bi=0;segs.forEach((x,i)=>{if(x.m>segs[bi].m)bi=i});const best={q0:segs[bi].q0,q1:segs[bi].q1,m:segs[bi].m,gap:0},dens=x=>x.m/Math.max(1,x.q1-x.q0),ok=x=>x.q1-x.q0>=pitch*.6&&dens(x)>=dens(segs[bi])*.4;
+      for(let i=bi+1;i<segs.length;i++){const gp=segs[i].q0-best.q1;if(gp>pitch*2.2||!ok(segs[i]))break;best.gap+=Math.max(0,Math.round(gp/pitch-.45));best.q1=segs[i].q1;best.m+=segs[i].m}
+      for(let i=bi-1;i>=0;i--){const gp=best.q0-segs[i].q1;if(gp>pitch*2.2||!ok(segs[i]))break;best.gap+=Math.max(0,Math.round(gp/pitch-.45));best.q0=segs[i].q0;best.m+=segs[i].m}
+      g2.q0=best.q0;g2.q1=best.q1;g2.m=best.m;g2.gap=best.gap;g2.sp=ps.filter(p=>p.q0>=best.q0&&p.q1<=best.q1)}
     // Columns that share the same strip across (a mark drawn above or below a column) keep only the one with more ink.
     // A column drawn a little slanted can come out as two stacked pieces; join them back into one.
     for(let i=0;i<gr.length;i++)for(let j=0;j<gr.length;j++){const x=gr[i],y=gr[j];if(i===j||!x||!y)continue;const ov=Math.min(x.a1,y.a1)-Math.max(x.a0,y.a0),gap=Math.max(x.q0,y.q0)-Math.min(x.q1,y.q1);
-      if(ov>Math.min(x.a1-x.a0,y.a1-y.a0)*.5&&gap>=0&&gap<=pitch*.5&&Math.max(x.a1,y.a1)-Math.min(x.a0,y.a0)<=pitch*1.4){x.a0=Math.min(x.a0,y.a0);x.a1=Math.max(x.a1,y.a1);x.q0=Math.min(x.q0,y.q0);x.q1=Math.max(x.q1,y.q1);x.m+=y.m;x.p=x.p.concat(y.p);x.sp=x.sp.concat(y.sp);gr[j]=null}}
+      if(ov>Math.min(x.a1-x.a0,y.a1-y.a0)*.5&&gap>=0&&gap<=pitch*.5&&Math.max(x.a1,y.a1)-Math.min(x.a0,y.a0)<=pitch*1.4){x.a0=Math.min(x.a0,y.a0);x.a1=Math.max(x.a1,y.a1);x.q0=Math.min(x.q0,y.q0);x.q1=Math.max(x.q1,y.q1);x.m+=y.m;x.gap+=y.gap;x.p=x.p.concat(y.p);x.sp=x.sp.concat(y.sp);gr[j]=null}}
     gr=gr.filter(Boolean);
     let gs=gr.filter(g2=>g2.a1-g2.a0<=pitch*1.6&&!gr.some(o=>o!==g2&&o.m>g2.m&&Math.min(o.a1,g2.a1)-Math.max(o.a0,g2.a0)>(g2.a1-g2.a0)*.5));
     // Lettering starts every column at the same line, so a faint mark above that line is art, not text. A faint mark at the far left of a column's
@@ -2355,7 +2360,7 @@ function mLines(img,b){try{const NW=img.naturalWidth,NH=img.naturalHeight,bx=b.x
         for(const dir of [-1,1]){let q=dir<0?g2.q0-1:g2.q1,gap=0,last=null,rows=0;const lim=dir<0?Math.max(0,T0-pitch*.3):Math.min(L-1,T1+pitch*1.2);
           while(dir<0?q>=lim:q<=lim){if(row(q)){last=q;rows++;gap=0}else if(++gap>pitch*.5)break;q+=dir}
           if(last!==null&&rows>=pitch*.4){if(dir<0)g2.q0=last;else g2.q1=last+1}}}}
-    if(!cols.length)return null;const est=cols.map(o=>Math.max(1,(o.q1-o.q0)/pitch)),tot=est.reduce((x,y)=>x+y,0);
+    if(!cols.length)return null;const est=cols.map(o=>Math.max(1,(o.q1-o.q0)/pitch-(o.gap||0))),tot=est.reduce((x,y)=>x+y,0);
     return{V,cols,est,pitch,score:Math.abs(Math.log(tot/Math.max(1,ND)))}};
   const sv=scan(true),sh=scan(false),wide=b.w*NW>b.h*NH*1.6;
   // Manga bubbles are nearly always written top to bottom, so a tall box reads as columns unless that clearly fails; a wide box reads as rows the same way.
@@ -2367,9 +2372,12 @@ function mLines(img,b){try{const NW=img.naturalWidth,NH=img.naturalHeight,bx=b.x
   const V=pick.V,ord=pick.cols.map((o,j)=>({o,e:pick.est[j]})).sort((p,q)=>V?q.o.a0-p.o.a0:p.o.a0-q.o.a0),K=Math.min(ord.length,N);
   const use=ord.length>K?ord.slice().sort((p,q)=>q.e-p.e).slice(0,K).sort((p,q)=>V?q.o.a0-p.o.a0:p.o.a0-q.o.a0):ord;
   // Share the text across the columns so each holds about as many characters as fit its length, and no column starts with punctuation or a small kana.
-  const eS=use.reduce((x,u)=>x+u.e,0),cost=(i,j,k)=>{const d=(cum[j]-cum[i])-use[k].e*ND/eS;return d*d+(mNoStart.test(cells[i].s)?1.5:0)},INF=1e9,D=[...Array(K+1)].map(()=>new Float64Array(N+1).fill(INF)),P=[...Array(K+1)].map(()=>new Int32Array(N+1));D[0][0]=0;
-  for(let k=1;k<=K;k++)for(let j=k;j<=N-(K-k);j++)for(let i=k-1;i<j;i++){const v=D[k-1][i]+cost(i,j,k-1);if(v<D[k][j]){D[k][j]=v;P[k][j]=i}}
-  const cut=[N];for(let k=K;k>0;k--)cut.unshift(P[k][cut[0]]);
+  // A column that ends in 、 or 。 looks most of a character short, since the mark sits at the top of its cell (and a faint one can be lost).
+  // The scale between measured length and characters is tried over a small range, since the character size is only estimated from the column width.
+  const eS=use.reduce((x,u)=>x+u.e,0),endP=/^[、。，．]$/,INF=1e9;let cut=null,bestC=INF;
+  for(let z=-6;z<=6;z++){const sc=ND/eS*(1+z*.025),cost=(i,j,k)=>{const d=(cum[j]-cum[i])-(endP.test(cells[j-1].s)?.7:0)-use[k].e*sc;return d*d+(mNoStart.test(cells[i].s)?1.5:0)},D=[...Array(K+1)].map(()=>new Float64Array(N+1).fill(INF)),P=[...Array(K+1)].map(()=>new Int32Array(N+1));D[0][0]=0;
+    for(let k=1;k<=K;k++)for(let j=k;j<=N-(K-k);j++)for(let i=k-1;i<j;i++){const v=D[k-1][i]+cost(i,j,k-1);if(v<D[k][j]){D[k][j]=v;P[k][j]=i}}
+    const c2=D[K][N]+.3*z*z*.025*.025*100;if(c2<bestC){bestC=c2;cut=[N];for(let k=K;k>0;k--)cut.unshift(P[k][cut[0]])}}
   const f=pick.pitch/1.05/s/(V?NW:NH);
   const L=use.map((u,k)=>{const {a0,a1,q0,q1}=u.o,part=cells.slice(cut[k],cut[k+1]),X=V?a0:q0,Y=V?q0:a0,WW=V?a1-a0:q1-q0,HH=V?q1-q0:a1-a0;
     return{x:(bx+X/s)/NW,y:(by+Y/s)/NH,w:(WW/s)/NW,h:(HH/s)/NH,t:part.map(c=>c.s).join(''),f}}).filter(l=>l.t);
@@ -2493,9 +2501,9 @@ async function mOcr(w,r){const i=+w.dataset.i,im=w.querySelector('img'),nm=mg.na
   catch(e){if(mg)mg.ocrMsg="Couldn't load the text reader. It needs an internet connection the first time.";}mStatus()}
 async function mOpen(id){await posFresh();const m=(await mMetaAll()).find(x=>x.id===id),f=await mFileGet(id);if(!m||!f){banner('That manga is no longer saved in this browser. Open the file again.');return}
   const pref=mPref(),wrap=document.createElement('div');wrap.id='mgr';wrap.className='rdrlike';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Manga reader');
-  wrap.innerHTML=`<div class="rbar"><button type="button" class="rrec" id="mRec"></button><b class="rttl">${esc(tagless(m.title||m.name))}</b>
+  wrap.innerHTML=`<div class="rbar"><span class="rsess"><button type="button" class="rrec" id="mRec"></button><button type="button" class="prim" id="mX" aria-label="Save your reading time and close the manga">Save</button></span><b class="rttl">${esc(tagless(m.title||m.name))}</b>
     <select id="mLink" aria-label="Count reading time toward">${rLinkOpts(m)}</select>
-    <span class="rtools"><button type="button" id="mAuto" aria-pressed="${pref.auto?'true':'false'}" title="Find and read every speech bubble on each page">Scan all pages</button><button type="button" id="mOcrB" aria-pressed="false" title="Drag a box around a speech bubble to read its text">Scan a box</button><button type="button" id="mScr" title="Switch between turning pages and scrolling sideways through them">${pref.scroll?'Page flip':'Scroll'}</button><button type="button" id="mTwo"${pref.scroll?' hidden':''}>${pref.two?'One page':'Two pages'}</button><button type="button" id="mDir">${pref.rtl?'Left to right':'Right to left'}</button><button type="button" id="mFull" aria-pressed="false" title="Fill the screen and hide the bars. Move the mouse to the top or bottom edge to see them again (F)">Full screen</button><button type="button" id="mTh"></button></span><button type="button" class="prim rsave" id="mX" aria-label="Save your reading time and close the manga">Save</button></div>
+    <span class="rtools"><button type="button" id="mAuto" aria-pressed="${pref.auto?'true':'false'}" title="Find and read every speech bubble on each page">Scan all pages</button><button type="button" id="mOcrB" aria-pressed="false" title="Drag a box around a speech bubble to read its text">Scan a box</button><button type="button" id="mScr" title="Switch between turning pages and scrolling sideways through them">${pref.scroll?'Page flip':'Scroll'}</button><button type="button" id="mTwo"${pref.scroll?' hidden':''}>${pref.two?'One page':'Two pages'}</button><button type="button" id="mDir">${pref.rtl?'Left to right':'Right to left'}</button><button type="button" id="mFull" aria-pressed="false" title="Fill the screen and hide the bars. Move the mouse to the top or bottom edge to see them again (F)">Full screen</button><button type="button" id="mTh"></button></span></div>
     <div class="mview" id="mView" tabindex="0"></div><div class="rst" id="mSt" role="status"></div><button type="button" class="posjump" id="mJump" hidden></button>`;
   document.body.append(wrap);const z=await rUnzip(f.buf);mg={meta:m,pref,z,names:mNames(z),urls:[],seen:new Set(),sec:0,done:0,ch:0,idle:false,held:false,last:Date.now(),seq:0,ocrMode:false,viewed:new Set(),counted:new Map(),q:[],qRun:false,sid:'m'+Date.now(),d0:key(today()),tp:0};
   if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('mLink').innerHTML=rLinkOpts(m)}}
@@ -2517,7 +2525,7 @@ async function mOpen(id){await posFresh();const m=(await mMetaAll()).find(x=>x.i
   ['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,mg.act,{passive:ev!=='keydown'}));
   mg.tick=setInterval(()=>{if(!mg)return;const live=document.visibilityState==='visible'&&!mg.held;if(live&&Date.now()-mg.last>RIDLE*1000){if(!mg.idle){mg.idle=true;mg.sec=Math.max(mg.done,mg.sec-RHOLD);mStatus()}return}
     if(live){mg.sec++;if(mg.sec-mg.done>=60+RHOLD)mCommit(false);rRecPill(mg,$('mRec'))}},1000);
-  $('mX').onclick=mClose;rTheme(wrap,$('mTh'));$('mTh').onclick=()=>rTheme(wrap,$('mTh'),true);$('mRec').onclick=()=>{if(mg.idle){mg.idle=false;mg.last=Date.now()}else mg.held=!mg.held;mStatus()};
+  $('mX').onclick=mClose;if(/dbg/.test(location.hash)){const bt=document.createElement('button');bt.type='button';bt.textContent='Dump';bt.onclick=()=>{let e=document.getElementById('mdbg');if(!e){e=document.createElement('textarea');e.id='mdbg';e.setAttribute('aria-label','debug');wrap.append(e)}const o={},R=v=>Math.round(v*1e5)/1e5;for(const [k,a] of Object.entries(mg.meta.ocr||{}))o[k]=a.map(b=>[R(b.x),R(b.y),R(b.w),R(b.h),b.t,b.lv||0,b.fs?1:0]);e.value=JSON.stringify(o)};$('mTh').after(bt)}rTheme(wrap,$('mTh'));$('mTh').onclick=()=>rTheme(wrap,$('mTh'),true);$('mRec').onclick=()=>{if(mg.idle){mg.idle=false;mg.last=Date.now()}else mg.held=!mg.held;mStatus()};
   $('mOcrB').onclick=()=>{mg.ocrMode=!mg.ocrMode;$('mOcrB').setAttribute('aria-pressed',mg.ocrMode);wrap.classList.toggle('ocr',mg.ocrMode);mg.ocrMsg=mg.ocrMode?'Drag a box around a speech bubble.':'';mStatus()};
   $('mAuto').onclick=()=>{mg.pref.auto=!mg.pref.auto;mPrefSet(mg.pref);$('mAuto').setAttribute('aria-pressed',mg.pref.auto);if(mg.pref.auto){mg.ocrMsg=mDetP?'':'Getting ready to read pages. The first time this downloads about 130 MB, then it is saved in this browser.';mShow()}else{mg.q=[];mg.ocrMsg='';mStatus()}};
   $('mScr').onclick=()=>{mg.pref.scroll=!mg.pref.scroll;mPrefSet(mg.pref);$('mScr').textContent=mg.pref.scroll?'Page flip':'Scroll';$('mTwo').hidden=mg.pref.scroll;mShow();v.focus()};
@@ -2926,7 +2934,7 @@ function ytParse(u){u=String(u||'').trim();let m=u.match(/(?:youtu\.be\/|[?&]v=|
   if(m)return{v:m[1],list:l&&l[1]};if(l)return{list:l[1]};if(/^[A-Za-z0-9_-]{11}$/.test(u))return{v:u};return null}
 async function ytOpen(o,name,addName){ytClose();const lg=lgNew(name,(st.bc.find(b=>!b.st&&addName&&b.t===addName)||{}).t);lg.vid=true;lg.src='YouTube';lg.save=!lg.link;
   const w=document.createElement('div');w.id='ytw';w.setAttribute('role','dialog');w.setAttribute('aria-label','YouTube player');
-  w.innerHTML=`<div class="rbar"><b class="rttl" id="ytT">${esc(name)}</b><span class="yttm" id="ytTm" role="timer" title="Time counted while you watch, and while you stop to look up words">0:00</span><select id="ytLink" aria-label="Save to Titles">${ytLinkOpts(lg)}</select><button type="button" class="prim rsave" id="ytX" aria-label="Save your watching time and close the player">Save</button></div>
+  w.innerHTML=`<div class="rbar"><b class="rttl" id="ytT">${esc(name)}</b><span class="rsess"><span class="yttm" id="ytTm" role="timer" title="Time counted while you watch, and while you stop to look up words">0:00</span><button type="button" class="prim" id="ytX" aria-label="Save your watching time and close the player">Save</button></span><select id="ytLink" aria-label="Save to Titles">${ytLinkOpts(lg)}</select></div>
     <div class="ytbox"><div class="ytfr" id="ytFr"><div id="ytP"></div><div id="ytBar" class="ytbar" hidden title="Drag to move. Drag the corner to resize."><span class="ytbarr" aria-hidden="true"></span></div><div id="ytSub" class="ytsub" lang="ja"></div><button type="button" class="ytfsx" id="ytFsX" aria-label="Leave full screen">×</button></div>
     <p class="mute small" id="ytSt" role="status">Loading the player…</p>
     <div class="ytsubf"><button type="button" id="ytSubPrev" hidden title="Back a line (Shift ←)">‹ Line</button><button type="button" id="ytSubRe" hidden title="Play this line again (R)">Replay</button><button type="button" id="ytSubNext" hidden title="Next line (Shift →)">Line ›</button><button type="button" id="ytLoop" hidden aria-pressed="false" title="Play this line over and over (L)">Loop</button><button type="button" id="ytFs" title="Full screen with the subtitle line (F)">Full screen</button><button type="button" id="ytBarB" aria-pressed="false" title="A black bar to cover subtitles burned into the video (B)">Black bar</button>
@@ -3472,9 +3480,10 @@ const vvKey=t=>dHira(String(t||'').trim()),vvUrl=k=>'audio/v/'+encodeURIComponen
 const vvHas=t=>{const k=vvKey(t);return !!(vvSet&&/^[ぁ-ゖゔー]+$/.test(k)&&vvSet.has(k))};
 // Plays the recording, or calls fall() when there is none or it can't play. Returns the Audio element when it plays.
 function vvPlay(t,fall){if(!vvHas(t)){fall&&fall();return null}try{if(vvA)vvA.pause();try{speechSynthesis.cancel()}catch(e){}
-  const a=vvA=new Audio(vvUrl(vvKey(t)));const p=a.play();if(p&&p.catch)p.catch(()=>{if(vvA===a)fall&&fall()});return a}catch(e){fall&&fall();return null}}
-function dDevSay(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(dSpeak(t));u.lang='ja-JP';u.rate=.9;const v=typeof kBestVoice==='function'&&kBestVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
-const dSay=t=>{vvLoad();vvPlay(t,()=>dDevSay(t))};
+  const a=vvA=new Audio(vvUrl(vvKey(t)));const p=a.play();if(p&&p.then)p.then(()=>{if(/dbg/.test(location.hash))banner('VOICEVOX playing '+vvKey(t))});if(p&&p.catch)p.catch(e=>{if(/dbg/.test(location.hash))banner('mp3 failed '+e);if(vvA===a)fall&&fall()});return a}catch(e){fall&&fall();return null}}
+function dDevSay(t){if(/dbg/.test(location.hash))setTimeout(()=>banner('DEVICE voice '+t),50);try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(dSpeak(t));u.lang='ja-JP';u.rate=.9;const v=typeof kBestVoice==='function'&&kBestVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+// Waits for the list of recordings when it hasn't loaded yet, so an early tap still gets the VOICEVOX recording.
+const dSay=t=>{if(/dbg/.test(location.hash))banner('say '+t+' list='+(vvSet?vvSet.size:'none'));const go=()=>vvPlay(t,()=>dDevSay(t));if(vvSet)go();else{const p=vvLoad();p?p.then(go):dDevSay(t)}};
 setTimeout(vvLoad,1500);
 function dSrc(){try{if(rd)return rd.meta.title||rd.meta.name;if(mg)return mg.meta.title||mg.meta.name;if(yt)return yt.title||'YouTube';if(sc)return sc.title}catch(e){}return ''}
 // The popup itself, dShow, is in words.js.

@@ -179,9 +179,10 @@ const vvKey=t=>dHira(String(t||'').trim()),vvUrl=k=>'audio/v/'+encodeURIComponen
 const vvHas=t=>{const k=vvKey(t);return !!(vvSet&&/^[ぁ-ゖゔー]+$/.test(k)&&vvSet.has(k))};
 // Plays the recording, or calls fall() when there is none or it can't play. Returns the Audio element when it plays.
 function vvPlay(t,fall){if(!vvHas(t)){fall&&fall();return null}try{if(vvA)vvA.pause();try{speechSynthesis.cancel()}catch(e){}
-  const a=vvA=new Audio(vvUrl(vvKey(t)));const p=a.play();if(p&&p.catch)p.catch(()=>{if(vvA===a)fall&&fall()});return a}catch(e){fall&&fall();return null}}
-function dDevSay(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(dSpeak(t));u.lang='ja-JP';u.rate=.9;const v=typeof kBestVoice==='function'&&kBestVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
-const dSay=t=>{vvLoad();vvPlay(t,()=>dDevSay(t))};
+  const a=vvA=new Audio(vvUrl(vvKey(t)));const p=a.play();if(p&&p.then)p.then(()=>{if(/dbg/.test(location.hash))banner('VOICEVOX playing '+vvKey(t))});if(p&&p.catch)p.catch(e=>{if(/dbg/.test(location.hash))banner('mp3 failed '+e);if(vvA===a)fall&&fall()});return a}catch(e){fall&&fall();return null}}
+function dDevSay(t){if(/dbg/.test(location.hash))setTimeout(()=>banner('DEVICE voice '+t),50);try{if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(dSpeak(t));u.lang='ja-JP';u.rate=.9;const v=typeof kBestVoice==='function'&&kBestVoice();if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+// Waits for the list of recordings when it hasn't loaded yet, so an early tap still gets the VOICEVOX recording.
+const dSay=t=>{if(/dbg/.test(location.hash))banner('say '+t+' list='+(vvSet?vvSet.size:'none'));const go=()=>vvPlay(t,()=>dDevSay(t));if(vvSet)go();else{const p=vvLoad();p?p.then(go):dDevSay(t)}};
 setTimeout(vvLoad,1500);
 function dSrc(){try{if(rd)return rd.meta.title||rd.meta.name;if(mg)return mg.meta.title||mg.meta.name;if(yt)return yt.title||'YouTube';if(sc)return sc.title}catch(e){}return ''}
 // The popup itself, dShow, is in words.js.
