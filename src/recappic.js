@@ -70,4 +70,4 @@ function rpOpen(p0){const o=rpPref();if(p0)o.p=p0;const chips=(list,k)=>list.map
   sh.el.addEventListener('change',e=>{const s=e.target.closest('[data-s]');if(s){o[s.dataset.s]=s.checked?1:0;keep()}});
   function keep(){sh.el.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',o[b.dataset.k]===b.dataset.v));st.rcp=o;save();rpDraw(sh.el.querySelector('canvas'),o)}
   const go=()=>rpDraw(sh.el.querySelector('canvas'),o);(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go);go()}
-$('rpOpen').onclick=()=>rpOpen('lm');$('rpOpen2').onclick=()=>rpOpen('w');
+$('rpOpen2').onclick=()=>rpOpen('w');

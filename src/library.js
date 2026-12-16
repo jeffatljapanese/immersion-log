@@ -175,11 +175,12 @@ function libMore(i){const x=st.bc[i];
    <label>Track progress by<select id="eu"></select></label><label>Type<select id="ey">${tyOpts()}</select></label></div>
    <p class="mute small" id="esv" style="margin:6px 0 0;min-height:1.2em"></p>
    <button id="sv" class="prim" style="width:100%;margin-top:6px">Done</button>
-   <div class="lopt"><button data-o="cover">${x.c?'Change the cover':'Find a cover'}<small>Search, or paste a link, image address or ISBN</small></button><button data-o="done">I finished it<small>Moves it to your shelf</small></button><button data-o="hold">Put it on hold<small>Takes it out of Reading now. Pick it back up anytime.</small></button><button data-o="drop">Stop, I'm dropping it<small>Keeps a record of how far you got</small></button><button data-o="rm" class="lred">Remove it<small>Deletes it completely, like you never added it</small></button></div>`,
+   <div class="lopt"><button data-o="cover">${x.c?'Change the cover':'Find a cover'}<small>Search, or paste a link, image address or ISBN</small></button><button data-o="done">I finished it<small>Moves it to your shelf</small></button>${rsHas(x.t)?rsOpt(x.t):''}<button data-o="hold">Put it on hold<small>Takes it out of Reading now. Pick it back up anytime.</small></button><button data-o="drop">Stop, I'm dropping it<small>Keeps a record of how far you got</small></button><button data-o="rm" class="lred">Remove it<small>Deletes it completely, like you never added it</small></button></div>`,
   (e,close)=>{if(e.target.id==='sv'){close();return}
     const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;close();
     if(o==='cover')return coverPick([[null,x.y,x.t,x.s?{s:x.s}:{}]],c=>{x.c=c});
     if(o==='done')return libFinish(st.bc.indexOf(x));
+    if(o==='rs')return rsToggle(x.t);
     const snap=libSnap();
     if(o==='rm'){st.bc.splice(st.bc.indexOf(x),1);refresh();return undoBar(`Removed ${x.t}.`,snap)}
     x.st=o;refresh();undoBar(o==='hold'?`${x.t} is on hold, under "On hold and dropped."`:`Dropped ${x.t}. It's under "On hold and dropped."`,snap)});
@@ -211,10 +212,11 @@ function tileSheet(ids){const fs=ids.map(i=>st.finished[i]).filter(Boolean);if(!
    <div class="lhead">${coverHTML(f[2],m.c,m.lv)}<div class="small mute">${esc(tyl(f[1]))}${LV&&m.lv?` · level ${m.lv}`:''}${m.p?` · ${m.p} pages`:''}${(()=>{const mn=fs.reduce((t,x)=>t+(meta(x).min||0),0);return mn?` · ${hm(mn)} logged`:''})()}<br>${one?(f[0]?'Finished '+esc(finLabel(f[0]).replace(/^Sometime/,'sometime')):'Finished, date unknown'):fs.length+' '+vw}</div></div>
    ${one?`${dpick('td',f[0])}<div class="lform2"><label>Type<select id="ty">${tyOpts(f[1])}</select></label></div><button id="tsv" style="width:100%;margin-top:10px">Save changes</button>`
      :`<ul class="lvols">${fs.map(x=>`<li>${esc(x[2])}<span class="mute small">${esc(finLabel(x[0]))}</span></li>`).join('')}</ul>`}
-   <div class="lopt"><button data-o="cover">${m.c?'Change the cover':'Find a cover'}<small>Search, or paste a link, image address or ISBN</small></button><button data-o="rm" class="lred">Remove from my shelf<small>${one?'Deletes this finished title':'Deletes all '+fs.length+' '+vw}</small></button></div>`,
+   <div class="lopt"><button data-o="cover">${m.c?'Change the cover':'Find a cover'}<small>Search, or paste a link, image address or ISBN</small></button>${one&&rsHas(f[2])?rsOpt(f[2]):''}<button data-o="rm" class="lred">Remove from my shelf<small>${one?'Deletes this finished title':'Deletes all '+fs.length+' '+vw}</small></button></div>`,
   (e,close)=>{const s=e.target.closest('.lsheet');
     if(e.target.id==='tsv'){f[0]=dpickVal(s.querySelector('#td'));f[1]=s.querySelector('#ty').value;st.finished.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);close();return refresh()}
     const b=e.target.closest('[data-o]');if(!b)return;
+    if(b.dataset.o==='rs'){close();return rsToggle(f[2])}
     if(b.dataset.o==='rm'){const snap=libSnap();close();ids.sort((a,b)=>b-a).forEach(i=>st.finished.splice(i,1));refresh();return undoBar(one?`Removed ${f[2]} from your shelf.`:`Removed ${fs.length} ${vw} from your shelf.`,snap)}
     if(b.dataset.o==='cover'){close();coverPick(fs)}});dpickInit(document)}
 async function coverPick(fs,onSet){const f=fs[0],k=KIND(f[1]),q=String(f[2]).replace(/[\s　]*[「【［\[][^」】］\]]*[」】］\]]\s*$/,'');const sh=lsheet(`<h3>Pick a cover<button class="x" data-close aria-label="Close">×</button></h3><input id="cq" value="${esc(q)}" aria-label="Search for a cover">
@@ -313,7 +315,7 @@ function drawLStats(){const ys=libYears();if(!ys.length){$('lv-stats').innerHTML
    ${LV?`<div class="card lcard"><h3>Difficulty over time</h3>${diff}</div>`:''}`}
 // Year in review: time first (from the daily log), then titles. Progress already has averages, records and charts, so this is a one-year summary to read and share, not more charts.
 const anyYears=()=>[...new Set([...libYears(),...st.days.filter(r=>r[1]||r[2]||r[3]).map(r=>r[0].slice(0,4))])].sort();
-function drawLYear(){const ys=anyYears();if(!ys.length){$('lv-year').innerHTML='<p class="mute small">Your year in review shows up once you log some time.</p>';return}
+function drawLYear(){const ys=anyYears();if(!ys.length){$('lv-year').innerHTML='<p class="mute small">Your year in review shows up once you log some time.</p>';lyTxt='';if($('lyCopy'))$('lyCopy').hidden=true;if($('lySum'))$('lySum').textContent='';return}
   const chips=yearChips(ys),f=st.finished.filter(x=>x[0].startsWith(libYear)&&KIND(x[1])!=='web'),all=series(),yr=all.filter(x=>key(x.d).startsWith(libYear)),py=all.filter(x=>key(x.d).startsWith(String(+libYear-1)));
   const sum=(a,g)=>a.reduce((p,x)=>p+g(x),0),H=m=>Math.round(m/60),T=sum(yr,tot),pT=sum(py,tot),L=sum(yr,x=>x.lis),R=sum(yr,x=>x.read),S=sum(yr,x=>x.srs),dn=yr.filter(x=>tot(x)>0).length,sk=streaks(yr).best,big=yr.reduce((m,x)=>tot(x)>(m?tot(m):0)?x:m,null);
   const thisYear=libYear===String(today().getFullYear()),stg=STAGES[curStage()],share=T?Math.round((L+R)/T*100):0,tgt=thisYear&&!st.noPath&&stg.imm!=null?Math.round(stg.imm*100):null;
@@ -331,8 +333,12 @@ function drawLYear(){const ys=anyYears();if(!ys.length){$('lv-year').innerHTML='
    ${top&&top[1].length>1?`<div class="lhl">${coverHTML(top[0],(top[1].find(x=>meta(x).c)||[])[3]&&meta(top[1].find(x=>meta(x).c)).c)}<div><div class="small mute">Most read series</div><b>${esc(top[0])}</b><div class="small mute">${top[1].length} volumes</div></div></div>`:''}</div>`;
   }
   const txt=[`My ${libYear} in Japanese`,T?`⏱️ ${H(T).toLocaleString()} hours${vs}: listening ${H(L)}, reading ${H(R)}, SRS and grammar ${H(S)}`:'',T?`📅 ${dn} ${dn===1?'day':'days'} with study, longest streak ${sk} ${sk===1?'day':'days'}`:'',f.length?`📚 ${f.length} ${f.length===1?'title':'titles'} finished (${ktxt})`:'',top&&top[1].length>1?`Most read: ${top[0]}, ${top[1].length} volumes`:''].filter(Boolean).join('\n');
-  $('lv-year').innerHTML=chips+(T||f.length?timeCard+titles+`<button id="lyshare" style="margin-top:8px">Copy for Discord</button><pre class="small mute" style="white-space:pre-wrap;margin:12px 0 0;font-family:inherit">${esc(txt)}</pre>`:'<p class="mute small">Nothing logged this year yet.</p>');
-  const sb=$('lyshare');if(sb)sb.onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>banner('Copied. Paste it in Discord.'),()=>banner('Copy the text below the button.',true))}}
+  $('lv-year').innerHTML=chips+(T||f.length?timeCard+titles:'<p class="mute small">Nothing logged this year yet.</p>');
+  lyTxt=T||f.length?txt:'';if($('lyCopy'))$('lyCopy').hidden=!lyTxt;if($('lySum'))$('lySum').textContent=libYear+(T?' · '+H(T).toLocaleString()+' hours':'')}
+// Copy my year, on the Share card: the year shown under Your year.
+let lyTxt='';
+function copyOld(t){const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;opacity:0;top:0';document.body.append(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}x.remove();return ok}
+if($('lyCopy'))$('lyCopy').onclick=()=>{const say=ok=>{$('shareMsg').textContent=ok?'Copied your year. Paste it in Discord.':'Could not copy. Your browser blocked it.'};(navigator.clipboard?navigator.clipboard.writeText(lyTxt):Promise.reject()).then(()=>say(true),()=>say(copyOld(lyTxt)))}
 function libDraw(){$('lm-now').hidden=libMode!=='now';if($('flAdd'))$('flAdd').hidden=libMode!=='fin';$('lm-fin').hidden=libMode!=='fin';document.querySelectorAll('#lmode button').forEach(b=>b.setAttribute('aria-selected',b.dataset.mode===libMode));drawShelf();if(libMode==='fin')try{drawLStats()}catch(e){}}
 document.querySelectorAll('#lmode button').forEach(b=>b.onclick=()=>{libMode=b.dataset.mode;libSave();libDraw()});
 $('lv-stats').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){libYear=b.dataset.y;drawLStats()}});$('lv-year').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){libYear=b.dataset.y;drawLYear()}});
@@ -416,8 +422,8 @@ const MOCK={N1:{pass:100,sec:[['Vocabulary and grammar',60],['Reading',60],['Lis
 function mockEst(x){const L=MOCK[x.lv];if(!L)return null;const sc=L.sec.map(([n,mx],i)=>{const g=x.s[i]||[0,0];return g[1]>0?Math.round(g[0]/g[1]*mx):null});
   if(sc.some(v=>v==null))return null;const tot=sc.reduce((a,b)=>a+b,0);const low=sc.map((v,i)=>v<Math.round(L.sec[i][1]*19/60));
   const ok=tot>=L.pass&&!low.some(Boolean);return{sc,tot,low,ok,close:!ok&&tot>=L.pass-12&&!low.some(Boolean)}}
-function mockDraw(){const el=$('mockList');if(!el)return;const a=(st.mock||[]).slice().sort((p,q)=>p.d<q.d?1:-1);
-  if(!a.length){el.innerHTML='<p class="mute small" style="margin:0">No results yet.</p>';return}
+function mockDraw(){const el=$('mockList');if(!el)return;const a=(st.mock||[]).slice().sort((p,q)=>p.d<q.d?1:-1);$('mockCard').classList.toggle('mkempty',!a.length);
+  if(!a.length){el.innerHTML='';return}
   const last=a[0].lv,trend=a.filter(x=>x.lv===last).slice(0,8).reverse().map(mockEst).filter(Boolean);
   let svg='';if(trend.length>1){const W=280,H=60,mx=180,px=i=>8+i*(W-16)/(trend.length-1),vs=trend.map(e=>e.tot).concat(MOCK[last].pass),lo=Math.max(0,Math.min(...vs)-10),hi=Math.min(180,Math.max(...vs)+10),py=v=>H-6-((v-lo)/(hi-lo||1))*(H-12),pl=py(MOCK[last].pass);
     svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="${last} practice test trend"><line x1="0" x2="${W}" y1="${pl}" y2="${pl}" stroke="var(--line2)" stroke-dasharray="3 3"/><polyline fill="none" stroke="var(--acc)" stroke-width="2" points="${trend.map((e,i)=>px(i)+','+py(e.tot)).join(' ')}"/>${trend.map((e,i)=>`<circle cx="${px(i)}" cy="${py(e.tot)}" r="3" fill="var(--acc)"/>`).join('')}</svg><p class="mute small" style="margin:2px 0 8px">${last} estimate over time. Dashed line is the pass mark (${MOCK[last].pass}).</p>`}
@@ -432,7 +438,13 @@ function mockOpen(lvP){const lv0=lvP||((st.mock||[]).slice(-1)[0]||{}).lv||'N3';
   const sh=lsheet(`<h3>Add a practice test<button class="x" data-close aria-label="Close">×</button></h3>
     <div class="lform2"><label>Date<input type="date" id="mD" value="${key(today())}"></label><label>Level<select id="mL">${Object.keys(MOCK).map(k=>`<option${k===lv0?' selected':''}>${k}</option>`).join('')}</select></label></div>
     <p class="mute small" style="margin:10px 0 6px">Type each section as points you got, out of points possible. Most practice tests show this on the answer page.</p>
-    <div id="mS" style="display:grid;gap:8px">${secs(lv0)}</div><p id="mE" class="small" style="color:var(--red);margin:8px 0 0"></p><button class="prim" id="mSave" style="margin-top:12px;width:100%">Save</button>`,
+    <div id="mS" style="display:grid;gap:8px">${secs(lv0)}</div><p id="mE" class="small" style="color:var(--red);margin:8px 0 0"></p><button class="prim" id="mSave" style="margin-top:12px;width:100%">Save</button>
+    <details class="shpv" style="margin:12px 0 0"><summary>Where to find practice tests</summary>
+      <ul class="small" style="margin:4px 0 0;padding-left:18px">
+        <li><a href="https://www.jlpt.jp/e/samples/sampleindex.html" target="_blank" rel="noopener">JLPT official sample tests</a>, two full tests per level from the people who make the exam</li>
+        <li><a href="https://nihonez.com/jlpt-test/" target="_blank" rel="noopener">Nihonez</a>, past tests, timed and graded online (unofficial site)</li>
+        <li><a href="https://unojapano.com/mock-tests-collection/" target="_blank" rel="noopener">Unojapano mock tests</a> (unofficial site)</li>
+      </ul></details>`,
     (e,close)=>{if(e.target.id!=='mSave')return;const lv=sh.el.querySelector('#mL').value,d=sh.el.querySelector('#mD').value,n=MOCK[lv].sec.length,s=[];
       for(let i=0;i<n;i++){const g=parseFloat(sh.el.querySelector(`[data-g="${i}"]`).value),o=parseFloat(sh.el.querySelector(`[data-o="${i}"]`).value);
         if(!(o>0)||!(g>=0)||g>o){sh.el.querySelector('#mE').textContent='Check '+MOCK[lv].sec[i][0]+': points got should be between 0 and points possible.';return}s.push([g,o])}
@@ -446,7 +458,7 @@ function dcShow(){const c=st.dc||{},ok=DC_RE.test(c.u||'');if($('dcBtn'))$('dcBt
   if($('dcUrl')&&document.activeElement!==$('dcUrl'))$('dcUrl').value=c.u||'';if($('dcName')&&document.activeElement!==$('dcName'))$('dcName').value=c.n||''}
 if($('dcUrl')){const upd=()=>{const u=$('dcUrl').value.trim(),n=$('dcName').value.trim();
     if(u&&!DC_RE.test(u)){$('dcSt').textContent="That doesn't look like a Discord posting link. It starts with https://discord.com/api/webhooks/";return}
-    st.dc=u?{u,n}:null;$('dcSt').textContent=u?'Saved. Share your week, on Progress, now has a Post to Discord button.':'';save();dcShow()};
+    st.dc=u?{u,n}:null;$('dcSt').textContent=u?'Saved. The Share card, on Progress, now has a Post to Discord button.':'';save();dcShow()};
   $('dcUrl').onchange=upd;$('dcName').onchange=upd}
 if($('dcBtn'))$('dcBtn').onclick=async()=>{const c=st.dc||{},b=$('dcBtn'),m=$('shareMsg');if(!DC_RE.test(c.u||''))return;b.disabled=true;m.textContent='Posting…';
   try{const r=await fetch(c.u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:shareText().slice(0,1990),username:(c.n||'Tsumiage').slice(0,80),allowed_mentions:{parse:[]}})});

@@ -22,10 +22,16 @@ function speedCard(){const c=$('rsCard');if(!c)return;const all=st.rs||[];c.hidd
     .map(([b,s])=>`<div class="fig1"><b>${b}</b><span>${s}</span></div>`).join('');
   const by=new Map();all.forEach(r=>{const t=r[2]||'Untitled';if(!by.has(t))by.set(t,[]);by.get(t).push(r)});
   const srt=[...by.entries()].sort((a,b)=>{const la=a[1].reduce((p,r)=>r[1]>p?r[1]:p,''),lb=b[1].reduce((p,r)=>r[1]>p?r[1]:p,'');return la<lb?1:la>lb?-1:0}),ts=srt.slice(0,8).concat(srt.slice(8).filter(([t])=>rsHid(t)));
-  $('rsTitles').innerHTML=ts.map(([t,a])=>{const s=rsCpm(a.filter(rsOk)),pg=rsSum(a,6);
-    const h=rsHid(t);return `<div class="rsrow"><b>${esc(t)}</b><span class="mute small">${h?'Left out of speed · ':s?s.toLocaleString()+' per minute · ':''}${rsSum(a,5).toLocaleString()} characters${pg?' · '+pg.toLocaleString()+' pages':''} · ${hm(rsSum(a,4)/60)}</span> <button type="button" class="rshide" data-rshide="${esc(t)}">${h?'Count in speed':'Leave out of speed'}</button></div>`}).join('')}
-// Leave a title out of reading speed, or count it again. Synced with the sheet's Profile tab.
-document.addEventListener('click',e=>{const b=e.target.closest('[data-rshide]');if(!b)return;const t=b.dataset.rshide,h=new Set(st.rsHide||[]);h.has(t)?h.delete(t):h.add(t);st.rsHide=[...h];save();refresh()});
+  rsSetDraw(srt);$('rsTitles').innerHTML=ts.map(([t,a])=>{const s=rsCpm(a.filter(rsOk)),pg=rsSum(a,6);
+    const h=rsHid(t);return `<div class="rsrow"><b>${esc(t)}</b><span class="mute small">${h?'Left out of speed · ':s?s.toLocaleString()+' per minute · ':''}${rsSum(a,5).toLocaleString()} characters${pg?' · '+pg.toLocaleString()+' pages':''} · ${hm(rsSum(a,4)/60)}</span></div>`}).join('')}
+// Leave a title out of reading speed, or count it again, from Settings > Reading speed or the title's ⋯ menu on the Titles tab. Synced with the sheet's Profile tab.
+function rsSetDraw(srt){const box=$('rsSetList'),sec=$('rsSet');if(!box)return;sec.hidden=!srt.length;
+  const ts=srt.slice(0,12).concat(srt.slice(12).filter(([t])=>rsHid(t)));
+  box.innerHTML=ts.map(([t])=>`<label class="chkrow"><input type="checkbox" data-rsc="${esc(t)}"${rsHid(t)?'':' checked'}><span>${esc(t)}</span></label>`).join('')}
+document.addEventListener('change',e=>{const c=e.target.closest('[data-rsc]');if(c&&c.checked===rsHid(c.dataset.rsc))rsToggle(c.dataset.rsc)});
+const rsHas=t=>(st.rs||[]).some(r=>(r[2]||'Untitled')===t);
+function rsToggle(t){const h=new Set(st.rsHide||[]);h.has(t)?h.delete(t):h.add(t);st.rsHide=[...h];save();refresh();banner(h.has(t)?`${t} is left out of your reading speed.`:`${t} counts in your reading speed again.`)}
+const rsOpt=t=>rsHid(t)?'<button data-o="rs">Count in reading speed<small>Its sessions count toward characters per minute again</small></button>':'<button data-o="rs">Leave out of reading speed<small>For a title with little text, or one you skimmed. Characters and time still count.</small></button>';
 // Filter for the two reading charts: everything, books, manga, or one title.
 function rsSelFill(){const s=$('rsSel');if(!s)return;const keep=s.value,by=new Map();(st.rs||[]).forEach(r=>{const t=r[2]||'Untitled';if(!by.has(t)||by.get(t)<r[1])by.set(t,r[1])});
   const opts=[['','All reading'],['b','Books'],['m','Manga'],...[...by.entries()].sort((a,b)=>a[1]<b[1]?1:-1).map(([t])=>['t:'+t,t])];

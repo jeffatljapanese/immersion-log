@@ -46,7 +46,7 @@ async function lbRun(force){const r=st.lbr;if(!r||!r.on||lbRunning||!tokenOk()||
       ls.set(LBW_KEY,h);ls.set(LBW_KEY+'-at',String(Date.now()))}
     // Sharing follows the board: students on it can see it, students who left it can't.
     const ps=await pshPerms(r.id),have=new Map(ps.map(p=>[p.emailAddress.toLowerCase(),p.id]));
-    const msg='You are on the Tsumiage class leaderboard. To see it, open https://tsumiage.atljapanese.com, go to Progress, and tap Add under Leaderboard.';
+    const msg='You are on the Tsumiage class leaderboard. To see it, open https://tsumiage.atljapanese.com, go to Settings > Shared with you, and tap Add the leaderboard.';
     for(const em of want)if(!have.has(em)){try{await api(`${DRV}${r.id}/permissions?sendNotificationEmail=true&emailMessage=${encodeURIComponent(msg)}`,{method:'POST',body:JSON.stringify({role:'reader',type:'user',emailAddress:em})})}catch(x){if(x&&x.auth)throw x;console.warn('leaderboard share',em,x)}}
     for(const [em,id] of have)if(!want.has(em)){try{await api(`${DRV}${r.id}/permissions/${id}`,{method:'DELETE'})}catch(x){if(x&&x.auth)throw x}}
     r.n=rows.length;st.lbr=r;st.sw=L;save();lbAt=0;await lbLoad(true)}
@@ -72,12 +72,14 @@ async function lbMineKey(){const c=st.shc;if(!c||!c.id||!c.lb){lbMine='';return'
 function lbRow(x,me){return`<li class="lbrow${me?' me':''}"><span class="lbrk">${x[0]}</span><span class="lbnm">${esc(x[1])}${me?' <em>you</em>':''}</span><span class="lbd"><b>${x[2]}</b> ${x[2]===1?'day':'days'}</span><span class="lbm">${minTxt(x[3])}</span></li>`}
 async function lbDraw(noLoad){const card=$('lbCard');if(!card||!window.__syncReady)return;const signed=everSigned()&&!!ls.get(K.sid),jeff=signed&&await lbJeff(),c=st.shc||{};
   const run=!!(st.lbr&&st.lbr.on),id=lbId();
-  card.hidden=!signed||!(jeff||c.lb||st.lbv);if(card.hidden)return;
+  card.hidden=!signed||!(jeff||c.lb||st.lbv);if($('lbSetB'))$('lbSetB').hidden=card.hidden;if(card.hidden)return;
   const mine=await lbMineKey(),d=lbData&&lbData.id===id?lbData:null;let body='',note='';
   $('lbOnB').hidden=!(jeff&&!run);$('lbOffB').hidden=!(jeff&&run);$('lbAdd').hidden=jeff||(!!st.lbv&&!(d&&d.gone));$('lbRe').hidden=!id;
-  if(jeff&&!run)note='Rank students who opt in by days studied, then minutes, over the past 7 days. Students turn it on in Settings > Share your progress and pick the name shown. It updates when you open Tsumiage, and only students on it can see it.';
-  else if(!id)note=c.lb?"You're on the class leaderboard. When Jeff next opens Tsumiage, Google emails you a link. Then tap Add and pick \"Tsumiage leaderboard\".":'';
-  else if(d&&d.gone)note="Can't open the leaderboard anymore. Tap Add to pick it again.";
+  const sn=jeff&&!run?'Rank students who opt in by days studied, then minutes, over the past 7 days. Students turn it on under Share your progress and pick the name shown. It updates when you open Tsumiage, and only students on it can see it.':!jeff&&!$('lbAdd').hidden?'When Jeff next opens Tsumiage, Google emails you a link. Then tap Add the leaderboard and pick "Tsumiage leaderboard".':'';
+  if($('lbSetNote')){$('lbSetNote').textContent=sn;$('lbSetNote').hidden=!sn}
+  if(jeff&&!run)note='Turn it on in Settings, under Shared with you.';
+  else if(!id)note=c.lb?"You're on the class leaderboard. When Jeff next opens Tsumiage, Google emails you a link. Then add it in Settings, under Shared with you.":'';
+  else if(d&&d.gone)note="Can't open the leaderboard anymore. Add it again in Settings, under Shared with you.";
   else if(!d)note='Loading…';
   else if(!d.rows.length)note=jeff?'No students have opted in yet. They turn it on in Settings > Share your progress.':'Nobody is on the leaderboard yet.';
   else{const top=d.rows.slice(0,LB_TOP),me=mine?d.rows.find(x=>x[4]===mine):null;
@@ -88,7 +90,7 @@ async function lbDraw(noLoad){const card=$('lbCard');if(!card||!window.__syncRea
   $('lbSub').textContent=id&&d&&d.up?'Past 7 days · updated '+ago(Date.parse(d.up)):'Past 7 days';
   $('lbBody').innerHTML=body;$('lbNote').textContent=note;$('lbNote').hidden=!note;
   if(!noLoad)lbLoad(false)}
-function lbSay(t){$('lbSt').textContent=t||''}
+function lbSay(t){['lbSt','lbSt2'].forEach(i=>{if($(i))$(i).textContent=t||''})}
 $('lbOnB').onclick=async()=>{if(!tokenOk()){try{await connect(false)}catch(e){return}}st.lbr={on:1};save();lbSay('Building the leaderboard…');
   try{await swLoad(true);await lbRun(true);lbSay('')}catch(e){lbSay("Couldn't build it. Check your connection and try again.")}lbDraw(true)};
 $('lbOffB').onclick=async()=>{if(!confirm('Turn off the class leaderboard? Students lose access to it, and the leaderboard sheet goes to your Drive trash.'))return;

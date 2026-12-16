@@ -87,14 +87,14 @@
       <p id="swEmpty" class="mute small" style="margin:-6px 0 10px">When a student or book club partner shares their Tsumiage progress with you, Google emails you a link. Tap Add and pick their "Tsumiage progress" sheet to see it here.</p>
       <input id="swFind" type="search" placeholder="Find a name" aria-label="Find a name" hidden>
       <div class="swwrap"><table id="swTbl" class="swtbl" hidden></table></div>
-      <div class="acctbtns" style="margin-top:12px"><button type="button" id="swAdd">Add</button><button type="button" id="swRe" hidden>Refresh</button><span id="swSt" class="mute small" role="status" style="align-self:center"></span></div>
+      <div class="acctbtns" style="margin-top:12px"><button type="button" id="swRe" hidden>Refresh</button><span id="swSt" class="mute small" role="status" style="align-self:center"></span></div>
     </section>
     <section class="card wide" id="lbCard" hidden>
       <h2>Leaderboard <span class="jp">番付</span></h2>
       <p id="lbSub" class="mute small" style="margin:-6px 0 10px">Past 7 days</p>
       <div id="lbBody"></div>
       <p id="lbNote" class="mute small" style="margin:0" hidden></p>
-      <div class="acctbtns" style="margin-top:12px"><button type="button" id="lbOnB" class="prim" hidden>Turn on</button><button type="button" id="lbAdd" hidden>Add</button><button type="button" id="lbRe" hidden>Refresh</button><button type="button" id="lbOffB" hidden>Turn off</button><span id="lbSt" class="mute small" role="status" style="align-self:center"></span></div>
+      <div class="acctbtns" style="margin-top:12px"><button type="button" id="lbRe" hidden>Refresh</button><span id="lbSt" class="mute small" role="status" style="align-self:center"></span></div>
     </section>
     <section class="card wide">
       <h2>Averages <span class="jp">平均</span></h2>
@@ -106,10 +106,7 @@
         <div class="fig1"><b id="k-all">0</b><span>All-time hours</span></div>
       </div>
       <div id="nextMs" class="nextms" hidden></div>
-    </section>
-    <section class="card wide" id="recCard">
-      <h2>Personal records <span class="jp">ベスト</span></h2>
-      <div class="figs recs" id="recs"></div>
+      <details class="shpv recfold" id="recCard"><summary>Personal records</summary><div class="figs recs" id="recs"></div></details>
     </section>
     <section class="card wide" id="rsCard" hidden>
       <h2>Reading speed <span class="jp">読書速度</span></h2>
@@ -123,17 +120,9 @@
       <div class="stagehead"><div class="numeral" id="stNum">II</div><div><h3 id="stName">Intermediate</h3><div class="lvl" id="stLvl"></div></div></div>
       <div class="ladder" id="ladder"></div><div class="ladlab"><span>0</span><span>I</span><span>II</span><span>III</span><span>IV</span><span>V</span><span>VI</span></div>
       <div id="stBars"></div>
-      <div class="focus"><b>Focus at this stage</b><ul id="stTip"></ul></div>
+      <details class="focus"><summary>Focus at this stage</summary><ul id="stTip"></ul></details>
       <div class="bar" id="share"></div>
-      <details class="fold sub" id="knFold"><summary><span>Update my known words and kanji</span></summary>
-      <div class="nums">
-        <div><label for="nWords">Known words</label><input id="nWords" inputmode="numeric"></div>
-        <div><label for="nKanji">Known kanji</label><input id="nKanji" inputmode="numeric"></div>
-      </div>
-      <label class="chkrow"><input type="checkbox" id="nKana"><span>I can read hiragana and katakana</span></label>
-      <label class="chkrow pacerow"><input type="checkbox" id="paceOn"><span>Show my pace to the next stage</span></label>
-      <p class="mute small" style="margin:8px 0 0">These fill in when you import your Jiten backup, or you can type them here.</p>
-      </details>
+      <button type="button" class="glink" id="knSet">Update words, kanji and kana in Settings ›</button>
       <p id="pace" class="pace" hidden></p>
     </section>
     <div class="stack">
@@ -144,35 +133,25 @@
         <p class="mute small" id="wcToday"></p>
       </section>
       <section class="card" id="mockCard">
-        <h2>Practice tests <span class="jp">模試</span></h2>
-        <p class="mute small" style="margin:-6px 0 10px">One timed JLPT practice test a month. Log your scores to see the trend.</p>
-        <div id="mockList"></div>
-        <button type="button" id="mockAdd" style="margin-top:10px">Add a result</button>
-        <details style="margin-top:10px"><summary>Where to find practice tests</summary>
-          <ul class="small" style="margin:8px 0 0;padding-left:18px">
-            <li><a href="https://www.jlpt.jp/e/samples/sampleindex.html" target="_blank" rel="noopener">JLPT official sample tests</a>, two full tests per level from the people who make the exam</li>
-            <li><a href="https://nihonez.com/jlpt-test/" target="_blank" rel="noopener">Nihonez</a>, past tests, timed and graded online (unofficial site)</li>
-            <li><a href="https://unojapano.com/mock-tests-collection/" target="_blank" rel="noopener">Unojapano mock tests</a> (unofficial site)</li>
-          </ul>
-        </details>
+        <div class="mkhead"><h2>Practice tests <span class="jp">模試</span></h2><button type="button" id="mockAdd">Add a result</button></div>
+        <div class="mkbody">
+          <p class="mute small" style="margin:0 0 10px">One timed JLPT practice test a month. Log your scores to see the trend.</p>
+          <div id="mockList"></div>
+        </div>
       </section>
-      <section class="card">
-        <h2>Share your week <span class="jp">共有</span></h2>
-        <details class="shpv"><summary>Preview</summary><pre id="sharePrev" aria-label="What gets shared"></pre></details>
-        <div class="share2"><button type="button" id="shareBtn">Copy my week</button><button type="button" id="rpOpen2">Picture</button><button type="button" id="dcBtn" hidden>Post to Discord</button><span id="shareMsg" class="mute small"></span></div>
+      <section class="card" id="shareCard">
+        <h2>Share <span class="jp">共有</span></h2>
+        <div id="recap"></div>
+        <div class="share2"><button type="button" id="shareBtn">Copy my week</button><button type="button" id="lyCopy" hidden>Copy my year</button><button type="button" id="rpOpen2">Picture</button><button type="button" id="dcBtn" hidden>Post to Discord</button><span id="shareMsg" class="mute small"></span></div>
+        <details class="shpv" style="margin:12px 0 0"><summary>Preview my week</summary><pre id="sharePrev" aria-label="What gets shared"></pre></details>
         <p class="mute small" id="dcHint" hidden></p>
       </section>
-      <section class="card">
-        <h2>Last month <span class="jp">先月</span></h2>
-        <div id="recap"></div>
-        <button type="button" id="rpOpen" class="rpopen">Make a picture</button>
-      </section>
-      <section class="card">
-      <h2>Badges <span class="jp">バッジ</span></h2>
-      <div id="badges"></div>
-    </section>
+      <details class="card pfold" id="badgeCard">
+        <summary><h2>Badges <span class="jp">バッジ</span></h2><span class="pfs" id="bdSum"></span></summary>
+        <div id="badges"></div>
+      </details>
     </div>
-    <section class="wide lyrwrap"><h2>Your year <span class="jp">年間</span></h2><div id="lv-year"></div></section>
+    <details class="card wide pfold lyrwrap" id="yearCard"><summary><h2>Your year <span class="jp">年間</span></h2><span class="pfs" id="lySum"></span></summary><div id="lv-year"></div></details>
 
   </div>
 </section>
@@ -321,6 +300,7 @@
       <h2>Sessions <span class="jp">時間帯</span></h2>
       <div class="lseg inseg" role="tablist" aria-label="Which view"><button type="button" role="tab" data-in="src" aria-selected="true">Sources</button><button type="button" role="tab" data-in="time" aria-selected="false">Time of day</button><button type="button" role="tab" data-in="len" aria-selected="false">Length</button></div>
       <div class="tabs inrng" role="group" aria-label="Time span"><button type="button" data-r="7" aria-pressed="false">7 days</button><button type="button" data-r="30" aria-pressed="true">30 days</button><button type="button" data-r="365" aria-pressed="false">12 months</button><button type="button" data-r="0" aria-pressed="false">All</button></div>
+      <p class="mute small" id="inNote" hidden style="margin:0 0 10px"></p>
       <div id="inBody"></div>
     </section>
     <section class="card">
@@ -377,6 +357,15 @@
         <a id="aSheet" class="btnlink" target="_blank" rel="noopener" hidden>Open my sheet</a>
       </div>
     </section>
+    <section class="sset" id="lvSet">
+      <h3>Your level</h3>
+      <div class="nums">
+        <div><label for="nWords">Known words</label><input id="nWords" inputmode="numeric"></div>
+        <div><label for="nKanji">Known kanji</label><input id="nKanji" inputmode="numeric"></div>
+      </div>
+      <label class="chkrow"><input type="checkbox" id="nKana"><span>I can read hiragana and katakana</span></label>
+      <p class="mute small" style="margin:8px 0 0">These fill in when you import your Jiten backup, or you can type them here.</p>
+    </section>
     <section class="sset">
       <h3>Look</h3>
       <div class="throw"><span class="small mute">Style</span><div class="seg thseg" id="thStyle"><button type="button" data-ts="pop">City pop</button><button type="button" data-ts="paper">Paper</button><button type="button" data-ts="classic">Classic</button></div></div>
@@ -391,11 +380,17 @@
     <section class="sset">
       <h3>Learning path</h3>
       <label class="chkrow"><input type="checkbox" id="pathSet"><span>Show the ATLJapanese learning path (stages 0 to VI)</span></label>
+      <label class="chkrow pacerow"><input type="checkbox" id="paceOn"><span>Show my pace to the next stage</span></label>
       <p class="mute small" style="margin:6px 0 0">The stages your teacher uses, with tips for each one. Turn it off to just track your known words and kanji.</p>
       <label class="chkrow" style="margin-top:10px"><input type="checkbox" id="kanaTabSet"><span>Keep Kana (かな) under Study after Stage 0</span></label>
       <p class="mute small" style="margin:6px 0 0">Kana shows under Study until you mark that you can read hiragana and katakana. Turn this on to keep it for review.</p>
       <div class="knvset"><label class="srsl">Japanese voice<select id="kanaVoiceSet" aria-label="Japanese voice for kana and word audio"></select></label><button type="button" id="kanaVoiceTry">▶ Test</button></div>
       <p class="mute small" style="margin:6px 0 0">Kana and words play VOICEVOX recordings. This voice on your device reads anything without one. Microsoft Edge's Natural voices and Chrome's Google voice sound the most natural.</p>
+    </section>
+    <section class="sset" id="rsSet" hidden>
+      <h3>Reading speed</h3>
+      <p class="mute small" style="margin:0 0 8px">Untick a title with little text, or one you skimmed, to leave it out of characters per minute. Its characters and time still count.</p>
+      <div id="rsSetList"></div>
     </section>
     <section class="sset">
       <h3>Help</h3>
@@ -442,9 +437,19 @@
         </div>
       </div>
     </section>
+    <section class="sset" id="viewSet" hidden>
+      <h3>Shared with you</h3>
+      <p class="mute small" style="margin:0 0 10px">When a student or book club partner shares their progress with you, Google emails you a link. Tap Add a sheet and pick their "Tsumiage progress" sheet. They show up on Progress.</p>
+      <div class="acctbtns"><button type="button" id="swAdd">Add a sheet</button><span id="swSt2" class="mute small" role="status" style="align-self:center"></span></div>
+      <div id="lbSetB" hidden>
+        <div class="small" style="margin:14px 0 6px"><b>Class leaderboard</b></div>
+        <p id="lbSetNote" class="mute small" style="margin:0 0 8px" hidden></p>
+        <div class="acctbtns"><button type="button" id="lbOnB" class="prim" hidden>Turn on</button><button type="button" id="lbAdd" hidden>Add the leaderboard</button><button type="button" id="lbOffB" hidden>Turn off</button><span id="lbSt2" class="mute small" role="status" style="align-self:center"></span></div>
+      </div>
+    </section>
     <section class="sset" id="dcSet">
       <h3>Post to Discord</h3>
-      <p class="mute small" style="margin:0 0 8px">Paste the posting link your teacher pinned in Discord. Then Share your week, on Progress, gets a Post to Discord button. The link stays on your account and is only used when you press the button.</p>
+      <p class="mute small" style="margin:0 0 8px">Paste the posting link your teacher pinned in Discord. Then the Share card, on Progress, gets a Post to Discord button. The link stays on your account and is only used when you press the button.</p>
       <label class="small mute" for="dcUrl">Posting link</label>
       <input id="dcUrl" type="url" inputmode="url" placeholder="https://discord.com/api/webhooks/..." autocomplete="off" spellcheck="false">
       <label class="small mute" for="dcName" style="display:block;margin-top:8px">Name to post as</label>

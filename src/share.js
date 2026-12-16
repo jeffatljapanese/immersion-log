@@ -41,7 +41,7 @@ let pshWho=null;
 async function pshTo(email){email=email.trim().toLowerCase();const c=st.shc||{};if(!c.n){const n=$('pshName').value.trim().slice(0,40);if(n){c.n=n;st.shc=c}}if(!c.n)throw{msg:'Type your name first, so they know whose progress it is.'};
   if(!c.id){c.id=await cardMake(c.n);st.shc=c;save()}
   await cardWrite(true);
-  const me=c.n,msg=email===TEACHER?`${me} shared their Tsumiage progress with you.`:`${me} shared their Tsumiage progress with you. To see it, open https://tsumiage.atljapanese.com, go to Progress, and tap Add under Shared with you.`;
+  const me=c.n,msg=email===TEACHER?`${me} shared their Tsumiage progress with you.`:`${me} shared their Tsumiage progress with you. To see it, open https://tsumiage.atljapanese.com, go to Settings > Shared with you, and tap Add a sheet.`;
   await api(`${DRV}${c.id}/permissions?sendNotificationEmail=true&emailMessage=${encodeURIComponent(msg)}`,{method:'POST',body:JSON.stringify({role:'reader',type:'user',emailAddress:email})});
   pshWho=null}
 async function pshStop(email){email=email.toLowerCase();const c=st.shc;if(!c||!c.id)return;
@@ -78,7 +78,7 @@ $('pshJeff').onchange=()=>{const on=$('pshJeff').checked;$('pshJeff').checked=!o
   pshDo(()=>on?pshTo(TEACHER):pshStop(TEACHER),on?'Sharing with Jeff…':'Stopping…',on?'Shared with Jeff.':'Stopped sharing with Jeff.')};
 $('pshAdd').onclick=()=>{const e=$('pshEmail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){pshSay("That doesn't look like an email address.");return}
   if((pshWho||[]).includes(e.toLowerCase())){pshSay('Already shared with '+e+'.');return}
-  pshDo(async()=>{await pshTo(e);$('pshEmail').value=''},'Sharing…','Shared with '+e+'. Google emails them a link, and they add it under Progress > Shared with you.')};
+  pshDo(async()=>{await pshTo(e);$('pshEmail').value=''},'Sharing…','Shared with '+e+'. Google emails them a link, and they add it in Settings, under Shared with you.')};
 $('pshEmail').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('pshAdd').click()}};
 $('pshList').onclick=e=>{const b=e.target.closest('[data-shx]');if(!b)return;const em=b.dataset.shx;if(!confirm('Stop sharing your progress with '+em+'?'))return;
   pshDo(()=>pshStop(em),'Stopping…','Stopped sharing with '+em+'.')};
@@ -107,11 +107,11 @@ async function swLoad(force){if(swBusy||!everSigned()||!tokenOk()||!navigator.on
     await Promise.all([one(),one(),one(),one()]);ls.set(SW_KEY,JSON.stringify(swData));st.sw=L;save();swState('')}
   catch(e){swState(e&&e.auth?'Reconnect to Google to update.':"Couldn't update. Check your connection.")}
   swBusy=false;swDraw(true);try{if(st.lbr&&st.lbr.on)lbRun(false)}catch(e){}}
-function swState(t){const el=$('swSt');if(el)el.textContent=t}
+function swState(t){['swSt','swSt2'].forEach(i=>{if($(i))$(i).textContent=t})}
 const SW_COLS=[['n','Name'],['stg','Stage'],['w','Words'],['wk','This week'],['a30','Avg a day'],['sk','Streak'],['last','Last studied']];
 const swVal=(c,k)=>k==='wk'?c.wl+c.wr:k==='last'?c.last||'':k==='n'?(c.n||'').toLowerCase():c[k]||0;
-function swDraw(noLoad){const card=$('swCard');if(!card)return;const signed=everSigned();card.hidden=!signed;if(!signed)return;
-  const L=swList(),cols=card.parentElement;if(L.length&&cols.firstElementChild!==card)cols.prepend(card);if(!L.length&&cols.lastElementChild!==card)cols.append(card);
+function swDraw(noLoad){const card=$('swCard');if(!card)return;const signed=everSigned(),L=swList();if($('viewSet'))$('viewSet').hidden=!signed;card.hidden=!signed||!L.length;if(!signed)return;
+  const cols=card.parentElement;if(L.length&&cols.firstElementChild!==card)cols.prepend(card);if(!L.length&&cols.lastElementChild!==card)cols.append(card);
   $('swEmpty').hidden=!!L.length;$('swFind').hidden=L.length<9;$('swRe').hidden=!L.length;
   const q=($('swFind').value||'').trim().toLowerCase();
   let rows=L.map(e=>({e,c:swData[e.i]||{}})).filter(x=>!q||(x.c.n||x.e.n||'').toLowerCase().includes(q));

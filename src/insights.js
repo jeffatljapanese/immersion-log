@@ -6,7 +6,13 @@ const inRngName=()=>inRange===7?'the last 7 days':inRange===30?'the last 30 days
 function inBar(lab,m,max,tot,extra,data){const w=max?Math.max(2,m/max*100):0;return `<${data?'button type="button" '+data:'div'} class="inrow"><span class="inl">${lab}${extra||''}</span><span class="inb"><i style="width:${w.toFixed(1)}%"></i></span><span class="inv">${dur(m)}${tot?` <small>${Math.round(m/tot*100)}%</small>`:''}</span></${data?'button':'div'}>`}
 function inDraw(){const card=$('inCard');if(!card)return;card.hidden=!(st.ss||[]).length;if(card.hidden)return;
   card.querySelectorAll('.inseg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.in===inView));
-  card.querySelectorAll('.inrng button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===inRange));
+  // Sessions are only kept from the day the app started keeping them, and imports bring in daily totals, not sessions.
+  // So a span that would show the same sessions as a shorter one isn't offered, and the card says when sessions start.
+  const f0=(st.ss||[]).reduce((m,x)=>x[1]&&(!m||x[1]<m)?x[1]:m,''),span=f0?Math.round((today()-parse(f0))/864e5)+1:1,R=[7,30,365,0],k=R.findIndex(r=>!r||r>=span),shown=R.slice(0,k+1);
+  if(!shown.includes(inRange))inRange=shown[shown.length-1];
+  card.querySelectorAll('.inrng button').forEach(b=>{b.hidden=!shown.includes(+b.dataset.r);b.setAttribute('aria-pressed',+b.dataset.r===inRange)});
+  card.querySelector('.inrng').hidden=shown.length<2;
+  const nt=$('inNote');if(nt){nt.hidden=span>365;nt.textContent=`Sessions start ${parse(f0||key(today())).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}. Time imported from Jiten and other apps comes in as daily totals, so it shows in the charts below, not here.`}
   const a=inSessions(),box=$('inBody');
   if(!a.length){box.innerHTML=`<p class="mute">No sessions in ${inRngName()}.</p>`;return}
   box.innerHTML=inView==='time'?inTime(a):inView==='len'?inLen(a):inSrc(a)}

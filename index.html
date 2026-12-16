@@ -121,7 +121,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 .pace{font-size:14px;background:#161616;border:1px solid #2a2a2a;border-radius:10px;padding:10px 14px;margin:10px 0 0}
 .figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:620px){.figs{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.rstitles{margin-top:12px}.rshide{border:0;padding:0 0 0 6px;background:none;color:var(--pur);font-size:13px;min-height:32px}.rsrow{padding:8px 0;border-top:1px solid var(--line)}.rsrow b{display:block;font-weight:600;overflow-wrap:anywhere}
+.rstitles{margin-top:12px}.rsrow{padding:8px 0;border-top:1px solid var(--line)}.rsrow b{display:block;font-weight:600;overflow-wrap:anywhere}
 .fig1{background:var(--card2);border-radius:10px;padding:12px 14px}.fig1 b{display:block;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}.fig1 span{font-size:13px;color:var(--mute)}
 /* badges */
 .bgrp+.bgrp{margin-top:16px}.bgrp h4{margin:0 0 8px;font-size:14px;font-weight:500;display:flex;gap:8px;align-items:baseline}.bgrp h4 em{font-style:normal;color:var(--mute);font-size:12px;font-weight:400}
@@ -442,6 +442,18 @@ html[data-theme=night] .brand .wm{text-shadow:2px 2px 0 #c0397a}
 #lm-now .lni{background:var(--card);border:1px solid var(--line)}
 .throw{display:flex;align-items:center;gap:10px;margin:0 0 8px}.throw>span{width:3.6em;flex:none}.throw .thseg{flex:1;grid-template-columns:1fr 1fr 1fr;max-width:360px}.throw[hidden]{display:none}
 #dataDet>summary{cursor:pointer}#dataDet>p:first-of-type{margin-top:10px!important}
+.inrng[hidden],.inrng button[hidden],#inNote[hidden]{display:none}
+details.pfold>summary{color:var(--ink);font-size:inherit;list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;margin:-4px 0}details.pfold>summary::-webkit-details-marker{display:none}
+details.pfold>summary h2{margin:0;flex:1;min-width:0}details.pfold>summary .pfs{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+details.pfold>summary::after{content:"›";font-size:24px;line-height:1;color:var(--mute);transition:transform .15s}details.pfold[open]>summary::after{transform:rotate(90deg)}details.pfold[open]>summary{margin-bottom:14px}
+#yearCard .lcard{background:var(--card2);box-shadow:none;border-color:transparent}
+details.focus>summary{list-style:none;cursor:pointer;font-weight:700;display:flex;align-items:center;gap:6px;min-height:28px}details.focus>summary::-webkit-details-marker{display:none}
+details.focus>summary::after{content:"›";font-size:20px;line-height:1;color:var(--mute);transition:transform .15s}details.focus[open]>summary::after{transform:rotate(90deg)}
+details.recfold{margin:14px 0 0}details.recfold[hidden],#badgeCard[hidden]{display:none}details.recfold .figs{margin-top:8px}
+.mkhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.mkhead h2{margin:0}#mockCard:not(.mkempty) .mkhead{margin-bottom:12px}#mockCard.mkempty .mkbody{display:none}
+.recap1{margin:-4px 0 14px;font-size:14px;line-height:1.5}
+#viewSet[hidden],#lbSetB[hidden],#lbSetNote[hidden]{display:none}
+#lvSet .nums{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}#lvSet .nums label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}#rsSet[hidden]{display:none}
 :is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .top{position:sticky;overflow:hidden}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .sky{display:block;position:absolute;left:0;right:0;top:0;height:64px;pointer-events:none;z-index:0}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .sky-art{position:absolute;left:0;bottom:0;width:100%;height:100%;display:none}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .topin,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .top .nav{position:relative;z-index:1}html[data-theme=day] .sky-day,html[data-theme=night] .sky-night{display:block}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .streak svg{display:none}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .streak::before{content:"";width:14px;height:17px;flex:none;background:linear-gradient(var(--s1) 0 4px,transparent 4px 6.5px,var(--s2) 6.5px 10.5px,transparent 10.5px 13px,var(--s3) 13px 17px)}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) button,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) input,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) select,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) textarea,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .fig1,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .week span,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .seg,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .seg button,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .chips button,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .card,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .lseg,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .lchips button,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .streak,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .sync,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .gear,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) pre#sharePrev,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .pace,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .undobar,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .toast,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .banner{border-radius:3px!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .gear{border-radius:3px!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .trk,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .trk .fill{border-radius:0!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .card{box-shadow:6px 6px 0 var(--shadow);border-color:var(--line)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .hero{background:var(--card)!important;border-color:var(--line)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) #ring{stroke:var(--acc)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .ringwrap svg circle:first-child{stroke:var(--track)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .week span{background:var(--card2)!important;color:var(--mute)}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .week span.on{background:var(--acc2)!important;color:var(--on2)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .week span.some{background:var(--soft2)!important;color:var(--acc2txt)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .week span.today{outline-color:var(--ink)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .trk{background:var(--card2)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .trk .fill{background:var(--acc2)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) #tGo,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .go,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .prim{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--on)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .timer.run .clock{color:var(--acc)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .card h2 .jp,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .jp{color:var(--jp)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .seg,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .lseg{background:var(--well)!important;border-color:var(--line2)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .seg button{color:var(--mute)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .seg button[aria-pressed=true]{background:var(--card)!important;color:var(--ink)!important;box-shadow:inset 0 -3px 0 var(--acc)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) input,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) select,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) textarea{background:var(--well)!important;border-color:var(--line2)!important;color:var(--ink)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .chips button{border-color:var(--line2)!important;color:var(--ink)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .lchips button[aria-pressed=true]{background:var(--acc2)!important;border-color:var(--acc2)!important;color:var(--on2)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .fig1{background:var(--card2)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) pre#sharePrev,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .pace{background:var(--well)!important;border-color:var(--line)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .lbar{background:var(--card2)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .lbar i{background:var(--acc2)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .ladder span.on{background:var(--acc2)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .ladder span.cur{background:var(--acc)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .nav button[aria-selected=true] b{color:var(--acc)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .banner{background:var(--card)!important;color:var(--ink)!important;border-color:var(--acc2)!important;box-shadow:4px 4px 0 var(--shadow)}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .undobar{background:var(--card)!important;color:var(--ink)!important;border-color:var(--acc)!important;box-shadow:5px 5px 0 var(--shadow)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .undobar button{color:var(--acc)!important;border-color:var(--acc)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .field label i[style*="--pur"]{background:var(--dotL)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .field label i[style*="--srs"]{background:var(--dotS)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) a{color:var(--link)}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) #p-charts .fig,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) #heat,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .lch{background:#141b3f;border-radius:3px;padding:8px}html[data-theme=paper] #p-charts .fig,html[data-theme=paper] #heat,html[data-theme=paper] .lch{background:#24221e}html[data-theme=day]{color-scheme:light;--bg:#eef5f6;--card:#ffffff;--card2:#f1f7f8;--well:#f8fbfc;--ink:#17324a;--mute:#4c6676;--line:#d3e3e7;--line2:#6f8d99;
   --acc:#b83a63;--on:#ffffff;--acc2:#127684;--on2:#ffffff;--soft2:#d9eef1;--acc2txt:#0d5f6b;--jp:#b83a63;--shadow:#d6e7eb;--track:#dbe9ec;--link:#0d6c79;
   --dotL:#127684;--dotS:#b8740f;--s1:#b83a63;--s2:#127684;--s3:#b8740f;--pur:#0d6c79;--ver:#b83a63;--grn:#127684;--red:#b3261e}html[data-theme=day] body{background:var(--bg)!important;color:var(--ink)}html[data-theme=day] .top{background:linear-gradient(180deg,#0b46a0 0,#1a5fbb 30px,#2b74c8 50px,#7db8e6 58px,#b9def3 64px,#0f5f86 64px,#0f5f86 100%)!important;box-shadow:0 3px 0 #e8a3b6}html[data-theme=day] .brand small,html[data-theme=day] .brand .bk{color:#e6f6ff!important}html[data-theme=day] .brand h1{color:#fff}html[data-theme=day] .streak,html[data-theme=day] .sync,html[data-theme=day] .gear{background:rgba(255,255,255,.9)!important;color:#10304a!important;border:0!important}html[data-theme=day] .streak span{color:#10304a!important}html[data-theme=day] .streak small{color:#4f6f82!important}html[data-theme=day] .gear svg{color:#10304a}html[data-theme=day] .nav button{color:#e6f6ff!important}html[data-theme=day] .nav button[aria-selected=true]{background:var(--bg)!important;color:var(--ink)!important}html[data-theme=day] main.wrap{padding-top:18px}
@@ -800,7 +812,7 @@ details.how{margin:4px 0 0}details.how>summary{display:inline;margin:0;color:var
 #p-read>.ltop:first-child,#p-library>.ltop>h2{display:none}
 #p-library>.ltop{justify-content:flex-end}
 #p-library:has(#lm-now:not([hidden]) .lempty)>.ltop{display:none}
-body:not(.ja) .card h2 .jp,body:not(.ja) .lyrwrap>h2 .jp,body:not(.ja) .lstwrap>h2 .jp,body:not(.ja) .imwp b .jp{display:none}
+body:not(.ja) .card h2 .jp,body:not(.ja) .lyrwrap h2 .jp,body:not(.ja) .pfold h2 .jp,body:not(.ja) .lstwrap>h2 .jp,body:not(.ja) .imwp b .jp{display:none}
 .a-man{scroll-margin-top:150px}
 @media(min-width:900px){.todayg{grid-template-rows:auto auto min-content 1fr}}
 
@@ -958,14 +970,14 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
       <p id="swEmpty" class="mute small" style="margin:-6px 0 10px">When a student or book club partner shares their Tsumiage progress with you, Google emails you a link. Tap Add and pick their "Tsumiage progress" sheet to see it here.</p>
       <input id="swFind" type="search" placeholder="Find a name" aria-label="Find a name" hidden>
       <div class="swwrap"><table id="swTbl" class="swtbl" hidden></table></div>
-      <div class="acctbtns" style="margin-top:12px"><button type="button" id="swAdd">Add</button><button type="button" id="swRe" hidden>Refresh</button><span id="swSt" class="mute small" role="status" style="align-self:center"></span></div>
+      <div class="acctbtns" style="margin-top:12px"><button type="button" id="swRe" hidden>Refresh</button><span id="swSt" class="mute small" role="status" style="align-self:center"></span></div>
     </section>
     <section class="card wide" id="lbCard" hidden>
       <h2>Leaderboard <span class="jp">番付</span></h2>
       <p id="lbSub" class="mute small" style="margin:-6px 0 10px">Past 7 days</p>
       <div id="lbBody"></div>
       <p id="lbNote" class="mute small" style="margin:0" hidden></p>
-      <div class="acctbtns" style="margin-top:12px"><button type="button" id="lbOnB" class="prim" hidden>Turn on</button><button type="button" id="lbAdd" hidden>Add</button><button type="button" id="lbRe" hidden>Refresh</button><button type="button" id="lbOffB" hidden>Turn off</button><span id="lbSt" class="mute small" role="status" style="align-self:center"></span></div>
+      <div class="acctbtns" style="margin-top:12px"><button type="button" id="lbRe" hidden>Refresh</button><span id="lbSt" class="mute small" role="status" style="align-self:center"></span></div>
     </section>
     <section class="card wide">
       <h2>Averages <span class="jp">平均</span></h2>
@@ -977,10 +989,7 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
         <div class="fig1"><b id="k-all">0</b><span>All-time hours</span></div>
       </div>
       <div id="nextMs" class="nextms" hidden></div>
-    </section>
-    <section class="card wide" id="recCard">
-      <h2>Personal records <span class="jp">ベスト</span></h2>
-      <div class="figs recs" id="recs"></div>
+      <details class="shpv recfold" id="recCard"><summary>Personal records</summary><div class="figs recs" id="recs"></div></details>
     </section>
     <section class="card wide" id="rsCard" hidden>
       <h2>Reading speed <span class="jp">読書速度</span></h2>
@@ -994,17 +1003,9 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
       <div class="stagehead"><div class="numeral" id="stNum">II</div><div><h3 id="stName">Intermediate</h3><div class="lvl" id="stLvl"></div></div></div>
       <div class="ladder" id="ladder"></div><div class="ladlab"><span>0</span><span>I</span><span>II</span><span>III</span><span>IV</span><span>V</span><span>VI</span></div>
       <div id="stBars"></div>
-      <div class="focus"><b>Focus at this stage</b><ul id="stTip"></ul></div>
+      <details class="focus"><summary>Focus at this stage</summary><ul id="stTip"></ul></details>
       <div class="bar" id="share"></div>
-      <details class="fold sub" id="knFold"><summary><span>Update my known words and kanji</span></summary>
-      <div class="nums">
-        <div><label for="nWords">Known words</label><input id="nWords" inputmode="numeric"></div>
-        <div><label for="nKanji">Known kanji</label><input id="nKanji" inputmode="numeric"></div>
-      </div>
-      <label class="chkrow"><input type="checkbox" id="nKana"><span>I can read hiragana and katakana</span></label>
-      <label class="chkrow pacerow"><input type="checkbox" id="paceOn"><span>Show my pace to the next stage</span></label>
-      <p class="mute small" style="margin:8px 0 0">These fill in when you import your Jiten backup, or you can type them here.</p>
-      </details>
+      <button type="button" class="glink" id="knSet">Update words, kanji and kana in Settings ›</button>
       <p id="pace" class="pace" hidden></p>
     </section>
     <div class="stack">
@@ -1015,35 +1016,25 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
         <p class="mute small" id="wcToday"></p>
       </section>
       <section class="card" id="mockCard">
-        <h2>Practice tests <span class="jp">模試</span></h2>
-        <p class="mute small" style="margin:-6px 0 10px">One timed JLPT practice test a month. Log your scores to see the trend.</p>
-        <div id="mockList"></div>
-        <button type="button" id="mockAdd" style="margin-top:10px">Add a result</button>
-        <details style="margin-top:10px"><summary>Where to find practice tests</summary>
-          <ul class="small" style="margin:8px 0 0;padding-left:18px">
-            <li><a href="https://www.jlpt.jp/e/samples/sampleindex.html" target="_blank" rel="noopener">JLPT official sample tests</a>, two full tests per level from the people who make the exam</li>
-            <li><a href="https://nihonez.com/jlpt-test/" target="_blank" rel="noopener">Nihonez</a>, past tests, timed and graded online (unofficial site)</li>
-            <li><a href="https://unojapano.com/mock-tests-collection/" target="_blank" rel="noopener">Unojapano mock tests</a> (unofficial site)</li>
-          </ul>
-        </details>
+        <div class="mkhead"><h2>Practice tests <span class="jp">模試</span></h2><button type="button" id="mockAdd">Add a result</button></div>
+        <div class="mkbody">
+          <p class="mute small" style="margin:0 0 10px">One timed JLPT practice test a month. Log your scores to see the trend.</p>
+          <div id="mockList"></div>
+        </div>
       </section>
-      <section class="card">
-        <h2>Share your week <span class="jp">共有</span></h2>
-        <details class="shpv"><summary>Preview</summary><pre id="sharePrev" aria-label="What gets shared"></pre></details>
-        <div class="share2"><button type="button" id="shareBtn">Copy my week</button><button type="button" id="rpOpen2">Picture</button><button type="button" id="dcBtn" hidden>Post to Discord</button><span id="shareMsg" class="mute small"></span></div>
+      <section class="card" id="shareCard">
+        <h2>Share <span class="jp">共有</span></h2>
+        <div id="recap"></div>
+        <div class="share2"><button type="button" id="shareBtn">Copy my week</button><button type="button" id="lyCopy" hidden>Copy my year</button><button type="button" id="rpOpen2">Picture</button><button type="button" id="dcBtn" hidden>Post to Discord</button><span id="shareMsg" class="mute small"></span></div>
+        <details class="shpv" style="margin:12px 0 0"><summary>Preview my week</summary><pre id="sharePrev" aria-label="What gets shared"></pre></details>
         <p class="mute small" id="dcHint" hidden></p>
       </section>
-      <section class="card">
-        <h2>Last month <span class="jp">先月</span></h2>
-        <div id="recap"></div>
-        <button type="button" id="rpOpen" class="rpopen">Make a picture</button>
-      </section>
-      <section class="card">
-      <h2>Badges <span class="jp">バッジ</span></h2>
-      <div id="badges"></div>
-    </section>
+      <details class="card pfold" id="badgeCard">
+        <summary><h2>Badges <span class="jp">バッジ</span></h2><span class="pfs" id="bdSum"></span></summary>
+        <div id="badges"></div>
+      </details>
     </div>
-    <section class="wide lyrwrap"><h2>Your year <span class="jp">年間</span></h2><div id="lv-year"></div></section>
+    <details class="card wide pfold lyrwrap" id="yearCard"><summary><h2>Your year <span class="jp">年間</span></h2><span class="pfs" id="lySum"></span></summary><div id="lv-year"></div></details>
 
   </div>
 </section>
@@ -1192,6 +1183,7 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
       <h2>Sessions <span class="jp">時間帯</span></h2>
       <div class="lseg inseg" role="tablist" aria-label="Which view"><button type="button" role="tab" data-in="src" aria-selected="true">Sources</button><button type="button" role="tab" data-in="time" aria-selected="false">Time of day</button><button type="button" role="tab" data-in="len" aria-selected="false">Length</button></div>
       <div class="tabs inrng" role="group" aria-label="Time span"><button type="button" data-r="7" aria-pressed="false">7 days</button><button type="button" data-r="30" aria-pressed="true">30 days</button><button type="button" data-r="365" aria-pressed="false">12 months</button><button type="button" data-r="0" aria-pressed="false">All</button></div>
+      <p class="mute small" id="inNote" hidden style="margin:0 0 10px"></p>
       <div id="inBody"></div>
     </section>
     <section class="card">
@@ -1248,6 +1240,15 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
         <a id="aSheet" class="btnlink" target="_blank" rel="noopener" hidden>Open my sheet</a>
       </div>
     </section>
+    <section class="sset" id="lvSet">
+      <h3>Your level</h3>
+      <div class="nums">
+        <div><label for="nWords">Known words</label><input id="nWords" inputmode="numeric"></div>
+        <div><label for="nKanji">Known kanji</label><input id="nKanji" inputmode="numeric"></div>
+      </div>
+      <label class="chkrow"><input type="checkbox" id="nKana"><span>I can read hiragana and katakana</span></label>
+      <p class="mute small" style="margin:8px 0 0">These fill in when you import your Jiten backup, or you can type them here.</p>
+    </section>
     <section class="sset">
       <h3>Look</h3>
       <div class="throw"><span class="small mute">Style</span><div class="seg thseg" id="thStyle"><button type="button" data-ts="pop">City pop</button><button type="button" data-ts="paper">Paper</button><button type="button" data-ts="classic">Classic</button></div></div>
@@ -1262,11 +1263,17 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
     <section class="sset">
       <h3>Learning path</h3>
       <label class="chkrow"><input type="checkbox" id="pathSet"><span>Show the ATLJapanese learning path (stages 0 to VI)</span></label>
+      <label class="chkrow pacerow"><input type="checkbox" id="paceOn"><span>Show my pace to the next stage</span></label>
       <p class="mute small" style="margin:6px 0 0">The stages your teacher uses, with tips for each one. Turn it off to just track your known words and kanji.</p>
       <label class="chkrow" style="margin-top:10px"><input type="checkbox" id="kanaTabSet"><span>Keep Kana (かな) under Study after Stage 0</span></label>
       <p class="mute small" style="margin:6px 0 0">Kana shows under Study until you mark that you can read hiragana and katakana. Turn this on to keep it for review.</p>
       <div class="knvset"><label class="srsl">Japanese voice<select id="kanaVoiceSet" aria-label="Japanese voice for kana and word audio"></select></label><button type="button" id="kanaVoiceTry">▶ Test</button></div>
       <p class="mute small" style="margin:6px 0 0">Kana and words play VOICEVOX recordings. This voice on your device reads anything without one. Microsoft Edge's Natural voices and Chrome's Google voice sound the most natural.</p>
+    </section>
+    <section class="sset" id="rsSet" hidden>
+      <h3>Reading speed</h3>
+      <p class="mute small" style="margin:0 0 8px">Untick a title with little text, or one you skimmed, to leave it out of characters per minute. Its characters and time still count.</p>
+      <div id="rsSetList"></div>
     </section>
     <section class="sset">
       <h3>Help</h3>
@@ -1313,9 +1320,19 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
         </div>
       </div>
     </section>
+    <section class="sset" id="viewSet" hidden>
+      <h3>Shared with you</h3>
+      <p class="mute small" style="margin:0 0 10px">When a student or book club partner shares their progress with you, Google emails you a link. Tap Add a sheet and pick their "Tsumiage progress" sheet. They show up on Progress.</p>
+      <div class="acctbtns"><button type="button" id="swAdd">Add a sheet</button><span id="swSt2" class="mute small" role="status" style="align-self:center"></span></div>
+      <div id="lbSetB" hidden>
+        <div class="small" style="margin:14px 0 6px"><b>Class leaderboard</b></div>
+        <p id="lbSetNote" class="mute small" style="margin:0 0 8px" hidden></p>
+        <div class="acctbtns"><button type="button" id="lbOnB" class="prim" hidden>Turn on</button><button type="button" id="lbAdd" hidden>Add the leaderboard</button><button type="button" id="lbOffB" hidden>Turn off</button><span id="lbSt2" class="mute small" role="status" style="align-self:center"></span></div>
+      </div>
+    </section>
     <section class="sset" id="dcSet">
       <h3>Post to Discord</h3>
-      <p class="mute small" style="margin:0 0 8px">Paste the posting link your teacher pinned in Discord. Then Share your week, on Progress, gets a Post to Discord button. The link stays on your account and is only used when you press the button.</p>
+      <p class="mute small" style="margin:0 0 8px">Paste the posting link your teacher pinned in Discord. Then the Share card, on Progress, gets a Post to Discord button. The link stays on your account and is only used when you press the button.</p>
       <label class="small mute" for="dcUrl">Posting link</label>
       <input id="dcUrl" type="url" inputmode="url" placeholder="https://discord.com/api/webhooks/..." autocomplete="off" spellcheck="false">
       <label class="small mute" for="dcName" style="display:block;margin-top:8px">Name to post as</label>
@@ -1549,6 +1566,7 @@ function badges(){const v=badgeVals();st.bd=st.bd||{};if(quiet)freshB=new Set();
   const nw=earned.filter(id=>!st.bd[id]);nw.forEach(id=>st.bd[id]=quiet?'0000-00-00':key(today()));
   if(nw.length&&!quiet){freshB=new Set(nw);const names=nw.map(id=>{const g=BADGES.find(b=>b[0]===id[0]);return g[4](+id.slice(1))});
     banner('New badge'+(names.length>1?'s':'')+': '+names.join(', '));setTimeout(()=>{const r=$('badges').getBoundingClientRect();confetti(r.width&&r.top<innerHeight?r:center(),120,1.5)},250)}
+  if($('bdSum')){let g=0,n=0;BADGES.forEach(([c,,,lv])=>{n+=lv.length;g+=lv.filter(x=>v[c]>=x).length});$('bdSum').textContent=g+' of '+n}
   $('badges').innerHTML=(BADGES.map(([c,name,col,lv,fmt,short])=>{const got=lv.filter(n=>v[c]>=n),nx=lv.find(n=>v[c]<n),shown=got.slice(-3);
     return `<div class="bgrp" style="--mc:${col}"><h4>${name}<em>${got.length} of ${lv.length}</em></h4><div class="bgs">${shown.map(n=>`<div class="medal${freshB.has(c+n)?' new':''}"><i>${short(n)}</i><b>${fmt(n)}</b></div>`).join('')}${nx?`<div class="medal next" style="--p:${Math.min(100,v[c]/nx*100).toFixed(0)}%"><i><span>${Math.floor(Math.min(99,v[c]/nx*100))}%</span></i><b>Next: ${fmt(nx)}</b></div>`:''}</div></div>`}).join(''))}
 // ---------- pace ----------
@@ -1563,20 +1581,16 @@ function pace(i){const el=$('pace');$('paceOn').checked=!!st.pace;el.hidden=!st.
   let d=needW?needW/wr:0;let note='';if(needK){if(kr)d=Math.max(d,needK/kr);else note=' Update your kanji count now and then to include kanji in this estimate.'}
   const mo=Math.max(1,Math.round(d/30.4)),when=new Date(today().getTime()+d*864e5).toLocaleDateString('en-US',{month:'short',year:'numeric'});
   el.textContent=(d<1?`You're there.`:`About ${mo} month${mo===1?'':'s'} to ${label} (around ${when}),`)+(d<1?'':` at your recent pace of ${Math.round(wr*30.4)} words`+(kr?` and ${Math.round(kr*30.4)} kanji`:'')+' a month.')+note}
+$('knSet').onclick=()=>{$('gear').click();setTimeout(()=>{const x=$('lvSet');if(x){x.scrollIntoView({block:'start'})}},80)};
 $('paceOn').onchange=()=>{st.pace=$('paceOn').checked;refresh()};
 // ---------- recap ----------
 function recap(){const s=series(),t=today(),mk=(y,mo)=>{const a=s.filter(x=>x.d.getFullYear()===y&&x.d.getMonth()===mo);const f=st.finished.filter(r=>r[0].slice(0,7)===y+'-'+String(mo+1).padStart(2,'0')).length;
     return{mins:a.reduce((p,x)=>p+tot(x),0),days:a.filter(x=>tot(x)>0).length,lis:a.reduce((p,x)=>p+x.lis,0),read:a.reduce((p,x)=>p+x.read,0),srs:a.reduce((p,x)=>p+x.srs,0),f}};
   const p1=new Date(t.getFullYear(),t.getMonth()-1,1),p2=new Date(t.getFullYear(),t.getMonth()-2,1),A=mk(p1.getFullYear(),p1.getMonth()),B=mk(p2.getFullYear(),p2.getMonth()),C=mk(t.getFullYear(),t.getMonth());
   const nm=d=>d.toLocaleDateString('en-US',{month:'long'}),hr=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r?`${h}h ${r}m`:`${h}h`):`${r}m`},dd=n=>n+(n===1?' day':' days');
-  if(!A.mins&&!C.mins){$('recap').innerHTML='<p class="mute">Your first recap shows up after a month of logging.</p>';return}
+  if(!A.mins&&!C.mins){$('recap').innerHTML='';return}
   const ch=B.mins?Math.round((A.mins-B.mins)/B.mins*100):null;
-  const parts=[['Listening',A.lis],['Reading',A.read],['SRS and Grammar',A.srs]].filter(([,m])=>m>0).map(([n,m])=>`${n} ${hr(m)}`).join(' · ');
-  $('recap').innerHTML=`<div class="recap"><span class="mute" style="font-size:13px">${nm(p1)}</span><span class="big">${hr(A.mins)}</span>
-   <p>${A.mins?`on ${dd(A.days)}`:'Nothing logged'}${A.f?` · finished ${A.f} ${A.f===1?'title':'titles'}`:''}</p>
-   ${parts?`<p class="mute">${parts}</p>`:''}
-   ${ch!==null&&A.mins?`<p><span class="${ch>=0?'up':'down'}">${ch===0?'Same as':Math.abs(ch)+'% '+(ch>0?'more than':'less than')}</span> ${nm(p2)} (${hr(B.mins)})</p>`:''}
-   <p class="mute" style="margin-top:12px">${nm(t)} so far: ${C.mins?`${hr(C.mins)} on ${dd(C.days)}`:'nothing yet'}</p></div>`}
+  $('recap').innerHTML=`<p class="recap1"><b>${nm(p1)}:</b> ${A.mins?`${hr(A.mins)} on ${dd(A.days)}`:'nothing logged'}${ch!==null&&A.mins?`, <span class="${ch>=0?'up':'down'}">${ch===0?'same as':Math.abs(ch)+'% '+(ch>0?'more than':'less than')}</span> ${nm(p2)}`:''}. ${nm(t)} so far: ${C.mins?hr(C.mins):'nothing yet'}.</p>`}
 // ---------- share ----------
 // Share covers the last 7 days, today included, not the calendar week.
 function last7(){const e0=today(),s0=new Date(e0);s0.setDate(s0.getDate()-6);const a=key(s0),b=key(e0),wk=series().filter(x=>{const k=key(x.d);return k>=a&&k<=b});
@@ -1589,7 +1603,7 @@ function shareText(){const w=last7(),s0=w.s0,e0=w.e0;const f=d=>d.toLocaleDateSt
 function share(){$('sharePrev').textContent=shareText()}
 $('shareBtn').onclick=async()=>{const t=shareText();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
   if(!ok){const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
-  $('shareMsg').textContent=ok?'Copied. Paste it in Discord.':'Could not copy. Open Preview and copy it from there.';if(ok)pop($('shareBtn'))};
+  $('shareMsg').textContent=ok?'Copied your week. Paste it in Discord.':'Could not copy. Open Preview my week and copy it from there.';if(ok)pop($('shareBtn'))};
 // ---------- timer ----------
 let tick=null,tcat='1';const tEl=()=>st.timer||{acc:0,start:0,cat:tcat};
 const segs=[...document.querySelectorAll('.seg button[data-cat]')];function setCat(c){tcat=String(c);segs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===tcat))}
@@ -1821,11 +1835,12 @@ function libMore(i){const x=st.bc[i];
    <label>Track progress by<select id="eu"></select></label><label>Type<select id="ey">${tyOpts()}</select></label></div>
    <p class="mute small" id="esv" style="margin:6px 0 0;min-height:1.2em"></p>
    <button id="sv" class="prim" style="width:100%;margin-top:6px">Done</button>
-   <div class="lopt"><button data-o="cover">${x.c?'Change the cover':'Find a cover'}<small>Search, or paste a link, image address or ISBN</small></button><button data-o="done">I finished it<small>Moves it to your shelf</small></button><button data-o="hold">Put it on hold<small>Takes it out of Reading now. Pick it back up anytime.</small></button><button data-o="drop">Stop, I'm dropping it<small>Keeps a record of how far you got</small></button><button data-o="rm" class="lred">Remove it<small>Deletes it completely, like you never added it</small></button></div>`,
+   <div class="lopt"><button data-o="cover">${x.c?'Change the cover':'Find a cover'}<small>Search, or paste a link, image address or ISBN</small></button><button data-o="done">I finished it<small>Moves it to your shelf</small></button>${rsHas(x.t)?rsOpt(x.t):''}<button data-o="hold">Put it on hold<small>Takes it out of Reading now. Pick it back up anytime.</small></button><button data-o="drop">Stop, I'm dropping it<small>Keeps a record of how far you got</small></button><button data-o="rm" class="lred">Remove it<small>Deletes it completely, like you never added it</small></button></div>`,
   (e,close)=>{if(e.target.id==='sv'){close();return}
     const b=e.target.closest('[data-o]');if(!b)return;const o=b.dataset.o;close();
     if(o==='cover')return coverPick([[null,x.y,x.t,x.s?{s:x.s}:{}]],c=>{x.c=c});
     if(o==='done')return libFinish(st.bc.indexOf(x));
+    if(o==='rs')return rsToggle(x.t);
     const snap=libSnap();
     if(o==='rm'){st.bc.splice(st.bc.indexOf(x),1);refresh();return undoBar(`Removed ${x.t}.`,snap)}
     x.st=o;refresh();undoBar(o==='hold'?`${x.t} is on hold, under "On hold and dropped."`:`Dropped ${x.t}. It's under "On hold and dropped."`,snap)});
@@ -1857,10 +1872,11 @@ function tileSheet(ids){const fs=ids.map(i=>st.finished[i]).filter(Boolean);if(!
    <div class="lhead">${coverHTML(f[2],m.c,m.lv)}<div class="small mute">${esc(tyl(f[1]))}${LV&&m.lv?` · level ${m.lv}`:''}${m.p?` · ${m.p} pages`:''}${(()=>{const mn=fs.reduce((t,x)=>t+(meta(x).min||0),0);return mn?` · ${hm(mn)} logged`:''})()}<br>${one?(f[0]?'Finished '+esc(finLabel(f[0]).replace(/^Sometime/,'sometime')):'Finished, date unknown'):fs.length+' '+vw}</div></div>
    ${one?`${dpick('td',f[0])}<div class="lform2"><label>Type<select id="ty">${tyOpts(f[1])}</select></label></div><button id="tsv" style="width:100%;margin-top:10px">Save changes</button>`
      :`<ul class="lvols">${fs.map(x=>`<li>${esc(x[2])}<span class="mute small">${esc(finLabel(x[0]))}</span></li>`).join('')}</ul>`}
-   <div class="lopt"><button data-o="cover">${m.c?'Change the cover':'Find a cover'}<small>Search, or paste a link, image address or ISBN</small></button><button data-o="rm" class="lred">Remove from my shelf<small>${one?'Deletes this finished title':'Deletes all '+fs.length+' '+vw}</small></button></div>`,
+   <div class="lopt"><button data-o="cover">${m.c?'Change the cover':'Find a cover'}<small>Search, or paste a link, image address or ISBN</small></button>${one&&rsHas(f[2])?rsOpt(f[2]):''}<button data-o="rm" class="lred">Remove from my shelf<small>${one?'Deletes this finished title':'Deletes all '+fs.length+' '+vw}</small></button></div>`,
   (e,close)=>{const s=e.target.closest('.lsheet');
     if(e.target.id==='tsv'){f[0]=dpickVal(s.querySelector('#td'));f[1]=s.querySelector('#ty').value;st.finished.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);close();return refresh()}
     const b=e.target.closest('[data-o]');if(!b)return;
+    if(b.dataset.o==='rs'){close();return rsToggle(f[2])}
     if(b.dataset.o==='rm'){const snap=libSnap();close();ids.sort((a,b)=>b-a).forEach(i=>st.finished.splice(i,1));refresh();return undoBar(one?`Removed ${f[2]} from your shelf.`:`Removed ${fs.length} ${vw} from your shelf.`,snap)}
     if(b.dataset.o==='cover'){close();coverPick(fs)}});dpickInit(document)}
 async function coverPick(fs,onSet){const f=fs[0],k=KIND(f[1]),q=String(f[2]).replace(/[\s　]*[「【［\[][^」】］\]]*[」】］\]]\s*$/,'');const sh=lsheet(`<h3>Pick a cover<button class="x" data-close aria-label="Close">×</button></h3><input id="cq" value="${esc(q)}" aria-label="Search for a cover">
@@ -1959,7 +1975,7 @@ function drawLStats(){const ys=libYears();if(!ys.length){$('lv-stats').innerHTML
    ${LV?`<div class="card lcard"><h3>Difficulty over time</h3>${diff}</div>`:''}`}
 // Year in review: time first (from the daily log), then titles. Progress already has averages, records and charts, so this is a one-year summary to read and share, not more charts.
 const anyYears=()=>[...new Set([...libYears(),...st.days.filter(r=>r[1]||r[2]||r[3]).map(r=>r[0].slice(0,4))])].sort();
-function drawLYear(){const ys=anyYears();if(!ys.length){$('lv-year').innerHTML='<p class="mute small">Your year in review shows up once you log some time.</p>';return}
+function drawLYear(){const ys=anyYears();if(!ys.length){$('lv-year').innerHTML='<p class="mute small">Your year in review shows up once you log some time.</p>';lyTxt='';if($('lyCopy'))$('lyCopy').hidden=true;if($('lySum'))$('lySum').textContent='';return}
   const chips=yearChips(ys),f=st.finished.filter(x=>x[0].startsWith(libYear)&&KIND(x[1])!=='web'),all=series(),yr=all.filter(x=>key(x.d).startsWith(libYear)),py=all.filter(x=>key(x.d).startsWith(String(+libYear-1)));
   const sum=(a,g)=>a.reduce((p,x)=>p+g(x),0),H=m=>Math.round(m/60),T=sum(yr,tot),pT=sum(py,tot),L=sum(yr,x=>x.lis),R=sum(yr,x=>x.read),S=sum(yr,x=>x.srs),dn=yr.filter(x=>tot(x)>0).length,sk=streaks(yr).best,big=yr.reduce((m,x)=>tot(x)>(m?tot(m):0)?x:m,null);
   const thisYear=libYear===String(today().getFullYear()),stg=STAGES[curStage()],share=T?Math.round((L+R)/T*100):0,tgt=thisYear&&!st.noPath&&stg.imm!=null?Math.round(stg.imm*100):null;
@@ -1977,8 +1993,12 @@ function drawLYear(){const ys=anyYears();if(!ys.length){$('lv-year').innerHTML='
    ${top&&top[1].length>1?`<div class="lhl">${coverHTML(top[0],(top[1].find(x=>meta(x).c)||[])[3]&&meta(top[1].find(x=>meta(x).c)).c)}<div><div class="small mute">Most read series</div><b>${esc(top[0])}</b><div class="small mute">${top[1].length} volumes</div></div></div>`:''}</div>`;
   }
   const txt=[`My ${libYear} in Japanese`,T?`⏱️ ${H(T).toLocaleString()} hours${vs}: listening ${H(L)}, reading ${H(R)}, SRS and grammar ${H(S)}`:'',T?`📅 ${dn} ${dn===1?'day':'days'} with study, longest streak ${sk} ${sk===1?'day':'days'}`:'',f.length?`📚 ${f.length} ${f.length===1?'title':'titles'} finished (${ktxt})`:'',top&&top[1].length>1?`Most read: ${top[0]}, ${top[1].length} volumes`:''].filter(Boolean).join('\n');
-  $('lv-year').innerHTML=chips+(T||f.length?timeCard+titles+`<button id="lyshare" style="margin-top:8px">Copy for Discord</button><pre class="small mute" style="white-space:pre-wrap;margin:12px 0 0;font-family:inherit">${esc(txt)}</pre>`:'<p class="mute small">Nothing logged this year yet.</p>');
-  const sb=$('lyshare');if(sb)sb.onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>banner('Copied. Paste it in Discord.'),()=>banner('Copy the text below the button.',true))}}
+  $('lv-year').innerHTML=chips+(T||f.length?timeCard+titles:'<p class="mute small">Nothing logged this year yet.</p>');
+  lyTxt=T||f.length?txt:'';if($('lyCopy'))$('lyCopy').hidden=!lyTxt;if($('lySum'))$('lySum').textContent=libYear+(T?' · '+H(T).toLocaleString()+' hours':'')}
+// Copy my year, on the Share card: the year shown under Your year.
+let lyTxt='';
+function copyOld(t){const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;opacity:0;top:0';document.body.append(x);x.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}x.remove();return ok}
+if($('lyCopy'))$('lyCopy').onclick=()=>{const say=ok=>{$('shareMsg').textContent=ok?'Copied your year. Paste it in Discord.':'Could not copy. Your browser blocked it.'};(navigator.clipboard?navigator.clipboard.writeText(lyTxt):Promise.reject()).then(()=>say(true),()=>say(copyOld(lyTxt)))}
 function libDraw(){$('lm-now').hidden=libMode!=='now';if($('flAdd'))$('flAdd').hidden=libMode!=='fin';$('lm-fin').hidden=libMode!=='fin';document.querySelectorAll('#lmode button').forEach(b=>b.setAttribute('aria-selected',b.dataset.mode===libMode));drawShelf();if(libMode==='fin')try{drawLStats()}catch(e){}}
 document.querySelectorAll('#lmode button').forEach(b=>b.onclick=()=>{libMode=b.dataset.mode;libSave();libDraw()});
 $('lv-stats').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){libYear=b.dataset.y;drawLStats()}});$('lv-year').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){libYear=b.dataset.y;drawLYear()}});
@@ -2062,8 +2082,8 @@ const MOCK={N1:{pass:100,sec:[['Vocabulary and grammar',60],['Reading',60],['Lis
 function mockEst(x){const L=MOCK[x.lv];if(!L)return null;const sc=L.sec.map(([n,mx],i)=>{const g=x.s[i]||[0,0];return g[1]>0?Math.round(g[0]/g[1]*mx):null});
   if(sc.some(v=>v==null))return null;const tot=sc.reduce((a,b)=>a+b,0);const low=sc.map((v,i)=>v<Math.round(L.sec[i][1]*19/60));
   const ok=tot>=L.pass&&!low.some(Boolean);return{sc,tot,low,ok,close:!ok&&tot>=L.pass-12&&!low.some(Boolean)}}
-function mockDraw(){const el=$('mockList');if(!el)return;const a=(st.mock||[]).slice().sort((p,q)=>p.d<q.d?1:-1);
-  if(!a.length){el.innerHTML='<p class="mute small" style="margin:0">No results yet.</p>';return}
+function mockDraw(){const el=$('mockList');if(!el)return;const a=(st.mock||[]).slice().sort((p,q)=>p.d<q.d?1:-1);$('mockCard').classList.toggle('mkempty',!a.length);
+  if(!a.length){el.innerHTML='';return}
   const last=a[0].lv,trend=a.filter(x=>x.lv===last).slice(0,8).reverse().map(mockEst).filter(Boolean);
   let svg='';if(trend.length>1){const W=280,H=60,mx=180,px=i=>8+i*(W-16)/(trend.length-1),vs=trend.map(e=>e.tot).concat(MOCK[last].pass),lo=Math.max(0,Math.min(...vs)-10),hi=Math.min(180,Math.max(...vs)+10),py=v=>H-6-((v-lo)/(hi-lo||1))*(H-12),pl=py(MOCK[last].pass);
     svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="${last} practice test trend"><line x1="0" x2="${W}" y1="${pl}" y2="${pl}" stroke="var(--line2)" stroke-dasharray="3 3"/><polyline fill="none" stroke="var(--acc)" stroke-width="2" points="${trend.map((e,i)=>px(i)+','+py(e.tot)).join(' ')}"/>${trend.map((e,i)=>`<circle cx="${px(i)}" cy="${py(e.tot)}" r="3" fill="var(--acc)"/>`).join('')}</svg><p class="mute small" style="margin:2px 0 8px">${last} estimate over time. Dashed line is the pass mark (${MOCK[last].pass}).</p>`}
@@ -2078,7 +2098,13 @@ function mockOpen(lvP){const lv0=lvP||((st.mock||[]).slice(-1)[0]||{}).lv||'N3';
   const sh=lsheet(`<h3>Add a practice test<button class="x" data-close aria-label="Close">×</button></h3>
     <div class="lform2"><label>Date<input type="date" id="mD" value="${key(today())}"></label><label>Level<select id="mL">${Object.keys(MOCK).map(k=>`<option${k===lv0?' selected':''}>${k}</option>`).join('')}</select></label></div>
     <p class="mute small" style="margin:10px 0 6px">Type each section as points you got, out of points possible. Most practice tests show this on the answer page.</p>
-    <div id="mS" style="display:grid;gap:8px">${secs(lv0)}</div><p id="mE" class="small" style="color:var(--red);margin:8px 0 0"></p><button class="prim" id="mSave" style="margin-top:12px;width:100%">Save</button>`,
+    <div id="mS" style="display:grid;gap:8px">${secs(lv0)}</div><p id="mE" class="small" style="color:var(--red);margin:8px 0 0"></p><button class="prim" id="mSave" style="margin-top:12px;width:100%">Save</button>
+    <details class="shpv" style="margin:12px 0 0"><summary>Where to find practice tests</summary>
+      <ul class="small" style="margin:4px 0 0;padding-left:18px">
+        <li><a href="https://www.jlpt.jp/e/samples/sampleindex.html" target="_blank" rel="noopener">JLPT official sample tests</a>, two full tests per level from the people who make the exam</li>
+        <li><a href="https://nihonez.com/jlpt-test/" target="_blank" rel="noopener">Nihonez</a>, past tests, timed and graded online (unofficial site)</li>
+        <li><a href="https://unojapano.com/mock-tests-collection/" target="_blank" rel="noopener">Unojapano mock tests</a> (unofficial site)</li>
+      </ul></details>`,
     (e,close)=>{if(e.target.id!=='mSave')return;const lv=sh.el.querySelector('#mL').value,d=sh.el.querySelector('#mD').value,n=MOCK[lv].sec.length,s=[];
       for(let i=0;i<n;i++){const g=parseFloat(sh.el.querySelector(`[data-g="${i}"]`).value),o=parseFloat(sh.el.querySelector(`[data-o="${i}"]`).value);
         if(!(o>0)||!(g>=0)||g>o){sh.el.querySelector('#mE').textContent='Check '+MOCK[lv].sec[i][0]+': points got should be between 0 and points possible.';return}s.push([g,o])}
@@ -2092,7 +2118,7 @@ function dcShow(){const c=st.dc||{},ok=DC_RE.test(c.u||'');if($('dcBtn'))$('dcBt
   if($('dcUrl')&&document.activeElement!==$('dcUrl'))$('dcUrl').value=c.u||'';if($('dcName')&&document.activeElement!==$('dcName'))$('dcName').value=c.n||''}
 if($('dcUrl')){const upd=()=>{const u=$('dcUrl').value.trim(),n=$('dcName').value.trim();
     if(u&&!DC_RE.test(u)){$('dcSt').textContent="That doesn't look like a Discord posting link. It starts with https://discord.com/api/webhooks/";return}
-    st.dc=u?{u,n}:null;$('dcSt').textContent=u?'Saved. Share your week, on Progress, now has a Post to Discord button.':'';save();dcShow()};
+    st.dc=u?{u,n}:null;$('dcSt').textContent=u?'Saved. The Share card, on Progress, now has a Post to Discord button.':'';save();dcShow()};
   $('dcUrl').onchange=upd;$('dcName').onchange=upd}
 if($('dcBtn'))$('dcBtn').onclick=async()=>{const c=st.dc||{},b=$('dcBtn'),m=$('shareMsg');if(!DC_RE.test(c.u||''))return;b.disabled=true;m.textContent='Posting…';
   try{const r=await fetch(c.u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:shareText().slice(0,1990),username:(c.n||'Tsumiage').slice(0,80),allowed_mentions:{parse:[]}})});
@@ -6592,7 +6618,13 @@ const inRngName=()=>inRange===7?'the last 7 days':inRange===30?'the last 30 days
 function inBar(lab,m,max,tot,extra,data){const w=max?Math.max(2,m/max*100):0;return `<${data?'button type="button" '+data:'div'} class="inrow"><span class="inl">${lab}${extra||''}</span><span class="inb"><i style="width:${w.toFixed(1)}%"></i></span><span class="inv">${dur(m)}${tot?` <small>${Math.round(m/tot*100)}%</small>`:''}</span></${data?'button':'div'}>`}
 function inDraw(){const card=$('inCard');if(!card)return;card.hidden=!(st.ss||[]).length;if(card.hidden)return;
   card.querySelectorAll('.inseg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.in===inView));
-  card.querySelectorAll('.inrng button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===inRange));
+  // Sessions are only kept from the day the app started keeping them, and imports bring in daily totals, not sessions.
+  // So a span that would show the same sessions as a shorter one isn't offered, and the card says when sessions start.
+  const f0=(st.ss||[]).reduce((m,x)=>x[1]&&(!m||x[1]<m)?x[1]:m,''),span=f0?Math.round((today()-parse(f0))/864e5)+1:1,R=[7,30,365,0],k=R.findIndex(r=>!r||r>=span),shown=R.slice(0,k+1);
+  if(!shown.includes(inRange))inRange=shown[shown.length-1];
+  card.querySelectorAll('.inrng button').forEach(b=>{b.hidden=!shown.includes(+b.dataset.r);b.setAttribute('aria-pressed',+b.dataset.r===inRange)});
+  card.querySelector('.inrng').hidden=shown.length<2;
+  const nt=$('inNote');if(nt){nt.hidden=span>365;nt.textContent=`Sessions start ${parse(f0||key(today())).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}. Time imported from Jiten and other apps comes in as daily totals, so it shows in the charts below, not here.`}
   const a=inSessions(),box=$('inBody');
   if(!a.length){box.innerHTML=`<p class="mute">No sessions in ${inRngName()}.</p>`;return}
   box.innerHTML=inView==='time'?inTime(a):inView==='len'?inLen(a):inSrc(a)}
@@ -6720,7 +6752,7 @@ function rpOpen(p0){const o=rpPref();if(p0)o.p=p0;const chips=(list,k)=>list.map
   sh.el.addEventListener('change',e=>{const s=e.target.closest('[data-s]');if(s){o[s.dataset.s]=s.checked?1:0;keep()}});
   function keep(){sh.el.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',o[b.dataset.k]===b.dataset.v));st.rcp=o;save();rpDraw(sh.el.querySelector('canvas'),o)}
   const go=()=>rpDraw(sh.el.querySelector('canvas'),o);(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go);go()}
-$('rpOpen').onclick=()=>rpOpen('lm');$('rpOpen2').onclick=()=>rpOpen('w');
+$('rpOpen2').onclick=()=>rpOpen('w');
 // ---------- Finished list: add many finished titles at once ----------
 // Used as step 2 of first-run setup and from Titles > Finished > Add a list.
 // One title per line, with a year after it if known ("君の名は。 2019"); no year means "Date unknown".
@@ -7055,10 +7087,16 @@ function speedCard(){const c=$('rsCard');if(!c)return;const all=st.rs||[];c.hidd
     .map(([b,s])=>`<div class="fig1"><b>${b}</b><span>${s}</span></div>`).join('');
   const by=new Map();all.forEach(r=>{const t=r[2]||'Untitled';if(!by.has(t))by.set(t,[]);by.get(t).push(r)});
   const srt=[...by.entries()].sort((a,b)=>{const la=a[1].reduce((p,r)=>r[1]>p?r[1]:p,''),lb=b[1].reduce((p,r)=>r[1]>p?r[1]:p,'');return la<lb?1:la>lb?-1:0}),ts=srt.slice(0,8).concat(srt.slice(8).filter(([t])=>rsHid(t)));
-  $('rsTitles').innerHTML=ts.map(([t,a])=>{const s=rsCpm(a.filter(rsOk)),pg=rsSum(a,6);
-    const h=rsHid(t);return `<div class="rsrow"><b>${esc(t)}</b><span class="mute small">${h?'Left out of speed · ':s?s.toLocaleString()+' per minute · ':''}${rsSum(a,5).toLocaleString()} characters${pg?' · '+pg.toLocaleString()+' pages':''} · ${hm(rsSum(a,4)/60)}</span> <button type="button" class="rshide" data-rshide="${esc(t)}">${h?'Count in speed':'Leave out of speed'}</button></div>`}).join('')}
-// Leave a title out of reading speed, or count it again. Synced with the sheet's Profile tab.
-document.addEventListener('click',e=>{const b=e.target.closest('[data-rshide]');if(!b)return;const t=b.dataset.rshide,h=new Set(st.rsHide||[]);h.has(t)?h.delete(t):h.add(t);st.rsHide=[...h];save();refresh()});
+  rsSetDraw(srt);$('rsTitles').innerHTML=ts.map(([t,a])=>{const s=rsCpm(a.filter(rsOk)),pg=rsSum(a,6);
+    const h=rsHid(t);return `<div class="rsrow"><b>${esc(t)}</b><span class="mute small">${h?'Left out of speed · ':s?s.toLocaleString()+' per minute · ':''}${rsSum(a,5).toLocaleString()} characters${pg?' · '+pg.toLocaleString()+' pages':''} · ${hm(rsSum(a,4)/60)}</span></div>`}).join('')}
+// Leave a title out of reading speed, or count it again, from Settings > Reading speed or the title's ⋯ menu on the Titles tab. Synced with the sheet's Profile tab.
+function rsSetDraw(srt){const box=$('rsSetList'),sec=$('rsSet');if(!box)return;sec.hidden=!srt.length;
+  const ts=srt.slice(0,12).concat(srt.slice(12).filter(([t])=>rsHid(t)));
+  box.innerHTML=ts.map(([t])=>`<label class="chkrow"><input type="checkbox" data-rsc="${esc(t)}"${rsHid(t)?'':' checked'}><span>${esc(t)}</span></label>`).join('')}
+document.addEventListener('change',e=>{const c=e.target.closest('[data-rsc]');if(c&&c.checked===rsHid(c.dataset.rsc))rsToggle(c.dataset.rsc)});
+const rsHas=t=>(st.rs||[]).some(r=>(r[2]||'Untitled')===t);
+function rsToggle(t){const h=new Set(st.rsHide||[]);h.has(t)?h.delete(t):h.add(t);st.rsHide=[...h];save();refresh();banner(h.has(t)?`${t} is left out of your reading speed.`:`${t} counts in your reading speed again.`)}
+const rsOpt=t=>rsHid(t)?'<button data-o="rs">Count in reading speed<small>Its sessions count toward characters per minute again</small></button>':'<button data-o="rs">Leave out of reading speed<small>For a title with little text, or one you skimmed. Characters and time still count.</small></button>';
 // Filter for the two reading charts: everything, books, manga, or one title.
 function rsSelFill(){const s=$('rsSel');if(!s)return;const keep=s.value,by=new Map();(st.rs||[]).forEach(r=>{const t=r[2]||'Untitled';if(!by.has(t)||by.get(t)<r[1])by.set(t,r[1])});
   const opts=[['','All reading'],['b','Books'],['m','Manga'],...[...by.entries()].sort((a,b)=>a[1]<b[1]?1:-1).map(([t])=>['t:'+t,t])];
@@ -7114,7 +7152,7 @@ const JAL={'Your year':'1年のまとめ','Google Drive':'Googleドライブ','T
  'Averages':'平均','7-day average':'7日間の平均','30-day average':'30日間の平均','Past year average':'過去1年の平均','All-time hours':'累計時間','Personal records':'自己ベスト',
  'Stage':'段階','Focus at this stage':'この段階でやること','Known words':'知っている単語','Known kanji':'知っている漢字','I can read hiragana and katakana':'ひらがなとカタカナが読める','Show my pace to the next stage':'次の段階までのペースを表示',
  'Fundamentals':'基礎','Beginner':'初級','Intermediate':'中級','Advanced':'上級','Fluent':'流暢','Native':'ネイティブ','Academic':'アカデミック',
- 'Last month':'先月','Badges':'バッジ','Day':'日付','Month':'月','Year only':'年だけ','Date unknown':'日付不明','Change date':'日付を変更','Finished on':'完了日',
+ 'Last month':'先月','Copy my year':'今年をコピー','Preview my week':'今週のプレビュー','Badges':'バッジ','Day':'日付','Month':'月','Year only':'年だけ','Date unknown':'日付不明','Change date':'日付を変更','Finished on':'完了日',
  '+ Add a title':'＋作品を追加','Reading and watching now':'途中の作品','Finished':'完了','Mark finished':'完了にする','Shelf':'本棚','Stats':'統計','Year':'年間','Group manga by series':'漫画をシリーズでまとめる',
  'All':'すべて','Manga':'漫画','Books':'本','Anime':'アニメ','Live action':'実写','Movies':'映画','Anime series':'アニメ','Dorama':'ドラマ','Games':'ゲーム','YouTube and podcasts':'YouTubeとポッドキャスト',
  'Time':'時間','Titles':'作品','Copy for Discord':'Discord用にコピー','Titles finished by month':'月別の完了作品','Pages finished by month':'月別のページ数',
@@ -8055,7 +8093,7 @@ let pshWho=null;
 async function pshTo(email){email=email.trim().toLowerCase();const c=st.shc||{};if(!c.n){const n=$('pshName').value.trim().slice(0,40);if(n){c.n=n;st.shc=c}}if(!c.n)throw{msg:'Type your name first, so they know whose progress it is.'};
   if(!c.id){c.id=await cardMake(c.n);st.shc=c;save()}
   await cardWrite(true);
-  const me=c.n,msg=email===TEACHER?`${me} shared their Tsumiage progress with you.`:`${me} shared their Tsumiage progress with you. To see it, open https://tsumiage.atljapanese.com, go to Progress, and tap Add under Shared with you.`;
+  const me=c.n,msg=email===TEACHER?`${me} shared their Tsumiage progress with you.`:`${me} shared their Tsumiage progress with you. To see it, open https://tsumiage.atljapanese.com, go to Settings > Shared with you, and tap Add a sheet.`;
   await api(`${DRV}${c.id}/permissions?sendNotificationEmail=true&emailMessage=${encodeURIComponent(msg)}`,{method:'POST',body:JSON.stringify({role:'reader',type:'user',emailAddress:email})});
   pshWho=null}
 async function pshStop(email){email=email.toLowerCase();const c=st.shc;if(!c||!c.id)return;
@@ -8092,7 +8130,7 @@ $('pshJeff').onchange=()=>{const on=$('pshJeff').checked;$('pshJeff').checked=!o
   pshDo(()=>on?pshTo(TEACHER):pshStop(TEACHER),on?'Sharing with Jeff…':'Stopping…',on?'Shared with Jeff.':'Stopped sharing with Jeff.')};
 $('pshAdd').onclick=()=>{const e=$('pshEmail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){pshSay("That doesn't look like an email address.");return}
   if((pshWho||[]).includes(e.toLowerCase())){pshSay('Already shared with '+e+'.');return}
-  pshDo(async()=>{await pshTo(e);$('pshEmail').value=''},'Sharing…','Shared with '+e+'. Google emails them a link, and they add it under Progress > Shared with you.')};
+  pshDo(async()=>{await pshTo(e);$('pshEmail').value=''},'Sharing…','Shared with '+e+'. Google emails them a link, and they add it in Settings, under Shared with you.')};
 $('pshEmail').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('pshAdd').click()}};
 $('pshList').onclick=e=>{const b=e.target.closest('[data-shx]');if(!b)return;const em=b.dataset.shx;if(!confirm('Stop sharing your progress with '+em+'?'))return;
   pshDo(()=>pshStop(em),'Stopping…','Stopped sharing with '+em+'.')};
@@ -8121,11 +8159,11 @@ async function swLoad(force){if(swBusy||!everSigned()||!tokenOk()||!navigator.on
     await Promise.all([one(),one(),one(),one()]);ls.set(SW_KEY,JSON.stringify(swData));st.sw=L;save();swState('')}
   catch(e){swState(e&&e.auth?'Reconnect to Google to update.':"Couldn't update. Check your connection.")}
   swBusy=false;swDraw(true);try{if(st.lbr&&st.lbr.on)lbRun(false)}catch(e){}}
-function swState(t){const el=$('swSt');if(el)el.textContent=t}
+function swState(t){['swSt','swSt2'].forEach(i=>{if($(i))$(i).textContent=t})}
 const SW_COLS=[['n','Name'],['stg','Stage'],['w','Words'],['wk','This week'],['a30','Avg a day'],['sk','Streak'],['last','Last studied']];
 const swVal=(c,k)=>k==='wk'?c.wl+c.wr:k==='last'?c.last||'':k==='n'?(c.n||'').toLowerCase():c[k]||0;
-function swDraw(noLoad){const card=$('swCard');if(!card)return;const signed=everSigned();card.hidden=!signed;if(!signed)return;
-  const L=swList(),cols=card.parentElement;if(L.length&&cols.firstElementChild!==card)cols.prepend(card);if(!L.length&&cols.lastElementChild!==card)cols.append(card);
+function swDraw(noLoad){const card=$('swCard');if(!card)return;const signed=everSigned(),L=swList();if($('viewSet'))$('viewSet').hidden=!signed;card.hidden=!signed||!L.length;if(!signed)return;
+  const cols=card.parentElement;if(L.length&&cols.firstElementChild!==card)cols.prepend(card);if(!L.length&&cols.lastElementChild!==card)cols.append(card);
   $('swEmpty').hidden=!!L.length;$('swFind').hidden=L.length<9;$('swRe').hidden=!L.length;
   const q=($('swFind').value||'').trim().toLowerCase();
   let rows=L.map(e=>({e,c:swData[e.i]||{}})).filter(x=>!q||(x.c.n||x.e.n||'').toLowerCase().includes(q));
@@ -8212,7 +8250,7 @@ async function lbRun(force){const r=st.lbr;if(!r||!r.on||lbRunning||!tokenOk()||
       ls.set(LBW_KEY,h);ls.set(LBW_KEY+'-at',String(Date.now()))}
     // Sharing follows the board: students on it can see it, students who left it can't.
     const ps=await pshPerms(r.id),have=new Map(ps.map(p=>[p.emailAddress.toLowerCase(),p.id]));
-    const msg='You are on the Tsumiage class leaderboard. To see it, open https://tsumiage.atljapanese.com, go to Progress, and tap Add under Leaderboard.';
+    const msg='You are on the Tsumiage class leaderboard. To see it, open https://tsumiage.atljapanese.com, go to Settings > Shared with you, and tap Add the leaderboard.';
     for(const em of want)if(!have.has(em)){try{await api(`${DRV}${r.id}/permissions?sendNotificationEmail=true&emailMessage=${encodeURIComponent(msg)}`,{method:'POST',body:JSON.stringify({role:'reader',type:'user',emailAddress:em})})}catch(x){if(x&&x.auth)throw x;console.warn('leaderboard share',em,x)}}
     for(const [em,id] of have)if(!want.has(em)){try{await api(`${DRV}${r.id}/permissions/${id}`,{method:'DELETE'})}catch(x){if(x&&x.auth)throw x}}
     r.n=rows.length;st.lbr=r;st.sw=L;save();lbAt=0;await lbLoad(true)}
@@ -8238,12 +8276,14 @@ async function lbMineKey(){const c=st.shc;if(!c||!c.id||!c.lb){lbMine='';return'
 function lbRow(x,me){return`<li class="lbrow${me?' me':''}"><span class="lbrk">${x[0]}</span><span class="lbnm">${esc(x[1])}${me?' <em>you</em>':''}</span><span class="lbd"><b>${x[2]}</b> ${x[2]===1?'day':'days'}</span><span class="lbm">${minTxt(x[3])}</span></li>`}
 async function lbDraw(noLoad){const card=$('lbCard');if(!card||!window.__syncReady)return;const signed=everSigned()&&!!ls.get(K.sid),jeff=signed&&await lbJeff(),c=st.shc||{};
   const run=!!(st.lbr&&st.lbr.on),id=lbId();
-  card.hidden=!signed||!(jeff||c.lb||st.lbv);if(card.hidden)return;
+  card.hidden=!signed||!(jeff||c.lb||st.lbv);if($('lbSetB'))$('lbSetB').hidden=card.hidden;if(card.hidden)return;
   const mine=await lbMineKey(),d=lbData&&lbData.id===id?lbData:null;let body='',note='';
   $('lbOnB').hidden=!(jeff&&!run);$('lbOffB').hidden=!(jeff&&run);$('lbAdd').hidden=jeff||(!!st.lbv&&!(d&&d.gone));$('lbRe').hidden=!id;
-  if(jeff&&!run)note='Rank students who opt in by days studied, then minutes, over the past 7 days. Students turn it on in Settings > Share your progress and pick the name shown. It updates when you open Tsumiage, and only students on it can see it.';
-  else if(!id)note=c.lb?"You're on the class leaderboard. When Jeff next opens Tsumiage, Google emails you a link. Then tap Add and pick \"Tsumiage leaderboard\".":'';
-  else if(d&&d.gone)note="Can't open the leaderboard anymore. Tap Add to pick it again.";
+  const sn=jeff&&!run?'Rank students who opt in by days studied, then minutes, over the past 7 days. Students turn it on under Share your progress and pick the name shown. It updates when you open Tsumiage, and only students on it can see it.':!jeff&&!$('lbAdd').hidden?'When Jeff next opens Tsumiage, Google emails you a link. Then tap Add the leaderboard and pick "Tsumiage leaderboard".':'';
+  if($('lbSetNote')){$('lbSetNote').textContent=sn;$('lbSetNote').hidden=!sn}
+  if(jeff&&!run)note='Turn it on in Settings, under Shared with you.';
+  else if(!id)note=c.lb?"You're on the class leaderboard. When Jeff next opens Tsumiage, Google emails you a link. Then add it in Settings, under Shared with you.":'';
+  else if(d&&d.gone)note="Can't open the leaderboard anymore. Add it again in Settings, under Shared with you.";
   else if(!d)note='Loading…';
   else if(!d.rows.length)note=jeff?'No students have opted in yet. They turn it on in Settings > Share your progress.':'Nobody is on the leaderboard yet.';
   else{const top=d.rows.slice(0,LB_TOP),me=mine?d.rows.find(x=>x[4]===mine):null;
@@ -8254,7 +8294,7 @@ async function lbDraw(noLoad){const card=$('lbCard');if(!card||!window.__syncRea
   $('lbSub').textContent=id&&d&&d.up?'Past 7 days · updated '+ago(Date.parse(d.up)):'Past 7 days';
   $('lbBody').innerHTML=body;$('lbNote').textContent=note;$('lbNote').hidden=!note;
   if(!noLoad)lbLoad(false)}
-function lbSay(t){$('lbSt').textContent=t||''}
+function lbSay(t){['lbSt','lbSt2'].forEach(i=>{if($(i))$(i).textContent=t||''})}
 $('lbOnB').onclick=async()=>{if(!tokenOk()){try{await connect(false)}catch(e){return}}st.lbr={on:1};save();lbSay('Building the leaderboard…');
   try{await swLoad(true);await lbRun(true);lbSay('')}catch(e){lbSay("Couldn't build it. Check your connection and try again.")}lbDraw(true)};
 $('lbOffB').onclick=async()=>{if(!confirm('Turn off the class leaderboard? Students lose access to it, and the leaderboard sheet goes to your Drive trash.'))return;

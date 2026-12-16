@@ -69,6 +69,7 @@ function badges(){const v=badgeVals();st.bd=st.bd||{};if(quiet)freshB=new Set();
   const nw=earned.filter(id=>!st.bd[id]);nw.forEach(id=>st.bd[id]=quiet?'0000-00-00':key(today()));
   if(nw.length&&!quiet){freshB=new Set(nw);const names=nw.map(id=>{const g=BADGES.find(b=>b[0]===id[0]);return g[4](+id.slice(1))});
     banner('New badge'+(names.length>1?'s':'')+': '+names.join(', '));setTimeout(()=>{const r=$('badges').getBoundingClientRect();confetti(r.width&&r.top<innerHeight?r:center(),120,1.5)},250)}
+  if($('bdSum')){let g=0,n=0;BADGES.forEach(([c,,,lv])=>{n+=lv.length;g+=lv.filter(x=>v[c]>=x).length});$('bdSum').textContent=g+' of '+n}
   $('badges').innerHTML=(BADGES.map(([c,name,col,lv,fmt,short])=>{const got=lv.filter(n=>v[c]>=n),nx=lv.find(n=>v[c]<n),shown=got.slice(-3);
     return `<div class="bgrp" style="--mc:${col}"><h4>${name}<em>${got.length} of ${lv.length}</em></h4><div class="bgs">${shown.map(n=>`<div class="medal${freshB.has(c+n)?' new':''}"><i>${short(n)}</i><b>${fmt(n)}</b></div>`).join('')}${nx?`<div class="medal next" style="--p:${Math.min(100,v[c]/nx*100).toFixed(0)}%"><i><span>${Math.floor(Math.min(99,v[c]/nx*100))}%</span></i><b>Next: ${fmt(nx)}</b></div>`:''}</div></div>`}).join(''))}
 // ---------- pace ----------
@@ -83,20 +84,16 @@ function pace(i){const el=$('pace');$('paceOn').checked=!!st.pace;el.hidden=!st.
   let d=needW?needW/wr:0;let note='';if(needK){if(kr)d=Math.max(d,needK/kr);else note=' Update your kanji count now and then to include kanji in this estimate.'}
   const mo=Math.max(1,Math.round(d/30.4)),when=new Date(today().getTime()+d*864e5).toLocaleDateString('en-US',{month:'short',year:'numeric'});
   el.textContent=(d<1?`You're there.`:`About ${mo} month${mo===1?'':'s'} to ${label} (around ${when}),`)+(d<1?'':` at your recent pace of ${Math.round(wr*30.4)} words`+(kr?` and ${Math.round(kr*30.4)} kanji`:'')+' a month.')+note}
+$('knSet').onclick=()=>{$('gear').click();setTimeout(()=>{const x=$('lvSet');if(x){x.scrollIntoView({block:'start'})}},80)};
 $('paceOn').onchange=()=>{st.pace=$('paceOn').checked;refresh()};
 // ---------- recap ----------
 function recap(){const s=series(),t=today(),mk=(y,mo)=>{const a=s.filter(x=>x.d.getFullYear()===y&&x.d.getMonth()===mo);const f=st.finished.filter(r=>r[0].slice(0,7)===y+'-'+String(mo+1).padStart(2,'0')).length;
     return{mins:a.reduce((p,x)=>p+tot(x),0),days:a.filter(x=>tot(x)>0).length,lis:a.reduce((p,x)=>p+x.lis,0),read:a.reduce((p,x)=>p+x.read,0),srs:a.reduce((p,x)=>p+x.srs,0),f}};
   const p1=new Date(t.getFullYear(),t.getMonth()-1,1),p2=new Date(t.getFullYear(),t.getMonth()-2,1),A=mk(p1.getFullYear(),p1.getMonth()),B=mk(p2.getFullYear(),p2.getMonth()),C=mk(t.getFullYear(),t.getMonth());
   const nm=d=>d.toLocaleDateString('en-US',{month:'long'}),hr=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r?`${h}h ${r}m`:`${h}h`):`${r}m`},dd=n=>n+(n===1?' day':' days');
-  if(!A.mins&&!C.mins){$('recap').innerHTML='<p class="mute">Your first recap shows up after a month of logging.</p>';return}
+  if(!A.mins&&!C.mins){$('recap').innerHTML='';return}
   const ch=B.mins?Math.round((A.mins-B.mins)/B.mins*100):null;
-  const parts=[['Listening',A.lis],['Reading',A.read],['SRS and Grammar',A.srs]].filter(([,m])=>m>0).map(([n,m])=>`${n} ${hr(m)}`).join(' · ');
-  $('recap').innerHTML=`<div class="recap"><span class="mute" style="font-size:13px">${nm(p1)}</span><span class="big">${hr(A.mins)}</span>
-   <p>${A.mins?`on ${dd(A.days)}`:'Nothing logged'}${A.f?` · finished ${A.f} ${A.f===1?'title':'titles'}`:''}</p>
-   ${parts?`<p class="mute">${parts}</p>`:''}
-   ${ch!==null&&A.mins?`<p><span class="${ch>=0?'up':'down'}">${ch===0?'Same as':Math.abs(ch)+'% '+(ch>0?'more than':'less than')}</span> ${nm(p2)} (${hr(B.mins)})</p>`:''}
-   <p class="mute" style="margin-top:12px">${nm(t)} so far: ${C.mins?`${hr(C.mins)} on ${dd(C.days)}`:'nothing yet'}</p></div>`}
+  $('recap').innerHTML=`<p class="recap1"><b>${nm(p1)}:</b> ${A.mins?`${hr(A.mins)} on ${dd(A.days)}`:'nothing logged'}${ch!==null&&A.mins?`, <span class="${ch>=0?'up':'down'}">${ch===0?'same as':Math.abs(ch)+'% '+(ch>0?'more than':'less than')}</span> ${nm(p2)}`:''}. ${nm(t)} so far: ${C.mins?hr(C.mins):'nothing yet'}.</p>`}
 // ---------- share ----------
 // Share covers the last 7 days, today included, not the calendar week.
 function last7(){const e0=today(),s0=new Date(e0);s0.setDate(s0.getDate()-6);const a=key(s0),b=key(e0),wk=series().filter(x=>{const k=key(x.d);return k>=a&&k<=b});
@@ -109,7 +106,7 @@ function shareText(){const w=last7(),s0=w.s0,e0=w.e0;const f=d=>d.toLocaleDateSt
 function share(){$('sharePrev').textContent=shareText()}
 $('shareBtn').onclick=async()=>{const t=shareText();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
   if(!ok){const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
-  $('shareMsg').textContent=ok?'Copied. Paste it in Discord.':'Could not copy. Open Preview and copy it from there.';if(ok)pop($('shareBtn'))};
+  $('shareMsg').textContent=ok?'Copied your week. Paste it in Discord.':'Could not copy. Open Preview my week and copy it from there.';if(ok)pop($('shareBtn'))};
 // ---------- timer ----------
 let tick=null,tcat='1';const tEl=()=>st.timer||{acc:0,start:0,cat:tcat};
 const segs=[...document.querySelectorAll('.seg button[data-cat]')];function setCat(c){tcat=String(c);segs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===tcat))}
