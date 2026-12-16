@@ -5172,7 +5172,7 @@
    "id": "miku5",
    "k": "yt",
    "t": "Miku: N5/N4 grammar",
-   "lv": 5,
+   "lv": 4,
    "ch": "UCsQCbl3a9FtYvA55BxdzYiQ",
    "pl": "PLP6jQzrtQ718MfJthddI8Gv74SDb5Na64",
    "u": "https://www.youtube.com/playlist?list=PLP6jQzrtQ718MfJthddI8Gv74SDb5Na64",
@@ -5197,7 +5197,7 @@
    "id": "yuyu4",
    "k": "yt",
    "t": "YUYU: おやすみPodcast (N3-N4)",
-   "lv": 4,
+   "lv": 3,
    "ch": "UC8dWfySP_cKDMFj6aFfQbFA",
    "pl": "PLIae7hNhSRrPUHabkO9KPicLW3j6mq6cA",
    "u": "https://www.youtube.com/playlist?list=PLIae7hNhSRrPUHabkO9KPicLW3j6mq6cA",
@@ -5502,76 +5502,6 @@
    "k": "pod",
    "lv": 1,
    "j": 1
-  },
-  {
-   "id": "jlptn5",
-   "k": "pod",
-   "t": "JLPT Stories: N5",
-   "lv": 5,
-   "j": 1,
-   "q": "JLPT Stories",
-   "m": [
-    "jlpt stories"
-   ],
-   "ef": "N5",
-   "u": "https://jlptstories.com/",
-   "n": "Short stories written for N5, read by a native speaker. No new episodes, but the old ones are still up."
-  },
-  {
-   "id": "jlptn4",
-   "k": "pod",
-   "t": "JLPT Stories: N4",
-   "lv": 4,
-   "j": 1,
-   "q": "JLPT Stories",
-   "m": [
-    "jlpt stories"
-   ],
-   "ef": "N4",
-   "u": "https://jlptstories.com/",
-   "n": "Short stories written for N4, read by a native speaker. No new episodes, but the old ones are still up."
-  },
-  {
-   "id": "jlptn3",
-   "k": "pod",
-   "t": "JLPT Stories: N3",
-   "lv": 3,
-   "j": 1,
-   "q": "JLPT Stories",
-   "m": [
-    "jlpt stories"
-   ],
-   "ef": "N3",
-   "u": "https://jlptstories.com/",
-   "n": "Short stories written for N3, read by a native speaker. No new episodes, but the old ones are still up."
-  },
-  {
-   "id": "jlptn2",
-   "k": "pod",
-   "t": "JLPT Stories: N2",
-   "lv": 2,
-   "j": 1,
-   "q": "JLPT Stories",
-   "m": [
-    "jlpt stories"
-   ],
-   "ef": "N2",
-   "u": "https://jlptstories.com/",
-   "n": "Short stories written for N2, read by a native speaker. No new episodes, but the old ones are still up."
-  },
-  {
-   "id": "jlptn1",
-   "k": "pod",
-   "t": "JLPT Stories: N1",
-   "lv": 1,
-   "j": 1,
-   "q": "JLPT Stories",
-   "m": [
-    "jlpt stories"
-   ],
-   "ef": "N1",
-   "u": "https://jlptstories.com/",
-   "n": "Short stories written for N1, read by a native speaker. No new episodes, but the old ones are still up."
   },
   {
    "id": "oyasumi",

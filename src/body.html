@@ -190,14 +190,14 @@
 <section class="panel" id="p-year" hidden><section id="lv-year"></section></section>
 <section class="panel" id="p-read" hidden>
   <div class="ltop"><h2>Immersion <span class="jp">多読多聴</span></h2></div>
-  <div class="lseg" id="imSeg" role="tablist" aria-label="Immersion sections"><button type="button" role="tab" data-s="read" aria-selected="true">Read 読む</button><button type="button" role="tab" data-s="watch" aria-selected="false">Watch 見る</button><button type="button" role="tab" data-s="listen" aria-selected="false">Listen 聴く</button></div>
+  <div class="lseg" id="imSeg" role="tablist" aria-label="Immersion sections"><button type="button" role="tab" data-s="read" aria-selected="true">Read 読む</button><button type="button" role="tab" data-s="watch" aria-selected="false">Watch &amp; listen 見る・聴く</button><button type="button" role="tab" data-s="listen" aria-selected="false" hidden>Listen 聴く</button></div>
   <div id="im-read">
     <div class="ltop"><h3>My books and manga</h3><span class="ltopb"><button type="button" class="prim" id="rdDrive">Add from Google Drive</button><button type="button" id="rdUp">Upload a file</button></span></div>
     <div class="mute small" id="rdEmpty"><p>Add books (EPUB) and manga (CBZ, ZIP or images).</p><details class="how"><summary>How it works</summary><p>Add from Google Drive or this device. Your Drive files show on all your devices. Each device keeps a copy the first time you open a volume, so it opens quickly after that. If the same file is on two devices, your bookmarked page carries over.</p></details></div>
     <div id="rdList"></div>
     <p class="mute small cvline">See how many of the words you know in a book or show before you start. <label class="btnl">Check a file<input type="file" id="cvF" accept=".epub,.srt,.vtt,.ass,.ssa,.mokuro,.txt" hidden></label></p>
     <h3 class="imh">Free to read, by level</h3>
-    <p class="mute small">Tadoku picture books, Aozora Bunko stories and Wikipedia articles open here, and time counts toward Reading.</p>
+    <p class="mute small">Aozora Bunko stories and Wikipedia articles open here. Tadoku books open on Tadoku's site with the timer. Time counts toward Reading.</p>
     <div id="im-read-lv"></div>
   </div>
   <div id="im-watch" hidden>
@@ -206,12 +206,12 @@
     <div class="card imwp"><b>Scene method <span class="jp">場面</span></b><div class="mute small">Work through one short scene, one step at a time.</div><details class="how mute small"><summary>How it works</summary><p>Watch a 2-minute scene with no subtitles, then Japanese subtitles, then line by line, then no subtitles again. For a YouTube video, play it above and tap Scene under the player.</p></details>
       <div class="imwpf"><label class="btnl out">Video file<input type="file" id="scF" accept="video/*,.mkv,.mp4,.m4v,.webm,.mov" hidden></label></div></div>
     <h3 class="imh">By level</h3>
-    <p class="mute small">Tap a channel to see its videos, newest first.</p>
+    <p class="mute small">Tap a channel or show to see its videos or episodes, oldest first. Time counts toward Listening.</p>
     <div id="im-watch-lv"></div>
   </div>
   <div id="im-listen" hidden>
-    <h3 class="imh">Podcasts by level</h3>
-    <p class="mute small">Tap a show to see its episodes.</p>
+    <h3 class="imh">By level</h3>
+    <p class="mute small">Tap a show to see its episodes, oldest first.</p>
     <div id="im-listen-lv"></div>
   </div>
 </section>
@@ -396,7 +396,7 @@
     </section>
     <section class="sset" id="extSet">
       <h3>Browser extension</h3>
-      <p class="mute small" style="margin:0 0 10px">Counts your watch time on Netflix, YouTube, Crunchyroll and Twitch, and lets you tap Netflix subtitles and YouTube captions to look up words. For Chrome or Edge on a computer. Phones can't use it.</p>
+      <p class="mute small" style="margin:0 0 10px">Counts your time on Netflix, YouTube, Crunchyroll and Twitch as Listening, and lets you tap Netflix subtitles and YouTube captions to look up words. On Tadoku's book pages, it reads the text in a box you draw so you can look words up. For Chrome or Edge on a computer. Phones can't use it.</p>
       <a class="btnlink" id="extDl" href="extension/tsumiage-for-netflix.zip" download>Download</a>
       <p class="mute small" id="extOn" hidden style="margin:8px 0 0">The extension is on in this browser. Download again to update it.</p>
       <details class="how mute small" style="margin-top:10px"><summary>How to install</summary><ol style="margin:6px 0 0;padding-left:20px">

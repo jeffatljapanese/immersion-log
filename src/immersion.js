@@ -3,8 +3,8 @@
 // articles are turned into a small EPUB in the browser and open in the book reader, so reading time, characters and
 // page sync work as for any book. YouTube plays in YouTube's own embedded player and podcasts play from their own
 // audio links; time counts toward Listening while they play. Sites whose terms don't allow showing their text here
-// open in a new tab with the timer running. Tadoku picture books show their own page images and audio from Tadoku's site,
-// unchanged and credited (CC BY-NC-ND 4.0). The list of recommendations is src/catalog.json.
+// open in a new tab with the timer running. Tadoku picture books open on Tadoku's own site with the timer, and their
+// read-aloud audio plays in Listen from Tadoku's site, unchanged and credited (CC BY-NC-ND 4.0). The list of recommendations is src/catalog.json.
 const IMM=__CATALOG__;
 const AZ_RAW='https://raw.githubusercontent.com/aozorahack/aozorabunko_text/0984f7dc18a2270bdfd2ff99bf14fd1b3ebb4f65/';
 // Every item has a JLPT level, 5 for N5 down to 1 for N1, plus 6 (N6) for titles marked below N5 or complete beginner and 0 (N0) for
@@ -31,9 +31,9 @@ function imRow(x,saved){const by=x.a?` <span class="mute small">${esc(x.a)}</spa
     if(pct>=99)imDoneAuto(imKey(x));
     return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<div class="rdb"><b>${esc(x.t)}${by}</b><div class="mute small">Aozora Bunko · ${esc(x.n||'')}${pct?` · ${pct}% read`:''}</div>${pct?`<div class="lbar"><i style="width:${pct}%"></i></div>`:''}</div>
     <span class="rdbtn"><button type="button" class="out" data-azo="${esc(x.id)}">Read</button>${lbxFor(x.id)?`<button type="button" data-azl="${esc(lbxFor(x.id).id)}">Listen</button>`:''}</span></div>`}
-  if(x.k==='tdk'){const p=tdkPos()[x.id],c=tdkCount(x),n=c+2,pct=c&&p&&!p.done&&p.p?Math.round((p.p+1)/n*100):0;if(p&&p.done)imDoneAuto(x.id);const dn=imIsDone(x);
-    return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<img class="tdkcv" src="${TDK+x.cv}" alt="" loading="lazy" referrerpolicy="no-referrer"><div class="rdb"><b>${esc(x.t)}</b><div class="mute small">${imPick(x)}Tadoku · ${esc(x.n)}${c&&!x.pg?` · ${c} pages`:''}${dn?' · Finished':pct?` · ${pct}% read`:''}</div></div>
-    <span class="rdbtn"><button type="button" class="out" data-tdkm="${esc(x.id)}">Read</button></span></div>`}
+  if(x.k==='tdk'){const p=tdkPos()[x.id]||{};if(p.done)imDoneAuto(x.id);const dn=imIsDone(x);
+    return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<img class="tdkcv" src="${TDK+x.cv}" alt="" loading="lazy" referrerpolicy="no-referrer"><div class="rdb"><b>${esc(x.t)}</b><div class="mute small">${imPick(x)}Tadoku · ${esc(x.n)}${dn?' · Finished':p.o?' · Opened':''}</div></div>
+    <span class="rdbtn"><button type="button" class="out" data-tdkm="${esc(x.id)}" title="Opens the book on Tadoku's site with the timer">Read</button></span></div>`}
   if(x.k==='tdka'){const b=x.b0,g='tdk:'+b.id,P=epPos()[g]||{};if(P.done)imDoneAuto(x.id);const dn=imIsDone(x);
     return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<img class="tdkcv" src="${TDK+b.cv}" alt="" loading="lazy" referrerpolicy="no-referrer"><div class="rdb"><b>${esc(b.t)}</b><div class="mute small">Tadoku · ${esc(b.n)}${dn?' · Finished':P.t?' · Started':''}</div></div>
     <span class="rdbtn"><button type="button" class="out" data-tdkl="${esc(b.id)}">Play</button></span></div>`}
@@ -47,19 +47,26 @@ function imRow(x,saved){const by=x.a?` <span class="mute small">${esc(x.a)}</spa
   return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<div class="rdb"><b>${esc(x.t)}${by}</b>${imSub(x)}</div><span class="rdbtn"><button type="button" data-imgo="${esc(x.id)}">Open</button></span></div>`}
 const WPBOX=`<div class="imwp"><b>Japanese Wikipedia</b><div class="mute small">Search for any topic. The article opens in the book reader, so time and characters count like a book.</div>
   <div class="imwpf"><input id="wpQ" type="search" placeholder="Search Wikipedia" aria-label="Search Japanese Wikipedia" enterkeyhint="search"><button type="button" id="wpGo">Search</button><button type="button" id="wpRand">Random</button></div><div id="wpRes"></div></div>`;
-async function imLevels(sec){const box=$('im-'+sec+'-lv');if(!box)return;const list=IMM[sec],mine=imMine(),openSet=imPref()['open-'+sec];
+// Watch and Listen share one tab: videos, podcasts and read-aloud books by level. All of it counts toward Listening.
+// IM_AV false brings back separate Watch and Listen tabs.
+const IM_AV=true;
+const imSec=s=>IM_AV&&s==='listen'?'watch':s||'read';
+// The level a title states, like N4, N5/N4 or N3-N4. A range sits at its harder level, before titles that state only that level.
+const imStated=x=>{const m=String(x.t||'').match(/N[0-6]/g);if(!m)return null;const v=m.map(z=>+z[1]);return{hi:Math.min(...v),lo:Math.max(...v)}};
+const imOrd=x=>{const s=imStated(x);return s?(s.lo>s.hi?0:1):2};
+async function imLevels(sec){const box=$('im-'+sec+'-lv');if(!box)return;const av=IM_AV&&sec==='watch',list=av?IMM.watch.concat(IMM.listen):IMM[sec],mine=imMine(),openSet=imPref()['open-'+sec];
   const saved=sec==='read'?new Map((await rMetaAll().catch(()=>[])).filter(m=>m.az).map(m=>[m.id,m])):new Map();
   const wq=$('wpQ')&&$('wpQ').value;
   const grp=imPref().grp||[],gOpen=g=>grp.includes(g)?' open':'';
   const cnt=pre=>`<span class="mute small imcnt" data-pre="${pre}">${pre}</span>`;
   // Listen also lists the Tadoku books that have a read-aloud recording, as audio. They count on the listening timer.
-  const tdl=sec==='listen'?IMM.read.filter(x=>x.k==='tdk'&&!x.na&&x.au).map(b=>({id:'tdka:'+b.id,k:'tdka',lv:b.lv,nl:b.nl,t:b.t,b0:b})):[];
-  box.innerHTML=[6,5,4,3,2,1,0].map(lv=>{const all=list.concat(tdl).filter(x=>x.lv===lv).sort((a,b)=>(b.j||0)-(a.j||0)||(a.nl??99)-(b.nl??99)),me=mine.includes(lv),open=openSet?openSet.includes(lv):me;
+  const tdl=sec==='listen'||av?IMM.read.filter(x=>x.k==='tdk'&&!x.na&&x.au).map(b=>({id:'tdka:'+b.id,k:'tdka',lv:b.lv,nl:b.nl,t:b.t,b0:b})):[];
+  box.innerHTML=[6,5,4,3,2,1,0].map(lv=>{const all=list.concat(tdl).filter(x=>x.lv===lv).sort((a,b)=>imOrd(a)-imOrd(b)||(b.j||0)-(a.j||0)||(a.nl??99)-(b.nl??99)),me=mine.includes(lv),open=openSet?openSet.includes(lv):me;
     if(!all.length&&!(sec==='read'&&lv===1))return '';
     const isT=x=>x.k==='tdk'||x.k==='tdka',td=all.filter(isT),yj=all.filter(x=>x.g==='yomu'),pick=all.filter(x=>!isT(x)&&!x.g&&x.j),rest=all.filter(x=>!isT(x)&&!x.g&&!x.j);
     const nls=[...new Set(td.map(x=>x.nl))];
-    const tdBox=td.length?`<details class="imgrp" data-g="tdk${lv}"${gOpen('tdk'+lv)}><summary><b>${sec==='listen'?'Tadoku read-aloud books':'Tadoku picture books'}</b> ${cnt(td.length+' books')}</summary>
-      <p class="mute small">${sec==='listen'?'Recordings of the free graded readers from NPO多言語多読, easiest first by their level on Natively.':'Free graded readers from NPO多言語多読, easiest first by their level on Natively.'}</p>
+    const tdBox=td.length?`<details class="imgrp" data-g="tdk${lv}"${gOpen('tdk'+lv)}><summary><b>${sec!=='read'?'Tadoku read-aloud books':'Tadoku picture books'}</b> ${cnt(td.length+' books')}</summary>
+      <p class="mute small">${sec!=='read'?'Recordings of the free graded readers from NPO多言語多読, easiest first by their level on Natively.':'Free graded readers from NPO多言語多読, easiest first by their level on Natively. Read opens the book on Tadoku with the timer. On a computer, the Tsumiage extension reads the text on the pages and looks words up (Settings &gt; Browser extension).'}</p>
       ${nls.map(nl=>{const b=td.filter(x=>x.nl===nl);return `<details class="imgrp sub" data-g="tdk${lv}-${nl}"${gOpen('tdk'+lv+'-'+nl)}><summary>Natively level ${nl} ${cnt(b.length+(b.length===1?' book':' books'))}</summary>${b.map(x=>imRow(x,saved)).join('')}</details>`}).join('')}</details>`:'';
     // YomuJP: only its free articles, one row each, in the site's order (newest first; the site gives no finer level).
     const yjBox=yj.length?`<details class="imgrp" data-g="yomu${lv}"${gOpen('yomu'+lv)}><summary><b>YomuJP articles</b> ${cnt(yj.length+(yj.length===1?' article':' articles'))}</summary>
@@ -69,8 +76,8 @@ async function imLevels(sec){const box=$('im-'+sec+'-lv');if(!box)return;const l
   box.querySelectorAll('details.imgrp').forEach(d=>d.ontoggle=()=>{const g=new Set(imPref().grp||[]);d.open?g.add(d.dataset.g):g.delete(d.dataset.g);imPrefSet({grp:[...g]})});
   if($('wpQ')){if(wq)$('wpQ').value=wq;$('wpGo').onclick=()=>wpSearch($('wpQ').value);$('wpQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();wpSearch($('wpQ').value)}};$('wpRand').onclick=wpRandom}
   box.querySelectorAll('details.imlvl').forEach(d=>d.ontoggle=()=>{const o=[...box.querySelectorAll('details.imlvl')].filter(z=>z.open).map(z=>+z.dataset.lv);imPrefSet({['open-'+sec]:o})});
-  const pod=imPref().pod;if(sec==='listen'&&pod&&$('pe-'+pod))podEps(pod);
-  const yc=imPref().ytch;if(sec==='watch'&&yc&&$('yv-'+yc))ytVids(yc);}
+  const pod=imPref().pod;if(sec!=='read'&&pod&&$('pe-'+pod))podEps(pod);
+  const yc=imPref().ytch;if(sec!=='read'&&yc&&$('yv-'+yc))ytVids(yc);}
 
 // Each list's heading counts the finished marks inside it.
 function imCounts(box){box.querySelectorAll('details.imlvl,details.imgrp').forEach(d=>{const el=d.querySelector(':scope>summary .imcnt');if(!el)return;const n=[...d.querySelectorAll('.imck.on')].filter(c=>!c.closest('.ytvs')).length;el.textContent=el.dataset.pre+(n?` · ${n} done`:'')})}
@@ -80,11 +87,12 @@ function imDoneUi(k,on){
   document.querySelectorAll('[id^="im-"][id$="-lv"]').forEach(imCounts)}
 
 // ---- Drawing ----
-function imDraw(){if(!$('p-read')||$('p-read').hidden)return;const sec=imPref().sec||'read';
+function imDraw(){if(!$('p-read')||$('p-read').hidden)return;const sec=imSec(imPref().sec);
   document.querySelectorAll('#imSeg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===sec));
+  const sl=document.querySelector('#imSeg [data-s="listen"]'),sw=document.querySelector('#imSeg [data-s="watch"]');if(sl&&sw){sl.hidden=IM_AV;sw.textContent=IM_AV?'Watch & listen 見る・聴く':'Watch 見る'}
   ['read','watch','listen'].forEach(s=>{const el=$('im-'+s);if(el)el.hidden=s!==sec});
   if(sec==='read')readDraw();imLevels(sec)}
-const imDrawListen=()=>imLevels('listen');
+const imDrawListen=()=>imLevels(imSec('listen'));
 const imFind=id=>IMM.read.concat(IMM.watch,IMM.listen).find(x=>x.id===id);
 const lbxFor=azid=>IMM.listen.find(x=>x.az===azid);
 
@@ -95,11 +103,13 @@ const ytLists=()=>{try{return JSON.parse(localStorage.getItem(STORE+'-ytl')||'{}
 const ytTitles=()=>{try{return JSON.parse(localStorage.getItem(STORE+'-ytt')||'{}')}catch(e){return{}}};
 function ytTitleSet(id,t){const o=ytTitles();o[id]=t;const k=Object.keys(o);if(k.length>3000)k.slice(0,500).forEach(z=>delete o[z]);try{localStorage.setItem(STORE+'-ytt',JSON.stringify(o))}catch(e){}}
 const ytListOf=x=>x.pl||('UU'+x.ch.slice(2));
+// A channel's uploads come newest first, so they're turned around to go in release order. Playlists keep their own order.
+const ytOrd=(l,v)=>l.startsWith('UU')?v.slice().reverse():v;
 const ytShown={},ytMerged={};
 // A row can join several playlists (pls), and a channel row can leave out the videos of its playlists that sit at another level (ex).
 const ytPlain=x=>!x.pls&&!(x.ex&&x.ex.length);
-async function ytItemIds(x){if(ytPlain(x))return ytIds(ytListOf(x));let ids=[],ok=0;
-  for(const l of x.pls||[ytListOf(x)]){try{ids=ids.concat(await ytIds(l));ok++}catch(e){}}if(!ok)throw new Error('none');ids=[...new Set(ids)];
+async function ytItemIds(x){if(ytPlain(x)){const l=ytListOf(x);return ytOrd(l,await ytIds(l))}let ids=[],ok=0;
+  for(const l of x.pls||[ytListOf(x)]){try{ids=ids.concat(ytOrd(l,await ytIds(l)));ok++}catch(e){}}if(!ok)throw new Error('none');ids=[...new Set(ids)];
   if(x.ex)for(const l of x.ex){try{const o=new Set(await ytIds(l));ids=ids.filter(v=>!o.has(v))}catch(e){}}
   ytMerged[x.id]=ids;return ids}
 function ytCount(box){const x=imFind(box.id.slice(3)),c=x&&(ytPlain(x)?(ytLists()[ytListOf(x)]||{}).v:ytMerged[x.id]),el=box.querySelector('.ytcnt');if(!c||!el)return;const n=c.filter(v=>imIsDone({id:'ytv:'+v})).length;el.textContent=c.length+' videos'+(n?` · ${n} done`:'')}
@@ -279,22 +289,26 @@ async function itGet(q){const u='https://itunes.apple.com/'+q;try{return await(a
 // LibriVox audiobooks list their chapters in catalog.json and play from archive.org, in order.
 const ARCH='https://archive.org/download/';
 const podTitle=x=>x.az?(imFind(x.az)||x).t:x.t;
-async function podLoad(x,force){if(x.eps)return{at:Date.now(),st:1,n:x.t,by:x.by||'',art:'',ap:'',eps:x.eps.map(([t,u,s])=>({t,u:ARCH+u,s,d:0,g:ARCH+u}))};const c=podCache()[x.id];if(c&&!force&&Date.now()-c.at<12*3600e3)return c;
+async function podLoad(x,force){if(x.eps)return{at:Date.now(),st:1,n:x.t,by:x.by||'',art:'',ap:'',eps:x.eps.map(([t,u,s])=>({t,u:ARCH+u,s,d:0,g:ARCH+u}))};const c=podCache()[x.id];if(c&&c.o&&!force&&Date.now()-c.at<12*3600e3)return c;
   let cid=x.ap;
   if(!cid){const j=await itGet('search?media=podcast&entity=podcast&limit=15&term='+encodeURIComponent(x.q||x.t)),m=(x.m||[]).map(s=>s.toLowerCase()),xx=(x.x||[]).map(s=>s.toLowerCase());
     const hit=(j.results||[]).find(s=>{const n=String(s.collectionName||'').toLowerCase();return m.every(k=>n.includes(k))&&!xx.some(k=>n.includes(k))});if(!hit)throw new Error('notfound');cid=hit.collectionId}
-  const j=await itGet(`lookup?id=${cid}&media=podcast&entity=podcastEpisode&limit=${x.ef?200:40}`),r=j.results||[],show=r.find(s=>s.wrapperType==='track'||s.kind==='podcast')||{};
-  const eps=r.filter(s=>s.wrapperType==='podcastEpisode'&&s.episodeUrl).map(s=>({t:String(s.trackName||'').slice(0,200),d:Date.parse(s.releaseDate)||0,u:s.episodeUrl,s:Math.round((s.trackTimeMillis||0)/1000),g:String(s.episodeGuid||s.trackId||s.episodeUrl)})).sort((a,b)=>b.d-a.d);
+  const j=await itGet(`lookup?id=${cid}&media=podcast&entity=podcastEpisode&limit=200`),r=j.results||[],show=r.find(s=>s.wrapperType==='track'||s.kind==='podcast')||{};
+  const eps=r.filter(s=>s.wrapperType==='podcastEpisode'&&s.episodeUrl).map(s=>({t:String(s.trackName||'').slice(0,200),d:Date.parse(s.releaseDate)||0,u:s.episodeUrl,s:Math.round((s.trackTimeMillis||0)/1000),g:String(s.episodeGuid||s.trackId||s.episodeUrl)})).sort((a,b)=>a.d-b.d);
   if(!eps.length)throw new Error('noeps');
   let all=false;if(x.ef){const f=eps.filter(e=>e.t.toUpperCase().includes(x.ef));if(f.length)eps.splice(0,eps.length,...f);else all=true}
-  const v={at:Date.now(),all,n:show.collectionName||x.t,by:show.artistName||'',art:show.artworkUrl100||'',ap:show.collectionViewUrl||'',eps};podCacheSet(x.id,v);return v}
+  const v={at:Date.now(),o:1,tot:+show.trackCount||0,all,n:show.collectionName||x.t,by:show.artistName||'',art:show.artworkUrl100||'',ap:show.collectionViewUrl||'',eps};podCacheSet(x.id,v);return v}
 const epPos=()=>{try{return JSON.parse(localStorage.getItem(STORE+'-eps')||'{}')}catch(e){return{}}};
 function epPosSet(g,o){const p=epPos();p[g]=Object.assign(p[g]||{},o,{at:Date.now()});const k=Object.keys(p);if(k.length>400)k.sort((a,b)=>p[a].at-p[b].at).slice(0,k.length-400).forEach(z=>delete p[z]);try{localStorage.setItem(STORE+'-eps',JSON.stringify(p))}catch(e){}}
-async function podEps(id,force){const x=imFind(id),box=$('pe-'+id);if(!x||!box)return;box.innerHTML='<p class="mute small">Getting episodes…</p>';
+// Episodes go in release order, oldest first. The list shows 20 past the last one played, and more on request.
+const podShown={};
+async function podEps(id,force,more){const x=imFind(id),box=$('pe-'+id);if(!x||!box)return;if(!more)box.innerHTML='<p class="mute small">Getting episodes…</p>';
   try{const v=await podLoad(x,force),P=epPos();pc[id]=v;
     box.classList.toggle('long',!!v.st);
-    box.innerHTML=(v.all?`<p class="mute small">The episode titles don't name a level, so this shows them all.</p>`:'')+`<p class="mute small">${esc(v.by)}${v.ap?` · <a href="${esc(v.ap)}" target="_blank" rel="noopener" data-out="1" data-on="${esc(x.t)}">Apple Podcasts</a>`:''}${x.u?` · <a href="${esc(x.u)}" target="_blank" rel="noopener" data-out="1" data-on="${esc(x.t)}">${v.st?'Recording page':'Show page'}</a>`:''}${x.az?` · <button type="button" class="linkb" data-azo="${esc(x.az)}">Read the text</button>`:''}</p>`+(v.st?v.eps:v.eps.slice(0,20)).map((e,i)=>{const p=P[e.g]||{},done=p.done,pct=!done&&e.s&&p.t?Math.min(99,Math.round(p.t/e.s*100)):0;
-      return `<div class="rdrow imrow"><div class="rdb"><b>${esc(e.t)}</b><div class="mute small">${e.d?new Date(e.d).toLocaleDateString():''}${e.s?' · '+Math.round(e.s/60)+' min':''}${done?' · Played':pct?` · ${pct}% played`:''}</div></div><span class="rdbtn"><button type="button" class="out" data-ep="${esc(id)}|${i}">Play</button></span></div>`}).join('')}
+    let last=-1;v.eps.forEach((e,i)=>{const p=P[e.g];if(p&&(p.t||p.done))last=i});
+    const n=v.st?v.eps.length:Math.min(v.eps.length,more?(podShown[id]||20)+20:Math.max(podShown[id]||0,20,last+11));podShown[id]=n;
+    box.innerHTML=(v.all?`<p class="mute small">The episode titles don't name a level, so this shows them all.</p>`:'')+`<p class="mute small">${esc(v.by)}${v.ap?` · <a href="${esc(v.ap)}" target="_blank" rel="noopener" data-out="1" data-on="${esc(x.t)}">Apple Podcasts</a>`:''}${x.u?` · <a href="${esc(x.u)}" target="_blank" rel="noopener" data-out="1" data-on="${esc(x.t)}">${v.st?'Recording page':'Show page'}</a>`:''}${x.az?` · <button type="button" class="linkb" data-azo="${esc(x.az)}">Read the text</button>`:''}</p>`+(v.tot>v.eps.length||v.eps.length>=200?`<p class="mute small">Apple's podcast directory lists only the latest ${v.eps.length} episodes, so this starts with the oldest of those. Earlier ones are in podcast apps.</p>`:'')+v.eps.slice(0,n).map((e,i)=>{const p=P[e.g]||{},done=p.done,pct=!done&&e.s&&p.t?Math.min(99,Math.round(p.t/e.s*100)):0;
+      return `<div class="rdrow imrow"><div class="rdb"><b>${esc(e.t)}</b><div class="mute small">${e.d?new Date(e.d).toLocaleDateString():''}${e.s?' · '+Math.round(e.s/60)+' min':''}${done?' · Played':pct?` · ${pct}% played`:''}</div></div><span class="rdbtn"><button type="button" class="out" data-ep="${esc(id)}|${i}">Play</button></span></div>`}).join('')+(n<v.eps.length?`<button type="button" class="linkb" data-pemore="${esc(id)}">Show ${Math.min(20,v.eps.length-n)} more</button>`:'')}
   catch(e){box.innerHTML=`<p class="mute small">The episode list didn't load${e&&e.message==='notfound'?" because Apple's podcast directory didn't find this show":''}.${x.u?` You can listen on the <a href="${esc(x.u)}" target="_blank" rel="noopener" data-out="1" data-on="${esc(x.t)}">show's page</a>, and the timer starts when you open it.`:''} <button type="button" class="linkb" data-podr="${esc(id)}">Try again</button></p>`}}
 let pod=null;
 function podPlay(id,i,link){const v=pc[id],x=imFind(id);if(!v||!v.eps[i])return;const e=v.eps[i],tt=podTitle(x),ty=x.k==='tdk'?'Graded reader':x.az?'Novel':'Podcast';
@@ -341,91 +355,15 @@ function podSave(){const t=podT();if(!t)return;const m=Math.round((t.acc+(t.star
 // After the app was closed mid-episode, stop the timer where the episode was last heard playing and leave it paused to save.
 function podTimerFix(){const t=podT();if(t&&t.start){t.acc+=Math.max(0,(t.seen||t.start)-t.start);t.start=0}if(t)delete t.pod}
 
-// ---- Tadoku picture books: the book's own pages and audio from tadoku.org, unchanged, with its credit and license ----
+// ---- Tadoku picture books, read on tadoku.org ----
 const TDK='https://tadoku.org/japanese/wp-content/uploads/';
 const tdkPos=()=>{try{return JSON.parse(localStorage.getItem(STORE+'-tdk')||'{}')}catch(e){return{}}};
 function tdkPosSet(id,o){const p=tdkPos();p[id]=Object.assign(p[id]||{},o);try{localStorage.setItem(STORE+'-tdk',JSON.stringify(p))}catch(e){}}
-// Most books list only their cover (cv), code (b) and name (s). Their page files are found when the book is read:
-// page k is {b}s{kk}-{s}{suffix}.jpg with one of the suffixes below, and the first page number with no file ends the book.
-// Found names are kept in this browser, so each page is looked up once.
-const TDV=['','-v2','-v3','-1','-scaled','-v4','-2','-v2-scaled'];
-const tdkCache=()=>{try{return JSON.parse(localStorage.getItem(STORE+'-tdkpg')||'{}')}catch(e){return{}}};
-function tdkCacheSet(id,o){const c=tdkCache();c[id]=Object.assign(c[id]||{pg:[]},o);try{localStorage.setItem(STORE+'-tdkpg',JSON.stringify(c))}catch(e){}}
-const tdkKnown=x=>x.pg||(tdkCache()[x.id]||{}).pg||[];
-const tdkCount=x=>x.pg?x.pg.length:(tdkCache()[x.id]||{}).end?tdkKnown(x).length:0;
-const imgOk=src=>new Promise(r=>{const im=new Image();im.referrerPolicy='no-referrer';im.onload=()=>r(true);im.onerror=()=>r(false);im.src=src});
-const tdkBusy={};
-function tdkPage(x,k){const kn=tdkKnown(x);if(kn[k-1])return Promise.resolve(kn[k-1]);if(x.pg||!x.b)return Promise.resolve(null);
-  const c=tdkCache()[x.id]||{};if(c.end&&k>kn.length)return Promise.resolve(null);
-  const key=x.id+':'+k;if(tdkBusy[key])return tdkBusy[key];
-  // Most books number their pages from s01; a few start at s00 or s02, so page 1 tries those too and keeps the offset.
-  return tdkBusy[key]=(async()=>{if(k>1&&!tdkKnown(x)[0]&&!await tdkPage(x,1))return null;const offs=k===1?[0,-1,1]:[(tdkCache()[x.id]||{}).o||0];
-    for(const o of offs){const nn=String(k+o).padStart(2,'0');
-      for(const v of TDV){const f=`${x.b}s${nn}-${x.s}${v}.jpg`;if(await imgOk(TDK+f)){const pg=(tdkCache()[x.id]||{pg:[]}).pg.slice();pg[k-1]=f;tdkCacheSet(x.id,{pg,o});return f}}}
-    if(k>1&&tdkKnown(x)[k-2]&&navigator.onLine!==false)tdkCacheSet(x.id,{end:1,pg:tdkKnown(x).slice(0,k-1)});
-    return null})().finally(()=>{delete tdkBusy[key]})}
-let tk=null;
-function tdkOpen(id){const x=imFind(id);if(!x)return;tdkClose();const c=tdkCount(x),n=c?c+2:0,P=tdkPos()[id]||{},start=P.done?0:Math.max(0,n?Math.min(P.p||0,n-2):P.p||0);
-  const lg=lgNew(x.t,(st.bc.find(b=>!b.st&&b.t===x.t)||{}).t);lg.cat=2;lg.src='Graded reader';
-  const w=document.createElement('div');w.id='tdw';w.setAttribute('role','dialog');w.setAttribute('aria-label',x.t);
-  w.innerHTML=`<div class="rbar"><button type="button" id="tdX" aria-label="Close the book">×</button><b class="rttl">${esc(x.t)}</b><select id="tdLink" aria-label="Count reading time toward">${lgOpts(lg,x.t,'Graded reader')}</select></div>
-    <div class="tdpg" id="tdPg"></div>
-    <div class="tdnav"><button type="button" id="tdPrev">‹ Back</button><span class="mute small" id="tdN"></span><button type="button" class="prim" id="tdNext">Next ›</button></div>
-    <p class="mute small tdcr">${x.cr?esc(x.cr)+' · ':''}NPO多言語多読 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ja" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br><span id="tdSt" role="status"></span></p>`;
-  document.body.append(w);
-  const a=null;  // The read-aloud recordings are in Listen, so reading time and listening time stay apart.
-  tk={x,w,lg,a,n,i:start,seq:0,last:Date.now(),t:setInterval(()=>{if(!tk)return;lg.on=!document.hidden&&(Date.now()-tk.last<180000||!!(a&&!a.paused));lgTick(lg);tdkSay()},1000)};
-  $('tdX').onclick=tdkClose;$('tdPrev').onclick=()=>tdkShow(tk.i-1);$('tdNext').onclick=()=>tk.n&&tk.i>=tk.n-1?tdkClose():tdkShow(tk.i+1);
-  $('tdLink').onchange=e=>lgPick(lg,e.target,x.t,'Graded reader');
-  $('tdPg').onclick=e=>{if(e.target.tagName!=='IMG')return;const r=e.target.getBoundingClientRect();tdkShow(tk.i+(e.clientX<r.left+r.width/3?-1:1))};
-  w.onkeydown=e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();if(!(tk.n&&tk.i>=tk.n-1))tdkShow(tk.i+1)}else if(e.key==='ArrowLeft'){e.preventDefault();tdkShow(tk.i-1)}else if(e.key==='Escape')tdkClose()};
-  tdkShow(start);$('tdNext').focus()}
-// Reading a Tadoku book in the manga reader, so its text can be read off the pages and words looked up there.
-// The cover and pages are downloaded once from tadoku.org, unchanged, and kept in this browser like a manga added by hand,
-// with a last page that gives the book's credit and license. If Tadoku's site doesn't let the app download its pages,
-// the book opens in the picture viewer instead (pages only, no word lookup).
-async function tdkCredit(x){try{const c=document.createElement('canvas');c.width=1000;c.height=1400;const g=c.getContext('2d');if(!g)return null;
-  g.fillStyle='#fff';g.fillRect(0,0,1000,1400);g.fillStyle='#111';g.textAlign='center';
-  const L=[[x.t,56],[x.cr||'',30],['発行：NPO多言語多読',34],['',20],['クリエイティブ・コモンズ',30],['表示-非営利-改変禁止 4.0 国際ライセンス',30],['CC BY-NC-ND 4.0',30],['',20],['tadoku.org/japanese/book/'+x.pid+'/',28],['Pages shown unchanged from Tadoku\'s site',24]];
-  let y=420;for(const [t,f] of L){g.font=f+'px sans-serif';if(t)g.fillText(t,500,y,900);y+=f*1.9}
-  const b=await new Promise(r=>c.toBlob(r,'image/png'));return b?new File([b],'zz_credit.png'):null}catch(e){return null}}
-async function tdkManga(id,btn){const x=imFind(id);if(!x)return;const mid='tdk:'+x.pid;
-  if((await mMetaAll().catch(()=>[])).some(m=>m.id===mid)){mOpen(mid);return}
-  const lab=btn?btn.textContent:'',say=t=>{if(btn)btn.textContent=t};if(btn)btn.disabled=true;
-  try{const names=[];for(let k=1;k<=80;k++){say(`Finding page ${k}`);const f=await tdkPage(x,k);if(!f)break;names.push(f)}
-    if(!names.length)throw{pages:1};
-    const all=[x.cv].concat(names),files=[];
-    for(const [i,f] of all.entries()){say(`Downloading ${i+1} of ${all.length}`);let r;try{r=await fetch(TDK+f,{mode:'cors',referrerPolicy:'no-referrer'})}catch(e){throw{cors:1}}
-      if(!r.ok)throw{pages:1};files.push(new File([await r.blob()],String(i).padStart(3,'0')+'_'+f))}
-    const cr=await tdkCredit(x);if(cr)files.push(cr);
-    say('Opening…');const buf=await(await mZip(files)).arrayBuffer(),z=await rUnzip(buf),pn=mNames(z);
-    const m={id:mid,name:x.t,title:x.t,page:0,pages:pn.length,sec:0,ch:0,ocr:{},tdk:x.id,src:'tadoku.org',opened:Date.now()};
-    await mFilePut({id:mid,buf});await mMetaPut(m);mOpen(mid)}
-  catch(e){if(e&&e.cors){banner("Tadoku's site doesn't let the app download its pages, so this book opens in the picture viewer, where word lookup isn't available.",true);tdkOpen(id)}
-    else if(e&&e.pages){banner("This book's pages didn't load from Tadoku's site, so it opens in the picture viewer.",true);tdkOpen(id)}
-    else{console.error(e);banner("The book didn't open in the manga reader, so it opens in the picture viewer.",true);tdkOpen(id)}}
-  finally{if(btn){btn.disabled=false;btn.textContent=lab}}}
-// i: 0 is the cover, 1 to N the pages, N+1 the credit page. tk.n is N+2 once the number of pages is known, else 0.
-function tdkNav(i,end){const n=tk.n;$('tdN').textContent=i===0?'Cover':end?'The end':`${i} / ${n?n-2:'…'}`;$('tdPrev').disabled=i===0;$('tdNext').textContent=end?'Close':'Next ›'}
-async function tdkShow(i){if(!tk)return;const {x}=tk;i=Math.max(0,i);if(tk.n)i=Math.min(tk.n-1,i);tk.i=i;tk.last=Date.now();const my=++tk.seq,box=$('tdPg'),book=`https://tadoku.org/japanese/book/${x.pid}/`;
-  let src=null,end=!!tk.n&&i===tk.n-1;
-  if(i===0)src=TDK+x.cv;
-  else if(!end){const known=tdkKnown(x)[i-1];if(!known)box.innerHTML='<p class="mute">Finding the page on Tadoku\'s site…</p>';
-    const f=known||await tdkPage(x,i);if(!tk||my!==tk.seq)return;
-    if(f)src=TDK+f;
-    else if(i===1){box.innerHTML=`<p class="mute">This book's pages didn't load from Tadoku's site. Check your connection, or <a href="${book}" target="_blank" rel="noopener" data-out="2" data-on="${esc(x.t)}">read the book on Tadoku</a>.</p>`;tdkNav(i,false);return}
-    else{tk.n=i+1;end=true}}
-  if(!end){box.innerHTML=`<img src="${src}" alt="${i?'Page '+i:'Cover'}" referrerpolicy="no-referrer">`;
-    box.firstChild.onerror=()=>{box.innerHTML=`<p class="mute">This page didn't load from Tadoku's site. Check your connection, or <a href="${book}" target="_blank" rel="noopener" data-out="2" data-on="${esc(x.t)}">read the book on Tadoku</a>.</p>`};
-    tdkPage(x,i+1).then(f=>{if(!tk||tk.x!==x)return;if(f){const im=new Image();im.referrerPolicy='no-referrer';im.src=TDK+f}else if(i>0&&!tk.n&&tdkCount(x)){tk.n=tdkCount(x)+2;if(tk.i===i)tdkNav(i,false)}})}
-  else box.innerHTML=`<div class="tdend"><h3>${esc(x.t)}</h3>${x.cr?`<p>${esc(x.cr)}</p>`:''}<p>発行：NPO多言語多読</p>
-    <p>この作品は <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ja" target="_blank" rel="noopener">クリエイティブ・コモンズ 表示-非営利-改変禁止 4.0 国際ライセンス</a> の下に提供されています。</p>
-    <p><a href="${book}" target="_blank" rel="noopener">にほんごたどく: this book's page${x.cr?'':', with the author and artist'}</a></p><p class="mute small">Tsumiage shows the book's pages from Tadoku's site without changes.</p></div>`;
-  tdkNav(i,end);
-  if(end)imDoneSet(x.id,true);
-  tdkPosSet(x.id,end?{p:0,done:1}:{p:i,done:i===0?(tdkPos()[x.id]||{}).done||0:0})}
-function tdkSay(){if(!tk)return;$('tdSt').textContent=`${tk.lg.on?'Counting toward Reading':'Paused. Turn a page to keep counting'} · ${lgClock(tk.lg.sec)} this session`}
-function tdkClose(){if(!tk)return;clearInterval(tk.t);lgCommit(tk.lg,true);if(tk.a){tk.a.pause();tk.a.removeAttribute('src')}tk.w.remove();tk=null;imDraw()}
+// Read opens the book on Tadoku's own site in a new window, with the pop-out timer counting Reading (outtimer.js).
+// On a computer, the Tsumiage extension reads the text on the pages there and looks words up (extension/tadoku.js).
+// Tsumiage doesn't copy Tadoku's pages. The extension doesn't count time on Tadoku, so the time is counted once.
+const tdkUrl=x=>`https://tadoku.org/japanese/book/${x.pid}/`;
+function tdkRead(id){const x=imFind(id);if(!x)return;tdkPosSet(x.id,{o:Date.now()});outOpen(tdkUrl(x),2,x.t);imDraw()}
 
 // ---- Tatoeba: short sentences graded by the JLPT level of their kanji ----
 // Kanji levels come from the kanji-data project (MIT license, from KANJIDIC). A sentence is N5 when all its kanji are N5 kanji,
@@ -559,14 +497,15 @@ if($('p-read')){
   $('p-read').addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
     if(d.done!==undefined)imDoneTap(t);else if(d.azo)azOpen(d.azo,t);else if(d.wp)wpOpen(d.wp);else if(d.imadd)imAddTitle(d.imadd,d.y);
     else if(d.imgo){const x=imFind(d.imgo);if(x)outOpen(x.u,x.c,x.t)}
-    else if(d.yt){const x=imFind(d.yt);if(x){if(ytPlain(x))ytOpen({list:ytListOf(x)},x.t,x.t);else{const v=ytMerged[x.id];if(v&&v.length)ytOpen({v:v[0],ids:v.slice(1,150)},x.t,x.t)}}}
+    else if(d.yt){const x=imFind(d.yt);if(x){if(ytPlain(x)&&x.pl)ytOpen({list:x.pl},x.t,x.t);else ytItemIds(x).then(v=>{if(v&&v.length)ytOpen({v:v[0],ids:v.slice(1,150)},x.t,x.t)}).catch(()=>{})}}
     else if(d.ytch){const open=imPref().ytch===d.ytch?'':d.ytch;imPrefSet({ytch:open});document.querySelectorAll('[data-ytch]').forEach(b=>b.setAttribute('aria-expanded',b.dataset.ytch===open));document.querySelectorAll('.ytvs').forEach(b=>b.hidden=b.id!=='yv-'+open);if(open)ytVids(open)}
     else if(d.ytmore)ytVids(d.ytmore,true);
     else if(d.ytv){const x=imFind(d.ytn),row=t.closest('.ytvrow'),tt=row&&row.querySelector('.ytvt').textContent;ytOpen({v:d.ytv},tt&&!/Loading/.test(tt)?tt:(x?x.t:'YouTube video'),x?x.t:undefined)}
     else if(d.ytgo){const x=imFind(d.ytgo);if(x)outOpen(x.u||'https://www.youtube.com/channel/'+x.ch,1,x.t)}
     else if(d.podt){const open=imPref().pod===d.podt?'':d.podt;imPrefSet({pod:open});document.querySelectorAll('[data-podt]').forEach(b=>b.setAttribute('aria-expanded',b.dataset.podt===open));document.querySelectorAll('.podeps:not(.ytvs)').forEach(b=>b.hidden=b.id!=='pe-'+open);if(open)podEps(open)}
     else if(d.podr)podEps(d.podr,true);
-    else if(d.tdkm)tdkManga(d.tdkm,t);else if(d.tdk)tdkOpen(d.tdk);else if(d.tdkl)tdkListen(d.tdkl);else if(d.azl)azListen(d.azl,t);
+    else if(d.pemore)podEps(d.pemore,false,true);
+    else if(d.tdkm)tdkRead(d.tdkm);else if(d.tdkl)tdkListen(d.tdkl);else if(d.azl)azListen(d.azl,t);
     else if(d.tat){const box=$('ta-'+d.tat);if(!box)return;if(d.more){tatShow(d.tat);return}const open=box.hidden;box.hidden=!open;t.setAttribute('aria-expanded',open);if(open&&!box.innerHTML)tatShow(d.tat)}
     else if(d.ep){const [id,i]=d.ep.split('|');podPlay(id,+i)}});
 }
