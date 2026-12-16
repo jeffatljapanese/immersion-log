@@ -32,7 +32,7 @@ print('extension/dict.js built,', len(out), 'bytes')
 
 # The download students install from: tsumiage.atljapanese.com/extension/tsumiage-for-netflix.zip
 import zipfile
-files = ['manifest.json', 'background.js', 'page.js', 'dict.js', 'netflix.js', 'youtube.js', 'watch.js', 'ytpage.js', 'bridge.js', 'popup.html', 'popup.js',
+files = ['manifest.json', 'background.js', 'page.js', 'dict.js', 'netflix.js', 'youtube.js', 'watch.js', 'ytpage.js', 'bridge.js', 'tadoku.js', 'ocr.html', 'ocr.js', 'ort/ort.wasm.min.js', 'ort/ort-wasm-simd-threaded.mjs', 'ort/ort-wasm-simd-threaded.wasm', 'ort/LICENSE.txt', 'popup.html', 'popup.js',
          'icons/16.png', 'icons/32.png', 'icons/48.png', 'icons/128.png', 'LICENSE.txt']
 with zipfile.ZipFile(os.path.join(here, 'tsumiage-for-netflix.zip'), 'w', zipfile.ZIP_DEFLATED) as z:
     for f in files:

@@ -1,6 +1,6 @@
 // ---------- Timer for outside sites ----------
 // When Tsumiage sends a student to another site (an Immersion link, a YouTube channel, a podcast's own page, a Tadoku
-// book that didn't load here), the Today timer starts so the time counts. Where the browser can keep a small window on
+// book), the Today timer starts so the time counts. Where the browser can keep a small window on
 // top of other tabs (Chrome and Edge on a computer), that window shows the time with Pause and Save. A browser lets a
 // tap open only one new window, so the first tap opens the small window and its Open button opens the site. Once the
 // small window is up, later links open in one tap. Phones and other browsers can't float a window over another site:
@@ -20,7 +20,7 @@ function outStart(u,cat,name){
   st.timer={acc:0,start:Date.now(),cat:String(cat),n:name,src:outHost(u)};save();tLoop();outDraw();
   banner(outWin?`Opened ${name}. The timer is running for ${OUT_CAT[cat]||'Listening'}.`:`Opened ${name} in a new tab. The timer is running for ${OUT_CAT[cat]||'Listening'}. Pause or save it at the top of Tsumiage when you're back.`)}
 function outOpen(u,cat,name){cat=+cat||1;
-  if(extHere&&outExtSite(u)){window.open(u,'_blank','noopener');banner(`Opened ${name}. The Tsumiage extension counts your watch time there.`);return}
+  if(extHere&&outExtSite(u)){window.open(u,'_blank','noopener');banner(`Opened ${name}. The Tsumiage extension counts your time there as Listening.`);return}
   if(outWin||!outCan()){window.open(u,'_blank','noopener');outStart(u,cat,name);return}
   outPend={u,cat,name};outPop()}
 function outPause(){const t=st.timer;if(!t||t.pod)return;if(t.start){t.acc+=Date.now()-t.start;t.start=0}else t.start=Date.now();save();tLoop();outDraw()}
@@ -67,6 +67,6 @@ $('runRec').onclick=outPause;$('runSave').onclick=outSave;$('runPop').onclick=()
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)outDraw()});
 document.querySelectorAll('.nav button,#subnav').forEach(b=>b.addEventListener('click',()=>setTimeout(runBar,0)));
 window.addEventListener('message',e=>{if(e.source===window&&e.data&&e.data.from==='tsumiage-ext')extHere=true});
-// Links marked data-out (a podcast's own page, a Tadoku book that didn't load here) go through outOpen too.
+// Links marked data-out (a podcast's own page) go through outOpen too.
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-out]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;
   e.preventDefault();outOpen(a.href,a.dataset.out,a.dataset.on||a.textContent.trim())});

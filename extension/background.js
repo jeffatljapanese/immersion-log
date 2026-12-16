@@ -118,6 +118,14 @@ function askTab(sender, a) {
 
 const handlers = {
   async shard(m) { return { list: await shard(m.i) }; },
+  // The text reader (ocr.html) runs in an offscreen page, since a service worker can't hold the model.
+  // tadoku.js asks for it here, then sends each picture straight to it with {to:'ocr'}.
+  async ocrUp() {
+    if (await chrome.offscreen.hasDocument()) return { ok: 1 };
+    try { await chrome.offscreen.createDocument({ url: 'ocr.html', reasons: ['WORKERS'], justification: 'Reads the Japanese text in a box the student draws on a book page.' }); }
+    catch (e) { if (!/single offscreen|already/i.test(String(e && e.message))) throw e; }
+    return { ok: 1 };
+  },
   addWord(m) {
     return withQ(q => {
       const o = m.word || {};
