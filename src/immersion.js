@@ -33,7 +33,7 @@ function imRow(x,saved){const by=x.a?` <span class="mute small">${esc(x.a)}</spa
     <span class="rdbtn"><button type="button" class="out" data-azo="${esc(x.id)}">Read</button>${lbxFor(x.id)?`<button type="button" data-azl="${esc(lbxFor(x.id).id)}">Listen</button>`:''}</span></div>`}
   if(x.k==='tdk'){const p=tdkPos()[x.id],c=tdkCount(x),n=c+2,pct=c&&p&&!p.done&&p.p?Math.round((p.p+1)/n*100):0;if(p&&p.done)imDoneAuto(x.id);const dn=imIsDone(x);
     return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<img class="tdkcv" src="${TDK+x.cv}" alt="" loading="lazy" referrerpolicy="no-referrer"><div class="rdb"><b>${esc(x.t)}</b><div class="mute small">${imPick(x)}Tadoku · ${esc(x.n)}${c&&!x.pg?` · ${c} pages`:''}${dn?' · Finished':pct?` · ${pct}% read`:''}</div></div>
-    <span class="rdbtn"><button type="button" class="out" data-tdkm="${esc(x.id)}">Read</button>${x.au||x.b?`<button type="button" data-tdk="${esc(x.id)}" title="Pages with the read-aloud audio">Listen</button>`:''}</span></div>`}
+    <span class="rdbtn"><button type="button" class="out" data-tdkm="${esc(x.id)}">Read</button>${!x.na&&(x.au||x.b)?`<button type="button" data-tdk="${esc(x.id)}" title="Pages with the read-aloud audio">Listen</button>`:''}</span></div>`}
   if(x.k==='tat')return `<div class="podshow"><button type="button" class="podh" data-tat="${esc(x.id)}" aria-expanded="false"><span class="rdb"><b>${esc(x.t)}</b>${imSub(x)}</span><span class="podar" aria-hidden="true">›</span></button><div class="podeps" id="ta-${esc(x.id)}" hidden></div></div>`;
   if(x.k==='title'){const on=onList(x.t);return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<div class="rdb"><b>${esc(x.t)} <span class="mute small">${esc(x.y)}</span></b>${imSub(x)}</div>
     <span class="rdbtn">${on?'<span class="mute small">On your list</span>':`<button type="button" data-imadd="${esc(x.t)}" data-y="${esc(x.y)}">Add to Titles</button>`}</span></div>`}
@@ -347,7 +347,7 @@ let tk=null;
 function tdkOpen(id){const x=imFind(id);if(!x)return;tdkClose();const c=tdkCount(x),n=c?c+2:0,P=tdkPos()[id]||{},start=P.done?0:Math.max(0,n?Math.min(P.p||0,n-2):P.p||0);
   const lg=lgNew(x.t,(st.bc.find(b=>!b.st&&b.t===x.t)||{}).t);lg.cat=2;lg.src='Graded reader';
   const w=document.createElement('div');w.id='tdw';w.setAttribute('role','dialog');w.setAttribute('aria-label',x.t);
-  const hasAu=!!(x.au||x.b);
+  const hasAu=!x.na&&!!(x.au||x.b);  // na: Tadoku has no read-aloud for this book yet
   w.innerHTML=`<div class="rbar"><button type="button" id="tdX" aria-label="Close the book">×</button><b class="rttl">${esc(x.t)}</b>${hasAu?'<button type="button" id="tdAu">▶ Read aloud</button>':''}<select id="tdLink" aria-label="Count reading time toward">${lgOpts(lg,x.t,'Graded reader')}</select></div>
     <div class="tdpg" id="tdPg"></div>
     <div class="tdnav"><button type="button" id="tdPrev">‹ Back</button><span class="mute small" id="tdN"></span><button type="button" class="prim" id="tdNext">Next ›</button></div>

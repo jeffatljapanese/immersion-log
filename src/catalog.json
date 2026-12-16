@@ -2281,7 +2281,8 @@
    "b": "f0120",
    "s": "chottokite",
    "n": "Natively L2 · Tadoku level Start",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "na": 1
   },
   {
    "id": "tdk38558",
@@ -2478,7 +2479,8 @@
    "b": "f0042",
    "s": "irete",
    "n": "Natively L4 · Tadoku level 0",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "na": 1
   },
   {
    "id": "tdk39413",
@@ -2626,7 +2628,8 @@
    "b": "w0016",
    "s": "kitunetoturu",
    "n": "Natively L5 · Tadoku level 0",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "na": 1
   },
   {
    "id": "tdk5595",
@@ -2859,7 +2862,8 @@
    "b": "f0041",
    "s": "wasuremono",
    "n": "Natively L7 · Tadoku level 0",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "na": 1
   },
   {
    "id": "tdk5370",
@@ -2952,7 +2956,8 @@
    "b": "f0100",
    "s": "hahanohi",
    "n": "Natively L7 · Tadoku level 1",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "na": 1
   },
   {
    "id": "tdk6988",
@@ -2996,7 +3001,8 @@
    "b": "f0024",
    "s": "aichan1",
    "n": "Natively L8 · Tadoku level Start",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "na": 1
   },
   {
    "id": "tdk5175",
@@ -3026,7 +3032,8 @@
     "f0027s12-aichan2-2.jpg",
     "f0027s13-aichan2-2.jpg",
     "f0027s14-aichan2-2.jpg"
-   ]
+   ],
+   "na": 1
   },
   {
    "id": "tdk8688",
@@ -3240,7 +3247,8 @@
    "b": "f0121",
    "s": "kyotoosakakaeru",
    "n": "Natively L9 · Tadoku level 1",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "na": 1
   },
   {
    "id": "tdk6873",
@@ -3254,7 +3262,8 @@
    "b": "w0057",
    "s": "nihonnoshiro",
    "n": "Natively L9 · Tadoku level 1",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "na": 1
   },
   {
    "id": "tdk4158",
@@ -3342,7 +3351,8 @@
    "b": "f0045",
    "s": "okaasanhenshin",
    "n": "Natively L11 · Tadoku level 2",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "na": 1
   },
   {
    "id": "tdk42745",
@@ -3378,7 +3388,8 @@
     "f0104s19-tumikko.jpg",
     "f0104s20-tumikko.jpg",
     "f0104s21-tumikko.jpg"
-   ]
+   ],
+   "na": 1
   },
   {
    "id": "tdk4914",
@@ -3448,7 +3459,8 @@
    "b": "f0115",
    "s": "sanmainoohuda",
    "n": "Natively L11 · Tadoku level 1",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "na": 1
   },
   {
    "id": "tdk5456",
@@ -3505,7 +3517,8 @@
    "b": "w0017",
    "s": "oosamanomimi",
    "n": "Natively L11 · Tadoku level 2",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "na": 1
   },
   {
    "id": "tdk38533",
@@ -3856,7 +3869,8 @@
     "f0043s24-ashitahaensoku.jpg",
     "f0043s25-ashitahaensoku.jpg",
     "f0043s26-ashitahaensoku.jpg"
-   ]
+   ],
+   "na": 1
   },
   {
    "id": "tdk5593",
@@ -3898,7 +3912,8 @@
    "b": "f0069",
    "s": "koyamachoja",
    "n": "Natively L14 · Tadoku level 3",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "na": 1
   },
   {
    "id": "tdk43312",
@@ -3926,7 +3941,8 @@
    "b": "w0019",
    "s": "akaisakanatokodomo",
    "n": "Natively L14 · Tadoku level 2",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "na": 1
   },
   {
    "id": "tdk7029",
@@ -3940,7 +3956,8 @@
    "b": "f0059",
    "s": "nessy",
    "n": "Natively L15 · Tadoku level 3",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "na": 1
   },
   {
    "id": "tdk4164",
@@ -4056,7 +4073,8 @@
    "b": "f0117",
    "s": "hamster",
    "n": "Natively L15 · Tadoku level 4",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "na": 1
   },
   {
    "id": "tdk47324",
@@ -4070,7 +4088,8 @@
    "b": "f0113",
    "s": "ironosekai",
    "n": "Natively L15 · Tadoku level 5",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "na": 1
   },
   {
    "id": "tdk3146",
@@ -4098,7 +4117,8 @@
    "b": "w0008",
    "s": "tomato",
    "n": "Natively L16 · Tadoku level 3",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "na": 1
   },
   {
    "id": "tdk4165",
@@ -4146,7 +4166,8 @@
    "cr": "作：塚越紗衣",
    "n": "Natively L16 · Tadoku level 3 · 18 pages",
    "src": "tadoku.org",
-   "nl": 16
+   "nl": 16,
+   "na": 1
   },
   {
    "id": "tdk6071",
@@ -4160,7 +4181,8 @@
    "b": "f0044",
    "s": "shojikigohee",
    "n": "Natively L16 · Tadoku level 3",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "na": 1
   },
   {
    "id": "tdk48397",
@@ -4174,7 +4196,8 @@
    "b": "f0118",
    "s": "nemuimachi",
    "n": "Natively L16 · Tadoku level 3",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "na": 1
   },
   {
    "id": "tdk41209",
@@ -4188,7 +4211,8 @@
    "b": "f0095",
    "s": "akitanomushi",
    "n": "Natively L16 · Tadoku level 3",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "na": 1
   },
   {
    "id": "tdk9191",
@@ -4345,7 +4369,8 @@
    "b": "f0046",
    "s": "inamuranohi",
    "n": "Natively L17 · Tadoku level 3",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "na": 1
   },
   {
    "id": "tdk38887",
@@ -4359,7 +4384,8 @@
    "b": "f0091",
    "s": "pauljacoulet",
    "n": "Natively L18 · Tadoku level 3",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "na": 1
   },
   {
    "id": "tdk7087",
@@ -4373,7 +4399,8 @@
    "b": "f0060",
    "s": "yuureitokoya",
    "n": "Natively L18 · Tadoku level 4",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "na": 1
   },
   {
    "id": "tdk40468",
@@ -4429,7 +4456,8 @@
     "f0102s25-pauljacoulet2.jpg",
     "f0102s26-pauljacoulet2.jpg",
     "f0102s27-pauljacoulet2.jpg"
-   ]
+   ],
+   "na": 1
   },
   {
    "id": "tdk3134",
@@ -4457,7 +4485,8 @@
    "b": "w0004",
    "s": "michikonohoshizora",
    "n": "Natively L19 · Tadoku level 5",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "na": 1
   },
   {
    "id": "tdk39958",
@@ -4537,7 +4566,8 @@
     "w0014s32-madara-scaled-v2.jpg",
     "w0014s33-madara-scaled-v2.jpg",
     "w0014s35-madara-scaled-v2.jpg"
-   ]
+   ],
+   "na": 1
   },
   {
    "id": "tdk42724",
