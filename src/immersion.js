@@ -33,7 +33,10 @@ function imRow(x,saved){const by=x.a?` <span class="mute small">${esc(x.a)}</spa
     <span class="rdbtn"><button type="button" class="out" data-azo="${esc(x.id)}">Read</button>${lbxFor(x.id)?`<button type="button" data-azl="${esc(lbxFor(x.id).id)}">Listen</button>`:''}</span></div>`}
   if(x.k==='tdk'){const p=tdkPos()[x.id],c=tdkCount(x),n=c+2,pct=c&&p&&!p.done&&p.p?Math.round((p.p+1)/n*100):0;if(p&&p.done)imDoneAuto(x.id);const dn=imIsDone(x);
     return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<img class="tdkcv" src="${TDK+x.cv}" alt="" loading="lazy" referrerpolicy="no-referrer"><div class="rdb"><b>${esc(x.t)}</b><div class="mute small">${imPick(x)}Tadoku · ${esc(x.n)}${c&&!x.pg?` · ${c} pages`:''}${dn?' · Finished':pct?` · ${pct}% read`:''}</div></div>
-    <span class="rdbtn"><button type="button" class="out" data-tdkm="${esc(x.id)}">Read</button>${!x.na&&(x.au||x.b)?`<button type="button" data-tdk="${esc(x.id)}" title="Pages with the read-aloud audio">Listen</button>`:''}</span></div>`}
+    <span class="rdbtn"><button type="button" class="out" data-tdkm="${esc(x.id)}">Read</button></span></div>`}
+  if(x.k==='tdka'){const b=x.b0,g='tdk:'+b.id,P=epPos()[g]||{};if(P.done)imDoneAuto(x.id);const dn=imIsDone(x);
+    return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<img class="tdkcv" src="${TDK+b.cv}" alt="" loading="lazy" referrerpolicy="no-referrer"><div class="rdb"><b>${esc(b.t)}</b><div class="mute small">Tadoku · ${esc(b.n)}${dn?' · Finished':P.t?' · Started':''}</div></div>
+    <span class="rdbtn"><button type="button" class="out" data-tdkl="${esc(b.id)}">Play</button></span></div>`}
   if(x.k==='tat')return `<div class="podshow"><button type="button" class="podh" data-tat="${esc(x.id)}" aria-expanded="false"><span class="rdb"><b>${esc(x.t)}</b>${imSub(x)}</span><span class="podar" aria-hidden="true">›</span></button><div class="podeps" id="ta-${esc(x.id)}" hidden></div></div>`;
   if(x.k==='title'){const on=onList(x.t);return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<div class="rdb"><b>${esc(x.t)} <span class="mute small">${esc(x.y)}</span></b>${imSub(x)}</div>
     <span class="rdbtn">${on?'<span class="mute small">On your list</span>':`<button type="button" data-imadd="${esc(x.t)}" data-y="${esc(x.y)}">Add to Titles</button>`}</span></div>`}
@@ -49,12 +52,14 @@ async function imLevels(sec){const box=$('im-'+sec+'-lv');if(!box)return;const l
   const wq=$('wpQ')&&$('wpQ').value;
   const grp=imPref().grp||[],gOpen=g=>grp.includes(g)?' open':'';
   const cnt=pre=>`<span class="mute small imcnt" data-pre="${pre}">${pre}</span>`;
-  box.innerHTML=[6,5,4,3,2,1,0].map(lv=>{const all=list.filter(x=>x.lv===lv).sort((a,b)=>(b.j||0)-(a.j||0)||(a.nl??99)-(b.nl??99)),me=mine.includes(lv),open=openSet?openSet.includes(lv):me;
+  // Listen also lists the Tadoku books that have a read-aloud recording, as audio. They count on the listening timer.
+  const tdl=sec==='listen'?IMM.read.filter(x=>x.k==='tdk'&&!x.na&&x.au).map(b=>({id:'tdka:'+b.id,k:'tdka',lv:b.lv,nl:b.nl,t:b.t,b0:b})):[];
+  box.innerHTML=[6,5,4,3,2,1,0].map(lv=>{const all=list.concat(tdl).filter(x=>x.lv===lv).sort((a,b)=>(b.j||0)-(a.j||0)||(a.nl??99)-(b.nl??99)),me=mine.includes(lv),open=openSet?openSet.includes(lv):me;
     if(!all.length&&!(sec==='read'&&lv===1))return '';
-    const td=all.filter(x=>x.k==='tdk'),yj=all.filter(x=>x.g==='yomu'),pick=all.filter(x=>x.k!=='tdk'&&!x.g&&x.j),rest=all.filter(x=>x.k!=='tdk'&&!x.g&&!x.j);
+    const isT=x=>x.k==='tdk'||x.k==='tdka',td=all.filter(isT),yj=all.filter(x=>x.g==='yomu'),pick=all.filter(x=>!isT(x)&&!x.g&&x.j),rest=all.filter(x=>!isT(x)&&!x.g&&!x.j);
     const nls=[...new Set(td.map(x=>x.nl))];
-    const tdBox=td.length?`<details class="imgrp" data-g="tdk${lv}"${gOpen('tdk'+lv)}><summary><b>Tadoku picture books</b> ${cnt(td.length+' books')}</summary>
-      <p class="mute small">Free graded readers from NPO多言語多読, easiest first by their level on Natively.</p>
+    const tdBox=td.length?`<details class="imgrp" data-g="tdk${lv}"${gOpen('tdk'+lv)}><summary><b>${sec==='listen'?'Tadoku read-aloud books':'Tadoku picture books'}</b> ${cnt(td.length+' books')}</summary>
+      <p class="mute small">${sec==='listen'?'Recordings of the free graded readers from NPO多言語多読, easiest first by their level on Natively.':'Free graded readers from NPO多言語多読, easiest first by their level on Natively.'}</p>
       ${nls.map(nl=>{const b=td.filter(x=>x.nl===nl);return `<details class="imgrp sub" data-g="tdk${lv}-${nl}"${gOpen('tdk'+lv+'-'+nl)}><summary>Natively level ${nl} ${cnt(b.length+(b.length===1?' book':' books'))}</summary>${b.map(x=>imRow(x,saved)).join('')}</details>`}).join('')}</details>`:'';
     // YomuJP: only its free articles, one row each, in the site's order (newest first; the site gives no finer level).
     const yjBox=yj.length?`<details class="imgrp" data-g="yomu${lv}"${gOpen('yomu'+lv)}><summary><b>YomuJP articles</b> ${cnt(yj.length+(yj.length===1?' article':' articles'))}</summary>
@@ -292,10 +297,10 @@ async function podEps(id,force){const x=imFind(id),box=$('pe-'+id);if(!x||!box)r
       return `<div class="rdrow imrow"><div class="rdb"><b>${esc(e.t)}</b><div class="mute small">${e.d?new Date(e.d).toLocaleDateString():''}${e.s?' · '+Math.round(e.s/60)+' min':''}${done?' · Played':pct?` · ${pct}% played`:''}</div></div><span class="rdbtn"><button type="button" class="out" data-ep="${esc(id)}|${i}">Play</button></span></div>`}).join('')}
   catch(e){box.innerHTML=`<p class="mute small">The episode list didn't load${e&&e.message==='notfound'?" because Apple's podcast directory didn't find this show":''}.${x.u?` You can listen on the <a href="${esc(x.u)}" target="_blank" rel="noopener" data-out="1" data-on="${esc(x.t)}">show's page</a>, and the timer starts when you open it.`:''} <button type="button" class="linkb" data-podr="${esc(id)}">Try again</button></p>`}}
 let pod=null;
-function podPlay(id,i,link){const v=pc[id],x=imFind(id);if(!v||!v.eps[i])return;const e=v.eps[i],tt=podTitle(x),ty=x.az?'Novel':'Podcast';
+function podPlay(id,i,link){const v=pc[id],x=imFind(id);if(!v||!v.eps[i])return;const e=v.eps[i],tt=podTitle(x),ty=x.k==='tdk'?'Graded reader':x.az?'Novel':'Podcast';
   if(pod&&pod.e.g===e.g){pod.a.paused?pod.a.play().catch(()=>{}):pod.a.pause();return}podClose();
   const bar=document.createElement('div');bar.id='podbar';bar.setAttribute('role','region');bar.setAttribute('aria-label','Podcast player');
-  const show=v.n||x.t;const lg=lgNew(show,link!==undefined?link:(st.bc.find(b=>!b.st&&(b.t===tt||b.t===show))||{}).t);lg.aud=true;lg.src='Podcast';
+  const show=v.n||x.t;const lg=lgNew(show,link!==undefined?link:(st.bc.find(b=>!b.st&&(b.t===tt||b.t===show))||{}).t);lg.aud=true;lg.src=ty==='Graded reader'?ty:'Podcast';
   bar.innerHTML=`<div class="pbrow"><button type="button" id="pbPlay" class="prim" aria-label="Play">▶</button><button type="button" id="pbBack" aria-label="Back 15 seconds">−15</button><button type="button" id="pbFwd" aria-label="Forward 30 seconds">+30</button>
     <div class="pbt"><b>${esc(e.t)}</b><span class="mute small" id="pbSt"></span></div><button type="button" id="pbRate" aria-label="Playback speed">1×</button><button type="button" id="pbX" aria-label="Save your listening time and close the player">Save</button></div>
     <div class="pbrow2"><input type="range" id="pbSeek" min="0" max="${e.s||1}" value="0" aria-label="Position"><select id="pbLink" aria-label="Count listening time toward">${lgOpts(lg,tt,ty)}</select></div>`;
@@ -315,6 +320,8 @@ function podPlay(id,i,link){const v=pc[id],x=imFind(id);if(!v||!v.eps[i])return;
 function podSay(){if(!pod)return;const {a,lg}=pod;$('pbPlay').textContent=a.paused?'▶':'❚❚';$('pbPlay').setAttribute('aria-label',a.paused?'Play':'Pause');
   const s=$('pbSeek');if(document.activeElement!==s)s.value=Math.floor(a.currentTime||0);
   if(!/didn't load/.test($('pbSt').textContent)||!a.paused)$('pbSt').textContent=`${lgClock(Math.floor(a.currentTime||0))}${isFinite(a.duration)?' of '+lgClock(Math.floor(a.duration)):''} · ${podT()&&podT().start?'Listening timer '+lgClock(Math.floor(tElapsed()/1000)):podT()&&podT().acc>=1000?'Paused · '+lgClock(Math.floor(tElapsed()/1000))+' counted':!a.paused&&rdOpenNow()?'counting as Reading in the book':!a.paused&&!podTimerFree()?'your timer is running':'paused'}`}
+// A Tadoku book's read-aloud recording plays in the podcast player, so it counts as Listening.
+function tdkListen(id){const x=imFind(id);if(!x||!x.au)return;pc[id]={n:x.t,by:'NPO多言語多読',art:TDK+x.cv,eps:[{t:x.t,u:TDK+x.au,g:'tdk:'+x.id,s:0,d:0}]};podPlay(id,0)}
 async function azListen(id,btn){const x=imFind(id);if(!x)return;try{const v=await podLoad(x);pc[id]=v;const P=epPos();let i=v.eps.findIndex(e=>!(P[e.g]||{}).done);podPlay(id,i<0?0:i)}catch(e){banner("The recording didn't load. Check your connection and try again.",true)}}
 function podClose(){if(!pod)return;clearInterval(pod.t);pod.a.pause();if(!pod.a.ended&&pod.a.currentTime)epPosSet(pod.e.g,{t:Math.floor(pod.a.currentTime)});podSave();pod.a.removeAttribute('src');pod.bar.remove();document.body.classList.remove('haspod');pod=null;if(!$('p-read').hidden&&(imPref().sec||'read')==='listen')imDrawListen()}
 addEventListener('pagehide',()=>{const t=podT();if(t&&t.start){t.seen=Date.now();save()}if(yt)lgCommit(yt.lg,true)});
@@ -329,7 +336,7 @@ function podSync(){if(!pod)return;const want=!pod.a.paused&&!pod.a.ended&&!rdOpe
   else{if(!t||!t.start)return;t.acc+=Date.now()-t.start;t.start=0}
   save();tLoop()}
 function podSave(){const t=podT();if(!t)return;const m=Math.round((t.acc+(t.start?Date.now()-t.start:0))/60000);st.timer=null;
-  if(m>=1)ssLog(1,m,{t:(pod&&pod.lg&&pod.lg.name)||t.t||'',src:'Podcast',link:t.t});
+  if(m>=1)ssLog(1,m,{t:(pod&&pod.lg&&pod.lg.name)||t.t||'',src:(pod&&pod.lg&&pod.lg.src)||'Podcast',link:t.t});
   tLoop();refresh()}
 // After the app was closed mid-episode, stop the timer where the episode was last heard playing and leave it paused to save.
 function podTimerFix(){const t=podT();if(t&&t.start){t.acc+=Math.max(0,(t.seen||t.start)-t.start);t.start=0}if(t)delete t.pod}
@@ -361,27 +368,22 @@ let tk=null;
 function tdkOpen(id){const x=imFind(id);if(!x)return;tdkClose();const c=tdkCount(x),n=c?c+2:0,P=tdkPos()[id]||{},start=P.done?0:Math.max(0,n?Math.min(P.p||0,n-2):P.p||0);
   const lg=lgNew(x.t,(st.bc.find(b=>!b.st&&b.t===x.t)||{}).t);lg.cat=2;lg.src='Graded reader';
   const w=document.createElement('div');w.id='tdw';w.setAttribute('role','dialog');w.setAttribute('aria-label',x.t);
-  const hasAu=!x.na&&!!(x.au||x.b);  // na: Tadoku has no read-aloud for this book yet
-  w.innerHTML=`<div class="rbar"><button type="button" id="tdX" aria-label="Close the book">×</button><b class="rttl">${esc(x.t)}</b>${hasAu?'<button type="button" id="tdAu">▶ Read aloud</button>':''}<select id="tdLink" aria-label="Count reading time toward">${lgOpts(lg,x.t,'Graded reader')}</select></div>
+  w.innerHTML=`<div class="rbar"><button type="button" id="tdX" aria-label="Close the book">×</button><b class="rttl">${esc(x.t)}</b><select id="tdLink" aria-label="Count reading time toward">${lgOpts(lg,x.t,'Graded reader')}</select></div>
     <div class="tdpg" id="tdPg"></div>
     <div class="tdnav"><button type="button" id="tdPrev">‹ Back</button><span class="mute small" id="tdN"></span><button type="button" class="prim" id="tdNext">Next ›</button></div>
     <p class="mute small tdcr">${x.cr?esc(x.cr)+' · ':''}NPO多言語多読 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ja" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br><span id="tdSt" role="status"></span></p>`;
   document.body.append(w);
-  // Read-aloud audio: the stored file, or {b}a-{s}.mp3 and its usual variants, tried in turn when one doesn't load.
-  const srcs=x.au?[x.au]:x.b?['','-v2','-v3'].map(v=>`${x.b}a-${x.s}${v}.mp3`):[];
-  const a=hasAu?new Audio():null;if(a){let ai=0,want=false;a.preload='none';a.src=TDK+srcs[0];a.onplay=a.onpause=a.onended=()=>{$('tdAu').textContent=a.paused?'▶ Read aloud':'❚❚ Pause'};
-    a.onerror=()=>{if(++ai<srcs.length){a.src=TDK+srcs[ai];if(want)a.play().catch(()=>{});return}$('tdAu').textContent='No audio for this book';$('tdAu').disabled=true};
-    a.wantPlay=()=>{want=true;a.play().catch(()=>{})}}
+  const a=null;  // The read-aloud recordings are in Listen, so reading time and listening time stay apart.
   tk={x,w,lg,a,n,i:start,seq:0,last:Date.now(),t:setInterval(()=>{if(!tk)return;lg.on=!document.hidden&&(Date.now()-tk.last<180000||!!(a&&!a.paused));lgTick(lg);tdkSay()},1000)};
   $('tdX').onclick=tdkClose;$('tdPrev').onclick=()=>tdkShow(tk.i-1);$('tdNext').onclick=()=>tk.n&&tk.i>=tk.n-1?tdkClose():tdkShow(tk.i+1);
-  $('tdLink').onchange=e=>lgPick(lg,e.target,x.t,'Graded reader');if(a)$('tdAu').onclick=()=>{tk.last=Date.now();a.paused?a.wantPlay():a.pause()};
+  $('tdLink').onchange=e=>lgPick(lg,e.target,x.t,'Graded reader');
   $('tdPg').onclick=e=>{if(e.target.tagName!=='IMG')return;const r=e.target.getBoundingClientRect();tdkShow(tk.i+(e.clientX<r.left+r.width/3?-1:1))};
   w.onkeydown=e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();if(!(tk.n&&tk.i>=tk.n-1))tdkShow(tk.i+1)}else if(e.key==='ArrowLeft'){e.preventDefault();tdkShow(tk.i-1)}else if(e.key==='Escape')tdkClose()};
   tdkShow(start);$('tdNext').focus()}
 // Reading a Tadoku book in the manga reader, so its text can be read off the pages and words looked up there.
 // The cover and pages are downloaded once from tadoku.org, unchanged, and kept in this browser like a manga added by hand,
 // with a last page that gives the book's credit and license. If Tadoku's site doesn't let the app download its pages,
-// the book opens in the picture viewer instead (pages and read-aloud, no word lookup).
+// the book opens in the picture viewer instead (pages only, no word lookup).
 async function tdkCredit(x){try{const c=document.createElement('canvas');c.width=1000;c.height=1400;const g=c.getContext('2d');if(!g)return null;
   g.fillStyle='#fff';g.fillRect(0,0,1000,1400);g.fillStyle='#111';g.textAlign='center';
   const L=[[x.t,56],[x.cr||'',30],['発行：NPO多言語多読',34],['',20],['クリエイティブ・コモンズ',30],['表示-非営利-改変禁止 4.0 国際ライセンス',30],['CC BY-NC-ND 4.0',30],['',20],['tadoku.org/japanese/book/'+x.pid+'/',28],['Pages shown unchanged from Tadoku\'s site',24]];
@@ -564,7 +566,7 @@ if($('p-read')){
     else if(d.ytgo){const x=imFind(d.ytgo);if(x)outOpen(x.u||'https://www.youtube.com/channel/'+x.ch,1,x.t)}
     else if(d.podt){const open=imPref().pod===d.podt?'':d.podt;imPrefSet({pod:open});document.querySelectorAll('[data-podt]').forEach(b=>b.setAttribute('aria-expanded',b.dataset.podt===open));document.querySelectorAll('.podeps:not(.ytvs)').forEach(b=>b.hidden=b.id!=='pe-'+open);if(open)podEps(open)}
     else if(d.podr)podEps(d.podr,true);
-    else if(d.tdkm)tdkManga(d.tdkm,t);else if(d.tdk)tdkOpen(d.tdk);else if(d.azl)azListen(d.azl,t);
+    else if(d.tdkm)tdkManga(d.tdkm,t);else if(d.tdk)tdkOpen(d.tdk);else if(d.tdkl)tdkListen(d.tdkl);else if(d.azl)azListen(d.azl,t);
     else if(d.tat){const box=$('ta-'+d.tat);if(!box)return;if(d.more){tatShow(d.tat);return}const open=box.hidden;box.hidden=!open;t.setAttribute('aria-expanded',open);if(open&&!box.innerHTML)tatShow(d.tat)}
     else if(d.ep){const [id,i]=d.ep.split('|');podPlay(id,+i)}});
 }
