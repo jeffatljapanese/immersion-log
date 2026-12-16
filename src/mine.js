@@ -60,14 +60,20 @@ function mnCost(it,span){let c=1+it.why.length*.05;const r=mnRank(it.e[0]);if(MN
   if(MN.fq&&!r&&/^[ぁ-ゖー]{2,}$/.test(span)&&[...dPos(it.e)].every(x=>!MNG.has(x)&&x!=='exp'&&x!=='int'))c+=1.2;
   // A lone hiragana that isn't grammar is rarely a word of its own (き as 葱).
   if(/^[ぁ-ゖ]$/.test(span)&&!MNG.has(it.e[3][0]&&it.e[3][0][0].split(',')[0]))c+=.8;
-  if(it.len>=3&&[...dPos(it.e)].every(x=>x==='exp'||x==='int'))c+=1.5;return c}
+  // A word written only in katakana, matched in hiragana (すか as スカ, in 何ですか), is almost never that word.
+  if(/^[ぁ-ゖー]+$/.test(span)&&!it.e[1].length&&it.e[2].length&&it.e[2].every(r=>/^[ァ-ヺー・]+$/.test(r[0])))c+=1.2;
+  // Set phrases cost more, except でしょう and だろう, which are grammar.
+  if(it.len>=3&&[...dPos(it.e)].every(x=>x==='exp'||x==='int')&&!/^(でしょう|でしょ|だろう)$/.test(span))c+=1.5;
+  // A kanji match that isn't the entry's usual spelling (本 as 元, read もと) costs a little more than the entry spelled that way (本, ほん).
+  if(/\p{Script=Han}/u.test(span)&&it.e[1].length&&it.e[1][0][0]!==span&&it.e[1][0][0]!==it.form&&!it.e[1][0][0].startsWith(span))c+=.3;return c}
 async function mnTok(s){if(MN.memo.has(s))return MN.memo.get(s);const n=s.length,ends=new Set([0,n]);try{await mnFreq()}catch(e){}
   if(MNSEG)for(const x of MNSEG.segment(s)){ends.add(x.index);ends.add(x.index+x.segment.length)}
   // Choices at each start: the best entry for each length. Longer set phrases cost more, so plain words win unless the phrase saves a lot.
   const at=await Promise.all([...s].map(async(ch,p)=>{if(!dJa.test(s[p]))return [];let res=null;try{res=await dLookup(s.slice(p))}catch(e){return []}if(!res)return [];
-    // のでは is almost always の + では (のではないか), so ので before は costs a little more.
+    // のでは is almost always の + では (のではないか), so ので before は costs a little more. A word ending in で right before
+    // す, しょう or した is almost always cut out of です, でしょう or でした (何ですか is 何 + です + か, not 何で + すか).
     const by=new Map();
-    for(const it of res.all||res.items){const span=s.substr(p,it.len),c=mnCost(it,span)-(ends.has(p+it.len)?.1:0)+(span==='ので'&&s[p+2]==='は'?.5:0),o=by.get(it.len);if(!o||c<o[1])by.set(it.len,[it,c])}
+    for(const it of res.all||res.items){const span=s.substr(p,it.len),c=mnCost(it,span)-(ends.has(p+it.len)?.1:0)+(span==='ので'&&s[p+2]==='は'?.5:0)+(span.length>1&&/で$/.test(span)&&/^(す|しょう|した)/.test(s.slice(p+it.len))?1.5:0),o=by.get(it.len);if(!o||c<o[1])by.set(it.len,[it,c])}
     return [...by.entries()].map(([len,[it,c]])=>[len,it,c])}));
   // Cheapest path through the text. A Japanese character left out of every word costs more than any one word.
   const best=new Array(n+1).fill(Infinity),from=new Array(n+1);best[0]=0;

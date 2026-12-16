@@ -12,7 +12,7 @@ let sc=null;
 
 // Opening: from the YouTube player (at the point it was playing) or from a video file on this device.
 function scFromYt(){if(!yt)return;let t=0,v='';try{t=yt.p.getCurrentTime()||0;v=ytVid()}catch(e){}
-  if(!v){banner('Play a video first, then tap Scene.',true);return}const name=yt.name||'YouTube video',add=yt.add,link=yt.lg.link;ytClose();scOpen({kind:'y',v,t,name,add,link})}
+  if(!v){banner('Play a video first, then tap Scene.',true);return}const name=yt.lg.name||yt.name||'YouTube video',add=yt.add,link=yt.lg.link;ytClose();scOpen({kind:'y',v,t,name,add,link})}
 function scFile(f){if(!f)return;if(f.type&&!/^video\//.test(f.type)&&!/\.(mkv|mp4|m4v|webm|mov)$/i.test(f.name)){banner('Pick a video file, like an MP4, MKV or WebM.',true);return}
   scOpen({kind:'f',file:f,name:f.name.replace(/\.[^.]+$/,'')})}
 function scOpen(o){if(sc)scClose();if(typeof ytClose==='function')ytClose();
