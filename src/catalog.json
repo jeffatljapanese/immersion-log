@@ -475,7 +475,30 @@
    "b": "f0048",
    "s": "arimasuka",
    "n": "Natively L0 · Tadoku level Start",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "pg": [
+    "f0048s02-arimasuka.jpg",
+    "f0048s03-arimasuka.jpg",
+    "f0048s04-arimasuka.jpg",
+    "f0048s05-arimasuka.jpg",
+    "f0048s06-arimasuka.jpg",
+    "f0048s07-arimasuka.jpg",
+    "f0048s08-arimasuka.jpg",
+    "f0048s09-arimasuka.jpg",
+    "f0048s10-arimasuka.jpg",
+    "f0048s11-arimasuka.jpg",
+    "f0048s12-arimasuka.jpg",
+    "f0048s13-arimasuka.jpg",
+    "f0048s14-arimasuka.jpg",
+    "f0048s15-arimasuka.jpg",
+    "f0048s16-arimasuka.jpg",
+    "f0048s17-arimasuka.jpg",
+    "f0048s18-arimasuka.jpg",
+    "f0048s19-arimasuka.jpg",
+    "f0048s20-arimasuka.jpg",
+    "f0048s21-arimasuka.jpg",
+    "f0048s22-arimasuka.jpg"
+   ]
   },
   {
    "id": "tdk8597",
@@ -547,7 +570,21 @@
    "b": "f0071",
    "s": "dotchi",
    "n": "Natively L0 · Tadoku level Start",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "pg": [
+    "f0071s02-dotchi.jpg",
+    "f0071s03-dotchi.jpg",
+    "f0071s04-dotchi.jpg",
+    "f0071s05-dotchi.jpg",
+    "f0071s06-dotchi.jpg",
+    "f0071s07-dotchi.jpg",
+    "f0071s08-dotchi.jpg",
+    "f0071s09-dotchi.jpg",
+    "f0071s10-dotchi.jpg",
+    "f0071s11-dotchi.jpg",
+    "f0071s12-dotchi.jpg",
+    "f0071s13-dotchi.jpg"
+   ]
   },
   {
    "id": "tdk4157",
@@ -793,7 +830,8 @@
    "b": "f0052",
    "s": "tkg",
    "n": "Natively L3 · Tadoku level Start",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "au": "f0052a-tkg-v4.mp3"
   },
   {
    "id": "tdk6645",
@@ -1045,7 +1083,29 @@
    "b": "f0103",
    "s": "bokunokazoku",
    "n": "Natively L5 · Tadoku level 1",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "pg": [
+    "f0103s02-bokunokazoku.jpg",
+    "f0103s03-bokunokazoku.jpg",
+    "f0103s04-bokunokazoku.jpg",
+    "f0103s05-bokunokazoku.jpg",
+    "f0103s06-bokunokazoku.jpg",
+    "f0103s07-bokunokazoku.jpg",
+    "f0103s08-bokunokazoku.jpg",
+    "f0103s09-bokunokazoku.jpg",
+    "f0103s10-bokunokazoku.jpg",
+    "f0103s11-bokunokazoku.jpg",
+    "f0103s12-bokunokazoku.jpg",
+    "f0103s13-bokunokazoku.jpg",
+    "f0103s14-bokunokazoku.jpg",
+    "f0103s15-bokunokazoku.jpg",
+    "f0103s16-bokunokazoku.jpg",
+    "f0103s17-bokunokazoku.jpg",
+    "f0103s18-bokunokazoku.jpg",
+    "f0103s19-bokunokazoku.jpg",
+    "f0103s20-bokunokazoku.jpg",
+    "f0103s21-bokunokazoku.jpg"
+   ]
   },
   {
    "id": "tdk45891",
@@ -1115,7 +1175,29 @@
    "b": "f0087",
    "s": "kareshi",
    "n": "Natively L5 · Tadoku level 0",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "pg": [
+    "f0087s00-kareshi.jpg",
+    "f0087s01-kareshi.jpg",
+    "f0087s02-kareshi.jpg",
+    "f0087s03-kareshi.jpg",
+    "f0087s04-kareshi.jpg",
+    "f0087s05-kareshi.jpg",
+    "f0087s06-kareshi.jpg",
+    "f0087s07-kareshi.jpg",
+    "f0087s08-kareshi.jpg",
+    "f0087s09-kareshi.jpg",
+    "f0087s10-kareshi.jpg",
+    "f0087s11-kareshi.jpg",
+    "f0087s12-kareshi.jpg",
+    "f0087s13-kareshi.jpg",
+    "f0087s14-kareshi.jpg",
+    "f0087s15-kareshi.jpg",
+    "f0087s16-kareshi.jpg",
+    "f0087s17-kareshi.jpg",
+    "f0087s18-kareshi.jpg",
+    "f0087s19-kareshi.jpg"
+   ]
   },
   {
    "id": "tdk40182",
@@ -1298,7 +1380,30 @@
    "b": "f0109",
    "s": "hanasukeyukidaruma",
    "n": "Natively L7 · Tadoku level 1",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "pg": [
+    "f0109s01-hanasukeyukidaruma.jpg",
+    "f0109s02-hanasukeyukidaruma.jpg",
+    "f0109s03-hanasukeyukidaruma.jpg",
+    "f0109s04-hanasukeyukidaruma.jpg",
+    "f0109s05-hanasukeyukidaruma.jpg",
+    "f0109s06-hanasukeyukidaruma.jpg",
+    "f0109s07-hanasukeyukidaruma.jpg",
+    "f0109s08-hanasukeyukidaruma.jpg",
+    "f0109s09-hanasukeyukidaruma.jpg",
+    "f0109s10-hanasukeyukidaruma.jpg",
+    "f0109s11-hanasukeyukidaruma.jpg",
+    "f0109s12-hanasukeyukidaruma.jpg",
+    "f0109s13-hanasukeyukidaruma.jpg",
+    "f0109s14-hanasukeyukidaruma.jpg",
+    "f0109s15-hanasukeyukidaruma.jpg",
+    "f0109s16-hanasukeyukidaruma.jpg",
+    "f0109s17-hanasukeyukidaruma.jpg",
+    "f0109s18-hanasukeyukidaruma.jpg",
+    "f0109s19-hanasukeyukidaruma.jpg",
+    "f0109t-hanasukeyukidaruma-v2.jpg",
+    "f0109s21-hanasukeyukidaruma.jpg"
+   ]
   },
   {
    "id": "tdk38369",
@@ -1398,7 +1503,23 @@
    "b": "f0026",
    "s": "aichan2",
    "n": "Natively L8 · Tadoku level Start",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "pg": [
+    "f0027s01-aichan2-2.jpg",
+    "f0027s02-aichan2-2.jpg",
+    "f0027s03-aichan2-2.jpg",
+    "f0027s04-aichan2-2.jpg",
+    "f0027s05-aichan2-2.jpg",
+    "f0027s06-aichan2-2.jpg",
+    "f0027s07-aichan2-2.jpg",
+    "f0027s08-aichan2-2.jpg",
+    "f0027s09-aichan2-2.jpg",
+    "f0027s10-aichan2-2.jpg",
+    "f0027s11-aichan2-2.jpg",
+    "f0027s12-aichan2-2.jpg",
+    "f0027s13-aichan2-2.jpg",
+    "f0027s14-aichan2-2.jpg"
+   ]
   },
   {
    "id": "tdk8688",
@@ -1482,7 +1603,24 @@
    "b": "f0031",
    "s": "chiwawanohanasuke2",
    "n": "Natively L9 · Tadoku level 1",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "pg": [
+    "f0031s01-boushitomafura-v3.jpg",
+    "f0031s02-boushitomafura-v3.jpg",
+    "f0031s03-boushitomafura-v3.jpg",
+    "f0031s04-boushitomafura-v3.jpg",
+    "f0031s05-boushitomafura-v3.jpg",
+    "f0031s06-boushitomafura-v3.jpg",
+    "f0031s07-boushitomafura-v3.jpg",
+    "f0031s08-boushitomafura-v3.jpg",
+    "f0031s09-boushitomafura-v3.jpg",
+    "f0031s10-boushitomafura-v3.jpg",
+    "f0031s11-boushitomafura-v3.jpg",
+    "f0031s12-boushitomafura-v3.jpg",
+    "f0031s13-boushitomafura-v3.jpg",
+    "f0031s14-boushitomafura-v3.jpg"
+   ],
+   "au": "f0031a-boushitomafura.mp3"
   },
   {
    "id": "tdk8884",
@@ -1510,7 +1648,26 @@
    "b": "f0065",
    "s": "dekaringo",
    "n": "Natively L9 · Tadoku level 1",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "pg": [
+    "f0065s00-dekaringo.jpg",
+    "f0065s01-dekaringo.jpg",
+    "f0065s02-dekaringo.jpg",
+    "f0065s03-dekaringo.jpg",
+    "f0065s04-dekaringo.jpg",
+    "f0065s05-dekaringo.jpg",
+    "f0065s06-dekaringo.jpg",
+    "f0065s07-dekaringo.jpg",
+    "f0065s08-dekaringo.jpg",
+    "f0065s09-dekaringo.jpg",
+    "f0065s10-dekaringo.jpg",
+    "f0065s11-dekaringo.jpg",
+    "f0065s12-dekaringo.jpg",
+    "f0065s13-dekaringo.jpg",
+    "f0065s14-dekaringo.jpg",
+    "f0065s15-dekaringo.jpg",
+    "f0065s16-dekaringo.jpg"
+   ]
   },
   {
    "id": "tdk7348",
@@ -1692,7 +1849,29 @@
    "b": "f0104",
    "s": "tumikko",
    "n": "Natively L11 · Tadoku level 2",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "pg": [
+    "f0104s02-tumikko.jpg",
+    "f0104s03-tumikko.jpg",
+    "f0104s04-tumikko.jpg",
+    "f0104s05-tumikko.jpg",
+    "f0104s06-tumikko.jpg",
+    "f0104s07-tumikko.jpg",
+    "f0104s08-tumikko.jpg",
+    "f0104s09-tumikko.jpg",
+    "f0104s10-tumikko.jpg",
+    "f0104s11-tumikko.jpg",
+    "f0104s12-tumikko.jpg",
+    "f0104s13-tumikko.jpg",
+    "f0104s14-tumikko.jpg",
+    "f0104s15-tumikko.jpg",
+    "f0104s16-tumikko.jpg",
+    "f0104s17-tumikko.jpg",
+    "f0104s18-tumikko.jpg",
+    "f0104s19-tumikko.jpg",
+    "f0104s20-tumikko.jpg",
+    "f0104s21-tumikko.jpg"
+   ]
   },
   {
    "id": "tdk4914",
@@ -1904,7 +2083,18 @@
    "b": "f0012",
    "s": "fushigidana1",
    "n": "Natively L13 · Tadoku level 3",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "pg": [
+    "f0012s00-fushigidana1.jpg",
+    "f0012s01-fushigidana1.jpg",
+    "f0012s02-fushigidana1.jpg",
+    "f0012s03-fushigidana1.jpg",
+    "f0012s04-fushigidana1.jpg",
+    "f0012s05-fushigidana1.jpg",
+    "f0012s06-fushigidana1.jpg",
+    "f0012s07-fushigidana1-v2.jpg",
+    "f0012s08-fushigidana1-v2.jpg"
+   ]
   },
   {
    "id": "tdk3152",
@@ -2132,7 +2322,34 @@
    "b": "f0043",
    "s": "ashitahaensoku",
    "n": "Natively L14 · Tadoku level 2",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "pg": [
+    "f0043s02-ashitahaensoku.jpg",
+    "f0043s03-ashitahaensoku.jpg",
+    "f0043s04-ashitahaensoku.jpg",
+    "f0043s05-ashitahaensoku.jpg",
+    "f0043s06-ashitahaensoku.jpg",
+    "f0043s07-ashitahaensoku.jpg",
+    "f0043s08-ashitahaensoku.jpg",
+    "f0043s09-ashitahaensoku.jpg",
+    "f0043s10-ashitahaensoku.jpg",
+    "f0043s11-ashitahaensoku.jpg",
+    "f0043s12-ashitahaensoku.jpg",
+    "f0043s13-ashitahaensoku.jpg",
+    "f0043s14-ashitahaensoku.jpg",
+    "f0043s15-ashitahaensoku.jpg",
+    "f0043s16-ashitahaensoku.jpg",
+    "f0043s17-ashitahaensoku.jpg",
+    "f0043s18-ashitahaensoku.jpg",
+    "f0043s19-ashitahaensoku.jpg",
+    "f0043s20-ashitahaensoku.jpg",
+    "f0043s21-ashitahaensoku.jpg",
+    "f0043s22-ashitahaensoku.jpg",
+    "f0043s23-ashitahaensoku.jpg",
+    "f0043s24-ashitahaensoku.jpg",
+    "f0043s25-ashitahaensoku.jpg",
+    "f0043s26-ashitahaensoku.jpg"
+   ]
   },
   {
    "id": "tdk5593",
@@ -2478,7 +2695,31 @@
    "b": "f0085",
    "s": "nobara",
    "n": "Natively L16 · Tadoku level 3",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "pg": [
+    "f0085s01-nobara.jpg",
+    "f0085s02-nobara.jpg",
+    "f0085s03-nobara.jpg",
+    "f0085s04-nobara.jpg",
+    "f0085s05-nobara.jpg",
+    "f0085s06-nobara.jpg",
+    "f0085s07-nobara.jpg",
+    "f0085s08-nobara.jpg",
+    "f0085s09-nobara.jpg",
+    "f0085s10-nobara.jpg",
+    "f0085s11-nobara.jpg",
+    "f0085s12-nobara.jpg",
+    "f0085s13-nobara.jpg",
+    "f0085s14-nobara.jpg",
+    "f0085s15-nobara.jpg",
+    "f0085s16-nobara.jpg",
+    "f0085s17-nobara.jpg",
+    "f0085s18-nobara.jpg",
+    "f0085s19-nobara.jpg",
+    "f0085s20-nobara.jpg",
+    "f0085s21-nobara.jpg",
+    "f0085s23-nobara.jpg"
+   ]
   },
   {
    "id": "tdk4163",
@@ -2520,7 +2761,8 @@
    "b": "f0068",
    "s": "obaanouchinaguchi",
    "n": "Natively L17 · Tadoku level 3",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "au": "f0068a-obaanouchinaguchi-1.mp3"
   },
   {
    "id": "tdk44994",
@@ -2562,7 +2804,27 @@
    "b": "w0009",
    "s": "tureduregusa",
    "n": "Natively L17 · Tadoku level 3",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "pg": [
+    "w0009s01-tureduregusa_v2.jpg",
+    "w0009s02-tureduregusa_v2.jpg",
+    "w0009s03-tureduregusa.jpg",
+    "w0009s04-tureduregusa.jpg",
+    "w0009s05-tureduregusa_v3.jpg",
+    "w0009s06-tureduregusa.jpg",
+    "w0009s07-tureduregusa.jpg",
+    "w0009s08-tureduregusa.jpg",
+    "w0009s09-tureduregusa.jpg",
+    "w0009s10-tureduregusa.jpg",
+    "w0009s11-tureduregusa.jpg",
+    "w0009s12-tureduregusa.jpg",
+    "w0009s13-tureduregusa_2.jpg",
+    "w0009s14-tureduregusa.jpg",
+    "w0009s15-tureduregusa.jpg",
+    "w0009s16-tureduregusa.jpg",
+    "w0009s17-tureduregusa.jpg",
+    "w0009s18-tureduregusa.jpg"
+   ]
   },
   {
    "id": "tdk6072",
@@ -2632,7 +2894,35 @@
    "b": "f0102",
    "s": "pauljacoulet2",
    "n": "Natively L19 · Tadoku level 4",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "pg": [
+    "f0102s02-pauljacoulet2.jpg",
+    "f0102s03-pauljacoulet2.jpg",
+    "f0102s04-pauljacoulet2.jpg",
+    "f0102s05-pauljacoulet2.jpg",
+    "f0102s06-pauljacoulet2.jpg",
+    "f0102s07-pauljacoulet2.jpg",
+    "f0102s08-pauljacoulet2.jpg",
+    "f0102s09-pauljacoulet2.jpg",
+    "f0102s10-pauljacoulet2.jpg",
+    "f0102s11-pauljacoulet2.jpg",
+    "f0102s12-pauljacoulet2-v2.jpg",
+    "f0102s13-pauljacoulet2.jpg",
+    "f0102s14-pauljacoulet2.jpg",
+    "f0102s15-pauljacoulet2.jpg",
+    "f0102s16-pauljacoulet2.jpg",
+    "f0102s17-pauljacoulet2.jpg",
+    "f0102s18-pauljacoulet2.jpg",
+    "f0102s19-pauljacoulet2.jpg",
+    "f0102s20-pauljacoulet2.jpg",
+    "f0102s21-pauljacoulet2.jpg",
+    "f0102s22-pauljacoulet2.jpg",
+    "f0102s23-pauljacoulet2.jpg",
+    "f0102s24-pauljacoulet2.jpg",
+    "f0102s25-pauljacoulet2.jpg",
+    "f0102s26-pauljacoulet2.jpg",
+    "f0102s27-pauljacoulet2.jpg"
+   ]
   },
   {
    "id": "tdk3134",
@@ -2674,7 +2964,23 @@
    "b": "w0011",
    "s": "hazakura",
    "n": "Natively L19 · Tadoku level 4",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "pg": [
+    "w0011s00-hazakura.jpg",
+    "w0011s01-hazakura.jpg",
+    "w0011s02-hazakura.jpg",
+    "w0011s03-hazakura.jpg",
+    "w0011s04-hazakura.jpg",
+    "w0011s05-hazakura.jpg",
+    "w0011s06-hazakura.jpg",
+    "w0011s07-hazakura.jpg",
+    "w0011s08-hazakura.jpg",
+    "w0011s09-hazakura.jpg",
+    "w0011s10-hazakura.jpg",
+    "w0011s11-hazakura.jpg",
+    "w0011s12-hazakura.jpg",
+    "w0011s13-hazakura.jpg"
+   ]
   },
   {
    "id": "tdk41615",
@@ -2688,7 +2994,43 @@
    "b": "w0014",
    "s": "madara",
    "n": "Natively L20 · Tadoku level 5",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "pg": [
+    "w0014s01-madara-scaled-v2.jpg",
+    "w0014s02-madara-scaled-v2.jpg",
+    "w0014s03-madara-scaled-v2.jpg",
+    "w0014s04-madara-scaled-v2.jpg",
+    "w0014s05-madara-scaled-v2.jpg",
+    "w0014s06-madara-scaled-v2.jpg",
+    "w0014s07-madara-scaled-v2.jpg",
+    "w0014s08-madara-scaled-v2.jpg",
+    "w0014s09-madara-scaled-v2.jpg",
+    "w0014s10-madara-scaled-v2.jpg",
+    "w0014s11-madara-scaled-v2.jpg",
+    "w0014s12-madara-scaled-v2.jpg",
+    "w0014s13-madara-scaled-v2.jpg",
+    "w0014s14-madara-scaled-v2.jpg",
+    "w0014s15-madara-scaled-v2.jpg",
+    "w0014s16-madara-scaled-v2.jpg",
+    "w0014s17-madara-scaled-v2.jpg",
+    "w0014s18-madara-scaled-v2.jpg",
+    "w0014s19-madara-scaled-v2.jpg",
+    "w0014s20-madara-scaled-v2.jpg",
+    "w0014s21-madara-scaled-v2.jpg",
+    "w0014s22-madara-scaled-v2.jpg",
+    "w0014s23-madara-scaled-v2.jpg",
+    "w0014s24-madara-scaled-v2.jpg",
+    "w0014s25-madara-scaled-v2.jpg",
+    "w0014s26-madara-scaled-v2.jpg",
+    "w0014s27-madara-scaled-v2.jpg",
+    "w0014s28-madara-scaled-v2.jpg",
+    "w0014s29-madara-scaled-v2.jpg",
+    "w0014s30-madara-scaled-v2.jpg",
+    "w0014s31-madara-scaled-v2.jpg",
+    "w0014s32-madara-scaled-v2.jpg",
+    "w0014s33-madara-scaled-v2.jpg",
+    "w0014s35-madara-scaled-v2.jpg"
+   ]
   },
   {
    "id": "tdk42724",
@@ -2702,7 +3044,26 @@
    "b": "w0015",
    "s": "yumejuuya",
    "n": "Natively L22 · Tadoku level 5",
-   "src": "tadoku.org"
+   "src": "tadoku.org",
+   "pg": [
+    "w0015s02-yumejuuya.jpg",
+    "w0015s03-yumejuuya.jpg",
+    "w0015s04-yumejuuya.jpg",
+    "w0015s05-yumejuuya.jpg",
+    "w0015s06-yumejuuya.jpg",
+    "w0015s07-yumejuuya.jpg",
+    "w0015s08-yumejuuya.jpg",
+    "w0015s09-yumejuuya.jpg",
+    "w0015s10-yumejuuya.jpg",
+    "w0015s11-yumejuuya.jpg",
+    "w0015s12-yumejuuya.jpg",
+    "w0015s13-yumejuuya.jpg",
+    "w0015s14-yumejuuya.jpg",
+    "w0015s15-yumejuuya.jpg",
+    "w0015s16-yumejuuya.jpg",
+    "w0015s17-yumejuuya.jpg",
+    "w0015s18-yumejuuya.jpg"
+   ]
   }
  ],
  "watch": [

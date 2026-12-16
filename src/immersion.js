@@ -334,8 +334,10 @@ const tdkBusy={};
 function tdkPage(x,k){const kn=tdkKnown(x);if(kn[k-1])return Promise.resolve(kn[k-1]);if(x.pg||!x.b)return Promise.resolve(null);
   const c=tdkCache()[x.id]||{};if(c.end&&k>kn.length)return Promise.resolve(null);
   const key=x.id+':'+k;if(tdkBusy[key])return tdkBusy[key];
-  return tdkBusy[key]=(async()=>{const nn=String(k).padStart(2,'0');
-    for(const v of TDV){const f=`${x.b}s${nn}-${x.s}${v}.jpg`;if(await imgOk(TDK+f)){const pg=(tdkCache()[x.id]||{pg:[]}).pg.slice();pg[k-1]=f;tdkCacheSet(x.id,{pg});return f}}
+  // Most books number their pages from s01; a few start at s00 or s02, so page 1 tries those too and keeps the offset.
+  return tdkBusy[key]=(async()=>{if(k>1&&!tdkKnown(x)[0]&&!await tdkPage(x,1))return null;const offs=k===1?[0,-1,1]:[(tdkCache()[x.id]||{}).o||0];
+    for(const o of offs){const nn=String(k+o).padStart(2,'0');
+      for(const v of TDV){const f=`${x.b}s${nn}-${x.s}${v}.jpg`;if(await imgOk(TDK+f)){const pg=(tdkCache()[x.id]||{pg:[]}).pg.slice();pg[k-1]=f;tdkCacheSet(x.id,{pg,o});return f}}}
     if(k>1&&tdkKnown(x)[k-2]&&navigator.onLine!==false)tdkCacheSet(x.id,{end:1,pg:tdkKnown(x).slice(0,k-1)});
     return null})().finally(()=>{delete tdkBusy[key]})}
 let tk=null;
