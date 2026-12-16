@@ -809,6 +809,11 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
 .fll{display:flex;gap:8px;align-items:center}.flc{display:flex;gap:6px;align-items:center;font-size:14px;min-height:40px}.flc input{width:20px;height:20px;min-height:0;padding:0}
 .fln{width:6em!important;min-height:40px}
 .flhow{margin-top:-2px}.flsum{margin:10px 0 0}
+.vdbox{margin-bottom:16px}.vdbox>.ltop{margin-bottom:8px}.vdser summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:baseline;min-height:32px}.vdser summary::-webkit-details-marker{display:none}.vdser summary::before{content:'›';color:var(--mute);transition:transform .15s}.vdser[open] summary::before{transform:rotate(90deg)}.vdser[open] summary{margin-bottom:4px}.vdser .rdrow{padding:8px 0}
+.lbch{display:flex;flex-direction:column;gap:10px;margin:4px 0 12px}.lbopt{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px;border:1px solid var(--line2);border-radius:10px;background:none;color:inherit;font:inherit}button.lbopt{cursor:pointer}button.lbopt:hover{border-color:var(--pur)}.lbbtns{display:flex;gap:8px;margin-top:6px}.lbbtns .btnl{min-height:40px;padding:0 16px;cursor:pointer}
+.lbfound{list-style:none;padding:0;margin:0 0 4px}.lbfound li{padding:6px 0;border-bottom:1px solid var(--line)}.lbfound li:last-child{border-bottom:0}
+.lbbar{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:96;display:flex;gap:12px;align-items:center;padding:10px 14px;margin:0;max-width:560px;margin-inline:auto}.lbbar>div{flex:1;min-width:0}.lbbar span{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbbar .lbar{margin:6px 0 0}.lbbar button{min-height:38px;padding:0 12px}
+@media (min-width:760px){.lbbar{bottom:16px}}
 </style>
 </head>
 <body>
@@ -1001,8 +1006,8 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
   <div class="lseg" id="imSeg" role="tablist" aria-label="Immersion sections"><button type="button" role="tab" data-s="read" aria-selected="true">Read 読む</button><button type="button" role="tab" data-s="watch" aria-selected="false">Watch 見る</button><button type="button" role="tab" data-s="listen" aria-selected="false">Listen 聴く</button></div>
   <div class="card imtimer" id="imTimer" hidden><span id="imTimerTxt"></span><button type="button" class="prim" id="imTimerStop">Stop and save</button></div>
   <div id="im-read">
-    <div class="ltop"><h3>My books and manga</h3><span class="ltopb"><button type="button" class="prim" id="rdDrive">Add from Google Drive</button><button type="button" id="rdUp">Upload a file</button></span></div>
-    <div class="mute small" id="rdEmpty"><p>Add books (EPUB) and manga (CBZ, ZIP or images).</p><details class="how"><summary>How it works</summary><p>Add from Google Drive or this device. Your Drive files show on all your devices. Each device keeps a copy the first time you open a volume, so it opens quickly after that. If the same file is on two devices, your bookmarked page carries over.</p></details></div>
+    <div class="ltop"><h3>My books and manga</h3><span class="ltopb"><button type="button" class="prim" id="rdDrive">Add</button></span></div>
+    <div class="mute small" id="rdEmpty"><p>Add books (EPUB) and manga (CBZ, ZIP or page images) from Google Drive or this device.</p><details class="how"><summary>How it works</summary><p>Files you add from Drive, or save to Drive when you add them, go in a Tsumiage library folder in your Google Drive, with a folder for each series. They show on all your devices. Each device keeps a copy the first time you open a volume, so it opens quickly after that, and your place carries over.</p></details></div>
     <div id="rdList"></div>
     <p class="mute small cvline">See how many of the words you know in a book or show before you start. <label class="btnl">Check a file<input type="file" id="cvF" accept=".epub,.srt,.vtt,.ass,.ssa,.mokuro,.txt" hidden></label></p>
     <h3 class="imh">Free to read, by level</h3>
@@ -1010,6 +1015,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
     <div id="im-read-lv"></div>
   </div>
   <div id="im-watch" hidden>
+    <div id="vdBox" class="vdbox"></div>
     <div class="card imwp"><b>Watch a YouTube video here</b><div class="mute small">Paste a video or playlist link. Time counts toward Listening while it plays.</div>
       <div class="imwpf"><input id="ytQ" type="url" placeholder="https://www.youtube.com/watch?v=…" aria-label="YouTube link"><button type="button" class="prim" id="ytGo">Play</button></div></div>
     <div class="card imwp"><b>Scene method <span class="jp">場面</span></b><div class="mute small">Work through one short scene, one step at a time.</div><details class="how mute small"><summary>How it works</summary><p>Watch a 2-minute scene with no subtitles, then Japanese subtitles, then line by line, then no subtitles again. For a YouTube video, play it above and tap Scene under the player.</p></details>
@@ -1295,7 +1301,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 181</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 182</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -2556,15 +2562,18 @@ const mb=n=>n?(n/1048576>=100?Math.round(n/1048576):(n/1048576).toFixed(1))+' MB
 
 async function readDraw(){const box=$('rdList');if(!box||$('p-read').hidden)return;
   const [ml,bl]=await Promise.all([mMetaAll().catch(()=>[]),rMetaAll().catch(()=>[]),cvReady()]),pos=st.pos||{},drv=drvList();
-  const items=[];const used=new Set();
-  for(const e of drv){const L_=e.k==='b'?bl:ml,loc=L_.find(m=>m.drv===e.i)||(e.f&&L_.find(m=>!m.drv&&m.fp===e.f));if(loc)used.add(loc.id);items.push({e,m:loc,k:e.k,title:loc?tagless(loc.title||loc.name):tagless(e.n.replace(RD_EXT,''))})}
+  const items=[];const used=new Set(),inLib=new Set();
+  // Books and manga in the student's Tsumiage library folder in Drive (see drvlib.js). Their place carries over like other Drive files.
+  for(const x of lb.items){if(x.k!=='m'&&x.k!=='b')continue;inLib.add(x.i);const L_=x.k==='b'?bl:ml,loc=L_.find(m=>m.drv===x.i);if(loc)used.add(loc.id);
+    items.push({e:x,lib:1,m:loc,k:x.k,s:x.s,title:loc?tagless(loc.title||loc.name):tagless(x.n.replace(RD_EXT,''))})}
+  for(const e of drv){if(inLib.has(e.i))continue;const L_=e.k==='b'?bl:ml,loc=L_.find(m=>m.drv===e.i)||(e.f&&L_.find(m=>!m.drv&&m.fp===e.f));if(loc)used.add(loc.id);items.push({e,m:loc,k:e.k,title:loc?tagless(loc.title||loc.name):tagless(e.n.replace(RD_EXT,''))})}
   for(const m of ml)if(!used.has(m.id))items.push({m,k:'m',title:tagless(m.title||m.name)});
   for(const m of bl)if(!used.has(m.id))items.push({m,k:'b',title:tagless(m.title||m.name)});
   $('rdEmpty').hidden=!!items.length;
-  const groups=new Map();for(const it of items){const s=rdSeries(it.title),g=groups.get(s)||[];g.push(it);groups.set(s,g)}
+  const groups=new Map();for(const it of items){const s=it.s||rdSeries(it.title),g=groups.get(s)||[];g.push(it);groups.set(s,g)}
   const order=[...groups.entries()].map(([s,g])=>[s,g.sort((a,b)=>rdNum(a.title)-rdNum(b.title)||mColl.compare(a.title,b.title)),Math.max(...g.map(it=>Math.max((it.m&&it.m.opened)||0,(it.m&&it.m.pt)||0,((pos[(it.m&&it.m.fp)||(it.e&&it.e.f)]||{}).t)||0)))]).sort((a,b)=>b[2]-a[2]||mColl.compare(a[0],b[0]));
   // A series with one volume shows its title once, on the row.
-  box.innerHTML=order.map(([s,g])=>`<section class="card rdser">${g.length>1?`<h3>${esc(s)} <span class="mute small">${g.length} volumes</span></h3>`:''}${g.map(rdRow).join('')}</section>`).join('');
+  box.innerHTML=order.map(([s,g])=>`<section class="card rdser">${g.length>1?`<h3>${esc(tagless(s))} <span class="mute small">${g.length} volumes</span></h3>`:''}${g.map(rdRow).join('')}</section>`).join('');
   rdCovs(bl)}
 // Books saved before covers were kept get theirs here, one at a time, then the list redraws.
 let rdCovRun=false;
@@ -2576,11 +2585,11 @@ function rdRow(it){const {e,m,k}=it,fp=(m&&m.fp)||(e&&e.f),P=fp&&(st.pos||{})[fp
   let pct=0,where='';
   if(k==='m'){const pages=(m&&m.pages)||(e&&e.p)||0;let pg=m?(m.page||0):0;if(P&&(!m||(+P.t||0)>(m.pt||0)))pg=P.p;if(pages){pct=Math.min(100,Math.round((pg+1)/pages*100));where=`Page ${pg+1} of ${pages}`}}
   else{const tot=(m&&m.total)||0;let p=m?(m.pos||0):0;if(P&&(!m||(+P.t||0)>(m.pt||0)))p=P.p;if(tot){pct=Math.min(100,Math.floor(p/tot*100));where=pct+'% read'}}
-  const here=!!m,src=e?(here?'In Drive, on this device':`In Drive, downloads when you open it${e.z?' ('+mb(e.z)+')':''}`):(m&&m.src?m.src+', on this device':'Added on this device');
-  const id=e?'d:'+e.i:(k+':'+m.id),cov=m&&m.cov?`<img src="${m.cov}" alt="">`:`<span>${esc((it.title||'?').trim().slice(0,1))}</span>`;
+  const here=!!m,src=e?(here?(it.lib?'In your library, on this device':'In Drive, on this device'):it.lib?`In your library, downloads when you open it${e.z?' ('+mb(e.z)+')':''}`:`In Drive, downloads when you open it${e.z?' ('+mb(e.z)+')':''}`):(m&&m.src?m.src+', on this device':'Added on this device');
+  const id=e?(it.lib?'l:':'d:')+e.i:(k+':'+m.id),cov=m&&m.cov?`<img src="${m.cov}" alt="">`:`<span>${esc((it.title||'?').trim().slice(0,1))}</span>`;
   const started=!!(P||(m&&(m.page||m.pos)));
   return `<div class="rdrow" data-rdi="${esc(id)}"><div class="rdcov">${cov}</div><div class="rdb"><b>${esc(it.title)}</b>${m?cvFor(k,m):''}<div class="mute small" data-rdst>${[started?where:'',src].filter(Boolean).join(' · ')}</div>${started&&pct?`<div class="lbar"><i style="width:${pct}%"></i></div>`:''}</div>
-    <span class="rdbtn"><button type="button" class="out" data-rdo="${esc(id)}">Read</button><button type="button" class="x" data-rdx="${esc(id)}" aria-label="${e&&here?'Remove the copy on this device':e?'Remove from this list':'Remove from this device'}">×</button></span></div>`}
+    <span class="rdbtn"><button type="button" class="out" data-rdo="${esc(id)}">Read</button><button type="button" class="x" data-rdx="${esc(id)}" aria-label="${e&&here?'Remove the copy on this device':it.lib?'Remove from your library':e?'Remove from this list':'Remove from this device'}">×</button></span></div>`}
 
 // Drive API helpers. The app only has drive.file access, so a folder lists the pages picked in it (or all of them, when Google grants the folder).
 async function drvApi(u){const r=await fetch(u,{headers:{Authorization:'Bearer '+tok.t}});if(r.status===401){tok=null;throw{auth:true}}
@@ -2610,11 +2619,15 @@ async function drvFetch(e,row){const st_=row&&row.querySelector('[data-rdst]');c
   say('Opening…');const id='drv:'+e.i;
   if(e.k==='b'){const bk=await rEpub(buf);const m={id,name:e.n,title:bk.title||e.n.replace(RD_EXT,''),pos:0,total:0,sec:0,ch:0,drv:e.i,opened:Date.now()};await rCovFill(m,bk);await rFilePut({id,buf});await rMetaPut(m)}
   else{const z=await rUnzip(buf),names=mNames(z);if(!names.length)throw new Error('No page images were found in that file.');
-    const m={id,name:e.n,title:e.n.replace(RD_EXT,''),page:0,pages:names.length,sec:0,ch:0,ocr:{},drv:e.i,opened:Date.now(),cov:await rdCover(z,names[0])||''};await mFilePut({id,buf});await mMetaPut(m)}
+    const m={id,name:e.n,title:e.n.replace(RD_EXT,''),page:0,pages:names.length,sec:0,ch:0,ocr:{},drv:e.i,opened:Date.now(),cov:await rdCover(z,names[0])||''};
+    if(e.mk){try{const mk=JSON.parse(await(await drvBlob(e.mk)).text());m.mk=mk;if(mk.volume||mk.title)m.title=mk.volume||mk.title}catch(x){}}
+    await mFilePut({id,buf});await mMetaPut(m)}
   return id}
 
 async function rdOpen(id,btn){const row=btn&&btn.closest('.rdrow'),k=id.slice(0,1),key=id.slice(2);
-  if(k==='d'){const e=drvList().find(x=>x.i===key);if(!e)return;const list=await(e.k==='b'?rMetaAll():mMetaAll()).catch(()=>[]),loc=list.find(m=>m.drv===e.i)||(e.f&&list.find(m=>!m.drv&&m.fp===e.f));
+  if(k==='d'||k==='l'){let e=k==='l'?lbFind(key):drvList().find(x=>x.i===key);if(!e)return;
+    if(k==='l'&&e.k==='m'){const b=lbBase(e.n).toLowerCase(),mk=lb.items.find(y=>y.k==='k'&&y.p===e.p&&lbBase(y.n).toLowerCase()===b);if(mk)e=Object.assign({},e,{mk:mk.i})}
+    const list=await(e.k==='b'?rMetaAll():mMetaAll()).catch(()=>[]),loc=list.find(m=>m.drv===e.i)||(e.f&&list.find(m=>!m.drv&&m.fp===e.f));
     if(loc){loc.opened=Date.now();await(e.k==='b'?rMetaPut(loc):mMetaPut(loc)).catch(()=>{});e.k==='b'?rOpen(loc.id):mOpen(loc.id);return}
     if(!tokenOk()){try{await requestToken(false)}catch(x){banner('Sign in with Google to download this from your Drive.',true);return}}
     btn&&(btn.disabled=true);try{const lid=await drvFetch(e,row);e.k==='b'?rOpen(lid):mOpen(lid)}
@@ -2623,7 +2636,10 @@ async function rdOpen(id,btn){const row=btn&&btn.closest('.rdrow'),k=id.slice(0,
   const list=await(k==='b'?rMetaAll():mMetaAll()).catch(()=>[]),m=list.find(x=>x.id===key);if(m){m.opened=Date.now();await(k==='b'?rMetaPut(m):mMetaPut(m)).catch(()=>{})}k==='b'?rOpen(key):mOpen(key)}
 
 async function rdRemove(id){const k=id.slice(0,1),key=id.slice(2);
-  if(k==='d'){const e=drvList().find(x=>x.i===key);if(!e)return;const list=await(e.k==='b'?rMetaAll():mMetaAll()).catch(()=>[]),loc=list.find(m=>m.drv===e.i)||(e.f&&list.find(m=>!m.drv&&m.fp===e.f));
+  if(k==='l'){const e=lbFind(key);if(!e)return;const list=await(e.k==='b'?rMetaAll():mMetaAll()).catch(()=>[]),loc=list.find(m=>m.drv===e.i);
+    if(loc){if(!confirm('Remove the copy on this device? It stays in your library in Google Drive, and your place is kept.'))return;await(e.k==='b'?rDel(loc.id):mDel(loc.id))}
+    else if(!await lbRemove(key))return}
+  else if(k==='d'){const e=drvList().find(x=>x.i===key);if(!e)return;const list=await(e.k==='b'?rMetaAll():mMetaAll()).catch(()=>[]),loc=list.find(m=>m.drv===e.i)||(e.f&&list.find(m=>!m.drv&&m.fp===e.f));
     if(loc){if(!confirm('Remove the copy on this device? It stays in your Google Drive and on your list, and your place is kept.'))return;await(e.k==='b'?rDel(loc.id):mDel(loc.id))}
     else{if(!confirm('Remove this from your Read list on all your devices? The file stays in your Google Drive.'))return;st.drv=drvList().filter(x=>x.i!==key);save()}}
   else{if(!confirm('Remove this from this device? Your logged time stays.'))return;await(k==='b'?rDel(key):mDel(key))}
@@ -2634,7 +2650,10 @@ async function drvPick(){if(!everSigned()){banner('Sign in with Google first (Se
   try{if(!tokenOk())await requestToken(false);await loadPicker();const P=window.google.picker;
     const v=new P.DocsView(P.ViewId.DOCS).setIncludeFolders(true).setSelectFolderEnabled(true).setMode(P.DocsViewMode.LIST);
     new P.PickerBuilder().addView(v).enableFeature(P.Feature.MULTISELECT_ENABLED).setOAuthToken(tok.t).setDeveloperKey(PICK_KEY).setAppId(PICK_APP).setTitle('Select volumes, or a folder of page images (Shift-click to select many)')
-      .setCallback(d=>{if(d[P.Response.ACTION]!==P.Action.PICKED)return;const docs=d[P.Response.DOCUMENTS]||[],list=drvList();let add=0,skip=0,have=0;
+      .setCallback(d=>{if(d[P.Response.ACTION]===P.Action.PICKED)drvPickedLegacy(d[P.Response.DOCUMENTS]||[],P)}).build().setVisible(true)}
+  catch(e){banner(e&&e.auth?'Your Google sign-in expired. Try again.':"Google's file picker didn't open. Check your connection and try again.",true)}}
+// Folders and page images picked in Google's picker go on the Read list as before (st.drv). Books, manga and videos go to the library (drvlib.js).
+function drvPickedLegacy(docs,P){const list=drvList();let add=0,skip=0,have=0;
         const grp=new Map(),named=[];
         for(const doc of docs){const id=doc[P.Document.ID],name=String(doc[P.Document.NAME]||''),size=+doc.sizeBytes||0,mt=String(doc[P.Document.MIME_TYPE]||''),par=String(doc[P.Document.PARENT_ID]||'');
           if(mt==='application/vnd.google-apps.folder'){if(list.some(x=>x.i===id)){have++;continue}list.unshift({i:id,n:name.slice(0,120),z:0,k:'m',g:1});add++;continue}
@@ -2648,13 +2667,248 @@ async function drvPick(){if(!everSigned()){banner('Sign in with Google first (Se
         st.drv=list;save();readDraw();
         // The folder's own name, when Google lets the app see it.
         named.forEach(async e=>{try{const j=await(await drvApi('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(e.i)+'?fields=name&supportsAllDrives=true')).json();if(j.name){e.n=String(j.name).slice(0,120);save();readDraw()}}catch(x){}});
-        banner([add?`Added ${add} ${add===1?'volume':'volumes'}.`:'',have?`${have} ${have===1?'was':'were'} already on your list.`:'',skip?`Skipped ${skip} that ${skip===1?"isn't":"aren't"} CBZ, ZIP, EPUB or page images.`:''].filter(Boolean).join(' ')||'Nothing was added.',!add&&!have)})
-      .build().setVisible(true)}
-  catch(e){banner(e&&e.auth?'Your Google sign-in expired. Try again.':"Google's file picker didn't open. Check your connection and try again.",true)}}
+        banner([add?`Added ${add} ${add===1?'volume':'volumes'}.`:'',have?`${have} ${have===1?'was':'were'} already on your list.`:'',skip?`Skipped ${skip} that ${skip===1?"isn't":"aren't"} CBZ, ZIP, EPUB or page images.`:''].filter(Boolean).join(' ')||'Nothing was added.',!add&&!have)}
 
-if($('rdDrive'))$('rdDrive').onclick=drvPick;
-if($('rdUp'))$('rdUp').onclick=rHome;
+if($('rdDrive'))$('rdDrive').onclick=()=>lbAdd();
 $('rdList')&&($('rdList').onclick=e=>{const o=e.target.closest('[data-rdo]'),x=e.target.closest('[data-rdx]');if(o)rdOpen(o.dataset.rdo,o);if(x)rdRemove(x.dataset.rdx)});
+
+// ---------- Library: a "Tsumiage library" folder in the student's own Google Drive, adding from Drive or this device, and videos ----------
+// Tsumiage only has drive.file access: Google lets it see files it made and files picked in Google's picker, never the rest of a folder.
+// So the app keeps a folder of its own, "Tsumiage library", with a folder for each series inside. Files saved from this device are
+// uploaded there, and files picked in Drive get a shortcut there. Every device lists that folder, so the whole library loads anywhere.
+// Nothing is uploaded unless the student turns on "Save to my Google Drive" when adding, and then only to their own Drive.
+const LBF='application/vnd.google-apps.folder',LBS='application/vnd.google-apps.shortcut',LBDRV='https://www.googleapis.com/drive/v3/files';
+const LBVID=/\.(mp4|m4v|mkv|webm|mov)$/i,LBSUB=/\.(srt|vtt|ass|ssa)$/i;
+const lbKind=n=>/\.epub$/i.test(n)?'b':/\.(cbz|zip)$/i.test(n)?'m':LBVID.test(n)?'v':LBSUB.test(n)?'s':/\.mokuro$/i.test(n)?'k':MIMG.test(n)?'i':'';
+const lbBase=n=>String(n||'').replace(/\.[^.\/]+$/,'').replace(/\.(ja|jp|jpn|japanese)$/i,'');
+// Series and episode numbers from a video's file name: "[Group] Frieren - 03 (1080p).mkv" is Frieren, episode 3.
+function vSeries(t){let s=String(t||'').replace(/\.[a-z0-9]{2,4}$/i,'').replace(/[_]+/g,' ').replace(/\.(?=\S)/g,' ').replace(/\s*[\[【(（][^\]】)）]*[\]】)）]\s*/g,' ');
+  s=s.replace(/\b(?:2160p|1080p|720p|480p|4k|x26[45]|hevc|h ?26[45]|aac|flac|web(?:-?dl|rip)?|bd(?:rip)?|blu-?ray)\b/ig,' ').replace(/\s+/g,' ').trim();
+  s=s.replace(/\s*(?:[-–]\s*)?(?:s\d+\s*)?(?:ep?|episode|第)?\s*\d+(?:v\d)?\s*(?:話)?\s*$/i,'').replace(/[\s\-–:：]+$/,'').trim();return s||String(t||'').replace(/\.[^.]+$/,'')}
+function vEp(t){const s=String(t||'').replace(/\.[a-z0-9]{2,4}$/i,'').replace(/\s*[\[【(（][^\]】)）]*[\]】)）]\s*/g,' ').replace(/\b(?:2160|1080|720|480)p\b/ig,' ');
+  const m=s.match(/s\d+\s*e(\d+)/i)||s.match(/(?:ep?|episode|第)\s*(\d+)/i)||s.match(/(\d+)(?:v\d)?\D*$/);return m?+m[1]:0}
+
+// The library as last listed, kept on this device so it shows at once. items: {i: file id (a shortcut's target), c: the entry in
+// the library folder (the shortcut, or the file itself), n: name, s: series, k: kind (m manga, b book, v video, s subtitles, k .mokuro), z: size, p: folder}.
+const LBK=STORE+'-lib';
+let lb={t:0,root:'',items:[],dirs:{}};try{lb=Object.assign(lb,JSON.parse(localStorage.getItem(LBK)||'{}'))}catch(e){}
+const lbSave=()=>{try{localStorage.setItem(LBK,JSON.stringify(lb))}catch(e){}};
+const lbFind=id=>lb.items.find(x=>x.i===id);
+async function lbRoot(make){if(lb.root)return lb.root;
+  const q=encodeURIComponent(`mimeType='${LBF}' and trashed=false and appProperties has { key='tsumiageLib' and value='1' }`);
+  const j=await api(`${LBDRV}?q=${q}&fields=files(id)&pageSize=5`);let id=j&&j.files&&j.files[0]&&j.files[0].id;
+  if(!id&&make)id=(await api(LBDRV+'?fields=id',{method:'POST',body:JSON.stringify({name:'Tsumiage library',mimeType:LBF,appProperties:{tsumiageLib:'1'},
+    description:'Books, manga and videos for Tsumiage. Each folder is a series. Shortcuts point to files elsewhere in your Drive.'})})).id;
+  if(id){lb.root=id;lbSave()}return id||''}
+async function lbList(id){let out=[],pt='';do{const j=await api(`${LBDRV}?q=${encodeURIComponent(`'${id}' in parents and trashed=false`)}&fields=nextPageToken,files(id,name,mimeType,size,shortcutDetails)&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true${pt?'&pageToken='+encodeURIComponent(pt):''}`);
+  out=out.concat(j.files||[]);pt=j.nextPageToken}while(pt);return out}
+// Files in the top folder are grouped by name. Each folder below it is a series; folders inside a series are walked too.
+async function lbWalk(root){const items=[],dirs={};
+  const take=(f,s,par)=>{let id=f.id;if(f.mimeType===LBS){if(!f.shortcutDetails||f.shortcutDetails.targetMimeType===LBF)return;id=f.shortcutDetails.targetId}
+    const k=lbKind(f.name);if(!k||k==='i')return;items.push({i:id,c:f.id,n:String(f.name).slice(0,160),s:s||(k==='v'||k==='s'?vSeries(f.name):rdSeries(f.name)),k,z:+f.size||0,p:par})};
+  const sub=async(d,s,depth)=>{for(const f of await lbList(d.id)){if(f.mimeType===LBF){if(depth<3)await sub(f,s,depth+1)}else take(f,s,d.id)}};
+  const top=await lbList(root),fs=top.filter(f=>f.mimeType===LBF);top.filter(f=>f.mimeType!==LBF).forEach(f=>take(f,'',root));
+  for(let i=0;i<fs.length;i+=4)await Promise.all(fs.slice(i,i+4).map(f=>{dirs[f.name]=f.id;return sub(f,f.name,1)}));
+  return{items,dirs}}
+let lbScanP=null;
+// Lists the library again (at most every few minutes unless forced). Never opens Google's sign-in on its own.
+function lbScan(force){if(lbScanP)return lbScanP;if(!everSigned()||!tokenOk()||(!force&&Date.now()-(lb.t||0)<3*60e3))return Promise.resolve(false);
+  lbScanP=(async()=>{try{let root=await lbRoot(false);if(!root){lb.items=[];lb.dirs={};lb.t=Date.now();lbSave();return true}
+      let w;try{w=await lbWalk(root)}catch(e){if(e&&e.auth)throw e;lb.root='';root=await lbRoot(false);w=root?await lbWalk(root):{items:[],dirs:{}}}
+      const was=JSON.stringify(lb.items);lb.items=w.items;lb.dirs=w.dirs;lb.t=Date.now();lbSave();return was!==JSON.stringify(lb.items)}
+    catch(e){return false}finally{lbScanP=null}})();return lbScanP}
+// One folder per series. Made one at a time, so two files of a new series don't make two folders.
+let lbDirQ=Promise.resolve();
+function lbDir(s){const run=lbDirQ.then(async()=>{if(lb.dirs[s])return lb.dirs[s];const root=await lbRoot(true);
+    const q=encodeURIComponent(`'${root}' in parents and mimeType='${LBF}' and name='${s.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}' and trashed=false`);
+    const j=await api(`${LBDRV}?q=${q}&fields=files(id)`);let id=j.files&&j.files[0]&&j.files[0].id;
+    if(!id)id=(await api(LBDRV+'?fields=id',{method:'POST',body:JSON.stringify({name:s,mimeType:LBF,parents:[root]})})).id;
+    lb.dirs[s]=id;lbSave();return id});lbDirQ=run.catch(()=>{});return run}
+async function lbShortcut(f,s){const par=await lbDir(s),j=await api(LBDRV+'?fields=id&supportsAllDrives=true',{method:'POST',body:JSON.stringify({name:f.n,mimeType:LBS,parents:[par],shortcutDetails:{targetId:f.i}})});
+  lb.items.push({i:f.i,c:j.id,n:f.n,s,k:f.k,z:f.z||0,p:par});lbSave()}
+// Upload one file to the library with progress. A resumable upload session, sent in one go.
+let lbXhr=null;
+async function lbPut(file,name,par,onp){
+  const r=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,size',{method:'POST',headers:{Authorization:'Bearer '+tok.t,'Content-Type':'application/json; charset=UTF-8',
+    'X-Upload-Content-Type':file.type||'application/octet-stream','X-Upload-Content-Length':String(file.size)},body:JSON.stringify({name,parents:[par]})});
+  if(r.status===401){tok=null;throw{auth:true}}
+  if(!r.ok){let m='';try{m=JSON.stringify(await r.json())}catch(e){}throw new Error(/storageQuota|quotaExceeded/i.test(m)?'Your Google Drive is full. Make room in Drive, or add without saving to Drive.':'Google Drive said '+r.status+'. Try again in a moment.')}
+  const loc=r.headers.get('Location');if(!loc)throw new Error("Google Drive didn't start the upload. Try again.");
+  return new Promise((ok,no)=>{const x=new XMLHttpRequest();lbXhr=x;x.open('PUT',loc);x.upload.onprogress=e=>onp&&onp(e.loaded);
+    x.onload=()=>{lbXhr=null;if(x.status>=200&&x.status<300){let j={};try{j=JSON.parse(x.responseText)}catch(e){}ok(j)}else no(new Error('Google Drive said '+x.status+' during the upload. Try again.'))};
+    x.onerror=()=>{lbXhr=null;no(new Error('The upload stopped. Check your connection and try again.'))};x.onabort=()=>{lbXhr=null;no({stop:true})};x.send(file)})}
+
+// ---- Progress bar for long adds (uploads, shortcuts) ----
+let lbJob=null;
+function lbBar(t,pct){let b=$('lbBar');if(t==null){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.id='lbBar';b.className='card lbbar';b.setAttribute('role','status');b.innerHTML='<div><span id="lbBarT"></span><div class="lbar"><i id="lbBarI"></i></div></div><button type="button" id="lbBarX">Stop</button>';document.body.append(b);
+    b.querySelector('#lbBarX').onclick=()=>{if(lbJob)lbJob.stop=true;if(lbXhr)lbXhr.abort()}}
+  b.querySelector('#lbBarT').textContent=t;b.querySelector('#lbBarI').style.width=Math.max(0,Math.min(100,pct||0))+'%'}
+window.addEventListener('beforeunload',e=>{if(lbJob){e.preventDefault();e.returnValue=''}});
+
+// ---- Videos added on this device only. They play until the app is closed; nothing is stored. ----
+const lbSess=new Map();// id -> {file, n, s, sub}
+let lbSessN=0;
+
+// ---- Add sheet: from Google Drive, from this device, or a shared class folder ----
+function lbAdd(){const sh=lsheet(`<h3>Add to your library<button class="x" data-close aria-label="Close">×</button></h3>
+    <div class="lbch">
+      <button type="button" class="lbopt" data-lb="drive"><b>From Google Drive</b><span class="mute small">Pick books, manga and videos already in your Drive.</span></button>
+      <div class="lbopt"><b>From this device</b><span class="mute small">Files, or a whole folder.</span>
+        <span class="lbbtns"><label class="btnl">Files<input type="file" id="lbF" multiple hidden accept=".epub,.cbz,.zip,.mokuro,.srt,.vtt,.ass,.ssa,video/*,.mkv,.mp4,.m4v,.webm,.mov,application/epub+zip,application/zip,application/x-cbz,application/vnd.comicbook+zip,application/octet-stream,image/*"></label>
+        <label class="btnl">Folder<input type="file" id="lbD" webkitdirectory multiple hidden></label></span></div>
+    </div>
+    <details class="how mute small"><summary>What can I add?</summary><p>Books as EPUB, manga as CBZ or ZIP, or a folder of page images, and videos as MP4, MKV or WebM. Put a subtitle file (.srt or .ass) with the same name next to an episode, and its lines show in the player. A folder for each series keeps things tidy, and the app uses the folder's name as the series.</p></details>
+    <p class="mute small">Using Jiten Reader? <button type="button" class="linkb" data-lb="jr">Set it up</button></p>
+    <p id="lbErr" class="small err" role="status"></p>`,
+    (e,close)=>{const b=e.target.closest('[data-lb]');if(!b)return;close();if(b.dataset.lb==='drive')lbPickDrive();else rHome()});
+  const pick=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)lbLocal(fs,sh)};
+  sh.el.querySelector('#lbF').onchange=pick;sh.el.querySelector('#lbD').onchange=pick}
+
+// Files from this device, grouped: EPUB and CBZ/ZIP files, folders of page images (one volume each), videos with their subtitle files.
+function lbGroup(fs){const out=[],path=f=>(f.webkitRelativePath||f.name).split('/'),dirs=new Map(),subs=[],mks=[];
+  const ser=(parts,name,k)=>parts.length>=3?parts[1]:(k==='v'?vSeries(name):rdSeries(name));
+  for(const f of fs){const k=lbKind(f.name),p=path(f);if(p.some(x=>/^(__MACOSX|\..+)$/.test(x)))continue;
+    if(k==='i'){const d=p.slice(0,-1).join('/');if(!dirs.has(d))dirs.set(d,{p,files:[]});dirs.get(d).files.push(f)}
+    else if(k==='s')subs.push(f);else if(k==='k')mks.push(f);
+    else if(k)out.push({k,file:f,n:f.name,s:ser(p,f.name,k),z:f.size})}
+  for(const [d,g] of dirs){const nm=g.p.length>1?g.p[g.p.length-2]:lbBase(g.files[0].name).replace(/[\s_\-.(（0-9０-９]*$/,'')||'Pages';
+    const files=g.files.sort((a,b)=>mNat(a.webkitRelativePath||a.name,b.webkitRelativePath||b.name));
+    out.push({k:'m',pages:files,n:nm+'.cbz',s:g.p.length>=4?g.p[1]:rdSeries(nm),z:files.reduce((a,f)=>a+f.size,0),dir:d})}
+  // A subtitle or .mokuro file goes with the file of the same name, or with the only video or volume added.
+  const vids=out.filter(x=>x.k==='v'),vols=out.filter(x=>x.k==='m');
+  for(const s of subs){const b=lbBase(s.name).toLowerCase();const v=vids.find(x=>lbBase(x.n).toLowerCase()===b)||vids.find(x=>b.startsWith(lbBase(x.n).toLowerCase()))||(vids.length===1?vids[0]:null);if(v&&!v.sub)v.sub=s}
+  for(const m of mks){const b=lbBase(m.name).toLowerCase(),d=(m.webkitRelativePath||'').split('/').slice(0,-1).join('/');const v=vols.find(x=>lbBase(x.n).toLowerCase()===b||(x.dir&&x.dir===d))||(vols.length===1?vols[0]:null);if(v)v.mk=m}
+  return out.sort((a,b)=>mColl.compare(a.s,b.s)||(a.k==='v'?vEp(a.n)-vEp(b.n):rdNum(a.n)-rdNum(b.n))||mColl.compare(a.n,b.n))}
+
+function lbLocal(fs,sh){const list=lbGroup(fs),err=sh.el.querySelector('#lbErr');
+  if(!list.length){err.textContent="There's nothing here the app can open. Add EPUB, CBZ or ZIP files, page images, or videos (MP4, MKV, WebM).";return}
+  const by=new Map();list.forEach(x=>{const g=by.get(x.s)||{b:0,m:0,v:0};g[x.k]++;by.set(x.s,g)});
+  const cnt=g=>[g.v?`${g.v} ${g.v===1?'video':'videos'}`:'',g.m?`${g.m} ${g.m===1?'volume':'volumes'}`:'',g.b?`${g.b} ${g.b===1?'book':'books'}`:''].filter(Boolean).join(', ');
+  const rows=[...by].slice(0,8).map(([s,g])=>`<li><b>${esc(tagless(s))}</b> <span class="mute">${cnt(g)}</span></li>`).join('')+(by.size>8?`<li class="mute">and ${by.size-8} more</li>`:'');
+  const total=list.reduce((a,x)=>a+x.z,0),signed=everSigned(),hasV=list.some(x=>x.k==='v'),onlyV=list.every(x=>x.k==='v');
+  sh.el.querySelector('.lsheet').innerHTML=`<h3>Add ${list.length===1?'1 file':list.length+' files'}<button class="x" data-close aria-label="Close">×</button></h3>
+    <ul class="lbfound">${rows}</ul>
+    <label class="chkrow"><input type="checkbox" id="lbToD"${signed?'':' disabled'}><span>Save to my Google Drive <span class="mute small">(${mb(total)||'0 MB'})</span></span></label>
+    <p class="mute small" id="lbToDn">${signed?'Saves a copy in the Tsumiage library folder in your Drive, so it opens on all your devices.':'Sign in with Google (Settings) to save to your Drive and open it on all your devices.'}</p>
+    ${hasV?`<p class="mute small" id="lbVn">Videos kept only on this device play until you close Tsumiage.</p>`:''}
+    <p id="lbErr" class="small err" role="status"></p>
+    <div class="acctbtns"><button type="button" class="prim" id="lbGo">Add</button></div>`;
+  const cb=sh.el.querySelector('#lbToD');if(signed&&onlyV)cb.checked=true;
+  const vn=sh.el.querySelector('#lbVn'),upd=()=>{if(vn)vn.hidden=cb.checked};cb.onchange=upd;upd();
+  sh.el.querySelector('#lbGo').onclick=async()=>{const toD=cb.checked;if(toD&&!tokenOk()){try{await requestToken(false)}catch(e){sh.el.querySelector('#lbErr').textContent="Couldn't connect to Google. Try again.";return}}
+    sh.close();lbAddRun(list,toD)}}
+
+// Adds each file: books and manga are kept on this device as before, and with Drive on, each file is also uploaded to the library.
+async function lbAddRun(list,toD){if(lbJob){banner('Wait for the files being added now to finish.',true);return}
+  lbJob={stop:false};const job=lbJob,all=list.reduce((a,x)=>a+x.z,0);let doneZ=0,n=0,added=0,failed=0,lastErr='',firstLocal=null;
+  const say=(x,cur)=>lbBar(`${toD?'Saving to Google Drive':'Adding'} · ${n} of ${list.length} · ${tagless(x.n)}`,all?(doneZ+cur)/all*100:n/list.length*100);
+  try{for(const x of list){if(job.stop)break;n++;say(x,0);
+      try{let file=x.file;if(x.pages){file=new File([await mZip(x.pages)],x.n,{type:'application/zip'});x.z=file.size}
+        let did='';
+        if(toD){const par=await lbDir(x.s);if(lb.items.some(y=>y.p===par&&y.n===x.n&&(!y.z||y.z===file.size))){doneZ+=x.z;continue}
+          const j=await lbPut(file,x.n,par,l=>say(x,l));did=j.id;lb.items.push({i:did,c:did,n:x.n,s:x.s,k:x.k,z:file.size,p:par});
+          for(const extra of [x.sub,x.mk].filter(Boolean)){try{const e2=await lbPut(extra,x.k==='m'?lbBase(x.n)+'.mokuro':lbBase(x.n)+extra.name.slice(extra.name.lastIndexOf('.')),par);lb.items.push({i:e2.id,c:e2.id,n:extra.name,s:x.s,k:lbKind(extra.name),z:extra.size,p:par})}catch(e){if(e&&e.stop)throw e}}
+          lbSave()}
+        if(x.k==='v'){if(!did){const id='w'+(++lbSessN);lbSess.set(id,{file,n:x.n,s:x.s,sub:x.sub})}}
+        else{const id=await lbKeep(x,file,did);firstLocal=firstLocal||{k:x.k,id}}
+        added++}
+      catch(e){if(e&&e.stop)break;if(e&&e.auth){lastErr='Your Google sign-in expired. Tap Sync to reconnect, then add the rest again.';failed+=list.length-n+1;break}failed++;lastErr=(e&&e.message)||'A file could not be added.'}
+      doneZ+=x.z}}
+  finally{lbJob=null;lbBar(null)}
+  lb.t=Date.now();lbSave();readDraw();vdDraw();
+  banner(job.stop?`Stopped. Added ${added} of ${list.length}.`:failed?`Added ${added} of ${list.length}. ${lastErr}`:`Added ${added===1?'1 file':added+' files'}${toD?' to your library in Google Drive':''}.`,!!failed);
+  if(list.length===1&&added===1&&firstLocal&&!job.stop)firstLocal.k==='b'?rOpen(firstLocal.id):mOpen(firstLocal.id)}
+
+// Keeps a book or manga volume on this device, linked to its Drive copy when there is one, and returns its id.
+async function lbKeep(x,file,did){const buf=await file.arrayBuffer();
+  if(x.k==='b'){const bk=await rEpub(buf),id=did?'drv:'+did:file.name+'|'+file.size,m={id,name:x.n,title:bk.title||lbBase(x.n),pos:0,total:0,sec:0,ch:0,opened:Date.now()};if(did)m.drv=did;
+    const old=(await rMetaAll().catch(()=>[])).find(y=>y.id===id);if(old)return id;await rCovFill(m,bk);await rFilePut({id,buf});await rMetaPut(m);return id}
+  const z=await rUnzip(buf),names=mNames(z);if(!names.length)throw new Error(`No page images were found in ${x.n}.`);
+  let mk=null;if(x.mk){try{mk=JSON.parse(await x.mk.text())}catch(e){}}
+  const id=did?'drv:'+did:file.name+'|'+file.size,old=(await mMetaAll().catch(()=>[])).find(y=>y.id===id);if(old)return id;
+  const m={id,name:x.n,title:(mk&&(mk.volume||mk.title))||lbBase(x.n),page:0,pages:names.length,sec:0,ch:0,ocr:{},opened:Date.now(),cov:await rdCover(z,names[0])||''};if(mk)m.mk=mk;if(did)m.drv=did;
+  await mFilePut({id,buf});await mMetaPut(m);return id}
+
+// ---- From Google Drive: Google's picker. Books, manga and videos get a shortcut in the library; page images work as before. ----
+async function lbPickDrive(){if(!everSigned()){banner('Sign in with Google first (Settings), then add from your Drive.',true);return}
+  try{if(!tokenOk())await requestToken(false);await loadPicker();const P=window.google.picker;
+    const MT='application/epub+zip,application/zip,application/x-zip-compressed,application/x-cbz,application/vnd.comicbook+zip,application/x-cbr,application/octet-stream,video/mp4,video/x-matroska,video/webm,video/quicktime,video/x-m4v,application/x-subrip,text/vtt,text/plain';
+    const flat=new P.DocsView(P.ViewId.DOCS).setIncludeFolders(false).setMimeTypes(MT).setMode(P.DocsViewMode.LIST).setLabel('Books, manga and videos');
+    const tree=new P.DocsView(P.ViewId.DOCS).setIncludeFolders(true).setSelectFolderEnabled(true).setParent('root').setMode(P.DocsViewMode.LIST).setLabel('Folders');
+    new P.PickerBuilder().addView(tree).addView(flat).enableFeature(P.Feature.MULTISELECT_ENABLED).setMaxItems(1000).setOAuthToken(tok.t).setDeveloperKey(PICK_KEY).setAppId(PICK_APP)
+      .setTitle('Select everything to add. Shift-click selects a whole run.').setCallback(d=>{if(d[P.Response.ACTION]===P.Action.PICKED)lbPicked(d[P.Response.DOCUMENTS]||[],P)}).build().setVisible(true)}
+  catch(e){banner(e&&e.auth?'Your Google sign-in expired. Try again.':"Google's file picker didn't open. Check your connection and try again.",true)}}
+async function lbPicked(docs,P){const files=[],legacy=[];let skip=0,have=0;
+  for(const doc of docs){const id=doc[P.Document.ID],name=String(doc[P.Document.NAME]||''),mt=String(doc[P.Document.MIME_TYPE]||'');
+    if(mt===LBF||MIMG.test(name)||/^image\//.test(mt)){legacy.push(doc);continue}
+    const k=lbKind(name);if(!k||k==='i'){skip++;continue}
+    if(lbFind(id)||drvList().some(x=>x.i===id)){have++;continue}
+    files.push({i:id,n:name.slice(0,160),k,z:+doc.sizeBytes||0,s:k==='v'||k==='s'?vSeries(name):rdSeries(name)})}
+  // A subtitle or .mokuro file joins the series of the file with the same name.
+  for(const f of files)if(f.k==='s'||f.k==='k'){const b=lbBase(f.n).toLowerCase(),m=files.find(x=>x!==f&&(x.k==='v'||x.k==='m')&&(lbBase(x.n).toLowerCase()===b||b.startsWith(lbBase(x.n).toLowerCase())));if(m)f.s=m.s}
+  if(legacy.length)drvPickedLegacy(legacy,P);
+  if(!files.length){if(!legacy.length)banner([have?`${have} ${have===1?'was':'were'} already in your library.`:'',skip?`Skipped ${skip} that the app can't open.`:''].filter(Boolean).join(' ')||'Nothing was added.',!have);return}
+  lbJob={stop:false};const job=lbJob;let n=0,ok=0,lastErr='';
+  try{for(let i=0;i<files.length&&!job.stop;i+=4){await Promise.all(files.slice(i,i+4).map(async f=>{try{await lbShortcut(f,f.s);ok++}catch(e){lastErr=e&&e.auth?'Your Google sign-in expired. Tap Sync to reconnect.':(e&&e.message)||''}n++;lbBar(`Adding to your library · ${n} of ${files.length}`,n/files.length*100)}))}}
+  finally{lbJob=null;lbBar(null)}
+  lb.t=Date.now();lbSave();readDraw();vdDraw();
+  banner([`Added ${ok} of ${files.length} to your library.`,have?`${have} ${have===1?'was':'were'} already there.`:'',skip?`Skipped ${skip} that the app can't open.`:'',ok<files.length?lastErr:''].filter(Boolean).join(' '),ok<files.length)}
+
+// Removing from the library: a shortcut goes away (the file stays where it was); a file the app uploaded goes to the Drive trash.
+async function lbRemove(id){const x=lbFind(id);if(!x)return false;const up=x.c===x.i;
+  if(!confirm(up?`Remove ${tagless(x.n)} from your library? The copy in your Tsumiage library folder goes to your Google Drive trash.`:`Remove ${tagless(x.n)} from your library? The file stays where it is in your Google Drive.`))return false;
+  try{if(!tokenOk())await requestToken(false);if(up)await api(`${LBDRV}/${x.c}`,{method:'PATCH',body:JSON.stringify({trashed:true})});else await api(`${LBDRV}/${x.c}`,{method:'DELETE'})}
+  catch(e){if(!(e&&/^404/.test(e.message||''))){banner(e&&e.auth?'Your Google sign-in expired. Try again.':"Google Drive didn't answer. Try again.",true);return false}}
+  lb.items=lb.items.filter(y=>y!==x);lbSave();return true}
+
+// ---------- Videos: the "My videos" card in Watch, and playing a video file in the subtitle player ----------
+// Places in videos sync with reading places (st.pos), under 'v:' and the Drive file id: {p: seconds, t: when, d: 1 once watched}.
+const vdPos=id=>(st.pos||{})['v:'+id]||null;
+function vdPosSet(id,o){st.pos=st.pos||{};st.pos['v:'+id]=Object.assign({},st.pos['v:'+id],o,{t:Date.now()});save()}
+function vdAll(){const out=[];for(const x of lb.items)if(x.k==='v')out.push({id:x.i,n:x.n,s:x.s,z:x.z,p:x.p,src:'d'});
+  for(const [id,x] of lbSess)out.push({id,n:x.n,s:x.s,z:x.file.size,src:'w'});return out}
+function vdDraw(){const box=$('vdBox');if(!box||$('im-watch').hidden)return;const all=vdAll();
+  const by=new Map();all.forEach(v=>{const g=by.get(v.s)||[];g.push(v);by.set(v.s,g)});
+  const open=imPref().vdOpen||'';
+  box.innerHTML=`<div class="ltop"><h3>My videos</h3><span class="ltopb"><button type="button" class="prim" data-vdadd>Add</button></span></div>`+
+    (all.length?[...by].sort((a,b)=>mColl.compare(a[0],b[0])).map(([s,g])=>{g.sort((a,b)=>vEp(a.n)-vEp(b.n)||mColl.compare(a.n,b.n));const seen=g.filter(v=>(vdPos(v.id)||{}).d).length,next=g.find(v=>!(vdPos(v.id)||{}).d)||g[0];
+      return `<details class="card rdser vdser"${open===s?' open':''} data-vds="${esc(s)}"><summary><b>${esc(tagless(s))}</b> <span class="mute small">${g.length===1?'1 video':g.length+' videos'}${seen?` · ${seen} watched`:''}</span></summary>
+        ${g.map(v=>{const P=vdPos(v.id)||{},ep=vEp(v.n);return `<div class="rdrow vdrow${P.d?' isdone':''}" data-vdi="${esc(v.id)}"><div class="rdb"><b>${esc(g.length>1&&ep?`Episode ${ep}`:tagless(lbBase(v.n)))}</b><div class="mute small">${P.d?'Watched':P.p?`Stopped at ${lgClock(Math.floor(P.p))}`:''}${v.src==='w'?(P.d||P.p?' · ':'')+'On this device until you close the app':''}</div></div>
+          <span class="rdbtn"><button type="button" class="${v===next?'prim':'out'}" data-vdp="${esc(v.id)}">${P.p&&!P.d?'Resume':'Play'}</button>${v.src==='d'?`<button type="button" class="x" data-vdx="${esc(v.id)}" aria-label="Remove ${esc(v.n)} from your library">×</button>`:''}</span></div>`}).join('')}</details>`}).join('')
+    :`<p class="mute small">Add anime, dramas or movies from Google Drive or this device. Each plays here with its subtitle line, and time counts toward Listening.</p>`)}
+$('vdBox')&&($('vdBox').onclick=async e=>{const a=e.target.closest('[data-vdadd]'),p=e.target.closest('[data-vdp]'),x=e.target.closest('[data-vdx]');
+  if(a)return lbAdd();if(p)return vdPlay(p.dataset.vdp,p);if(x){if(await lbRemove(x.dataset.vdx))vdDraw()}});
+$('vdBox')&&$('vdBox').addEventListener('toggle',e=>{const d=e.target.closest('details[data-vds]');if(d)imPrefSet({vdOpen:d.open?d.dataset.vds:''})},true);
+
+// A subtitle file next to the video: same name, or the same episode number in the same folder.
+function vdSubFor(v){const b=lbBase(v.n).toLowerCase(),ss=lb.items.filter(x=>x.k==='s'&&x.p===v.p);
+  return ss.find(x=>lbBase(x.n).toLowerCase()===b)||ss.find(x=>lbBase(x.n).toLowerCase().startsWith(b))||ss.find(x=>vEp(x.n)&&vEp(x.n)===vEp(v.n)&&vSeries(x.n)===vSeries(v.n))||null}
+async function vdText(id){const r=await fetch(`${LBDRV}/${encodeURIComponent(id)}?alt=media`,{headers:{Authorization:'Bearer '+tok.t}});if(!r.ok)throw new Error(r.status);return r.text()}
+// Drive videos stream through the app's service worker, which adds the Google sign-in to each request, so a long episode starts at once and can be skipped through.
+async function vdSwTok(){const c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return false;c.postMessage({drvTok:tok.t});return true}
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.want==='drvTok'&&e.ports[0])e.ports[0].postMessage(tokenOk()?tok.t:null)});
+async function vdPlay(id,btn){const all=vdAll(),v=all.find(x=>x.id===id);if(!v)return;let src='',cues=null,subName='';
+  if(v.src==='w'){const x=lbSess.get(id);src=URL.createObjectURL(x.file);if(x.sub){try{cues=subParse(await x.sub.text());subName=x.sub.name}catch(e){}}}
+  else{if(!tokenOk()){try{await requestToken(false)}catch(e){banner('Sign in with Google to play this from your Drive.',true);return}}
+    if(!await vdSwTok()){banner('Close and reopen Tsumiage once, then play this again. The app needs a moment to set up video from Drive.',true);return}
+    src='__drive/'+encodeURIComponent(id);const s=vdSubFor(v);if(s){btn&&(btn.disabled=true);try{cues=subParse(await vdText(s.i));subName=s.n}catch(e){}btn&&(btn.disabled=false)}}
+  const P=vdPos(id)||{},ser=tagless(v.s);
+  ytOpen({src,vid:'f:'+id,fid:id,cues:cues&&cues.length?cues:null,subName,at:P.d?0:(P.p||0),y:'Anime',kind:v.src},`${ser}${vEp(v.n)?' · Episode '+vEp(v.n):''}`,ser)}
+// The YouTube player's controls, keys and subtitle line drive a plain video element through this.
+function vdAdapt(o,lg){const holder=$('ytP'),v=document.createElement('video');v.id='ytP';v.playsInline=true;v.controls=true;v.preload='auto';holder.replaceWith(v);
+  let saved=0;const keep=()=>{if(!o.fid||!v.duration)return;const t=v.currentTime,d=v.ended||t>v.duration-90;if(d||Math.abs(t-saved)>=10){saved=t;vdPosSet(o.fid,d?{p:0,d:1}:{p:Math.floor(t)})}};
+  const fire=()=>{const s=v.ended?0:v.paused?2:1;lg.on=s===1;if(s!==1){lgCommit(lg,false);keep()}ytSay()};
+  ['play','playing','pause','ended'].forEach(ev=>v.addEventListener(ev,fire));v.addEventListener('timeupdate',()=>{if(!v.paused)keep()});
+  v.addEventListener('loadedmetadata',()=>{if(o.at&&o.at<v.duration-5)v.currentTime=o.at;ytSay()},{once:true});
+  v.addEventListener('error',async()=>{const el=$('ytSt');if(!el)return;
+    if(o.kind==='d'&&!o.retry&&tokenOk()){o.retry=1;await vdSwTok();const t=v.currentTime;v.src=o.src;v.currentTime=t;return}
+    el.textContent=/\.mkv$/i.test(o.subName||'')||/\.mkv/i.test(o.vid)?"This video didn't play. Some browsers can't play MKV files; Chrome and Edge on a computer play most of them.":"This video didn't play here. The browser may not play its format. MP4 plays almost everywhere."});
+  v.src=o.src;
+  return{v,getCurrentTime:()=>v.currentTime,seekTo:t=>{v.currentTime=Math.max(0,t)},playVideo:()=>{v.play().catch(()=>{})},pauseVideo:()=>v.pause(),getPlayerState:()=>v.ended?0:v.paused?2:1,
+    getVideoData:()=>({video_id:o.vid}),getPlaybackRate:()=>v.playbackRate,setPlaybackRate:r=>{v.playbackRate=r},getAvailablePlaybackRates:()=>[.5,.75,.8,.9,1,1.1,1.25,1.5,1.75,2],
+    isMuted:()=>v.muted,mute:()=>{v.muted=true},unMute:()=>{v.muted=false},loadModule(){},unloadModule(){},
+    destroy:()=>{keep();v.pause();if(/^blob:/.test(v.src))URL.revokeObjectURL(v.src);v.removeAttribute('src');v.load();if(document.getElementById('vdBox'))vdDraw()}}}
 // ---------- Immersion tab: Read, Watch and Listen ----------
 // Read holds the files from the Read tab (readtab.js) plus free texts. Aozora Bunko works and Japanese Wikipedia
 // articles are turned into a small EPUB in the browser and open in the book reader, so reading time, characters and
@@ -2732,7 +2986,7 @@ function imDoneUi(k,on){
 function imDraw(){if(!$('p-read')||$('p-read').hidden)return;const sec=imPref().sec||'read';
   document.querySelectorAll('#imSeg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===sec));
   ['read','watch','listen'].forEach(s=>{const el=$('im-'+s);if(el)el.hidden=s!==sec});
-  imTimerBar();if(sec==='read')readDraw();imLevels(sec)}
+  imTimerBar();if(sec==='read')readDraw();if(sec==='watch'){vdDraw();lbScan(false).then(ch=>{if(ch)vdDraw()})}imLevels(sec)}
 const imDrawListen=()=>imLevels('listen');
 const imFind=id=>IMM.read.concat(IMM.watch,IMM.listen).find(x=>x.id===id);
 const lbxFor=azid=>IMM.listen.find(x=>x.az===azid);
@@ -2863,8 +3117,8 @@ function ytLoad(){if(ytApi)return ytApi;ytApi=new Promise((ok,no)=>{if(window.YT
 function ytParse(u){u=String(u||'').trim();let m=u.match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([A-Za-z0-9_-]{11})/);const l=u.match(/[?&]list=([A-Za-z0-9_-]{10,})/);
   if(m)return{v:m[1],list:l&&l[1]};if(l)return{list:l[1]};if(/^[A-Za-z0-9_-]{11}$/.test(u))return{v:u};return null}
 async function ytOpen(o,name,addName){ytClose();const lg=lgNew(name,(st.bc.find(b=>!b.st&&addName&&b.t===addName)||{}).t);lg.vid=true;
-  const w=document.createElement('div');w.id='ytw';w.setAttribute('role','dialog');w.setAttribute('aria-label','YouTube player');
-  w.innerHTML=`<div class="rbar"><b class="rttl">${esc(name)}</b><select id="ytLink" aria-label="Count listening time toward">${lgOpts(lg,addName,'YouTube')}</select><button type="button" class="prim rsave" id="ytX" aria-label="Save your watching time and close the player">Save</button></div>
+  const w=document.createElement('div');w.id='ytw';w.setAttribute('role','dialog');w.setAttribute('aria-label',o.src?'Video player':'YouTube player');const ty=o.y||'YouTube';
+  w.innerHTML=`<div class="rbar"><b class="rttl">${esc(name)}</b><select id="ytLink" aria-label="Count listening time toward">${lgOpts(lg,addName,ty)}</select><button type="button" class="prim rsave" id="ytX" aria-label="Save your watching time and close the player">Save</button></div>
     <div class="ytbox"><div class="ytfr" id="ytFr"><div id="ytP"></div><div id="ytSub" class="ytsub" lang="ja"></div><button type="button" class="ytfsx" id="ytFsX" aria-label="Leave full screen">×</button></div>
     <p class="mute small" id="ytSt" role="status">Loading the player…</p>
     <div class="ytsubf"><button type="button" id="ytSubPrev" hidden title="Back a line (Shift ←)">‹ Line</button><button type="button" id="ytSubRe" hidden title="Play this line again (R)">Replay</button><button type="button" id="ytSubNext" hidden title="Next line (Shift →)">Line ›</button><button type="button" id="ytLoop" hidden aria-pressed="false" title="Play this line over and over (L)">Loop</button><button type="button" id="ytFs" title="Full screen with the subtitle line (F)">Full screen</button>
@@ -2874,7 +3128,9 @@ async function ytOpen(o,name,addName){ytClose();const lg=lgNew(name,(st.bc.find(
       <p class="mute small">Keys: Space play or pause · ← → 5 seconds · Shift ← → line by line · R replay the line · L loop it · V hide the line · Z X move the subtitles earlier or later · [ ] slower or faster · M mute · F full screen. Click outside the video first.</p>
       <button type="button" id="ytSubX" hidden>Remove subtitles</button></details></div>`;
   document.body.append(w);yt={lg,w,o,name,add:addName,t:setInterval(()=>{lgTick(lg);ytSay()},1000),sub:setInterval(subTick,200),kd:ytKey};
-  $('ytX').onclick=ytClose;$('ytFs').onclick=ytFull;$('ytFsX').onclick=ytFull;subBind();subUi();document.addEventListener('keydown',ytKey);$('ytLink').onchange=e=>lgPick(lg,e.target,addName,'YouTube');
+  $('ytX').onclick=ytClose;$('ytFs').onclick=ytFull;$('ytFsX').onclick=ytFull;subBind();subUi();document.addEventListener('keydown',ytKey);$('ytLink').onchange=e=>lgPick(lg,e.target,addName,ty);
+  // A video file (from Drive or this device) plays in a video element that answers to the same controls and keys.
+  if(o.src){yt.p=vdAdapt(o,lg);yt.vid=o.vid;const s=subAll()[o.vid];yt.cues=s?s.cues:o.cues||null;yt.subName=s?s.name:o.subName||'';yt.sd=s&&s.d||0;yt.ci=-1;yt.ccOff=true;subUi();ytSay();yt.p.playVideo();return}
   try{const YT=await ytLoad();if(!yt||yt.w!==w)return;const pv={rel:0,playsinline:1,fs:0,iv_load_policy:3,hl:'ja',cc_lang_pref:'ja',cc_load_policy:1};if(o.list&&!o.v){pv.listType='playlist';pv.list=o.list}else if(o.list)pv.list=o.list;if(o.ids&&o.ids.length)pv.playlist=o.ids.join(',');
     yt.p=new YT.Player('ytP',{width:'100%',height:'100%',videoId:o.v||undefined,playerVars:pv,events:{onReady:()=>ytSay(),onStateChange:e=>{lg.on=e.data===1;if(e.data===0||e.data===2)lgCommit(lg,false);if(e.data===0){try{const v=yt.p.getVideoData().video_id;if(v){imDoneSet('ytv:'+v,true);imDoneUi('ytv:'+v,true)}}catch(_){}}ytSay()},onError:()=>{$('ytSt').textContent="YouTube can't play this here. The owner may have turned off playing on other sites. Use the YouTube button to watch it there."}}})}
   catch(e){$('ytSt').textContent="The YouTube player didn't load. Check your connection and try again."}}
@@ -3113,7 +3369,7 @@ function subBind(){const f=$('ytSubF');f.onchange=async()=>{const file=f.files[0
   const sub=$('ytSub');sub.onmouseenter=()=>{if($('ytHov').checked&&yt&&yt.p&&yt.lg.on){yt.p.pauseVideo();yt.hp=true}};sub.onmouseleave=()=>{if(yt&&yt.hp&&!dPop){yt.hp=false;yt.p.playVideo()}}}
 function subUi(){const on=!!(yt&&yt.cues);['ytSubPrev','ytSubRe','ytSubNext','ytLoop','ytSubX'].forEach(i=>$(i).hidden=!on);if(!on&&yt&&yt.loop){yt.loop=false;$('ytLoop').setAttribute('aria-pressed','false');$('ytLoop').classList.remove('prim')}
   $('ytSubAdd').firstChild.textContent=on?'Change subtitles':'Add subtitles';
-  $('ytSubNote').innerHTML=on?`${esc(yt.subName)} · ${yt.cues.length} lines. Tap a word in the line to look it up. `+cvSubs():'Japanese captions show in the player when the video has them. To tap words and look them up, add a subtitle file for this video (.srt, .vtt or .ass). Its lines show on the video.'}
+  $('ytSubNote').innerHTML=on?`${esc(yt.subName)} · ${yt.cues.length} lines. Tap a word in the line to look it up. `+cvSubs():(yt&&yt.o.src?'No subtitles found next to this video. Add a subtitle file (.srt, .vtt or .ass) to show its lines and tap words to look them up.':'Japanese captions show in the player when the video has them. To tap words and look them up, add a subtitle file for this video (.srt, .vtt or .ass). Its lines show on the video.')}
 // How many of the subtitles' words the student knows, kept by video.
 function cvSubs(){const v=ytVid(),c=yt&&yt.cues;if(!v||!c)return '';cvReady().then(()=>{const n=$('ytSubNote');if(n&&!n.querySelector('.cvp')&&yt&&yt.cues===c)n.insertAdjacentHTML('beforeend',cvTag({key:'y:'+v,sig:'y'+c.length,t:yt.title||yt.subName,k:'y',get:async()=>c.map(x=>x.t).join('\n')}))});return ''}
 function subTick(force){if(!yt||!yt.p||!yt.p.getCurrentTime)return;const v=ytVid();
