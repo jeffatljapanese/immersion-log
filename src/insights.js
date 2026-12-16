@@ -26,10 +26,10 @@ function inTime(a){const{g,n}=inGrid(a);if(!n)return '<p class="mute">None of th
   let max=0,bi=0,bh=0;g.forEach((r,i)=>r.forEach((v,h)=>{if(v>max){max=v;bi=i;bh=h}}));
   const hrs=new Array(24).fill(0);g.forEach(r=>r.forEach((v,h)=>hrs[h]+=v));const part=h=>h<5?'late at night':h<12?'in the morning':h<17?'in the afternoon':h<21?'in the evening':'at night';
   let pk=0;hrs.forEach((v,h)=>{if(v>hrs[pk])pk=h});
-  const cells=g.map((r,i)=>`<div class="ingr"><span class="ingd">${IN_DAY[i]}</span>${r.map((v,h)=>`<i style="opacity:${v?(.18+.82*v/max).toFixed(2):0}" title="${IN_DAY[i]} ${inHr(h)}: ${dur(v)}"></i>`).join('')}</div>`).join('');
+  const cells=g.map((r,i)=>`<div class="ingr"><span class="ingd">${IN_DAY[i]}</span>${r.map((v,h)=>`<i${v?` style="opacity:${(.22+.78*v/max).toFixed(2)}"`:' class="z"'} title="${IN_DAY[i]} ${inHr(h)}: ${dur(v)}"></i>`).join('')}</div>`).join('');
   return `<p class="ingcap">Most of your time is ${part(pk)}, around ${inHr(pk)}. Your busiest hour is ${IN_DAYL[bi]} at ${inHr(bh)}.</p>
     <div class="ingrid" role="img" aria-label="Minutes by weekday and hour">${cells}<div class="ingr inax"><span class="ingd"></span>${hrs.map((v,h)=>`<b>${h%6===0?inHr(h).replace(' ',''):''}</b>`).join('')}</div></div>
-    <p class="mute small" style="margin:8px 0 0">Darker squares mean more time in that hour. From ${n} ${n===1?'session':'sessions'} in ${inRngName()}.</p>`}
+    <p class="mute small" style="margin:8px 0 0">The stronger the color, the more time in that hour. From ${n} ${n===1?'session':'sessions'} in ${inRngName()}.</p>`}
 function inLen(a){const B=[['Under 15 min',0,15],['15 to 30 min',15,30],['30 min to 1 hour',30,60],['1 to 2 hours',60,120],['2 hours or more',120,1e9]];
   const c=B.map(([l,lo,hi])=>a.filter(s=>s[4]>=lo&&s[4]<hi).length),max=Math.max(...c),m=a.map(s=>s[4]).sort((x,y)=>x-y),med=m[Math.floor((m.length-1)/2)],L=a.reduce((p,s)=>s[4]>p[4]?s:p,a[0]);
   return `<div class="figs infigs"><div class="fig1"><b>${dur(med)}</b><span>Typical session</span></div><div class="fig1"><b>${dur(L[4])}</b><span>Longest</span></div><div class="fig1"><b>${a.length}</b><span>Sessions</span></div></div>
