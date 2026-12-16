@@ -198,32 +198,35 @@ async function lbRemove(id){const x=lbFind(id);if(!x)return false;const up=x.c==
 const vdPos=id=>(st.pos||{})['v:'+id]||null;
 function vdPosSet(id,o){st.pos=st.pos||{};st.pos['v:'+id]=Object.assign({},st.pos['v:'+id],o,{t:Date.now()});save()}
 function vdAll(){const out=[];for(const x of lb.items)if(x.k==='v')out.push({id:x.i,n:x.n,s:x.s,z:x.z,p:x.p,src:'d'});
-  for(const [id,x] of lbSess)out.push({id,n:x.n,s:x.s,z:x.file.size,src:'w'});return out}
-function vdDraw(){const box=$('vdBox');if(!box||$('im-watch').hidden)return;const all=vdAll();
-  const by=new Map();all.forEach(v=>{const g=by.get(v.s)||[];g.push(v);by.set(v.s,g)});
+  for(const [id,x] of lbSess)out.push({id,n:x.n,s:x.s,z:x.file.size,src:'w'});
+  if(clOn())for(const x of cl.items)if(x.k==='v')out.push({id:x.i,n:x.n,s:x.s,z:x.z,p:x.p,src:'c'});return out}
+function vdDraw(){const box=$('vdBox');if(!box||$('im-watch').hidden)return;const every=vdAll(),all=every.filter(v=>v.src!=='c'),cls=every.filter(v=>v.src==='c');
   const open=new Set([].concat(imPref().vdOpen||[]));
-  box.innerHTML=`<div class="ltop"><h3>My videos</h3><span class="ltopb"><button type="button" class="prim" data-vdadd>Add</button></span></div>`+
-    (all.length?[...by].sort((a,b)=>mColl.compare(a[0],b[0])).map(([s,g])=>{g.sort((a,b)=>vEp(a.n)-vEp(b.n)||mColl.compare(a.n,b.n));const seen=g.filter(v=>(vdPos(v.id)||{}).d).length,next=g.find(v=>!(vdPos(v.id)||{}).d)||g[0];
-      return `<details class="card rdser vdser"${open.has(s)?' open':''} data-vds="${esc(s)}"><summary><b>${esc(tagless(s))}</b> <span class="mute small">${g.length===1?'1 video':g.length+' videos'}${seen?` · ${seen} watched`:''}</span></summary>
+  // Series cards. Class library series are kept apart (their open state too) under "From your teacher".
+  const cards=(list,pre)=>{const by=new Map();list.forEach(v=>{const g=by.get(v.s)||[];g.push(v);by.set(v.s,g)});return [...by].sort((a,b)=>mColl.compare(a[0],b[0])).map(([s,g])=>{g.sort((a,b)=>vEp(a.n)-vEp(b.n)||mColl.compare(a.n,b.n));const seen=g.filter(v=>(vdPos(v.id)||{}).d).length,next=g.find(v=>!(vdPos(v.id)||{}).d)||g[0];
+      return `<details class="card rdser vdser"${open.has(pre+s)?' open':''} data-vds="${esc(pre+s)}"><summary><b>${esc(tagless(s))}</b> <span class="mute small">${g.length===1?'1 video':g.length+' videos'}${seen?` · ${seen} watched`:''}</span></summary>
         ${g.map(v=>{const P=vdPos(v.id)||{},ep=vEp(v.n);return `<div class="rdrow vdrow${P.d?' isdone':''}" data-vdi="${esc(v.id)}"><div class="rdb"><b>${esc(g.length>1&&ep?`Episode ${ep}`:tagless(lbBase(v.n)))}</b><div class="mute small">${P.d?'Watched':P.p?`Stopped at ${lgClock(Math.floor(P.p))}`:''}${v.src==='w'?(P.d||P.p?' · ':'')+'On this device until you close the app':''}</div></div>
-          <span class="rdbtn"><button type="button" class="${v===next?'prim':'out'}" data-vdp="${esc(v.id)}">${P.p&&!P.d?'Resume':'Play'}</button>${v.src==='d'?`<button type="button" class="x" data-vdx="${esc(v.id)}" aria-label="Remove ${esc(v.n)} from your library">×</button>`:''}</span></div>`}).join('')}</details>`}).join('')
-    :`<p class="mute small">Add anime, dramas or movies from Google Drive or this device. Each plays here with its subtitle line, and time counts toward Listening.</p>`)}
+          <span class="rdbtn"><button type="button" class="${v===next?'prim':'out'}" data-vdp="${esc(v.id)}">${P.p&&!P.d?'Resume':'Play'}</button>${v.src==='d'?`<button type="button" class="x" data-vdx="${esc(v.id)}" aria-label="Remove ${esc(v.n)} from your library">×</button>`:''}</span></div>`}).join('')}</details>`}).join('')};
+  box.innerHTML=`<div class="ltop"><h3>My videos</h3><span class="ltopb"><button type="button" class="prim" data-vdadd>Add</button></span></div>`+
+    (all.length?cards(all,''):`<p class="mute small">Add anime, dramas or movies from Google Drive or this device. Each plays here with its subtitle line, and time counts toward Listening.</p>`)+
+    (cls.length?`<h3 class="clh">From your teacher</h3>`+cards(cls,'c:'):'')}
 $('vdBox')&&($('vdBox').onclick=async e=>{const a=e.target.closest('[data-vdadd]'),p=e.target.closest('[data-vdp]'),x=e.target.closest('[data-vdx]');
   if(a)return lbAdd();if(p)return vdPlay(p.dataset.vdp,p);if(x){if(await lbRemove(x.dataset.vdx))vdDraw()}});
 $('vdBox')&&$('vdBox').addEventListener('toggle',e=>{const d=e.target.closest('details[data-vds]');if(!d)return;const o=new Set([].concat(imPref().vdOpen||[]));d.open?o.add(d.dataset.vds):o.delete(d.dataset.vds);imPrefSet({vdOpen:[...o].slice(-20)})},true);
 
 // A subtitle file next to the video: same name, or the same episode number in the same folder.
-function vdSubFor(v){const b=lbBase(v.n).toLowerCase(),ss=lb.items.filter(x=>x.k==='s'&&x.p===v.p);
+function vdSubFor(v){const b=lbBase(v.n).toLowerCase(),ss=(v.src==='c'?cl:lb).items.filter(x=>x.k==='s'&&x.p===v.p);
   return ss.find(x=>lbBase(x.n).toLowerCase()===b)||ss.find(x=>lbBase(x.n).toLowerCase().startsWith(b))||ss.find(x=>vEp(x.n)&&vEp(x.n)===vEp(v.n)&&vSeries(x.n)===vSeries(v.n))||null}
-async function vdText(id){const r=await fetch(`${LBDRV}/${encodeURIComponent(id)}?alt=media`,{headers:{Authorization:'Bearer '+tok.t}});if(!r.ok)throw new Error(r.status);return r.text()}
+async function vdText(id,c){if(c)return(await clFetch(id)).text();const r=await fetch(`${LBDRV}/${encodeURIComponent(id)}?alt=media`,{headers:{Authorization:'Bearer '+tok.t}});if(!r.ok)throw new Error(r.status);return r.text()}
 // Drive videos stream through the app's service worker, which adds the Google sign-in to each request, so a long episode starts at once and can be skipped through.
-async function vdSwTok(){const c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return false;c.postMessage({drvTok:tok.t});return true}
-if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.want==='drvTok'&&e.ports[0])e.ports[0].postMessage(tokenOk()?tok.t:null)});
+// Files from the class library go the same way, to the class server (clsBase).
+async function vdSwTok(){const c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c||!tokenOk())return false;c.postMessage({drvTok:tok.t,clsBase:gvBase()});return true}
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.want==='drvTok'&&e.ports[0])e.ports[0].postMessage(tokenOk()?{t:tok.t,b:gvBase()}:null)});
 async function vdPlay(id,btn,as){const all=vdAll(),v=all.find(x=>x.id===id);if(!v)return;let src='',cues=null,subName='';
   if(v.src==='w'){const x=lbSess.get(id);src=URL.createObjectURL(x.file);if(x.sub){try{cues=subParse(await x.sub.text());subName=x.sub.name}catch(e){}}}
-  else{if(!tokenOk()){try{await requestToken(false)}catch(e){banner('Sign in with Google to play this from your Drive.',true);return}}
+  else{const c=v.src==='c';if(!tokenOk()){try{await requestToken(false)}catch(e){banner(c?'Sign in with Google to play this from the class library.':'Sign in with Google to play this from your Drive.',true);return}}
     if(!await vdSwTok()){banner('Close and reopen Tsumiage once, then play this again. The app needs a moment to set up video from Drive.',true);return}
-    src='__drive/'+encodeURIComponent(id);const s=vdSubFor(v);if(s){btn&&(btn.disabled=true);try{cues=subParse(await vdText(s.i));subName=s.n}catch(e){}btn&&(btn.disabled=false)}}
+    src=(c?'__class/':'__drive/')+encodeURIComponent(id);const s=vdSubFor(v);if(s){btn&&(btn.disabled=true);try{cues=subParse(await vdText(s.i,c));subName=s.n}catch(e){}btn&&(btn.disabled=false)}}
   const P=vdPos(id)||{},ser=tagless(v.s),t=as&&st.bc.find(b=>b.t===as&&!b.st);
   ytOpen({src,vid:'f:'+id,fid:id,cues:cues&&cues.length?cues:null,subName,at:P.d?0:(P.p||0),y:t?t.y:'Anime',kind:v.src},`${ser}${vEp(v.n)?' · Episode '+vEp(v.n):''}`,t?t.t:ser)}
 // The YouTube player's controls, keys and subtitle line drive a plain video element through this.
@@ -233,7 +236,7 @@ function vdAdapt(o,lg){const holder=$('ytP'),v=document.createElement('video');v
   ['play','playing','pause','ended'].forEach(ev=>v.addEventListener(ev,fire));v.addEventListener('timeupdate',()=>{if(!v.paused)keep()});
   v.addEventListener('loadedmetadata',()=>{if(o.at&&o.at<v.duration-5)v.currentTime=o.at;ytSay()},{once:true});
   v.addEventListener('error',async()=>{const el=$('ytSt');if(!el)return;
-    if(o.kind==='d'&&!o.retry&&tokenOk()){o.retry=1;await vdSwTok();const t=v.currentTime;v.src=o.src;v.currentTime=t;return}
+    if((o.kind==='d'||o.kind==='c')&&!o.retry&&tokenOk()){o.retry=1;await vdSwTok();const t=v.currentTime;v.src=o.src;v.currentTime=t;return}
     el.textContent=/\.mkv$/i.test(o.subName||'')||/\.mkv/i.test(o.vid)?"This video didn't play. Some browsers can't play MKV files; Chrome and Edge on a computer play most of them.":"This video didn't play here. The browser may not play its format. MP4 plays almost everywhere."});
   v.src=o.src;
   return{v,getCurrentTime:()=>v.currentTime,seekTo:t=>{v.currentTime=Math.max(0,t)},playVideo:()=>{v.play().catch(()=>{})},pauseVideo:()=>v.pause(),getPlayerState:()=>v.ended?0:v.paused?2:1,

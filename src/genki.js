@@ -11,6 +11,7 @@ const GKT=[['新[あたら]しい友達[ともだち]','New Friends'],['買[か]
 // The Vimeo videos only play inside Genki's own page, so the button opens that page (no per-lesson links there).
 const GK_VID='https://genki3.japantimes.co.jp/en/student/dialoguevideo.html';
 // Graded readers: Jeff's Drive folders "Genki I Graded Readers" and "Genki II Graded Readers", two PDFs per lesson ([file id, title]).
+// Only students the teacher approves can read them (clslib.js).
 const GKR=[[['1YSV2ZS_Ij-e3mfdUBKxcHfVI3ZAtxjjI','メアリーさんのともだち'],['1M3zpVyn6LU_sT-UMMb7W5DlHpVjyDySR','はじめまして']],
  [['1QcQPUcgR6c_ZmuCapeG5d_IFYNUHV9C5','さくらだいがく'],['1UfyTxTvr6O6WJNplugG4-COb75LlceKT','100えんショップ']],
  [['1iEkY6zuGXO2Vm_oZF_0xbM5_7Zf5xpo3','今日は日曜日'],['1rgtEx7eOCpD2QZJZhgm8g_T-KxFR8tjU','おかえりなさい']],
@@ -37,7 +38,7 @@ const GKR=[[['1YSV2ZS_Ij-e3mfdUBKxcHfVI3ZAtxjjI','メアリーさんのともだ
 const GK_TESTS='https://www.jlpt.jp/e/samples/sampleindex.html';
 // Items a student ticks, per lesson. Grammar drills tick themselves from the drills. My Kikitori (mykikitori.com) is free listening practice for Genki I, lessons 1-12.
 const GKI=l=>[{id:'v',n:'Dialogue video',s:'Lesson '+l+' on the Genki site',a:'Watch',u:GK_VID},
- ...GKR[l-1].map((r,i)=>({id:'r'+(i+1),n:'Reader '+(i+1),s:r[1],a:'Read',u:'https://drive.google.com/file/d/'+r[0]+'/view'})),
+ ...GKR[l-1].map((r,i)=>({id:'r'+(i+1),n:'Reader '+(i+1),s:r[1],a:'Read',u:'https://drive.google.com/file/d/'+r[0]+'/view',g:r[0]})),
  ...(l<=12?[{id:'k',n:'Listening',s:'My Kikitori',a:'Listen',u:'https://www.mykikitori.com/lesson-'+l}]:[]),
  {id:'wl',n:'Workbook listening',s:'聞く練習'},{id:'wr',n:'Workbook reading',s:'読み書き'},{id:'cr',n:'Chapter review',s:'#genki-chapter-review'}];
 const GKM={12:{lv:'N5',book:'Genki I',k:500,w:1100},23:{lv:'N4',book:'Genki II',k:800,w:1900}};
@@ -65,8 +66,9 @@ function gkListView(){const row=l=>{const n=gkCount(l),N=gkN(l);return`<button t
   const book=(a,b,t)=>`<section class="card grles"><h3 class="grh">${t}</h3>${Array.from({length:b-a+1},(_,i)=>row(a+i)).join('')}${ms(b)}</section>`;
   return`<div class="grtop"><b>Genki chapters</b><button type="button" data-gg="home">Back</button></div>${book(1,12,'Genki I')}${book(13,23,'Genki II')}`}
 function gkLessonView(l){const T=GKT[l-1],c=GKL().c[l]||{},d=gkDrills(l),dOK=d.done>=d.ix.length;
-  const row=x=>{const on=!!c[x.id],link=x.u||'';
-    return`<div class="gkitem${on?' on':''}"><label class="chkrow"><input type="checkbox" data-gkc="${x.id}" ${on?'checked':''}><span>${esc(x.n)}${x.s?`<small class="mute" lang="ja">${esc(x.s)}</small>`:''}</span></label>${link?`<a class="gkgo" href="${link}" target="_blank" rel="noopener">${x.a}</a>`:''}</div>`};
+  if(gvBase())clCheck(false).then(ch=>{if(ch&&gV.v==='gk')grDraw()});
+  const row=x=>{const on=!!c[x.id],L=x.g?clGenkiLink(x.g,x.u):{href:x.u||''},link=L.href;
+    return`<div class="gkitem${on?' on':''}"><label class="chkrow"><input type="checkbox" data-gkc="${x.id}" ${on?'checked':''}><span>${esc(x.n)}${x.s?`<small class="mute" lang="ja">${esc(x.s)}</small>`:''}</span></label>${link?`<a class="gkgo" href="${link}" target="_blank" rel="noopener"${L.gkr?` data-gkr="${esc(L.gkr)}"`:''}>${x.a}</a>`:''}</div>`};
   return`<div class="grtop"><span class="mute small">Lesson ${l} · ${gkBook(l)}</span><button type="button" data-gg="genki">Back</button></div>
   <section class="card"><h2 class="grpth" lang="ja">${gRuby(T[0])}</h2><p class="mute small">${esc(T[1])}</p>
    <div class="gkitem${dOK?' on':''}"><div class="chkrow"><span class="gkauto" aria-hidden="true">${dOK?'✓':d.done+'/'+d.ix.length}</span><span>Grammar drills<small class="mute">In this tab</small></span></div><button type="button" class="gkgo" data-gk="d${l}">${dOK?'Again':'Start'}</button></div>

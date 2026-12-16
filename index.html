@@ -809,7 +809,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
 .fll{display:flex;gap:8px;align-items:center}.flc{display:flex;gap:6px;align-items:center;font-size:14px;min-height:40px}.flc input{width:20px;height:20px;min-height:0;padding:0}
 .fln{width:6em!important;min-height:40px}
 .flhow{margin-top:-2px}.flsum{margin:10px 0 0}
-.vdbox{margin-bottom:16px}.vdbox>.ltop{margin-bottom:8px}.vdser{padding-block:8px}.vdser[open]{padding-bottom:16px}.vdser summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center;min-height:44px}.vdser summary::-webkit-details-marker{display:none}.vdser summary::before{content:'›';color:var(--mute);transition:transform .15s}.vdser[open] summary::before{transform:rotate(90deg)}.vdser[open] summary{margin-bottom:4px}.vdser .rdrow{padding:8px 0}
+.vdbox{margin-bottom:16px}.clh{margin:22px 0 8px;font-size:16px}.vdbox>.ltop{margin-bottom:8px}.vdser{padding-block:8px}.vdser[open]{padding-bottom:16px}.vdser summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center;min-height:44px}.vdser summary::-webkit-details-marker{display:none}.vdser summary::before{content:'›';color:var(--mute);transition:transform .15s}.vdser[open] summary::before{transform:rotate(90deg)}.vdser[open] summary{margin-bottom:4px}.vdser .rdrow{padding:8px 0}
 .lbch{display:flex;flex-direction:column;gap:10px;margin:4px 0 12px}.lbopt{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px;border:1px solid var(--line2);border-radius:10px;background:none;color:inherit;font:inherit}button.lbopt{cursor:pointer}button.lbopt:hover{border-color:var(--pur)}.lbbtns{display:flex;gap:8px;margin-top:6px}.lbbtns .btnl{min-height:40px;padding:0 16px;cursor:pointer}
 .lbfound{list-style:none;padding:0;margin:0 0 4px}.lbfound li{padding:6px 0;border-bottom:1px solid var(--line)}.lbfound li:last-child{border-bottom:0}
 .lbbar{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:96;display:flex;gap:12px;align-items:center;padding:10px 14px;margin:0;max-width:560px;margin-inline:auto}.lbbar>div{flex:1;min-width:0}.lbbar span{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lbbar .lbar{margin:6px 0 0}.lbbar button{min-height:38px;padding:0 12px}
@@ -1196,10 +1196,11 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
       <button type="button" id="tourGo">Take the tour</button>
     </section>
     <section class="sset" id="gvSet" hidden>
-      <h3>Manga page reading</h3>
+      <h3>Class access</h3>
+      <p class="mute small" style="margin:0 0 6px">ATLJapanese students your teacher approves can read the Genki graded readers and the class library, and have manga pages read by Google.</p>
+      <p id="gvSt" class="small" style="margin:0 0 10px"></p>
       <label class="chkrow"><input type="checkbox" id="gvOn"><span>Read manga pages with Google</span></label>
-      <p class="mute small" style="margin:6px 0 0">For ATLJapanese students your teacher has approved. It reads a page in a second or two, and it's more accurate. Each manga page you open is sent to Google to be read. After <span id="gvCapTx">100</span> pages a month, pages are read on this device as usual.</p>
-      <p id="gvSt" class="mute small" style="margin:6px 0 0"></p>
+      <p class="mute small" style="margin:6px 0 0">It reads a page in a second or two, and it's more accurate. Each manga page you open is sent to Google to be read. After <span id="gvCapTx">100</span> pages a month, pages are read on this device as usual.</p>
       <div id="gvAdm" hidden style="margin-top:10px">
         <label class="obh" for="gvAdd">Approve students by their Google account, one per line</label>
         <textarea id="gvAdd" rows="3" style="width:100%" placeholder="student@gmail.com"></textarea>
@@ -1720,7 +1721,7 @@ async function lnowRead(){let bk=[],mn=[];try{bk=await rMetaAll()}catch(e){}try{
     const cv=cvFor(hit.k,hit.m),mt=el.querySelector('.lnb > .mute.small');if(cv&&mt&&!el.querySelector('.cvp'))mt.insertAdjacentHTML('afterend',`<div>${cv}</div>`)});
   // Titles with no file on this device can still match a volume in the Drive list; Read downloads it in the Immersion tab.
   // Volumes in the library folder in Drive match the same way, and an anime or drama gets Watch for its next episode in My videos.
-  const dl=(typeof drvList==='function'?drvList():[]).map(e=>({id:'d:'+e.i,n:e.n})).concat(typeof lb==='object'?lb.items.filter(e=>e.k==='m'||e.k==='b').map(e=>({id:'l:'+e.i,n:e.n,s:e.s})):[]);
+  const dl=(typeof drvList==='function'?drvList():[]).map(e=>({id:'d:'+e.i,n:e.n})).concat(typeof lb==='object'?lb.items.filter(e=>e.k==='m'||e.k==='b').map(e=>({id:'l:'+e.i,n:e.n,s:e.s})):[]).concat(typeof clOn==='function'&&clOn()?cl.items.filter(e=>e.k==='m'||e.k==='b').map(e=>({id:'c:'+e.i,n:e.n,s:e.s})):[]);
   const vs=typeof vdAll==='function'?vdAll():[],near=(a,kt)=>{const kd=lnowKey(a||'');return kd.length>2&&kt.length>2&&(kd===kt||kd.includes(kt)||kt.includes(kd))};
   $('lnow').querySelectorAll('.lni[data-li]').forEach(el=>{if(el.querySelector('[data-rd],[data-vw]'))return;const x=st.bc[+el.dataset.li];if(!x)return;const kt=lnowKey(x.t),s=el.querySelector('.lstep');
     if(/^(Anime|Drama|Movie)$/.test(x.y)){const g=vs.filter(v=>near(v.s,kt));if(!g.length)return;g.sort((a,b)=>vEp(a.n)-vEp(b.n));const v=g.find(v=>!(vdPos(v.id)||{}).d)||g[0];
@@ -2573,7 +2574,8 @@ async function mZip(files){const te=new TextEncoder(),parts=[],cen=[],used=new S
 // against the list the teacher approves, and keeps the monthly and daily limits. Empty hides the setting.
 const GV_URL='',GV_K=STORE+'-gv';
 let gvStop=0,gvWhy='',gvLeft=null;
-const gvBase=()=>{const h=(location.hash.match(/gvurl=([^&]+)/)||[])[1];return h?decodeURIComponent(h):GV_URL};
+// A test address in the page's #gvurl= works only away from the live site, so a link can't send someone's sign-in elsewhere.
+const gvBase=()=>{const h=location.hostname!=='tsumiage.atljapanese.com'&&(location.hash.match(/gvurl=(https[^&]+)/)||[])[1];return(h?decodeURIComponent(h):GV_URL).replace(/\/+$/,'')};
 const gvOn=()=>!!gvBase()&&ls.get(GV_K)==='1'&&tokenOk()&&Date.now()>=gvStop;
 async function gvCall(path,opt={}){const r=await fetch(gvBase()+path,Object.assign({},opt,{headers:{Authorization:'Bearer '+tok.t,'Content-Type':'application/json'}}));let j={};try{j=await r.json()}catch(e){}return{s:r.status,j}}
 // Sends one page and returns its bubbles, or null to read it on the device instead.
@@ -2589,7 +2591,7 @@ async function gvPage(img){const W=img.naturalWidth,H=img.naturalHeight,k=Math.m
 async function gvDraw(){const box=$('gvSet');box.hidden=!gvBase();if(box.hidden)return;const cb=$('gvOn'),stx=$('gvSt');cb.checked=ls.get(GV_K)==='1';
   if(!everSigned()||!tokenOk()){cb.disabled=true;stx.textContent=everSigned()?'Reconnect to Google under Sync to use this.':'Sign in with Google under Sync to use this.';$('gvAdm').hidden=true;return}
   cb.disabled=false;stx.textContent='Checking…';try{const {s,j}=await gvCall('/status');if(s!==200)throw new Error(s);$('gvCapTx').textContent=j.cap;
-    stx.textContent=j.approved?`${j.used} of ${j.cap} pages used this month.`:`Your teacher hasn't approved ${j.email} yet.`;if(!j.approved){cb.checked=false;cb.disabled=true}
+    stx.textContent=j.approved?`Approved: ${j.email}. ${j.used} of ${j.cap} Google pages used this month.`:`Your teacher hasn't approved ${j.email} yet.`;if(typeof cl==='object'&&!!j.approved!==!!cl.ok){cl.t=0;clCheck(true)}if(!j.approved){cb.checked=false;cb.disabled=true}
     $('gvAdm').hidden=!j.admin;if(j.admin)gvList()}catch(e){stx.textContent="Couldn't reach Google reading. Try again later."}}
 async function gvList(body){const {s,j}=await gvCall('/students',body?{method:'POST',body:JSON.stringify(body)}:{});const ul=$('gvList');if(s!==200){ul.textContent="Couldn't load the list.";return}
   ul.innerHTML=j.students.length?j.students.map(x=>`<li>${esc(x.email)}, ${x.used} of ${j.cap} pages this month <button type="button" class="linkb" style="margin-left:8px;background:none" data-gvrm="${esc(x.email)}">Remove</button></li>`).join('')+`<li class="mute">Everyone together today: ${j.dayUsed} of ${j.dayCap} pages</li>`:'<li class="mute">No students approved yet.</li>'}
@@ -2620,13 +2622,17 @@ async function readDraw(){const box=$('rdList');if(!box||$('p-read').hidden)retu
   for(const x of lb.items){if(x.k!=='m'&&x.k!=='b')continue;inLib.add(x.i);const L_=x.k==='b'?bl:ml,loc=L_.find(m=>m.drv===x.i);if(loc)used.add(loc.id);
     items.push({e:x,lib:1,m:loc,k:x.k,s:x.s,title:loc?tagless(loc.title||loc.name):tagless(x.n.replace(RD_EXT,''))})}
   for(const e of drv){if(inLib.has(e.i))continue;const L_=e.k==='b'?bl:ml,loc=L_.find(m=>m.drv===e.i)||(e.f&&L_.find(m=>!m.drv&&m.fp===e.f));if(loc)used.add(loc.id);items.push({e,m:loc,k:e.k,title:loc?tagless(loc.title||loc.name):tagless(e.n.replace(RD_EXT,''))})}
+  // The class library (clslib.js), for students the teacher approved. Shown under its own heading.
+  const cls=[];if(clOn())for(const x of cl.items){if(x.k!=='m'&&x.k!=='b')continue;const L_=x.k==='b'?bl:ml,loc=L_.find(m=>m.drv===x.i);if(loc)used.add(loc.id);
+    cls.push({e:Object.assign({},x,{cls:1}),cls:1,m:loc,k:x.k,s:x.s,title:loc?tagless(loc.title||loc.name):tagless(x.n.replace(RD_EXT,''))})}
   for(const m of ml)if(!used.has(m.id))items.push({m,k:'m',title:tagless(m.title||m.name)});
   for(const m of bl)if(!used.has(m.id))items.push({m,k:'b',title:tagless(m.title||m.name)});
   $('rdEmpty').hidden=!!items.length;
-  const groups=new Map();for(const it of items){const s=it.s||rdSeries(it.title),g=groups.get(s)||[];g.push(it);groups.set(s,g)}
-  const order=[...groups.entries()].map(([s,g])=>[s,g.sort((a,b)=>rdNum(a.title)-rdNum(b.title)||mColl.compare(a.title,b.title)),Math.max(...g.map(it=>Math.max((it.m&&it.m.opened)||0,(it.m&&it.m.pt)||0,((pos[(it.m&&it.m.fp)||(it.e&&it.e.f)]||{}).t)||0)))]).sort((a,b)=>b[2]-a[2]||mColl.compare(a[0],b[0]));
-  // A series with one volume shows its title once, on the row.
-  box.innerHTML=order.map(([s,g])=>`<section class="card rdser">${g.length>1?`<h3>${esc(tagless(s))} <span class="mute small">${g.length} volumes</span></h3>`:''}${g.map(rdRow).join('')}</section>`).join('');
+  const draw=list=>{const groups=new Map();for(const it of list){const s=it.s||rdSeries(it.title),g=groups.get(s)||[];g.push(it);groups.set(s,g)}
+    const order=[...groups.entries()].map(([s,g])=>[s,g.sort((a,b)=>rdNum(a.title)-rdNum(b.title)||mColl.compare(a.title,b.title)),Math.max(...g.map(it=>Math.max((it.m&&it.m.opened)||0,(it.m&&it.m.pt)||0,((pos[(it.m&&it.m.fp)||(it.e&&it.e.f)]||{}).t)||0)))]).sort((a,b)=>b[2]-a[2]||mColl.compare(a[0],b[0]));
+    // A series with one volume shows its title once, on the row.
+    return order.map(([s,g])=>`<section class="card rdser">${g.length>1?`<h3>${esc(tagless(s))} <span class="mute small">${g.length} volumes</span></h3>`:''}${g.map(rdRow).join('')}</section>`).join('')};
+  box.innerHTML=draw(items)+(cls.length?`<h3 class="clh">From your teacher</h3>`+draw(cls):'');
   rdCovs(bl)}
 // Books saved before covers were kept get theirs here, one at a time, then the list redraws.
 let rdCovRun=false;
@@ -2638,11 +2644,11 @@ function rdRow(it){const {e,m,k}=it,fp=(m&&m.fp)||(e&&e.f),P=fp&&(st.pos||{})[fp
   let pct=0,where='';
   if(k==='m'){const pages=(m&&m.pages)||(e&&e.p)||0;let pg=m?(m.page||0):0;if(P&&(!m||(+P.t||0)>(m.pt||0)))pg=P.p;if(pages){pct=Math.min(100,Math.round((pg+1)/pages*100));where=`Page ${pg+1} of ${pages}`}}
   else{const tot=(m&&m.total)||0;let p=m?(m.pos||0):0;if(P&&(!m||(+P.t||0)>(m.pt||0)))p=P.p;if(tot){pct=Math.min(100,Math.floor(p/tot*100));where=pct+'% read'}}
-  const here=!!m,src=e?(here?(it.lib?'In your library, on this device':'In Drive, on this device'):it.lib?`In your library, downloads when you open it${e.z?' ('+mb(e.z)+')':''}`:`In Drive, downloads when you open it${e.z?' ('+mb(e.z)+')':''}`):(m&&m.src?m.src+', on this device':'Added on this device');
-  const id=e?(it.lib?'l:':'d:')+e.i:(k+':'+m.id),cov=m&&m.cov?`<img src="${m.cov}" alt="">`:`<span>${esc((it.title||'?').trim().slice(0,1))}</span>`;
+  const here=!!m,src=e&&it.cls?(here?'Class library, on this device':`Class library, downloads when you open it${e.z?' ('+mb(e.z)+')':''}`):e?(here?(it.lib?'In your library, on this device':'In Drive, on this device'):it.lib?`In your library, downloads when you open it${e.z?' ('+mb(e.z)+')':''}`:`In Drive, downloads when you open it${e.z?' ('+mb(e.z)+')':''}`):(m&&m.src?m.src+', on this device':'Added on this device');
+  const id=e?(it.cls?'c:':it.lib?'l:':'d:')+e.i:(k+':'+m.id),cov=m&&m.cov?`<img src="${m.cov}" alt="">`:`<span>${esc((it.title||'?').trim().slice(0,1))}</span>`;
   const started=!!(P||(m&&(m.page||m.pos)));
   return `<div class="rdrow" data-rdi="${esc(id)}"><div class="rdcov">${cov}</div><div class="rdb"><b>${esc(it.title)}</b>${m?cvFor(k,m):''}<div class="mute small" data-rdst>${[started?where:'',src].filter(Boolean).join(' · ')}</div>${started&&pct?`<div class="lbar"><i style="width:${pct}%"></i></div>`:''}</div>
-    <span class="rdbtn"><button type="button" class="out" data-rdo="${esc(id)}">Read</button><button type="button" class="x" data-rdx="${esc(id)}" aria-label="${e&&here?'Remove the copy on this device':it.lib?'Remove from your library':e?'Remove from this list':'Remove from this device'}">×</button></span></div>`}
+    <span class="rdbtn"><button type="button" class="out" data-rdo="${esc(id)}">Read</button>${it.cls&&!here?'':`<button type="button" class="x" data-rdx="${esc(id)}" aria-label="${e&&here?'Remove the copy on this device':it.lib?'Remove from your library':e?'Remove from this list':'Remove from this device'}">×</button>`}</span></div>`}
 
 // Drive API helpers. The app only has drive.file access, so a folder lists the pages picked in it (or all of them, when Google grants the folder).
 async function drvApi(u){const r=await fetch(u,{headers:{Authorization:'Bearer '+tok.t}});if(r.status===401){tok=null;throw{auth:true}}
@@ -2661,7 +2667,7 @@ async function drvFolder(e,say){const kids=await drvKids(e.i),ims=kids.filter(f=
 async function drvFetch(e,row){const st_=row&&row.querySelector('[data-rdst]');const say=t=>{if(st_)st_.textContent=t};
   if(e.g){const {buf,mk}=await drvFolder(e,say);say('Opening…');const id='drv:'+e.i,z=await rUnzip(buf),names=mNames(z);if(!names.length)throw new Error('No page images were found in that folder.');
     const m={id,name:e.n,title:(mk&&(mk.volume||mk.title))||e.n,page:0,pages:names.length,sec:0,ch:0,ocr:{},drv:e.i,opened:Date.now(),cov:await rdCover(z,names[0])||''};if(mk)m.mk=mk;await mFilePut({id,buf});await mMetaPut(m);return}
-  say('Downloading…');const r=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(e.i)+'?alt=media',{headers:{Authorization:'Bearer '+tok.t}});
+  say('Downloading…');const r=e.cls?await clFetch(e.i):await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(e.i)+'?alt=media',{headers:{Authorization:'Bearer '+tok.t}});
   if(r.status===401){tok=null;throw{auth:true}}if(r.status===404||r.status===403)throw new Error("Google Drive won't share that file with the app anymore. Pick it again with Add from Google Drive.");
   if(!r.ok)throw new Error('Google Drive said '+r.status+'. Try again in a moment.');
   const tot=+r.headers.get('content-length')||e.z||0;let buf;
@@ -2673,23 +2679,25 @@ async function drvFetch(e,row){const st_=row&&row.querySelector('[data-rdst]');c
   if(e.k==='b'){const bk=await rEpub(buf);const m={id,name:e.n,title:bk.title||e.n.replace(RD_EXT,''),pos:0,total:0,sec:0,ch:0,drv:e.i,opened:Date.now()};await rCovFill(m,bk);await rFilePut({id,buf});await rMetaPut(m)}
   else{const z=await rUnzip(buf),names=mNames(z);if(!names.length)throw new Error('No page images were found in that file.');
     const m={id,name:e.n,title:e.n.replace(RD_EXT,''),page:0,pages:names.length,sec:0,ch:0,ocr:{},drv:e.i,opened:Date.now(),cov:await rdCover(z,names[0])||''};
-    if(e.mk){try{const mk=JSON.parse(await(await drvBlob(e.mk)).text());m.mk=mk;if(mk.volume||mk.title)m.title=mk.volume||mk.title}catch(x){}}
+    if(e.mk){try{const mk=JSON.parse(await(await(e.cls?clBlob:drvBlob)(e.mk)).text());m.mk=mk;if(mk.volume||mk.title)m.title=mk.volume||mk.title}catch(x){}}
     await mFilePut({id,buf});await mMetaPut(m)}
   return id}
 
 async function rdOpen(id,btn){const row=btn&&btn.closest('.rdrow'),k=id.slice(0,1),key=id.slice(2);
-  if(k==='d'||k==='l'){let e=k==='l'?lbFind(key):drvList().find(x=>x.i===key);if(!e)return;
-    if(k==='l'&&e.k==='m'){const b=lbBase(e.n).toLowerCase(),mk=lb.items.find(y=>y.k==='k'&&y.p===e.p&&lbBase(y.n).toLowerCase()===b);if(mk)e=Object.assign({},e,{mk:mk.i})}
+  if(k==='d'||k==='l'||k==='c'){let e=k==='l'?lbFind(key):k==='c'?(clFind(key)&&Object.assign({},clFind(key),{cls:1})):drvList().find(x=>x.i===key);if(!e)return;
+    if((k==='l'||k==='c')&&e.k==='m'){const b=lbBase(e.n).toLowerCase(),mk=(k==='c'?cl:lb).items.find(y=>y.k==='k'&&y.p===e.p&&lbBase(y.n).toLowerCase()===b);if(mk)e=Object.assign({},e,{mk:mk.i})}
     const list=await(e.k==='b'?rMetaAll():mMetaAll()).catch(()=>[]),loc=list.find(m=>m.drv===e.i)||(e.f&&list.find(m=>!m.drv&&m.fp===e.f));
     if(loc){loc.opened=Date.now();await(e.k==='b'?rMetaPut(loc):mMetaPut(loc)).catch(()=>{});e.k==='b'?rOpen(loc.id):mOpen(loc.id);return}
-    if(!tokenOk()){try{await requestToken(false)}catch(x){banner('Sign in with Google to download this from your Drive.',true);return}}
+    if(!tokenOk()){try{await requestToken(false)}catch(x){banner(k==='c'?'Sign in with Google to download this from the class library.':'Sign in with Google to download this from your Drive.',true);return}}
     btn&&(btn.disabled=true);try{const lid=await drvFetch(e,row);e.k==='b'?rOpen(lid):mOpen(lid)}
     catch(x){const s=row&&row.querySelector('[data-rdst]');const msg=x&&x.auth?'Your Google sign-in expired. Tap Read again to reconnect.':x&&x.name==='QuotaExceededError'?'This device is out of room. Remove a volume you finished and try again.':(x&&x.message)||'That file could not be downloaded.';if(s)s.textContent=msg;else banner(msg,true)}
     finally{btn&&(btn.disabled=false)}return}
   const list=await(k==='b'?rMetaAll():mMetaAll()).catch(()=>[]),m=list.find(x=>x.id===key);if(m){m.opened=Date.now();await(k==='b'?rMetaPut(m):mMetaPut(m)).catch(()=>{})}k==='b'?rOpen(key):mOpen(key)}
 
 async function rdRemove(id){const k=id.slice(0,1),key=id.slice(2);
-  if(k==='l'){const e=lbFind(key);if(!e)return;const list=await(e.k==='b'?rMetaAll():mMetaAll()).catch(()=>[]),loc=list.find(m=>m.drv===e.i);
+  if(k==='c'){const e=clFind(key);if(!e)return;const list=await(e.k==='b'?rMetaAll():mMetaAll()).catch(()=>[]),loc=list.find(m=>m.drv===e.i);if(!loc)return;
+    if(!confirm('Remove the copy on this device? It stays in the class library, and your place is kept.'))return;await(e.k==='b'?rDel(loc.id):mDel(loc.id))}
+  else if(k==='l'){const e=lbFind(key);if(!e)return;const list=await(e.k==='b'?rMetaAll():mMetaAll()).catch(()=>[]),loc=list.find(m=>m.drv===e.i);
     if(loc){if(!confirm('Remove the copy on this device? It stays in your library in Google Drive, and your place is kept.'))return;await(e.k==='b'?rDel(loc.id):mDel(loc.id))}
     else if(!await lbRemove(key))return}
   else if(k==='d'){const e=drvList().find(x=>x.i===key);if(!e)return;const list=await(e.k==='b'?rMetaAll():mMetaAll()).catch(()=>[]),loc=list.find(m=>m.drv===e.i)||(e.f&&list.find(m=>!m.drv&&m.fp===e.f));
@@ -2924,32 +2932,35 @@ async function lbRemove(id){const x=lbFind(id);if(!x)return false;const up=x.c==
 const vdPos=id=>(st.pos||{})['v:'+id]||null;
 function vdPosSet(id,o){st.pos=st.pos||{};st.pos['v:'+id]=Object.assign({},st.pos['v:'+id],o,{t:Date.now()});save()}
 function vdAll(){const out=[];for(const x of lb.items)if(x.k==='v')out.push({id:x.i,n:x.n,s:x.s,z:x.z,p:x.p,src:'d'});
-  for(const [id,x] of lbSess)out.push({id,n:x.n,s:x.s,z:x.file.size,src:'w'});return out}
-function vdDraw(){const box=$('vdBox');if(!box||$('im-watch').hidden)return;const all=vdAll();
-  const by=new Map();all.forEach(v=>{const g=by.get(v.s)||[];g.push(v);by.set(v.s,g)});
+  for(const [id,x] of lbSess)out.push({id,n:x.n,s:x.s,z:x.file.size,src:'w'});
+  if(clOn())for(const x of cl.items)if(x.k==='v')out.push({id:x.i,n:x.n,s:x.s,z:x.z,p:x.p,src:'c'});return out}
+function vdDraw(){const box=$('vdBox');if(!box||$('im-watch').hidden)return;const every=vdAll(),all=every.filter(v=>v.src!=='c'),cls=every.filter(v=>v.src==='c');
   const open=new Set([].concat(imPref().vdOpen||[]));
-  box.innerHTML=`<div class="ltop"><h3>My videos</h3><span class="ltopb"><button type="button" class="prim" data-vdadd>Add</button></span></div>`+
-    (all.length?[...by].sort((a,b)=>mColl.compare(a[0],b[0])).map(([s,g])=>{g.sort((a,b)=>vEp(a.n)-vEp(b.n)||mColl.compare(a.n,b.n));const seen=g.filter(v=>(vdPos(v.id)||{}).d).length,next=g.find(v=>!(vdPos(v.id)||{}).d)||g[0];
-      return `<details class="card rdser vdser"${open.has(s)?' open':''} data-vds="${esc(s)}"><summary><b>${esc(tagless(s))}</b> <span class="mute small">${g.length===1?'1 video':g.length+' videos'}${seen?` · ${seen} watched`:''}</span></summary>
+  // Series cards. Class library series are kept apart (their open state too) under "From your teacher".
+  const cards=(list,pre)=>{const by=new Map();list.forEach(v=>{const g=by.get(v.s)||[];g.push(v);by.set(v.s,g)});return [...by].sort((a,b)=>mColl.compare(a[0],b[0])).map(([s,g])=>{g.sort((a,b)=>vEp(a.n)-vEp(b.n)||mColl.compare(a.n,b.n));const seen=g.filter(v=>(vdPos(v.id)||{}).d).length,next=g.find(v=>!(vdPos(v.id)||{}).d)||g[0];
+      return `<details class="card rdser vdser"${open.has(pre+s)?' open':''} data-vds="${esc(pre+s)}"><summary><b>${esc(tagless(s))}</b> <span class="mute small">${g.length===1?'1 video':g.length+' videos'}${seen?` · ${seen} watched`:''}</span></summary>
         ${g.map(v=>{const P=vdPos(v.id)||{},ep=vEp(v.n);return `<div class="rdrow vdrow${P.d?' isdone':''}" data-vdi="${esc(v.id)}"><div class="rdb"><b>${esc(g.length>1&&ep?`Episode ${ep}`:tagless(lbBase(v.n)))}</b><div class="mute small">${P.d?'Watched':P.p?`Stopped at ${lgClock(Math.floor(P.p))}`:''}${v.src==='w'?(P.d||P.p?' · ':'')+'On this device until you close the app':''}</div></div>
-          <span class="rdbtn"><button type="button" class="${v===next?'prim':'out'}" data-vdp="${esc(v.id)}">${P.p&&!P.d?'Resume':'Play'}</button>${v.src==='d'?`<button type="button" class="x" data-vdx="${esc(v.id)}" aria-label="Remove ${esc(v.n)} from your library">×</button>`:''}</span></div>`}).join('')}</details>`}).join('')
-    :`<p class="mute small">Add anime, dramas or movies from Google Drive or this device. Each plays here with its subtitle line, and time counts toward Listening.</p>`)}
+          <span class="rdbtn"><button type="button" class="${v===next?'prim':'out'}" data-vdp="${esc(v.id)}">${P.p&&!P.d?'Resume':'Play'}</button>${v.src==='d'?`<button type="button" class="x" data-vdx="${esc(v.id)}" aria-label="Remove ${esc(v.n)} from your library">×</button>`:''}</span></div>`}).join('')}</details>`}).join('')};
+  box.innerHTML=`<div class="ltop"><h3>My videos</h3><span class="ltopb"><button type="button" class="prim" data-vdadd>Add</button></span></div>`+
+    (all.length?cards(all,''):`<p class="mute small">Add anime, dramas or movies from Google Drive or this device. Each plays here with its subtitle line, and time counts toward Listening.</p>`)+
+    (cls.length?`<h3 class="clh">From your teacher</h3>`+cards(cls,'c:'):'')}
 $('vdBox')&&($('vdBox').onclick=async e=>{const a=e.target.closest('[data-vdadd]'),p=e.target.closest('[data-vdp]'),x=e.target.closest('[data-vdx]');
   if(a)return lbAdd();if(p)return vdPlay(p.dataset.vdp,p);if(x){if(await lbRemove(x.dataset.vdx))vdDraw()}});
 $('vdBox')&&$('vdBox').addEventListener('toggle',e=>{const d=e.target.closest('details[data-vds]');if(!d)return;const o=new Set([].concat(imPref().vdOpen||[]));d.open?o.add(d.dataset.vds):o.delete(d.dataset.vds);imPrefSet({vdOpen:[...o].slice(-20)})},true);
 
 // A subtitle file next to the video: same name, or the same episode number in the same folder.
-function vdSubFor(v){const b=lbBase(v.n).toLowerCase(),ss=lb.items.filter(x=>x.k==='s'&&x.p===v.p);
+function vdSubFor(v){const b=lbBase(v.n).toLowerCase(),ss=(v.src==='c'?cl:lb).items.filter(x=>x.k==='s'&&x.p===v.p);
   return ss.find(x=>lbBase(x.n).toLowerCase()===b)||ss.find(x=>lbBase(x.n).toLowerCase().startsWith(b))||ss.find(x=>vEp(x.n)&&vEp(x.n)===vEp(v.n)&&vSeries(x.n)===vSeries(v.n))||null}
-async function vdText(id){const r=await fetch(`${LBDRV}/${encodeURIComponent(id)}?alt=media`,{headers:{Authorization:'Bearer '+tok.t}});if(!r.ok)throw new Error(r.status);return r.text()}
+async function vdText(id,c){if(c)return(await clFetch(id)).text();const r=await fetch(`${LBDRV}/${encodeURIComponent(id)}?alt=media`,{headers:{Authorization:'Bearer '+tok.t}});if(!r.ok)throw new Error(r.status);return r.text()}
 // Drive videos stream through the app's service worker, which adds the Google sign-in to each request, so a long episode starts at once and can be skipped through.
-async function vdSwTok(){const c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c)return false;c.postMessage({drvTok:tok.t});return true}
-if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.want==='drvTok'&&e.ports[0])e.ports[0].postMessage(tokenOk()?tok.t:null)});
+// Files from the class library go the same way, to the class server (clsBase).
+async function vdSwTok(){const c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(!c||!tokenOk())return false;c.postMessage({drvTok:tok.t,clsBase:gvBase()});return true}
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.want==='drvTok'&&e.ports[0])e.ports[0].postMessage(tokenOk()?{t:tok.t,b:gvBase()}:null)});
 async function vdPlay(id,btn,as){const all=vdAll(),v=all.find(x=>x.id===id);if(!v)return;let src='',cues=null,subName='';
   if(v.src==='w'){const x=lbSess.get(id);src=URL.createObjectURL(x.file);if(x.sub){try{cues=subParse(await x.sub.text());subName=x.sub.name}catch(e){}}}
-  else{if(!tokenOk()){try{await requestToken(false)}catch(e){banner('Sign in with Google to play this from your Drive.',true);return}}
+  else{const c=v.src==='c';if(!tokenOk()){try{await requestToken(false)}catch(e){banner(c?'Sign in with Google to play this from the class library.':'Sign in with Google to play this from your Drive.',true);return}}
     if(!await vdSwTok()){banner('Close and reopen Tsumiage once, then play this again. The app needs a moment to set up video from Drive.',true);return}
-    src='__drive/'+encodeURIComponent(id);const s=vdSubFor(v);if(s){btn&&(btn.disabled=true);try{cues=subParse(await vdText(s.i));subName=s.n}catch(e){}btn&&(btn.disabled=false)}}
+    src=(c?'__class/':'__drive/')+encodeURIComponent(id);const s=vdSubFor(v);if(s){btn&&(btn.disabled=true);try{cues=subParse(await vdText(s.i,c));subName=s.n}catch(e){}btn&&(btn.disabled=false)}}
   const P=vdPos(id)||{},ser=tagless(v.s),t=as&&st.bc.find(b=>b.t===as&&!b.st);
   ytOpen({src,vid:'f:'+id,fid:id,cues:cues&&cues.length?cues:null,subName,at:P.d?0:(P.p||0),y:t?t.y:'Anime',kind:v.src},`${ser}${vEp(v.n)?' · Episode '+vEp(v.n):''}`,t?t.t:ser)}
 // The YouTube player's controls, keys and subtitle line drive a plain video element through this.
@@ -2959,13 +2970,50 @@ function vdAdapt(o,lg){const holder=$('ytP'),v=document.createElement('video');v
   ['play','playing','pause','ended'].forEach(ev=>v.addEventListener(ev,fire));v.addEventListener('timeupdate',()=>{if(!v.paused)keep()});
   v.addEventListener('loadedmetadata',()=>{if(o.at&&o.at<v.duration-5)v.currentTime=o.at;ytSay()},{once:true});
   v.addEventListener('error',async()=>{const el=$('ytSt');if(!el)return;
-    if(o.kind==='d'&&!o.retry&&tokenOk()){o.retry=1;await vdSwTok();const t=v.currentTime;v.src=o.src;v.currentTime=t;return}
+    if((o.kind==='d'||o.kind==='c')&&!o.retry&&tokenOk()){o.retry=1;await vdSwTok();const t=v.currentTime;v.src=o.src;v.currentTime=t;return}
     el.textContent=/\.mkv$/i.test(o.subName||'')||/\.mkv/i.test(o.vid)?"This video didn't play. Some browsers can't play MKV files; Chrome and Edge on a computer play most of them.":"This video didn't play here. The browser may not play its format. MP4 plays almost everywhere."});
   v.src=o.src;
   return{v,getCurrentTime:()=>v.currentTime,seekTo:t=>{v.currentTime=Math.max(0,t)},playVideo:()=>{v.play().catch(()=>{})},pauseVideo:()=>v.pause(),getPlayerState:()=>v.ended?0:v.paused?2:1,
     getVideoData:()=>({video_id:o.vid}),getPlaybackRate:()=>v.playbackRate,setPlaybackRate:r=>{v.playbackRate=r},getAvailablePlaybackRates:()=>[.5,.75,.8,.9,1,1.1,1.25,1.5,1.75,2],
     isMuted:()=>v.muted,mute:()=>{v.muted=true},unMute:()=>{v.muted=false},loadModule(){},unloadModule(){},
     destroy:()=>{keep();v.pause();if(/^blob:/.test(v.src))URL.revokeObjectURL(v.src);v.removeAttribute('src');v.load();if(document.getElementById('vdBox'))vdDraw()}}}
+
+// ---------- Class access: the class library and the Genki graded readers, for students the teacher approves ----------
+// Both come from the teacher's Drive through the class server (cloud/ocr-worker.js, the same one as Google page reading),
+// which checks the student's Google sign-in against the list the teacher approves in Settings. Files stream from
+// /__class/<file id>: the service worker adds the sign-in and sends the request to the class server.
+const CLK=STORE+'-cls';
+let cl=(()=>{try{return JSON.parse(localStorage.getItem(CLK))||{}}catch(e){return{}}})();if(!Array.isArray(cl.items))cl.items=[];
+const clSave=()=>{try{localStorage.setItem(CLK,JSON.stringify(cl))}catch(e){}};
+const clOn=()=>!!gvBase()&&!!cl.ok;
+const clFind=id=>cl.items.find(x=>x.i===id);
+let clP=null;
+// Asks who this is and whether the teacher approved them, then lists the class library. At most every ten minutes unless forced.
+function clCheck(force){if(clP)return clP;if(!gvBase()||!everSigned()||!tokenOk()||(!force&&Date.now()-(cl.t||0)<(cl.ok?10:2)*60e3))return Promise.resolve(false);
+  clP=(async()=>{try{const was=JSON.stringify([cl.ok,cl.items]),{s,j}=await gvCall('/status');if(s!==200)return false;
+      if(cl.email&&cl.email!==j.email)cl.items=[];Object.assign(cl,{t:Date.now(),email:String(j.email||''),ok:!!j.approved,lib:!!j.lib,genki:!!j.genki});
+      if(!cl.ok||!cl.lib)cl.items=[];
+      else{const r=await gvCall('/lib');if(r.s===200&&Array.isArray(r.j.items))cl.items=r.j.items.filter(x=>x&&x.i&&x.n).map(x=>{const n=String(x.n).slice(0,160),k=lbKind(n);
+        return{i:String(x.i),n,k,s:String(x.s||'')||(k==='v'||k==='s'?vSeries(n):rdSeries(n)),z:+x.z||0,p:String(x.p||'')}}).filter(x=>x.k&&x.k!=='i')}
+      clSave();return was!==JSON.stringify([cl.ok,cl.items])}
+    catch(e){return false}finally{clP=null}})();return clP}
+const clUrl=id=>gvBase()+'/file/'+encodeURIComponent(id);
+async function clFetch(id){const r=await fetch(clUrl(id),{headers:{Authorization:'Bearer '+tok.t}});
+  if(r.status===401){tok=null;throw{auth:true}}if(r.status===403){cl.ok=false;cl.t=0;clSave();throw new Error("Your teacher hasn't approved this Google account for the class library.")}
+  if(!r.ok)throw new Error("The class library didn't answer. Try again in a moment.");return r}
+const clBlob=async id=>(await clFetch(id)).blob();
+// Genki graded readers: approved students open them here. Before the class server is set up, they open in Google Drive,
+// where the teacher's sharing decides who can read them.
+function clGenkiLink(id,drive){if(!gvBase())return{href:drive};return{href:cl.ok&&cl.genki?'__class/'+encodeURIComponent(id):'#',gkr:id}}
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-gkr]');if(!a)return;const id=a.dataset.gkr;
+  if(!everSigned()){e.preventDefault();banner('Sign in with Google (Settings) to read the Genki readers. They are for ATLJapanese students your teacher approves.',true);return}
+  if(cl.ok&&cl.genki&&tokenOk()){await vdSwTok();return}
+  e.preventDefault();const w=window.open('about:blank','_blank');
+  try{if(!tokenOk())await requestToken(false);await clCheck(true)}catch(x){}
+  if(cl.ok&&cl.genki&&await vdSwTok()){if(w)w.location.href='__class/'+encodeURIComponent(id);else location.href='__class/'+encodeURIComponent(id);
+    if(gV.v==='gk')grDraw();return}
+  if(w)w.close();
+  banner(!cl.t?"Couldn't check with your teacher's class server. Try again in a moment.":cl.ok?"Your teacher hasn't added the Genki readers yet.":`The Genki readers are for ATLJapanese students your teacher approves. Ask your teacher to approve ${cl.email||'your Google account'}.`,true)});
 // ---------- Immersion tab: Read, Watch and Listen ----------
 // Read holds the files from the Read tab (readtab.js) plus free texts. Aozora Bunko works and Japanese Wikipedia
 // articles are turned into a small EPUB in the browser and open in the book reader, so reading time, characters and
@@ -3043,7 +3091,7 @@ function imDoneUi(k,on){
 function imDraw(){if(!$('p-read')||$('p-read').hidden)return;const sec=imPref().sec||'read';
   document.querySelectorAll('#imSeg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===sec));
   ['read','watch','listen'].forEach(s=>{const el=$('im-'+s);if(el)el.hidden=s!==sec});
-  imTimerBar();if(sec==='read'){readDraw();lbScan(false).then(ch=>{if(ch)readDraw()})}if(sec==='watch'){vdDraw();lbScan(false).then(ch=>{if(ch)vdDraw()})}imLevels(sec)}
+  imTimerBar();if(sec==='read'){readDraw();lbScan(false).then(ch=>{if(ch)readDraw()});clCheck(false).then(ch=>{if(ch)readDraw()})}if(sec==='watch'){vdDraw();lbScan(false).then(ch=>{if(ch)vdDraw()});clCheck(false).then(ch=>{if(ch)vdDraw()})}imLevels(sec)}
 const imDrawListen=()=>imLevels('listen');
 const imFind=id=>IMM.read.concat(IMM.watch,IMM.listen).find(x=>x.id===id);
 const lbxFor=azid=>IMM.listen.find(x=>x.az===azid);
@@ -6302,6 +6350,7 @@ const GKT=[['新[あたら]しい友達[ともだち]','New Friends'],['買[か]
 // The Vimeo videos only play inside Genki's own page, so the button opens that page (no per-lesson links there).
 const GK_VID='https://genki3.japantimes.co.jp/en/student/dialoguevideo.html';
 // Graded readers: Jeff's Drive folders "Genki I Graded Readers" and "Genki II Graded Readers", two PDFs per lesson ([file id, title]).
+// Only students the teacher approves can read them (clslib.js).
 const GKR=[[['1YSV2ZS_Ij-e3mfdUBKxcHfVI3ZAtxjjI','メアリーさんのともだち'],['1M3zpVyn6LU_sT-UMMb7W5DlHpVjyDySR','はじめまして']],
  [['1QcQPUcgR6c_ZmuCapeG5d_IFYNUHV9C5','さくらだいがく'],['1UfyTxTvr6O6WJNplugG4-COb75LlceKT','100えんショップ']],
  [['1iEkY6zuGXO2Vm_oZF_0xbM5_7Zf5xpo3','今日は日曜日'],['1rgtEx7eOCpD2QZJZhgm8g_T-KxFR8tjU','おかえりなさい']],
@@ -6328,7 +6377,7 @@ const GKR=[[['1YSV2ZS_Ij-e3mfdUBKxcHfVI3ZAtxjjI','メアリーさんのともだ
 const GK_TESTS='https://www.jlpt.jp/e/samples/sampleindex.html';
 // Items a student ticks, per lesson. Grammar drills tick themselves from the drills. My Kikitori (mykikitori.com) is free listening practice for Genki I, lessons 1-12.
 const GKI=l=>[{id:'v',n:'Dialogue video',s:'Lesson '+l+' on the Genki site',a:'Watch',u:GK_VID},
- ...GKR[l-1].map((r,i)=>({id:'r'+(i+1),n:'Reader '+(i+1),s:r[1],a:'Read',u:'https://drive.google.com/file/d/'+r[0]+'/view'})),
+ ...GKR[l-1].map((r,i)=>({id:'r'+(i+1),n:'Reader '+(i+1),s:r[1],a:'Read',u:'https://drive.google.com/file/d/'+r[0]+'/view',g:r[0]})),
  ...(l<=12?[{id:'k',n:'Listening',s:'My Kikitori',a:'Listen',u:'https://www.mykikitori.com/lesson-'+l}]:[]),
  {id:'wl',n:'Workbook listening',s:'聞く練習'},{id:'wr',n:'Workbook reading',s:'読み書き'},{id:'cr',n:'Chapter review',s:'#genki-chapter-review'}];
 const GKM={12:{lv:'N5',book:'Genki I',k:500,w:1100},23:{lv:'N4',book:'Genki II',k:800,w:1900}};
@@ -6356,8 +6405,9 @@ function gkListView(){const row=l=>{const n=gkCount(l),N=gkN(l);return`<button t
   const book=(a,b,t)=>`<section class="card grles"><h3 class="grh">${t}</h3>${Array.from({length:b-a+1},(_,i)=>row(a+i)).join('')}${ms(b)}</section>`;
   return`<div class="grtop"><b>Genki chapters</b><button type="button" data-gg="home">Back</button></div>${book(1,12,'Genki I')}${book(13,23,'Genki II')}`}
 function gkLessonView(l){const T=GKT[l-1],c=GKL().c[l]||{},d=gkDrills(l),dOK=d.done>=d.ix.length;
-  const row=x=>{const on=!!c[x.id],link=x.u||'';
-    return`<div class="gkitem${on?' on':''}"><label class="chkrow"><input type="checkbox" data-gkc="${x.id}" ${on?'checked':''}><span>${esc(x.n)}${x.s?`<small class="mute" lang="ja">${esc(x.s)}</small>`:''}</span></label>${link?`<a class="gkgo" href="${link}" target="_blank" rel="noopener">${x.a}</a>`:''}</div>`};
+  if(gvBase())clCheck(false).then(ch=>{if(ch&&gV.v==='gk')grDraw()});
+  const row=x=>{const on=!!c[x.id],L=x.g?clGenkiLink(x.g,x.u):{href:x.u||''},link=L.href;
+    return`<div class="gkitem${on?' on':''}"><label class="chkrow"><input type="checkbox" data-gkc="${x.id}" ${on?'checked':''}><span>${esc(x.n)}${x.s?`<small class="mute" lang="ja">${esc(x.s)}</small>`:''}</span></label>${link?`<a class="gkgo" href="${link}" target="_blank" rel="noopener"${L.gkr?` data-gkr="${esc(L.gkr)}"`:''}>${x.a}</a>`:''}</div>`};
   return`<div class="grtop"><span class="mute small">Lesson ${l} · ${gkBook(l)}</span><button type="button" data-gg="genki">Back</button></div>
   <section class="card"><h2 class="grpth" lang="ja">${gRuby(T[0])}</h2><p class="mute small">${esc(T[1])}</p>
    <div class="gkitem${dOK?' on':''}"><div class="chkrow"><span class="gkauto" aria-hidden="true">${dOK?'✓':d.done+'/'+d.ix.length}</span><span>Grammar drills<small class="mute">In this tab</small></span></div><button type="button" class="gkgo" data-gk="d${l}">${dOK?'Again':'Start'}</button></div>

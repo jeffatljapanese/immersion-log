@@ -75,7 +75,7 @@ function imDoneUi(k,on){
 function imDraw(){if(!$('p-read')||$('p-read').hidden)return;const sec=imPref().sec||'read';
   document.querySelectorAll('#imSeg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===sec));
   ['read','watch','listen'].forEach(s=>{const el=$('im-'+s);if(el)el.hidden=s!==sec});
-  imTimerBar();if(sec==='read'){readDraw();lbScan(false).then(ch=>{if(ch)readDraw()})}if(sec==='watch'){vdDraw();lbScan(false).then(ch=>{if(ch)vdDraw()})}imLevels(sec)}
+  imTimerBar();if(sec==='read'){readDraw();lbScan(false).then(ch=>{if(ch)readDraw()});clCheck(false).then(ch=>{if(ch)readDraw()})}if(sec==='watch'){vdDraw();lbScan(false).then(ch=>{if(ch)vdDraw()});clCheck(false).then(ch=>{if(ch)vdDraw()})}imLevels(sec)}
 const imDrawListen=()=>imLevels('listen');
 const imFind=id=>IMM.read.concat(IMM.watch,IMM.listen).find(x=>x.id===id);
 const lbxFor=azid=>IMM.listen.find(x=>x.az===azid);

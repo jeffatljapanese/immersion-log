@@ -355,7 +355,8 @@ async function mZip(files){const te=new TextEncoder(),parts=[],cen=[],used=new S
 // against the list the teacher approves, and keeps the monthly and daily limits. Empty hides the setting.
 const GV_URL='',GV_K=STORE+'-gv';
 let gvStop=0,gvWhy='',gvLeft=null;
-const gvBase=()=>{const h=(location.hash.match(/gvurl=([^&]+)/)||[])[1];return h?decodeURIComponent(h):GV_URL};
+// A test address in the page's #gvurl= works only away from the live site, so a link can't send someone's sign-in elsewhere.
+const gvBase=()=>{const h=location.hostname!=='tsumiage.atljapanese.com'&&(location.hash.match(/gvurl=(https[^&]+)/)||[])[1];return(h?decodeURIComponent(h):GV_URL).replace(/\/+$/,'')};
 const gvOn=()=>!!gvBase()&&ls.get(GV_K)==='1'&&tokenOk()&&Date.now()>=gvStop;
 async function gvCall(path,opt={}){const r=await fetch(gvBase()+path,Object.assign({},opt,{headers:{Authorization:'Bearer '+tok.t,'Content-Type':'application/json'}}));let j={};try{j=await r.json()}catch(e){}return{s:r.status,j}}
 // Sends one page and returns its bubbles, or null to read it on the device instead.
@@ -371,7 +372,7 @@ async function gvPage(img){const W=img.naturalWidth,H=img.naturalHeight,k=Math.m
 async function gvDraw(){const box=$('gvSet');box.hidden=!gvBase();if(box.hidden)return;const cb=$('gvOn'),stx=$('gvSt');cb.checked=ls.get(GV_K)==='1';
   if(!everSigned()||!tokenOk()){cb.disabled=true;stx.textContent=everSigned()?'Reconnect to Google under Sync to use this.':'Sign in with Google under Sync to use this.';$('gvAdm').hidden=true;return}
   cb.disabled=false;stx.textContent='Checking…';try{const {s,j}=await gvCall('/status');if(s!==200)throw new Error(s);$('gvCapTx').textContent=j.cap;
-    stx.textContent=j.approved?`${j.used} of ${j.cap} pages used this month.`:`Your teacher hasn't approved ${j.email} yet.`;if(!j.approved){cb.checked=false;cb.disabled=true}
+    stx.textContent=j.approved?`Approved: ${j.email}. ${j.used} of ${j.cap} Google pages used this month.`:`Your teacher hasn't approved ${j.email} yet.`;if(typeof cl==='object'&&!!j.approved!==!!cl.ok){cl.t=0;clCheck(true)}if(!j.approved){cb.checked=false;cb.disabled=true}
     $('gvAdm').hidden=!j.admin;if(j.admin)gvList()}catch(e){stx.textContent="Couldn't reach Google reading. Try again later."}}
 async function gvList(body){const {s,j}=await gvCall('/students',body?{method:'POST',body:JSON.stringify(body)}:{});const ul=$('gvList');if(s!==200){ul.textContent="Couldn't load the list.";return}
   ul.innerHTML=j.students.length?j.students.map(x=>`<li>${esc(x.email)}, ${x.used} of ${j.cap} pages this month <button type="button" class="linkb" style="margin-left:8px;background:none" data-gvrm="${esc(x.email)}">Remove</button></li>`).join('')+`<li class="mute">Everyone together today: ${j.dayUsed} of ${j.dayCap} pages</li>`:'<li class="mute">No students approved yet.</li>'}

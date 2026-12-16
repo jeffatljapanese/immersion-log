@@ -148,7 +148,7 @@ async function lnowRead(){let bk=[],mn=[];try{bk=await rMetaAll()}catch(e){}try{
     const cv=cvFor(hit.k,hit.m),mt=el.querySelector('.lnb > .mute.small');if(cv&&mt&&!el.querySelector('.cvp'))mt.insertAdjacentHTML('afterend',`<div>${cv}</div>`)});
   // Titles with no file on this device can still match a volume in the Drive list; Read downloads it in the Immersion tab.
   // Volumes in the library folder in Drive match the same way, and an anime or drama gets Watch for its next episode in My videos.
-  const dl=(typeof drvList==='function'?drvList():[]).map(e=>({id:'d:'+e.i,n:e.n})).concat(typeof lb==='object'?lb.items.filter(e=>e.k==='m'||e.k==='b').map(e=>({id:'l:'+e.i,n:e.n,s:e.s})):[]);
+  const dl=(typeof drvList==='function'?drvList():[]).map(e=>({id:'d:'+e.i,n:e.n})).concat(typeof lb==='object'?lb.items.filter(e=>e.k==='m'||e.k==='b').map(e=>({id:'l:'+e.i,n:e.n,s:e.s})):[]).concat(typeof clOn==='function'&&clOn()?cl.items.filter(e=>e.k==='m'||e.k==='b').map(e=>({id:'c:'+e.i,n:e.n,s:e.s})):[]);
   const vs=typeof vdAll==='function'?vdAll():[],near=(a,kt)=>{const kd=lnowKey(a||'');return kd.length>2&&kt.length>2&&(kd===kt||kd.includes(kt)||kt.includes(kd))};
   $('lnow').querySelectorAll('.lni[data-li]').forEach(el=>{if(el.querySelector('[data-rd],[data-vw]'))return;const x=st.bc[+el.dataset.li];if(!x)return;const kt=lnowKey(x.t),s=el.querySelector('.lstep');
     if(/^(Anime|Drama|Movie)$/.test(x.y)){const g=vs.filter(v=>near(v.s,kt));if(!g.length)return;g.sort((a,b)=>vEp(a.n)-vEp(b.n));const v=g.find(v=>!(vdPos(v.id)||{}).d)||g[0];

@@ -22,13 +22,17 @@ async function readDraw(){const box=$('rdList');if(!box||$('p-read').hidden)retu
   for(const x of lb.items){if(x.k!=='m'&&x.k!=='b')continue;inLib.add(x.i);const L_=x.k==='b'?bl:ml,loc=L_.find(m=>m.drv===x.i);if(loc)used.add(loc.id);
     items.push({e:x,lib:1,m:loc,k:x.k,s:x.s,title:loc?tagless(loc.title||loc.name):tagless(x.n.replace(RD_EXT,''))})}
   for(const e of drv){if(inLib.has(e.i))continue;const L_=e.k==='b'?bl:ml,loc=L_.find(m=>m.drv===e.i)||(e.f&&L_.find(m=>!m.drv&&m.fp===e.f));if(loc)used.add(loc.id);items.push({e,m:loc,k:e.k,title:loc?tagless(loc.title||loc.name):tagless(e.n.replace(RD_EXT,''))})}
+  // The class library (clslib.js), for students the teacher approved. Shown under its own heading.
+  const cls=[];if(clOn())for(const x of cl.items){if(x.k!=='m'&&x.k!=='b')continue;const L_=x.k==='b'?bl:ml,loc=L_.find(m=>m.drv===x.i);if(loc)used.add(loc.id);
+    cls.push({e:Object.assign({},x,{cls:1}),cls:1,m:loc,k:x.k,s:x.s,title:loc?tagless(loc.title||loc.name):tagless(x.n.replace(RD_EXT,''))})}
   for(const m of ml)if(!used.has(m.id))items.push({m,k:'m',title:tagless(m.title||m.name)});
   for(const m of bl)if(!used.has(m.id))items.push({m,k:'b',title:tagless(m.title||m.name)});
   $('rdEmpty').hidden=!!items.length;
-  const groups=new Map();for(const it of items){const s=it.s||rdSeries(it.title),g=groups.get(s)||[];g.push(it);groups.set(s,g)}
-  const order=[...groups.entries()].map(([s,g])=>[s,g.sort((a,b)=>rdNum(a.title)-rdNum(b.title)||mColl.compare(a.title,b.title)),Math.max(...g.map(it=>Math.max((it.m&&it.m.opened)||0,(it.m&&it.m.pt)||0,((pos[(it.m&&it.m.fp)||(it.e&&it.e.f)]||{}).t)||0)))]).sort((a,b)=>b[2]-a[2]||mColl.compare(a[0],b[0]));
-  // A series with one volume shows its title once, on the row.
-  box.innerHTML=order.map(([s,g])=>`<section class="card rdser">${g.length>1?`<h3>${esc(tagless(s))} <span class="mute small">${g.length} volumes</span></h3>`:''}${g.map(rdRow).join('')}</section>`).join('');
+  const draw=list=>{const groups=new Map();for(const it of list){const s=it.s||rdSeries(it.title),g=groups.get(s)||[];g.push(it);groups.set(s,g)}
+    const order=[...groups.entries()].map(([s,g])=>[s,g.sort((a,b)=>rdNum(a.title)-rdNum(b.title)||mColl.compare(a.title,b.title)),Math.max(...g.map(it=>Math.max((it.m&&it.m.opened)||0,(it.m&&it.m.pt)||0,((pos[(it.m&&it.m.fp)||(it.e&&it.e.f)]||{}).t)||0)))]).sort((a,b)=>b[2]-a[2]||mColl.compare(a[0],b[0]));
+    // A series with one volume shows its title once, on the row.
+    return order.map(([s,g])=>`<section class="card rdser">${g.length>1?`<h3>${esc(tagless(s))} <span class="mute small">${g.length} volumes</span></h3>`:''}${g.map(rdRow).join('')}</section>`).join('')};
+  box.innerHTML=draw(items)+(cls.length?`<h3 class="clh">From your teacher</h3>`+draw(cls):'');
   rdCovs(bl)}
 // Books saved before covers were kept get theirs here, one at a time, then the list redraws.
 let rdCovRun=false;
@@ -40,11 +44,11 @@ function rdRow(it){const {e,m,k}=it,fp=(m&&m.fp)||(e&&e.f),P=fp&&(st.pos||{})[fp
   let pct=0,where='';
   if(k==='m'){const pages=(m&&m.pages)||(e&&e.p)||0;let pg=m?(m.page||0):0;if(P&&(!m||(+P.t||0)>(m.pt||0)))pg=P.p;if(pages){pct=Math.min(100,Math.round((pg+1)/pages*100));where=`Page ${pg+1} of ${pages}`}}
   else{const tot=(m&&m.total)||0;let p=m?(m.pos||0):0;if(P&&(!m||(+P.t||0)>(m.pt||0)))p=P.p;if(tot){pct=Math.min(100,Math.floor(p/tot*100));where=pct+'% read'}}
-  const here=!!m,src=e?(here?(it.lib?'In your library, on this device':'In Drive, on this device'):it.lib?`In your library, downloads when you open it${e.z?' ('+mb(e.z)+')':''}`:`In Drive, downloads when you open it${e.z?' ('+mb(e.z)+')':''}`):(m&&m.src?m.src+', on this device':'Added on this device');
-  const id=e?(it.lib?'l:':'d:')+e.i:(k+':'+m.id),cov=m&&m.cov?`<img src="${m.cov}" alt="">`:`<span>${esc((it.title||'?').trim().slice(0,1))}</span>`;
+  const here=!!m,src=e&&it.cls?(here?'Class library, on this device':`Class library, downloads when you open it${e.z?' ('+mb(e.z)+')':''}`):e?(here?(it.lib?'In your library, on this device':'In Drive, on this device'):it.lib?`In your library, downloads when you open it${e.z?' ('+mb(e.z)+')':''}`:`In Drive, downloads when you open it${e.z?' ('+mb(e.z)+')':''}`):(m&&m.src?m.src+', on this device':'Added on this device');
+  const id=e?(it.cls?'c:':it.lib?'l:':'d:')+e.i:(k+':'+m.id),cov=m&&m.cov?`<img src="${m.cov}" alt="">`:`<span>${esc((it.title||'?').trim().slice(0,1))}</span>`;
   const started=!!(P||(m&&(m.page||m.pos)));
   return `<div class="rdrow" data-rdi="${esc(id)}"><div class="rdcov">${cov}</div><div class="rdb"><b>${esc(it.title)}</b>${m?cvFor(k,m):''}<div class="mute small" data-rdst>${[started?where:'',src].filter(Boolean).join(' · ')}</div>${started&&pct?`<div class="lbar"><i style="width:${pct}%"></i></div>`:''}</div>
-    <span class="rdbtn"><button type="button" class="out" data-rdo="${esc(id)}">Read</button><button type="button" class="x" data-rdx="${esc(id)}" aria-label="${e&&here?'Remove the copy on this device':it.lib?'Remove from your library':e?'Remove from this list':'Remove from this device'}">×</button></span></div>`}
+    <span class="rdbtn"><button type="button" class="out" data-rdo="${esc(id)}">Read</button>${it.cls&&!here?'':`<button type="button" class="x" data-rdx="${esc(id)}" aria-label="${e&&here?'Remove the copy on this device':it.lib?'Remove from your library':e?'Remove from this list':'Remove from this device'}">×</button>`}</span></div>`}
 
 // Drive API helpers. The app only has drive.file access, so a folder lists the pages picked in it (or all of them, when Google grants the folder).
 async function drvApi(u){const r=await fetch(u,{headers:{Authorization:'Bearer '+tok.t}});if(r.status===401){tok=null;throw{auth:true}}
@@ -63,7 +67,7 @@ async function drvFolder(e,say){const kids=await drvKids(e.i),ims=kids.filter(f=
 async function drvFetch(e,row){const st_=row&&row.querySelector('[data-rdst]');const say=t=>{if(st_)st_.textContent=t};
   if(e.g){const {buf,mk}=await drvFolder(e,say);say('Opening…');const id='drv:'+e.i,z=await rUnzip(buf),names=mNames(z);if(!names.length)throw new Error('No page images were found in that folder.');
     const m={id,name:e.n,title:(mk&&(mk.volume||mk.title))||e.n,page:0,pages:names.length,sec:0,ch:0,ocr:{},drv:e.i,opened:Date.now(),cov:await rdCover(z,names[0])||''};if(mk)m.mk=mk;await mFilePut({id,buf});await mMetaPut(m);return}
-  say('Downloading…');const r=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(e.i)+'?alt=media',{headers:{Authorization:'Bearer '+tok.t}});
+  say('Downloading…');const r=e.cls?await clFetch(e.i):await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(e.i)+'?alt=media',{headers:{Authorization:'Bearer '+tok.t}});
   if(r.status===401){tok=null;throw{auth:true}}if(r.status===404||r.status===403)throw new Error("Google Drive won't share that file with the app anymore. Pick it again with Add from Google Drive.");
   if(!r.ok)throw new Error('Google Drive said '+r.status+'. Try again in a moment.');
   const tot=+r.headers.get('content-length')||e.z||0;let buf;
@@ -75,23 +79,25 @@ async function drvFetch(e,row){const st_=row&&row.querySelector('[data-rdst]');c
   if(e.k==='b'){const bk=await rEpub(buf);const m={id,name:e.n,title:bk.title||e.n.replace(RD_EXT,''),pos:0,total:0,sec:0,ch:0,drv:e.i,opened:Date.now()};await rCovFill(m,bk);await rFilePut({id,buf});await rMetaPut(m)}
   else{const z=await rUnzip(buf),names=mNames(z);if(!names.length)throw new Error('No page images were found in that file.');
     const m={id,name:e.n,title:e.n.replace(RD_EXT,''),page:0,pages:names.length,sec:0,ch:0,ocr:{},drv:e.i,opened:Date.now(),cov:await rdCover(z,names[0])||''};
-    if(e.mk){try{const mk=JSON.parse(await(await drvBlob(e.mk)).text());m.mk=mk;if(mk.volume||mk.title)m.title=mk.volume||mk.title}catch(x){}}
+    if(e.mk){try{const mk=JSON.parse(await(await(e.cls?clBlob:drvBlob)(e.mk)).text());m.mk=mk;if(mk.volume||mk.title)m.title=mk.volume||mk.title}catch(x){}}
     await mFilePut({id,buf});await mMetaPut(m)}
   return id}
 
 async function rdOpen(id,btn){const row=btn&&btn.closest('.rdrow'),k=id.slice(0,1),key=id.slice(2);
-  if(k==='d'||k==='l'){let e=k==='l'?lbFind(key):drvList().find(x=>x.i===key);if(!e)return;
-    if(k==='l'&&e.k==='m'){const b=lbBase(e.n).toLowerCase(),mk=lb.items.find(y=>y.k==='k'&&y.p===e.p&&lbBase(y.n).toLowerCase()===b);if(mk)e=Object.assign({},e,{mk:mk.i})}
+  if(k==='d'||k==='l'||k==='c'){let e=k==='l'?lbFind(key):k==='c'?(clFind(key)&&Object.assign({},clFind(key),{cls:1})):drvList().find(x=>x.i===key);if(!e)return;
+    if((k==='l'||k==='c')&&e.k==='m'){const b=lbBase(e.n).toLowerCase(),mk=(k==='c'?cl:lb).items.find(y=>y.k==='k'&&y.p===e.p&&lbBase(y.n).toLowerCase()===b);if(mk)e=Object.assign({},e,{mk:mk.i})}
     const list=await(e.k==='b'?rMetaAll():mMetaAll()).catch(()=>[]),loc=list.find(m=>m.drv===e.i)||(e.f&&list.find(m=>!m.drv&&m.fp===e.f));
     if(loc){loc.opened=Date.now();await(e.k==='b'?rMetaPut(loc):mMetaPut(loc)).catch(()=>{});e.k==='b'?rOpen(loc.id):mOpen(loc.id);return}
-    if(!tokenOk()){try{await requestToken(false)}catch(x){banner('Sign in with Google to download this from your Drive.',true);return}}
+    if(!tokenOk()){try{await requestToken(false)}catch(x){banner(k==='c'?'Sign in with Google to download this from the class library.':'Sign in with Google to download this from your Drive.',true);return}}
     btn&&(btn.disabled=true);try{const lid=await drvFetch(e,row);e.k==='b'?rOpen(lid):mOpen(lid)}
     catch(x){const s=row&&row.querySelector('[data-rdst]');const msg=x&&x.auth?'Your Google sign-in expired. Tap Read again to reconnect.':x&&x.name==='QuotaExceededError'?'This device is out of room. Remove a volume you finished and try again.':(x&&x.message)||'That file could not be downloaded.';if(s)s.textContent=msg;else banner(msg,true)}
     finally{btn&&(btn.disabled=false)}return}
   const list=await(k==='b'?rMetaAll():mMetaAll()).catch(()=>[]),m=list.find(x=>x.id===key);if(m){m.opened=Date.now();await(k==='b'?rMetaPut(m):mMetaPut(m)).catch(()=>{})}k==='b'?rOpen(key):mOpen(key)}
 
 async function rdRemove(id){const k=id.slice(0,1),key=id.slice(2);
-  if(k==='l'){const e=lbFind(key);if(!e)return;const list=await(e.k==='b'?rMetaAll():mMetaAll()).catch(()=>[]),loc=list.find(m=>m.drv===e.i);
+  if(k==='c'){const e=clFind(key);if(!e)return;const list=await(e.k==='b'?rMetaAll():mMetaAll()).catch(()=>[]),loc=list.find(m=>m.drv===e.i);if(!loc)return;
+    if(!confirm('Remove the copy on this device? It stays in the class library, and your place is kept.'))return;await(e.k==='b'?rDel(loc.id):mDel(loc.id))}
+  else if(k==='l'){const e=lbFind(key);if(!e)return;const list=await(e.k==='b'?rMetaAll():mMetaAll()).catch(()=>[]),loc=list.find(m=>m.drv===e.i);
     if(loc){if(!confirm('Remove the copy on this device? It stays in your library in Google Drive, and your place is kept.'))return;await(e.k==='b'?rDel(loc.id):mDel(loc.id))}
     else if(!await lbRemove(key))return}
   else if(k==='d'){const e=drvList().find(x=>x.i===key);if(!e)return;const list=await(e.k==='b'?rMetaAll():mMetaAll()).catch(()=>[]),loc=list.find(m=>m.drv===e.i)||(e.f&&list.find(m=>!m.drv&&m.fp===e.f));
