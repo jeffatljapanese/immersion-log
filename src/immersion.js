@@ -161,10 +161,13 @@ async function imEpub(title,xhtml,rtl,lang){const te=new TextEncoder(),f=(n,s)=>
   return(await mZip([f('mimetype','application/epub+zip'),
     f('META-INF/container.xml','<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>'),
     f('OEBPS/content.opf',`<?xml version="1.0" encoding="UTF-8"?><package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:identifier id="id">${xesc(title)}</dc:identifier><dc:title>${xesc(title)}</dc:title><dc:language>${lang}</dc:language></metadata><manifest><item id="t" href="text.xhtml" media-type="application/xhtml+xml"/></manifest><spine${rtl?' page-progression-direction="rtl"':''}><itemref idref="t"/></spine></package>`),
-    f('OEBPS/text.xhtml',page)])).arrayBuffer()}
+    f('OEBPS/text.xhtml',page)],true)).arrayBuffer()}
+// Stories and articles saved by v175 to v190 were packed wrongly and don't open; those are fetched again.
+async function imHave(bid){const m=(await rMetaAll().catch(()=>[])).find(x=>x.id===bid);if(!m)return null;
+  try{const f=await rFileGet(bid),z=await rUnzip(f.buf);return z.names.includes('META-INF/container.xml')?m:null}catch(e){return null}}
 async function imFetch(u,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||20000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return r}finally{clearTimeout(t)}}
 async function azOpen(id,btn){const x=imFind(id);if(!x)return;const bid='az:'+id;
-  const have=(await rMetaAll().catch(()=>[])).find(m=>m.id===bid);if(have){have.opened=Date.now();await rMetaPut(have).catch(()=>{});rOpen(bid);return}
+  const have=await imHave(bid);if(have){have.opened=Date.now();await rMetaPut(have).catch(()=>{});rOpen(bid);return}
   if(btn){btn.disabled=true;btn.textContent='Getting it…'}
   try{const buf=await(await imFetch(AZ_RAW+x.p)).arrayBuffer(),raw=new TextDecoder('shift_jis').decode(buf);
     const ep=await imEpub(x.t,azToXhtml(raw,x),true,'ja');await rFilePut({id:bid,buf:ep});
@@ -188,7 +191,7 @@ function wpClean(html){const d=new DOMParser().parseFromString('<div>'+html+'</d
     else if(tg==='ul'||tg==='ol'){const li=[...c.children].filter(x=>x.tagName==='LI').map(x=>x.textContent.trim()).filter(Boolean);if(li.length)out.push(`<${tg}>${li.map(t=>`<li>${xesc(t)}</li>`).join('')}</${tg}>`)}
     else if(tg==='div'||tg==='section'){if(walk(c)==='stop')return 'stop'}}};
   walk(root);return out.join('\n')}
-async function wpOpen(title){const bid='wp:'+title,have=(await rMetaAll().catch(()=>[])).find(m=>m.id===bid);if(have){have.opened=Date.now();await rMetaPut(have).catch(()=>{});rOpen(bid);return}
+async function wpOpen(title){const bid='wp:'+title,have=await imHave(bid);if(have){have.opened=Date.now();await rMetaPut(have).catch(()=>{});rOpen(bid);return}
   banner(`Getting ${title} from Wikipedia…`);
   try{const j=await(await imFetch(WP+'action=parse&prop=text|revid&redirects=1&disableeditsection=1&disabletoc=1&page='+encodeURIComponent(title))).json();if(!j.parse)throw new Error('missing');
     const t=j.parse.title||title,url='https://ja.wikipedia.org/wiki/'+encodeURIComponent(t.replace(/ /g,'_')),body=wpClean(j.parse.text);

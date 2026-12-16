@@ -355,10 +355,10 @@ const mClean=t=>t.replace(/\s+/g,'').replace(/…/g,'...').replace(/[・.]{2,}/g
 // Pages picked as separate images are packed into an uncompressed zip, so they are stored and read the same way as a CBZ.
 const mCrcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function mCrc(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=mCrcT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
-async function mZip(files){const te=new TextEncoder(),parts=[],cen=[],used=new Set();let off=0;
+async function mZip(files,flat){const te=new TextEncoder(),parts=[],cen=[],used=new Set();let off=0;
   // Each page goes in a numbered folder (0001/, 0002/…) so the pages keep the order they were given, even when names repeat
-  // across folders or don't sort well. The file's own name stays, since .mokuro files find pages by it.
-  for(const [i,f] of files.entries()){const d=new Uint8Array(await f.arrayBuffer()),nm=te.encode(String(i+1).padStart(5,'0')+'/'+f.name),crc=mCrc(d);
+  // across folders or don't sort well. The file's own name stays, since .mokuro files find pages by it. An EPUB (flat) keeps its names as they are.
+  for(const [i,f] of files.entries()){const d=new Uint8Array(await f.arrayBuffer()),nm=te.encode(flat?f.name:String(i+1).padStart(5,'0')+'/'+f.name),crc=mCrc(d);
     const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
     parts.push(h.buffer,nm,d);const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);
     c.setUint16(28,nm.length,true);c.setUint32(42,off,true);cen.push(c.buffer,nm);off+=30+nm.length+d.length}
