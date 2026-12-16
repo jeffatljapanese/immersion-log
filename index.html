@@ -2704,6 +2704,9 @@ async function rdOpen(id,btn){const row=btn&&btn.closest('.rdrow'),k=id.slice(0,
     btn&&(btn.disabled=true);try{const lid=await drvFetch(e,row);e.k==='b'?rOpen(lid):mOpen(lid)}
     catch(x){const s=row&&row.querySelector('[data-rdst]');const msg=x&&x.auth?'Your Google sign-in expired. Tap Read again to reconnect.':x&&x.name==='QuotaExceededError'?'This device is out of room. Remove a volume you finished and try again.':(x&&x.message)||'That file could not be downloaded.';if(s)s.textContent=msg;else banner(msg,true)}
     finally{btn&&(btn.disabled=false)}return}
+  // An Aozora story or Wikipedia article goes through its own opener, which fetches it again if the saved copy doesn't open.
+  if(k==='b'&&/^az:/.test(key)&&typeof azOpen==='function'&&imFind(key.slice(3))){azOpen(key.slice(3),btn);return}
+  if(k==='b'&&/^wp:/.test(key)&&typeof wpOpen==='function'){wpOpen(key.slice(3));return}
   const list=await(k==='b'?rMetaAll():mMetaAll()).catch(()=>[]),m=list.find(x=>x.id===key);if(m){m.opened=Date.now();await(k==='b'?rMetaPut(m):mMetaPut(m)).catch(()=>{})}k==='b'?rOpen(key):mOpen(key)}
 
 async function rdRemove(id){const k=id.slice(0,1),key=id.slice(2);
