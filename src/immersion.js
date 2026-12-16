@@ -51,12 +51,15 @@ async function imLevels(sec){const box=$('im-'+sec+'-lv');if(!box)return;const l
   const cnt=pre=>`<span class="mute small imcnt" data-pre="${pre}">${pre}</span>`;
   box.innerHTML=[6,5,4,3,2,1,0].map(lv=>{const all=list.filter(x=>x.lv===lv).sort((a,b)=>(b.j||0)-(a.j||0)||(a.nl??99)-(b.nl??99)),me=mine.includes(lv),open=openSet?openSet.includes(lv):me;
     if(!all.length&&!(sec==='read'&&lv===1))return '';
-    const td=all.filter(x=>x.k==='tdk'),pick=all.filter(x=>x.k!=='tdk'&&x.j),rest=all.filter(x=>x.k!=='tdk'&&!x.j);
+    const td=all.filter(x=>x.k==='tdk'),yj=all.filter(x=>x.g==='yomu'),pick=all.filter(x=>x.k!=='tdk'&&!x.g&&x.j),rest=all.filter(x=>x.k!=='tdk'&&!x.g&&!x.j);
     const nls=[...new Set(td.map(x=>x.nl))];
     const tdBox=td.length?`<details class="imgrp" data-g="tdk${lv}"${gOpen('tdk'+lv)}><summary><b>Tadoku picture books</b> ${cnt(td.length+' books')}</summary>
       <p class="mute small">Free graded readers from NPO多言語多読, easiest first by their level on Natively.</p>
       ${nls.map(nl=>{const b=td.filter(x=>x.nl===nl);return `<details class="imgrp sub" data-g="tdk${lv}-${nl}"${gOpen('tdk'+lv+'-'+nl)}><summary>Natively level ${nl} ${cnt(b.length+(b.length===1?' book':' books'))}</summary>${b.map(x=>imRow(x,saved)).join('')}</details>`}).join('')}</details>`:'';
-    return `<details class="imlvl" data-lv="${lv}"${open?' open':''}><summary><b>N${lv}</b> ${cnt((all.length+(sec==='read'&&lv===1?1:0))+' to try')}${me?' <span class="imyou">Your level</span>':''}</summary>${sec==='read'&&lv===1?WPBOX:''}${pick.map(x=>imRow(x,saved)).join('')}${tdBox}${rest.map(x=>imRow(x,saved)).join('')}</details>`}).join('');
+    // YomuJP: only its free articles, one row each, in the site's order (newest first; the site gives no finer level).
+    const yjBox=yj.length?`<details class="imgrp" data-g="yomu${lv}"${gOpen('yomu'+lv)}><summary><b>YomuJP articles</b> ${cnt(yj.length+(yj.length===1?' article':' articles'))}</summary>
+      <p class="mute small">Free short articles from yomujp.com, newest first. Each opens on YomuJP.</p>${yj.map(x=>imRow(x,saved)).join('')}</details>`:'';
+    return `<details class="imlvl" data-lv="${lv}"${open?' open':''}><summary><b>N${lv}</b> ${cnt((all.length+(sec==='read'&&lv===1?1:0))+' to try')}${me?' <span class="imyou">Your level</span>':''}</summary>${sec==='read'&&lv===1?WPBOX:''}${pick.map(x=>imRow(x,saved)).join('')}${tdBox}${yjBox}${rest.map(x=>imRow(x,saved)).join('')}</details>`}).join('');
   imCounts(box);
   box.querySelectorAll('details.imgrp').forEach(d=>d.ontoggle=()=>{const g=new Set(imPref().grp||[]);d.open?g.add(d.dataset.g):g.delete(d.dataset.g);imPrefSet({grp:[...g]})});
   if($('wpQ')){if(wq)$('wpQ').value=wq;$('wpGo').onclick=()=>wpSearch($('wpQ').value);$('wpQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();wpSearch($('wpQ').value)}};$('wpRand').onclick=wpRandom}
