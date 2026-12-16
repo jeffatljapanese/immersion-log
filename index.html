@@ -253,6 +253,9 @@ details.imgrp.sub{margin-left:12px;border-top:1px dashed var(--line)}details.img
 /* The subtitle line sits on the video, like mpv. */
 #ytw .ytfr .ytsub{position:absolute;left:50%;bottom:max(56px,9%);transform:translateX(-50%);z-index:2;margin:0;width:max-content;max-width:92%;min-height:0;box-sizing:border-box;font-size:clamp(17px,3.2vw,34px);line-height:1.45;padding:3px 14px;border:0;border-radius:8px;background:rgba(0,0,0,.66);color:#fff;text-shadow:0 1px 2px #000;cursor:text}
 #ytw .ytfr .ytsub.old,#ytw .ytfr .ytsub.off{visibility:hidden}
+.ytbar{position:absolute;z-index:1;background:#000;border-radius:4px;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none;box-sizing:border-box}.ytbar[hidden]{display:none}
+.ytbar:hover,.ytbar.drag{outline:1px dashed rgba(255,255,255,.35);outline-offset:-1px}
+.ytbarr{position:absolute;right:0;bottom:0;width:26px;height:26px;cursor:nwse-resize;touch-action:none}.ytbarr::after{content:"";position:absolute;right:5px;bottom:5px;width:9px;height:9px;border-right:2px solid rgba(255,255,255,.4);border-bottom:2px solid rgba(255,255,255,.4)}
 #ytw #ytSub::highlight(tw-nc),#ytw #ytSub *::highlight(tw-nc){color:#c8a2ff;-webkit-text-fill-color:#c8a2ff}#ytw #ytSub::highlight(tw-new),#ytw #ytSub *::highlight(tw-new){color:#7fb6ff;-webkit-text-fill-color:#7fb6ff}
 #ytw #ytSub::highlight(tw-lrn),#ytw #ytSub *::highlight(tw-lrn){color:#f6b24f;-webkit-text-fill-color:#f6b24f}#ytw #ytSub::highlight(tw-due),#ytw #ytSub *::highlight(tw-due){color:#ff8a80;-webkit-text-fill-color:#ff8a80}
 #ytw .ytfr:fullscreen{aspect-ratio:auto;width:100%;height:100%;min-height:0}#ytw .ytfr:fullscreen .ytsub,#ytw.ytbig .ytfr .ytsub{font-size:clamp(22px,3.4vw,48px)}
@@ -1295,7 +1298,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 181</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 182</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -2865,21 +2868,21 @@ function ytParse(u){u=String(u||'').trim();let m=u.match(/(?:youtu\.be\/|[?&]v=|
 async function ytOpen(o,name,addName){ytClose();const lg=lgNew(name,(st.bc.find(b=>!b.st&&addName&&b.t===addName)||{}).t);lg.vid=true;
   const w=document.createElement('div');w.id='ytw';w.setAttribute('role','dialog');w.setAttribute('aria-label','YouTube player');
   w.innerHTML=`<div class="rbar"><b class="rttl">${esc(name)}</b><select id="ytLink" aria-label="Count listening time toward">${lgOpts(lg,addName,'YouTube')}</select><button type="button" class="prim rsave" id="ytX" aria-label="Save your watching time and close the player">Save</button></div>
-    <div class="ytbox"><div class="ytfr" id="ytFr"><div id="ytP"></div><div id="ytSub" class="ytsub" lang="ja"></div><button type="button" class="ytfsx" id="ytFsX" aria-label="Leave full screen">×</button></div>
+    <div class="ytbox"><div class="ytfr" id="ytFr"><div id="ytP"></div><div id="ytBar" class="ytbar" hidden title="Drag to move. Drag the corner to resize."><span class="ytbarr" aria-hidden="true"></span></div><div id="ytSub" class="ytsub" lang="ja"></div><button type="button" class="ytfsx" id="ytFsX" aria-label="Leave full screen">×</button></div>
     <p class="mute small" id="ytSt" role="status">Loading the player…</p>
-    <div class="ytsubf"><button type="button" id="ytSubPrev" hidden title="Back a line (Shift ←)">‹ Line</button><button type="button" id="ytSubRe" hidden title="Play this line again (R)">Replay</button><button type="button" id="ytSubNext" hidden title="Next line (Shift →)">Line ›</button><button type="button" id="ytLoop" hidden aria-pressed="false" title="Play this line over and over (L)">Loop</button><button type="button" id="ytFs" title="Full screen with the subtitle line (F)">Full screen</button>
+    <div class="ytsubf"><button type="button" id="ytSubPrev" hidden title="Back a line (Shift ←)">‹ Line</button><button type="button" id="ytSubRe" hidden title="Play this line again (R)">Replay</button><button type="button" id="ytSubNext" hidden title="Next line (Shift →)">Line ›</button><button type="button" id="ytLoop" hidden aria-pressed="false" title="Play this line over and over (L)">Loop</button><button type="button" id="ytFs" title="Full screen with the subtitle line (F)">Full screen</button><button type="button" id="ytBarB" aria-pressed="false" title="A black bar to cover subtitles burned into the video (B)">Black bar</button>
       <label class="btnl" id="ytSubAdd">Add subtitles<input type="file" id="ytSubF" accept=".srt,.vtt,.ass,.ssa" hidden></label></div>
     <p class="mute small" id="ytSubNote"></p>
     <details class="how ytmore"><summary>More</summary><label class="mute small ythov"><input type="checkbox" id="ytHov" checked> Pause while I point at the line</label>
-      <p class="mute small">Keys: Space play or pause · ← → 5 seconds · Shift ← → line by line · R replay the line · L loop it · V hide the line · Z X move the subtitles earlier or later · [ ] slower or faster · M mute · F full screen. Click outside the video first.</p>
+      <p class="mute small">Keys: Space play or pause · ← → 5 seconds · Shift ← → line by line · R replay the line · L loop it · V hide the line · B black bar · Z X move the subtitles earlier or later · [ ] slower or faster · M mute · F full screen. Click outside the video first.</p>
       <button type="button" id="ytSubX" hidden>Remove subtitles</button></details></div>`;
   document.body.append(w);yt={lg,w,o,name,add:addName,t:setInterval(()=>{lgTick(lg);ytSay()},1000),sub:setInterval(subTick,200),kd:ytKey};
-  $('ytX').onclick=ytClose;$('ytFs').onclick=ytFull;$('ytFsX').onclick=ytFull;subBind();subUi();document.addEventListener('keydown',ytKey);$('ytLink').onchange=e=>lgPick(lg,e.target,addName,'YouTube');
+  $('ytX').onclick=ytClose;$('ytFs').onclick=ytFull;$('ytFsX').onclick=ytFull;subBind();ybBind();subUi();document.addEventListener('keydown',ytKey);$('ytLink').onchange=e=>lgPick(lg,e.target,addName,'YouTube');
   try{const YT=await ytLoad();if(!yt||yt.w!==w)return;const pv={rel:0,playsinline:1,fs:0,iv_load_policy:3,hl:'ja',cc_lang_pref:'ja',cc_load_policy:1};if(o.list&&!o.v){pv.listType='playlist';pv.list=o.list}else if(o.list)pv.list=o.list;if(o.ids&&o.ids.length)pv.playlist=o.ids.join(',');
-    yt.p=new YT.Player('ytP',{width:'100%',height:'100%',videoId:o.v||undefined,playerVars:pv,events:{onReady:()=>ytSay(),onStateChange:e=>{lg.on=e.data===1;if(e.data===0||e.data===2)lgCommit(lg,false);if(e.data===0){try{const v=yt.p.getVideoData().video_id;if(v){imDoneSet('ytv:'+v,true);imDoneUi('ytv:'+v,true)}}catch(_){}}ytSay()},onError:()=>{$('ytSt').textContent="YouTube can't play this here. The owner may have turned off playing on other sites. Use the YouTube button to watch it there."}}})}
+    yt.p=new YT.Player('ytP',{width:'100%',height:'100%',videoId:o.v||undefined,playerVars:pv,events:{onReady:()=>{ytSay();ycPost({type:'ping'})},onStateChange:e=>{lg.on=e.data===1;if(e.data===0||e.data===2)lgCommit(lg,false);if(e.data===0){try{const v=yt.p.getVideoData().video_id;if(v){imDoneSet('ytv:'+v,true);imDoneUi('ytv:'+v,true)}}catch(_){}}ytSay()},onError:()=>{$('ytSt').textContent="YouTube can't play this here. The owner may have turned off playing on other sites. Use the YouTube button to watch it there."}}})}
   catch(e){$('ytSt').textContent="The YouTube player didn't load. Check your connection and try again."}}
 function ytSay(){if(!yt)return;const el=$('ytSt');if(!el||/can't|didn't/.test(el.textContent)&&!yt.lg.on)return;el.textContent=(yt.lg.on?'Counting toward Listening while it plays':'Paused. Time counts only while a video plays')+` · ${lgClock(yt.lg.sec)} this session`}
-function ytClose(){if(!yt)return;clearInterval(yt.t);clearInterval(yt.sub);document.removeEventListener('keydown',yt.kd);if(document.fullscreenElement&&yt.w.contains(document.fullscreenElement))document.exitFullscreen().catch(()=>{});
+function ytClose(){if(!yt)return;clearInterval(yt.t);clearInterval(yt.sub);if(yt.ro)yt.ro.disconnect();document.removeEventListener('keydown',yt.kd);if(document.fullscreenElement&&yt.w.contains(document.fullscreenElement))document.exitFullscreen().catch(()=>{});
   lgCommit(yt.lg,true);try{yt.p&&yt.p.destroy()}catch(e){}yt.w.remove();yt=null;mnAfter()}
 // Player keys follow mpv's, with JitenMPV's line keys. YouTube's frame keeps the keyboard after a click on the video, so these work once the page has it back.
 function ytPaused(){try{return yt.p.getPlayerState()!==1}catch(e){return true}}
@@ -2892,6 +2895,7 @@ function ytKey(e){if(!yt||!yt.p||!yt.p.getCurrentTime||e.metaKey||e.altKey||docu
   else if(k==='l'){if(yt.cues){stop();ytLoop()}}
   else if(k==='v'){if(yt.cues){stop();const el=$('ytSub');el.classList.toggle('off');banner(el.classList.contains('off')?'Subtitle line hidden. Press V to show it.':'Subtitle line showing.')}}
   else if(k==='z'||k==='x'){if(yt.cues){stop();subDelay(k==='x'?.1:-.1)}}
+  else if(k==='b'){stop();ybToggle()}
   else if(k==='['||k===']'){stop();ytRate(k===']'?1:-1)}
   else if(k==='Backspace'){stop();ytRate(0)}
   else if(k==='m'){stop();try{P.isMuted()?P.unMute():P.mute()}catch(_){}}
@@ -3104,8 +3108,9 @@ const ytVid=()=>{try{return yt.p.getVideoData().video_id||yt.o.v||''}catch(e){re
 function subBind(){const f=$('ytSubF');f.onchange=async()=>{const file=f.files[0];f.value='';if(!file||!yt)return;let cues=[];
     try{cues=subParse(await file.text())}catch(e){}
     if(!cues.length){banner("That file has no subtitle lines Tsumiage can read. Use an .srt, .vtt or .ass file.",true);return}
-    const v=ytVid();yt.cues=cues;yt.ci=-1;yt.sd=0;yt.subName=file.name;if(v)subSave(v,{name:file.name,cues});subUi();subTick(true);banner(`Added ${cues.length} subtitle lines from ${file.name}.`)};
-  $('ytSubX').onclick=()=>{const v=ytVid();if(v)subSave(v,null);yt.cues=null;yt.ci=-1;$('ytSub').textContent='';subUi();if(yt.ccOff){yt.ccOff=false;try{yt.p.loadModule('captions')}catch(e){}}};
+    const v=ytVid();yt.cues=cues;yt.subSrc='file';yt.ci=-1;yt.sd=0;yt.subName=file.name;if(v)subSave(v,{name:file.name,cues});subUi();subTick(true);ycHide();banner(`Added ${cues.length} subtitle lines from ${file.name}.`)};
+  $('ytSubX').onclick=()=>{const v=ytVid();if(v)subSave(v,null);const c=yt.yc&&yt.yc.v===v?yt.yc:null;yt.cues=c?c.cues:null;yt.subSrc=c?'yt':'';yt.subName=c?c.name:'';yt.sd=0;yt.ci=-1;$('ytSub').textContent='';subUi();ycHide();
+    if(yt.ccOff){yt.ccOff=false;try{yt.p.loadModule('captions')}catch(e){}}};
   // ‹ Line goes to the start of the line on screen, or the one before when the line has just started, like JitenMPV.
   const go=d=>{if(!yt||!yt.cues||!yt.p)return;const c=yt.cues,sd=yt.sd||0,t=yt.p.getCurrentTime()-sd;let i=yt.ci;if(i<0){i=c.findIndex(x=>x.s>t)-1;if(i<-1)i=c.length-1}
     if(d<0&&i>=0&&t-c[i].s>1.2)d=0;i=Math.max(0,Math.min(c.length-1,i+d));yt.p.seekTo(Math.max(0,c[i].s+sd),true);if(yt.loop)yt.li=i;yt.ci=-1;yt.p.playVideo();subTick(true)};yt.go=go;
@@ -3113,17 +3118,75 @@ function subBind(){const f=$('ytSubF');f.onchange=async()=>{const file=f.files[0
   const sub=$('ytSub');sub.onmouseenter=()=>{if($('ytHov').checked&&yt&&yt.p&&yt.lg.on){yt.p.pauseVideo();yt.hp=true}};sub.onmouseleave=()=>{if(yt&&yt.hp&&!dPop){yt.hp=false;yt.p.playVideo()}}}
 function subUi(){const on=!!(yt&&yt.cues);['ytSubPrev','ytSubRe','ytSubNext','ytLoop','ytSubX'].forEach(i=>$(i).hidden=!on);if(!on&&yt&&yt.loop){yt.loop=false;$('ytLoop').setAttribute('aria-pressed','false');$('ytLoop').classList.remove('prim')}
   $('ytSubAdd').firstChild.textContent=on?'Change subtitles':'Add subtitles';
-  $('ytSubNote').innerHTML=on?`${esc(yt.subName)} · ${yt.cues.length} lines. Tap a word in the line to look it up. `+cvSubs():'Japanese captions show in the player when the video has them. To tap words and look them up, add a subtitle file for this video (.srt, .vtt or .ass). Its lines show on the video.'}
+  $('ytSubNote').innerHTML=on?`${esc(yt.subName)} · ${yt.cues.length} lines. Tap a word in the line to look it up. `+cvSubs():ycNote()}
+// What the note under the player says when no lines are loaded yet.
+function ycNote(){if(yt&&yt.ext)return yt.ycNone?"YouTube has no Japanese captions for this video. You can add a subtitle file (.srt, .vtt or .ass).":"Waiting for the video's Japanese captions. They show here once the video plays.";
+  return "To tap the video's own Japanese captions, add the Tsumiage extension (Chrome, Edge or Brave on a computer). Or add a subtitle file (.srt, .vtt or .ass)."}
 // How many of the subtitles' words the student knows, kept by video.
 function cvSubs(){const v=ytVid(),c=yt&&yt.cues;if(!v||!c)return '';cvReady().then(()=>{const n=$('ytSubNote');if(n&&!n.querySelector('.cvp')&&yt&&yt.cues===c)n.insertAdjacentHTML('beforeend',cvTag({key:'y:'+v,sig:'y'+c.length,t:yt.title||yt.subName,k:'y',get:async()=>c.map(x=>x.t).join('\n')}))});return ''}
 function subTick(force){if(!yt||!yt.p||!yt.p.getCurrentTime)return;const v=ytVid();
-  if(v&&v!==yt.vid){yt.vid=v;const s=subAll()[v];yt.cues=s?s.cues:null;yt.subName=s?s.name:'';yt.sd=s&&s.d||0;yt.ci=-1;yt.ccOff=false;$('ytSub').textContent='';subUi()}
+  if(v&&v!==yt.vid){yt.vid=v;const s=subAll()[v],c=yt.yc&&yt.yc.v===v?yt.yc:null;yt.cues=s?s.cues:c?c.cues:null;yt.subSrc=s?'file':c?'yt':'';yt.subName=s?s.name:c?c.name:'';yt.sd=s&&s.d||0;yt.ci=-1;yt.ycTry=0;yt.ycNone=false;$('ytSub').textContent='';
+    if(yt.ccOff){yt.ccOff=false;try{yt.p.loadModule('captions')}catch(e){}}subUi();ycHide();ybLoad()}
+  if(yt.ext&&!(yt.yc&&yt.yc.v===v&&!yt.yc.asr)&&!ytPaused())ycPick();
   if(!yt.cues)return;
-  // The added subtitles take the place of YouTube's own captions, so the line isn't shown twice.
-  if(!yt.ccOff){yt.ccOff=true;try{yt.p.unloadModule('captions')}catch(e){}}
+  // The app's line takes the place of YouTube's own captions, so the line isn't shown twice. With the extension, it hides
+  // YouTube's caption box (YouTube keeps downloading captions, so the next video's still come through). Without it, the
+  // player's caption part is switched off.
+  if(!yt.ext&&!yt.ccOff){yt.ccOff=true;try{yt.p.unloadModule('captions')}catch(e){}}
   const t=yt.p.getCurrentTime()-(yt.sd||0),c=yt.cues;let i=-1;for(let k=0;k<c.length;k++){if(c[k].s>t)break;if(t<c[k].e)i=k}
   if(yt.loop&&!ytPaused()){if(yt.li<0&&i>=0)yt.li=i;const L=c[yt.li];if(L){if(t<L.s-2||t>L.e+2)yt.li=i;else if(t>=L.e+.05){yt.p.seekTo(Math.max(0,L.s+(yt.sd||0)),true);return}}}
   const el=$('ytSub');if(i<0){el.classList.add('old');return}el.classList.remove('old');if(i!==yt.ci||force){yt.ci=i;el.textContent=c[i].t;mnSub()}}
+
+// ---- The video's own captions, through the Tsumiage extension (extension/youtube.js) ----
+// YouTube doesn't let other sites read a video's captions, and its player keeps them inside its own frame. With the
+// extension, the player hands over each Japanese caption file it downloads. Only messages from this player's own frame count.
+const YC_ORIGIN=/^https:\/\/www\.youtube(-nocookie)?\.com$/;
+function ycFrame(){try{return yt.p.getIframe()}catch(e){return null}}
+function ycPost(o){const f=ycFrame();if(!f||!f.contentWindow)return;let to;try{to=new URL(f.src).origin}catch(e){return}if(!YC_ORIGIN.test(to))return;
+  try{f.contentWindow.postMessage(Object.assign({from:'tsumiage-app'},o),to)}catch(e){}}
+function ycHide(){if(yt&&yt.ext)ycPost({type:'cc',hide:!!yt.cues})}
+// Turns on the video's Japanese captions in the player, so it downloads them: ones a person made first, auto captions if
+// that's all there is. These player calls aren't in YouTube's documented list, so any failure is quiet.
+function ycPick(){if(!yt||yt.ycNone||yt.ycTry>40)return;yt.ycTry++;try{const P=yt.p,L=P.getOption('captions','tracklist')||[];
+  if(!L.length){if(yt.ycTry>=40){yt.ycNone=true;subUi()}return}const cur=P.getOption('captions','track')||{};
+  const j=L.filter(t=>/^ja\b/i.test(t.languageCode||'')),want=j.find(t=>t.kind!=='asr')||j[0];
+  if(!want){yt.ycNone=true;subUi();return}
+  if(/^ja\b/i.test(cur.languageCode||'')&&!cur.translationLanguage&&(cur.kind||'')===(want.kind||''))return;
+  if(yt.ycTry%5===1)P.setOption('captions','track',want)}catch(e){}}
+function ycTake(m){const v=ytVid();if(!yt||String(m.v)!==v||!/^ja\b/i.test(String(m.lang||''))||m.tl)return;
+  const cues=[];for(const c of Array.isArray(m.cues)?m.cues.slice(0,20000):[]){if(!c||typeof c.t!=='string')continue;const s=+c.s,e=+c.e,t=c.t.slice(0,400).trim();if(t&&s>=0&&e>s)cues.push({s,e,t})}
+  if(!cues.length)return;const asr=m.kind==='asr';
+  if(yt.yc&&yt.yc.v===v&&!yt.yc.asr&&asr)return;
+  yt.yc={v,asr,cues,name:asr?'YouTube auto captions':"YouTube's Japanese captions"};yt.ycNone=false;
+  if(yt.subSrc==='file')return;
+  yt.cues=cues;yt.subSrc='yt';yt.subName=yt.yc.name;yt.sd=0;yt.ci=-1;subUi();subTick(true);ycHide()}
+addEventListener('message',e=>{if(!yt||!YC_ORIGIN.test(e.origin))return;const f=ycFrame();if(!f||e.source!==f.contentWindow)return;const m=e.data;
+  if(!m||typeof m!=='object'||m.from!=='tsumiage-yt')return;
+  if(m.type==='hello'){if(!yt.ext){yt.ext=true;if(yt.ccOff){yt.ccOff=false;try{yt.p.loadModule('captions')}catch(_){}}subUi()}ycHide()}
+  else if(m.type==='subs'){yt.ext=true;ycTake(m)}});
+
+// ---- A black bar over subtitles burned into the video, like a strip of tape on the screen ----
+// It's placed as a share of the picture (YouTube's 16:9 frame), so it stays over the same spot in full screen.
+// Each video keeps its own bar; a new video from the same channel starts with that channel's last bar.
+const YBAR=STORE+'-ybar',YB0={on:1,x:.1,y:.8,w:.8,h:.13};
+const ybAll=()=>{try{return JSON.parse(localStorage.getItem(YBAR)||'{}')}catch(e){return{}}};
+function ybKeys(){let d={};try{d=yt.p.getVideoData()||{}}catch(e){}const v=ytVid();return[v&&'v:'+v,d.author&&'c:'+d.author].filter(Boolean)}
+function ybSave(){if(!yt||!yt.bar)return;const a=ybAll(),at=Date.now();for(const k of ybKeys())a[k]=Object.assign({},yt.bar,{at});
+  const ks=Object.keys(a);if(ks.length>400)ks.sort((p,q)=>a[p].at-a[q].at).slice(0,ks.length-400).forEach(z=>delete a[z]);try{localStorage.setItem(YBAR,JSON.stringify(a))}catch(e){}}
+function ybLoad(){if(!yt)return;const a=ybAll(),k=ybKeys(),b=k.map(z=>a[z]).find(Boolean);yt.bar=b?{on:b.on,x:b.x,y:b.y,w:b.w,h:b.h}:null;ybDraw()}
+// The picture's box inside the frame, for a 16:9 video.
+function ybPic(){const r=$('ytFr').getBoundingClientRect();let w=r.width,h=w*9/16;if(h>r.height){h=r.height;w=h*16/9}return{l:(r.width-w)/2,t:(r.height-h)/2,w,h}}
+function ybDraw(){if(!yt)return;const el=$('ytBar'),b=yt.bar,on=!!(b&&b.on);el.hidden=!on;const k=$('ytBarB');k.setAttribute('aria-pressed',on);k.classList.toggle('prim',on);if(!on)return;
+  const p=ybPic();Object.assign(el.style,{left:p.l+b.x*p.w+'px',top:p.t+b.y*p.h+'px',width:b.w*p.w+'px',height:b.h*p.h+'px'})}
+function ybToggle(){if(!yt)return;const b=yt.bar||Object.assign({},YB0);b.on=yt.bar&&yt.bar.on?0:1;yt.bar=b;ybDraw();ybSave();
+  banner(b.on?'Black bar on. Drag it over the burned-in subtitles, and drag its corner to resize.':'Black bar off.')}
+function ybBind(){const el=$('ytBar');el.onpointerdown=e=>{if(!yt||!yt.bar||e.button>0)return;e.preventDefault();const rs=e.target.classList.contains('ytbarr'),p=ybPic(),b0=Object.assign({},yt.bar),x0=e.clientX,y0=e.clientY;
+    el.setPointerCapture(e.pointerId);el.classList.add('drag');
+    const mv=ev=>{const dx=(ev.clientX-x0)/p.w,dy=(ev.clientY-y0)/p.h,b=yt.bar,c=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+      if(rs){b.w=c(b0.w+dx,.05,1-b0.x);b.h=c(b0.h+dy,.03,1-b0.y)}else{b.x=c(b0.x+dx,0,1-b0.w);b.y=c(b0.y+dy,0,1-b0.h)}ybDraw()};
+    const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.classList.remove('drag');ybSave()};
+    el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)};
+  $('ytBarB').onclick=ybToggle;if(window.ResizeObserver){yt.ro=new ResizeObserver(()=>ybDraw());yt.ro.observe($('ytFr'))}}
 
 // ---- Events ----
 if($('p-read')){

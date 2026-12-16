@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Tsumiage for Netflix",
   "short_name": "Tsumiage",
-  "version": "1.0.0",
-  "description": "Tap Japanese subtitles on Netflix to look words up, save them to your Tsumiage cards, and log your watch time.",
+  "version": "1.1.0",
+  "description": "Tap Japanese subtitles on Netflix to look words up, save them to your Tsumiage cards, and log your watch time. In Tsumiage's YouTube player, a video's own Japanese captions become tappable lines.",
   "icons": {"16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png"},
   "action": {"default_popup": "popup.html", "default_title": "Tsumiage", "default_icon": {"16": "icons/16.png", "32": "icons/32.png"}},
   "background": {"service_worker": "background.js"},
@@ -12,6 +12,7 @@
   "content_scripts": [
     {"matches": ["https://www.netflix.com/*"], "js": ["page.js"], "world": "MAIN", "run_at": "document_idle"},
     {"matches": ["https://www.netflix.com/*"], "js": ["dict.js", "netflix.js"], "run_at": "document_idle"},
+    {"matches": ["https://www.youtube.com/embed/*", "https://www.youtube-nocookie.com/embed/*"], "js": ["youtube.js"], "world": "MAIN", "run_at": "document_start", "all_frames": true},
     {"matches": ["https://tsumiage.atljapanese.com/*", "https://jeffatljapanese.github.io/tsumiage/*"], "js": ["bridge.js"], "run_at": "document_idle"}
   ],
   "minimum_chrome_version": "111"
