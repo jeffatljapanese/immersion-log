@@ -49,9 +49,11 @@ function msDraw(){const el=$('nextMs');if(!el)return;const h=badgeVals().h,nx=MS
 // ---------- Today: monthly and yearly goals (hours, off when blank) ----------
 function myDraw(){const t=today(),box=$('myBars');if(!box)return;$('mGoal').value=st.mgoal||'';$('yGoal').value=st.ygoal||'';
   const s=series(),mk=key(new Date(t.getFullYear(),t.getMonth(),1)),yk=t.getFullYear()+'-01-01',sum=k=>s.filter(x=>key(x.d)>=k).reduce((p,x)=>p+tot(x),0);
-  const dim=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(),diy=(new Date(t.getFullYear()+1,0,1)-new Date(t.getFullYear(),0,1))/864e5,doy=Math.round((t-new Date(t.getFullYear(),0,1))/864e5)+1;
+  // Pace counts the days before today, from the first day logged if that came later in the month or year, so starting mid-year doesn't read as far behind.
+  const first=s.find(x=>tot(x)>0),f0=first?new Date(first.d.getFullYear(),first.d.getMonth(),first.d.getDate()):t,
+    frac=(a,b)=>{const st0=f0>a?f0:a,span=(b-st0)/864e5,done=(t-st0)/864e5;return span>0?Math.max(0,done)/span:1};
   const bar=(lab,m,g,frac)=>{const gm=g*60,on=m/gm,pace=on>=1?'Done':on>=frac?'On pace':`${dur(Math.max(0,gm*frac-m))} behind`;return `<div class="lab"><span>${lab} · ${pace}</span><span>${dur(m)} of ${dur(gm)}</span></div><div class="trk"><div class="fill" style="width:${Math.min(100,on*100).toFixed(1)}%;background:#4ade80"></div></div>`};
-  box.innerHTML=(st.mgoal?bar(t.toLocaleDateString('en-US',{month:'long'}),sum(mk),st.mgoal,t.getDate()/dim):'')+(st.ygoal?bar(String(t.getFullYear()),sum(yk),st.ygoal,doy/diy):'');box.hidden=!box.innerHTML}
+  box.innerHTML=(st.mgoal?bar(t.toLocaleDateString('en-US',{month:'long'}),sum(mk),st.mgoal,frac(new Date(t.getFullYear(),t.getMonth(),1),new Date(t.getFullYear(),t.getMonth()+1,1))):'')+(st.ygoal?bar(String(t.getFullYear()),sum(yk),st.ygoal,frac(new Date(t.getFullYear(),0,1),new Date(t.getFullYear()+1,0,1))):'');box.hidden=!box.innerHTML}
 function goalIn(id,k,max){$(id).onchange=()=>{const raw=$(id).value.trim(),v=parseFloat(raw);if(!raw||v===0){st[k]=null;refresh()}else if(v>0&&v<=max){st[k]=Math.round(v*4)/4;refresh()}else $(id).value=st[k]||''}}
 goalIn('mGoal','mgoal',744);goalIn('yGoal','ygoal',8784);
 
