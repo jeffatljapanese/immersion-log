@@ -227,25 +227,25 @@ function ytParse(u){u=String(u||'').trim();let m=u.match(/(?:youtu\.be\/|[?&]v=|
 async function ytOpen(o,name,addName){ytClose();const lg=lgNew(name,(st.bc.find(b=>!b.st&&addName&&b.t===addName)||{}).t);lg.vid=true;lg.src='YouTube';lg.save=!lg.link;
   const w=document.createElement('div');w.id='ytw';w.setAttribute('role','dialog');w.setAttribute('aria-label','YouTube player');
   w.innerHTML=`<div class="rbar"><span class="rsess"><button type="button" class="rrec" id="ytRec"></button><button type="button" class="prim" id="ytX" aria-label="Save your watching time and close the player">Save</button><select id="ytLink" aria-label="Save to Titles">${ytLinkOpts(lg)}</select></span><b class="rttl" id="ytT">${esc(name)}</b></div>
-    <div class="ytbox"><div class="ytfr" id="ytFr"><div id="ytP"></div><div id="ytBar" class="ytbar" hidden title="Drag to move. Drag the corner to resize."><span class="ytbarr" aria-hidden="true"></span></div><div id="ytSub" class="ytsub" lang="ja"></div><button type="button" class="ytfsx" id="ytFsX" aria-label="Leave full screen">×</button></div>
-    <p class="mute small" id="ytSt" role="status">Loading the player…</p>
-    <div class="ytsubf"><button type="button" id="ytSubPrev" hidden title="Back a line (Shift ←)">‹ Line</button><button type="button" id="ytSubRe" hidden title="Play this line again (R)">Replay</button><button type="button" id="ytSubNext" hidden title="Next line (Shift →)">Line ›</button><button type="button" id="ytLoop" hidden aria-pressed="false" title="Play this line over and over (L)">Loop</button><button type="button" id="ytFs" title="Full screen with the subtitle line (F)">Full screen</button><button type="button" id="ytBarB" aria-pressed="false" title="A black bar to cover subtitles burned into the video (B)">Black bar</button>
-      <label class="btnl" id="ytSubAdd">Add subtitles<input type="file" id="ytSubF" accept=".srt,.vtt,.ass,.ssa" hidden></label></div>
-    <p class="mute small" id="ytSubNote"></p>
-    <details class="how ytmore"><summary>More</summary><label class="mute small ythov"><input type="checkbox" id="ytHov" checked> Pause while I point at the line</label>
-      <p class="mute small">Keys: Space play or pause · ← → 5 seconds · Shift ← → line by line · R replay the line · L loop it · V hide the line · B black bar · Z X move the subtitles earlier or later · [ ] slower or faster · M mute · F full screen. Click outside the video first.</p>
-      <button type="button" id="ytSubX" hidden>Remove subtitles</button></details></div>`;
+    <div class="ytbox"><div class="ytfr" id="ytFr"><div id="ytP"></div><div id="ytBar" class="ytbar" hidden title="Drag to move. Drag the corner to resize."><span class="ytbarr" aria-hidden="true"></span></div><div id="ytSub" class="ytsub" lang="ja"></div><button type="button" class="ytfsx" id="ytFsX" aria-label="Leave full screen">×</button><p class="ytst" id="ytSt" role="status">Loading the player…</p></div>
+    <div class="ytctl"><div class="ytgrp" id="ytLines" role="group" aria-label="Subtitle lines" hidden><span class="ytseg"><button type="button" id="ytSubPrev" hidden title="Back a line (Shift ←)" aria-label="Back a line">‹ Back</button><button type="button" id="ytSubRe" hidden title="Play this line again (R)">Replay</button><button type="button" id="ytSubNext" hidden title="Next line (Shift →)" aria-label="Next line">Next ›</button></span><button type="button" id="ytLoop" hidden aria-pressed="false" title="Play this line over and over (L)">Loop</button></div>
+      <div class="ytgrp" role="group" aria-label="Player setup"><button type="button" id="ytFs" title="Full screen with the subtitle line (F)">Full screen</button><button type="button" id="ytBarB" aria-pressed="false" title="A black bar to cover subtitles burned into the video (B)">Black bar</button>
+      <label class="btnl" id="ytSubAdd">Add subtitles<input type="file" id="ytSubF" accept=".srt,.vtt,.ass,.ssa" hidden></label><details class="ytmenu" id="ytSubM" hidden><summary class="btnl">Subtitles</summary><div class="ytpop"></div></details></div></div>
+    <div class="mute small ytnote"><span id="ytSubNote"></span> <details class="ytkeys"><summary>Options</summary><label class="mute small ythov"><input type="checkbox" id="ytHov" checked> Pause while I point at the line</label>
+      <span class="mute small ytkeyl">Keys: Space play or pause · ← → 5 seconds · Shift ← → back or next line · R replay the line · L loop it · V hide the line · B black bar · Z X move the subtitles earlier or later · [ ] slower or faster · M mute · F full screen. Click outside the video first.</span></details></div>
+      <button type="button" id="ytSubX" class="ytrm" hidden>Remove subtitles</button></div>`;
   document.body.append(w);yt={lg,w,o,name,add:addName,fin0:JSON.stringify(st.finished),t:setInterval(ytTick,1000),sub:setInterval(subTick,200),kd:ytKey};
   $('ytX').onclick=()=>ytClose();$('ytRec').onclick=ytHold;$('ytFs').onclick=ytFull;$('ytFsX').onclick=ytFull;subBind();ybBind();subUi();document.addEventListener('keydown',ytKey);$('ytLink').onchange=e=>{const v=e.target.value;lg.save=v==='+vid';lg.link=lg.save?null:v||null;e.target.innerHTML=ytLinkOpts(lg)};
   try{const YT=await ytLoad();if(!yt||yt.w!==w)return;const pv={rel:0,playsinline:1,fs:0,iv_load_policy:3,hl:'ja',cc_lang_pref:'ja',cc_load_policy:1};if(o.list&&!o.v){pv.listType='playlist';pv.list=o.list}else if(o.list)pv.list=o.list;if(o.ids&&o.ids.length)pv.playlist=o.ids.join(',');
-    yt.p=new YT.Player('ytP',{width:'100%',height:'100%',videoId:o.v||undefined,playerVars:pv,events:{onReady:()=>{ytSay();ycPost({type:'ping'})},onStateChange:e=>{lg.on=e.data===1||e.data===2&&!!yt&&!!(yt.hp||yt.lp);if(yt)yt.look=lg.on&&e.data!==1;if(e.data===1&&yt)yt.lp=false;if(e.data===0||e.data===2)lgCommit(lg,false);if(e.data===0){if(yt)yt.end=true;try{const v=yt.p.getVideoData().video_id;if(v){imDoneSet('ytv:'+v,true);imDoneUi('ytv:'+v,true)}}catch(_){}}ytSay()},onError:()=>{$('ytSt').textContent="YouTube can't play this here. The owner may have turned off playing on other sites. Use the YouTube button to watch it there."}}})}
+    yt.p=new YT.Player('ytP',{width:'100%',height:'100%',videoId:o.v||undefined,playerVars:pv,events:{onReady:()=>{if(yt)yt.ready=true;ytSay();ycPost({type:'ping'})},onStateChange:e=>{lg.on=e.data===1||e.data===2&&!!yt&&!!(yt.hp||yt.lp);if(yt)yt.look=lg.on&&e.data!==1;if(e.data===1&&yt)yt.lp=false;if(e.data===0||e.data===2)lgCommit(lg,false);if(e.data===0){if(yt)yt.end=true;try{const v=yt.p.getVideoData().video_id;if(v){imDoneSet('ytv:'+v,true);imDoneUi('ytv:'+v,true)}}catch(_){}}ytSay()},onError:()=>{$('ytSt').textContent="YouTube can't play this here. The owner may have turned off playing on other sites. Use the YouTube button to watch it there."}}})}
   catch(e){$('ytSt').textContent="The YouTube player didn't load. Check your connection and try again."}}
 // The timer in the player's top bar counts while the video plays, and also while it's stopped for a word: pointing at the line
 // or an open lookup from the line. That pause counts for up to 3 minutes, so a popup left open doesn't run the timer on.
 function ytTick(){if(!yt)return;const lg=yt.lg;const c=yt.cur;if(c&&!c.ok){try{const d=yt.p.getVideoData();if(d&&d.video_id===c.v&&d.title){c.t=lg.name=d.title;c.ch=d.author||c.ch;c.ok=1;$('ytT').textContent=d.title}}catch(e){}}let s=-1;try{s=yt.p&&yt.p.getPlayerState?yt.p.getPlayerState():-1}catch(e){}
   const look=s!==1&&(yt.hp&&yt.inSub||!!dPop&&dPop===yt.subPop&&dPop.isConnected);yt.lk=look?(yt.lk||0)+1:0;yt.look=look&&yt.lk<=180;lg.on=s===1||yt.look;let pos=null,rate=1;try{if(s===1){pos=yt.p.getCurrentTime();rate=yt.p.getPlaybackRate()||1}}catch(e){}lgTick(lg,pos,rate);ytSay()}
 function ytSay(){if(!yt)return;recPill($('ytRec'),{sec:yt.lg.sec,on:yt.lg.on,verb:'watching',to:'Listening'});const el=$('ytSt');if(!el||/can't|didn't/.test(el.textContent)&&!yt.lg.on)return;
-  el.textContent=yt.look?'Paused while you read. The timer keeps going.':yt.lg.on?'':'Paused. The timer starts again when you play.'}
+  // Only loading and errors show over the video. Pauses need no notice: the timer pill shows when it stops.
+  if(yt.ready)el.textContent=''}
 // Pause on the timer pauses the video. While the video is stopped for a word, it stops that time from counting. Resume plays.
 function ytHold(){if(!yt||!yt.p)return;let s=-1;try{s=yt.p.getPlayerState()}catch(e){}try{if(s===1)yt.p.pauseVideo();else if(yt.look){yt.lk=999;yt.look=false;yt.lg.on=false}else yt.p.playVideo()}catch(e){}ytSay()}
 // Titles: a watched video is saved on its own, with its channel as the series, like a manga volume. The shelf groups a channel's videos.
@@ -412,13 +412,13 @@ function subParse(txt){txt=String(txt).replace(/^﻿/,'').replace(/\r/g,'');cons
       const t=L.slice(i+1).join('\n').replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&nbsp;/g,' ').trim();if(t&&s<e)out.push({s,e,t})}
   return out.sort((p,q)=>p.s-q.s)}
 const ytVid=()=>{try{return yt.p.getVideoData().video_id||yt.o.v||''}catch(e){return yt&&yt.o.v||''}};
-function subBind(){const f=$('ytSubF');f.onchange=async()=>{const file=f.files[0];f.value='';if(!file||!yt)return;let cues=[];
+function subBind(){const f=$('ytSubF'),m=$('ytSubM');yt.w.addEventListener('click',e=>{if(m.open&&!m.contains(e.target))m.open=false});f.onchange=async()=>{const file=f.files[0];f.value='';m.open=false;if(!file||!yt)return;let cues=[];
     try{cues=subParse(await file.text())}catch(e){}
     if(!cues.length){banner("That file has no subtitle lines Tsumiage can read. Use an .srt, .vtt or .ass file.",true);return}
     const v=ytVid();yt.cues=cues;yt.subSrc='file';yt.ci=-1;yt.sd=0;yt.subName=file.name;if(v)subSave(v,{name:file.name,cues});subUi();subTick(true);ycHide();banner(`Added ${cues.length} subtitle lines from ${file.name}.`)};
-  $('ytSubX').onclick=()=>{const v=ytVid();if(v)subSave(v,null);const c=yt.yc&&yt.yc.v===v?yt.yc:null;yt.cues=c?c.cues:null;yt.subSrc=c?'yt':'';yt.subName=c?c.name:'';yt.sd=0;yt.ci=-1;$('ytSub').textContent='';subUi();ycHide();
+  $('ytSubX').onclick=()=>{$('ytSubM').open=false;const v=ytVid();if(v)subSave(v,null);const c=yt.yc&&yt.yc.v===v?yt.yc:null;yt.cues=c?c.cues:null;yt.subSrc=c?'yt':'';yt.subName=c?c.name:'';yt.sd=0;yt.ci=-1;$('ytSub').textContent='';subUi();ycHide();
     if(yt.ccOff){yt.ccOff=false;try{yt.p.loadModule('captions')}catch(e){}}};
-  // ‹ Line goes to the start of the line on screen, or the one before when the line has just started, like JitenMPV.
+  // ‹ Back goes to the start of the line on screen, or the one before when the line has just started, like JitenMPV.
   const go=d=>{if(!yt||!yt.cues||!yt.p)return;const c=yt.cues,sd=yt.sd||0,t=yt.p.getCurrentTime()-sd;let i=yt.ci;if(i<0){i=c.findIndex(x=>x.s>t)-1;if(i<-1)i=c.length-1}
     if(d<0&&i>=0&&t-c[i].s>1.2)d=0;i=Math.max(0,Math.min(c.length-1,i+d));yt.p.seekTo(Math.max(0,c[i].s+sd),true);if(yt.loop)yt.li=i;yt.ci=-1;yt.p.playVideo();subTick(true)};yt.go=go;
   $('ytSubPrev').onclick=()=>go(-1);$('ytSubRe').onclick=()=>go(0);$('ytSubNext').onclick=()=>go(1);$('ytLoop').onclick=ytLoop;
@@ -433,9 +433,11 @@ function ytPopWatch(){if(!yt||!dPop)return;const el=dPop;yt.subPop=el;yt.inPop=f
 function ytOutStop(){if(yt&&yt.ot){clearTimeout(yt.ot);yt.ot=0}}
 function ytOut(){if(!yt)return;ytOutStop();yt.ot=setTimeout(()=>{if(!yt)return;yt.ot=0;if(yt.inSub||yt.inPop||document.querySelector('.lscrim'))return;
   const go=yt.hp||yt.lp;if(dPop&&dPop===yt.subPop){dClose();dLast=null}yt.subPop=null;yt.inPop=false;yt.hp=yt.lp=false;if(go){try{yt.p.playVideo()}catch(e){}}},250)}
-function subUi(){const on=!!(yt&&yt.cues);['ytSubPrev','ytSubRe','ytSubNext','ytLoop','ytSubX'].forEach(i=>$(i).hidden=!on);if(!on&&yt&&yt.loop){yt.loop=false;$('ytLoop').setAttribute('aria-pressed','false');$('ytLoop').classList.remove('prim')}
-  $('ytSubAdd').firstChild.textContent=on?'Change subtitles':'Add subtitles';
-  $('ytSubNote').innerHTML=on?`${esc(yt.subName)} · ${yt.cues.length} lines. Tap a word in the line to look it up. `+cvSubs():ycNote()}
+function subUi(){const on=!!(yt&&yt.cues);['ytLines','ytSubPrev','ytSubRe','ytSubNext','ytLoop'].forEach(i=>$(i).hidden=!on);
+  // With subtitles on, changing or removing them sits in one Subtitles menu; with none, Add subtitles is a plain button.
+  const m=$('ytSubM'),pop=m.querySelector('.ytpop'),add=$('ytSubAdd'),x=$('ytSubX');m.hidden=!on;x.hidden=!on;if(on){pop.append(add,x)}else{m.open=false;m.before(add)}if(!on&&yt&&yt.loop){yt.loop=false;$('ytLoop').setAttribute('aria-pressed','false');$('ytLoop').classList.remove('prim')}
+  add.firstChild.textContent=on?'Use a file':'Add subtitles';
+  $('ytSubNote').innerHTML=on?`${esc(yt.subName)} · ${yt.cues.length} line${yt.cues.length===1?'':'s'}. Tap a word in the line to look it up. `+cvSubs():ycNote()}
 // What the note under the player says when no lines are loaded yet.
 function ycNote(){if(yt&&yt.ext)return yt.ycNone?"YouTube has no Japanese captions for this video. You can add a subtitle file (.srt, .vtt or .ass).":"Waiting for the video's Japanese captions. They show here once the video plays.";
   return "To tap the video's own Japanese captions, add the Tsumiage extension (Chrome, Edge or Brave on a computer). Or add a subtitle file (.srt, .vtt or .ass)."}

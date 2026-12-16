@@ -118,7 +118,7 @@ function scDraw(){if(!sc)return;const c=$('scC'),n=sc.step,[en,ja]=SCST[Math.max
   else if(n===3){const L=scLines(),i=Math.min(sc.li,L.length-1),word=sc.cues&&L.length&&L[0].t?'Line':'Part';
     body=`<p>Play one line at a time and say it out loud after it. If a line has one new word, tap the word and press + Add to save it with the line.</p>
       ${word==='Part'?'<p class="mute small">With no subtitle file, the scene plays in 5-second parts.</p>':''}
-      <div class="scrow scline"><button type="button" id="scPrev" aria-label="Back one ${word.toLowerCase()}"${i<=0?' disabled':''}>‹</button>${play('Play '+word.toLowerCase(),'line')}<button type="button" id="scNxl" aria-label="Next ${word.toLowerCase()}"${i>=L.length-1?' disabled':''}>›</button></div>
+      <div class="scrow scline"><button type="button" id="scPrev" aria-label="Back one ${word.toLowerCase()}"${i<=0?' disabled':''}>‹ Back</button>${play('Play '+word.toLowerCase(),'line')}<button type="button" id="scNxl" aria-label="Next ${word.toLowerCase()}"${i>=L.length-1?' disabled':''}>Next ›</button></div>
       <p class="mute small" id="scCount">${word} ${i+1} of ${L.length}</p>`}
   else if(n===4)body=`<p>Watch it once more with no subtitles. Notice what you catch now that you missed the first time.</p><div class="scrow">${play('Play scene','scene')}</div>`;
   else if(n===5)body=`<p>Now watch the whole episode with no subtitles. Tap Done when you finish, or any time you want to stop.</p><div class="scrow">${play('Play from the start','free')}</div>`;
