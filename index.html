@@ -824,7 +824,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
 #hiMore{margin-top:12px}
 .hif{display:block;margin:12px 0 4px;font-size:13px;color:var(--mute)}.hif input{display:block;width:100%;margin-top:4px}
 .inseg{margin:6px 0 12px}.inrng{margin-bottom:12px}.inrng button{min-height:34px;font-size:13px;padding:0 12px}
-.infigs{margin-bottom:14px}@media(min-width:620px){.infigs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.infigs{margin-bottom:14px;grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:619px){.infigs{gap:8px}.infigs .fig1{padding:10px 10px 12px}.infigs .fig1 b{font-size:21px}.infigs .fig1 span{font-size:12px;line-height:1.3}}
 .inh{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 4px}
 .inrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,38%) 84px;align-items:center;gap:10px;width:100%;padding:6px 0;background:none;border:0;border-radius:0;color:inherit;font:inherit;text-align:left;min-height:0}
 button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
@@ -6437,7 +6437,7 @@ function histOpen(id){const s=(st.ss||[]).find(x=>x[0]===id);if(!s)return;const 
     <datalist id="hiTl">${st.bc.filter(b=>!b.st).map(b=>`<option value="${esc(b.t)}">`).join('')}</datalist>
     <label class="chkrow" id="hiBgRow"${cat===1?'':' hidden'}><input type="checkbox" id="hiBg"${s[7]?' checked':''}><span>Background listening (another tab was in front)</span></label>
     <p class="mute small" id="hiNote" style="margin:6px 0 0">${s[9]?'This time also counts toward '+esc(s[9])+' on the Titles tab.':''}</p>
-    <div class="obnav"><button type="button" class="prim" data-act="save">Save</button>${p?'<button type="button" data-act="join">Join with the one before</button>':''}</div>
+    <div class="obnav"><button type="button" class="prim" data-act="save">Save</button>${p?'<button type="button" data-act="join">Join previous</button>':''}</div>
     <button type="button" class="textbtn" data-act="del">Delete this session</button>`,(e,close)=>{
       const c=e.target.closest('[data-cat]');if(c){cat=+c.dataset.cat;sh.el.querySelectorAll('.hiseg button').forEach(b=>b.setAttribute('aria-selected',b===c));sh.el.querySelector('#hiBgRow').hidden=cat!==1;return}
       const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;
@@ -6496,7 +6496,7 @@ function msDraw(){const el=$('nextMs');if(!el)return;const h=badgeVals().h,nx=MS
   const prev=[0,...MS_H].filter(x=>x<=h).pop()||0,s=series().slice(-30),avg=s.reduce((p,x)=>p+tot(x),0)/30,left=(nx-h)*60;
   let when='';if(avg>=1){const d=new Date(today().getTime()+Math.ceil(left/avg)*864e5);when=`Around ${d.toLocaleDateString('en-US',Math.ceil(left/avg)<60?{month:'long',day:'numeric'}:{month:'long',year:'numeric'})} at your 30-day pace of ${dur(avg)} a day.`}
   else when='Log some time this month and a date shows up here.';
-  el.hidden=false;el.innerHTML=`<div class="lab"><span>Next: <b>${nx.toLocaleString()} hours</b></span><span>${Math.ceil(nx-h).toLocaleString()} to go</span></div><div class="trk"><div class="fill" style="width:${Math.min(100,(h-prev)/(nx-prev)*100).toFixed(1)}%"></div></div><p class="mute small" style="margin:6px 0 0">${when}</p>`}
+  el.hidden=false;el.innerHTML=`<div class="lab"><span>Next: <b>${nx.toLocaleString()} hours</b></span><span>${Math.max(1,Math.round(nx-h)).toLocaleString()} to go</span></div><div class="trk"><div class="fill" style="width:${Math.min(100,(h-prev)/(nx-prev)*100).toFixed(1)}%"></div></div><p class="mute small" style="margin:6px 0 0">${when}</p>`}
 
 // ---------- Today: monthly and yearly goals (hours, off when blank) ----------
 function myDraw(){const t=today(),box=$('myBars');if(!box)return;$('mGoal').value=st.mgoal||'';$('yGoal').value=st.ygoal||'';

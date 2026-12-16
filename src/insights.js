@@ -44,7 +44,7 @@ function msDraw(){const el=$('nextMs');if(!el)return;const h=badgeVals().h,nx=MS
   const prev=[0,...MS_H].filter(x=>x<=h).pop()||0,s=series().slice(-30),avg=s.reduce((p,x)=>p+tot(x),0)/30,left=(nx-h)*60;
   let when='';if(avg>=1){const d=new Date(today().getTime()+Math.ceil(left/avg)*864e5);when=`Around ${d.toLocaleDateString('en-US',Math.ceil(left/avg)<60?{month:'long',day:'numeric'}:{month:'long',year:'numeric'})} at your 30-day pace of ${dur(avg)} a day.`}
   else when='Log some time this month and a date shows up here.';
-  el.hidden=false;el.innerHTML=`<div class="lab"><span>Next: <b>${nx.toLocaleString()} hours</b></span><span>${Math.ceil(nx-h).toLocaleString()} to go</span></div><div class="trk"><div class="fill" style="width:${Math.min(100,(h-prev)/(nx-prev)*100).toFixed(1)}%"></div></div><p class="mute small" style="margin:6px 0 0">${when}</p>`}
+  el.hidden=false;el.innerHTML=`<div class="lab"><span>Next: <b>${nx.toLocaleString()} hours</b></span><span>${Math.max(1,Math.round(nx-h)).toLocaleString()} to go</span></div><div class="trk"><div class="fill" style="width:${Math.min(100,(h-prev)/(nx-prev)*100).toFixed(1)}%"></div></div><p class="mute small" style="margin:6px 0 0">${when}</p>`}
 
 // ---------- Today: monthly and yearly goals (hours, off when blank) ----------
 function myDraw(){const t=today(),box=$('myBars');if(!box)return;$('mGoal').value=st.mgoal||'';$('yGoal').value=st.ygoal||'';

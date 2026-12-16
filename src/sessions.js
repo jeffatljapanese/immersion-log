@@ -73,7 +73,7 @@ function histOpen(id){const s=(st.ss||[]).find(x=>x[0]===id);if(!s)return;const 
     <datalist id="hiTl">${st.bc.filter(b=>!b.st).map(b=>`<option value="${esc(b.t)}">`).join('')}</datalist>
     <label class="chkrow" id="hiBgRow"${cat===1?'':' hidden'}><input type="checkbox" id="hiBg"${s[7]?' checked':''}><span>Background listening (another tab was in front)</span></label>
     <p class="mute small" id="hiNote" style="margin:6px 0 0">${s[9]?'This time also counts toward '+esc(s[9])+' on the Titles tab.':''}</p>
-    <div class="obnav"><button type="button" class="prim" data-act="save">Save</button>${p?'<button type="button" data-act="join">Join with the one before</button>':''}</div>
+    <div class="obnav"><button type="button" class="prim" data-act="save">Save</button>${p?'<button type="button" data-act="join">Join previous</button>':''}</div>
     <button type="button" class="textbtn" data-act="del">Delete this session</button>`,(e,close)=>{
       const c=e.target.closest('[data-cat]');if(c){cat=+c.dataset.cat;sh.el.querySelectorAll('.hiseg button').forEach(b=>b.setAttribute('aria-selected',b===c));sh.el.querySelector('#hiBgRow').hidden=cat!==1;return}
       const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;
