@@ -6518,13 +6518,14 @@ function insRefresh(){myDraw();msDraw();$('bgSet').checked=!st.bgOff;if(!$('p-ch
 // ---------- Recap picture ----------
 // A card for a week, month, year or all time, drawn on this device in the app's current colors. The student picks
 // the big number and what else shows, then saves it, copies it or shares it (Discord, messages). Nothing is uploaded.
-const RP_P=[['w','This week'],['lw','Last week'],['m','This month'],['y','This year'],['a','All time']],RP_N=[['h','Hours'],['d','Days'],['s','Streak']],
+const RP_P=[['w','This week'],['lw','Last week'],['m','This month'],['lm','Last month'],['y','This year'],['a','All time']],RP_N=[['h','Hours'],['d','Days'],['s','Streak']],
   RP_S=[['ch','Chart'],['sp','Listening, reading, SRS'],['tt','Top titles'],['bd','Best day']];
 function rpPref(){return Object.assign({p:'w',n:'h',ch:1,sp:1,tt:1,bd:0},st.rcp||{})}
 function rpRange(p){const t=today();let a,b=t,name;
   if(p==='w'){a=parse(monday(t));name='This week'}
   else if(p==='lw'){b=new Date(parse(monday(t)).getTime()-864e5);a=parse(monday(b));name='Last week'}
   else if(p==='m'){a=new Date(t.getFullYear(),t.getMonth(),1);name=t.toLocaleDateString('en-US',{month:'long',year:'numeric'})}
+  else if(p==='lm'){a=new Date(t.getFullYear(),t.getMonth()-1,1);b=new Date(t.getFullYear(),t.getMonth(),0);name=a.toLocaleDateString('en-US',{month:'long',year:'numeric'})}
   else if(p==='y'){a=new Date(t.getFullYear(),0,1);name=String(t.getFullYear())}
   else{const k=[...map.keys()].sort()[0];a=k?parse(k):t;name='All time'}
   const f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});const sub=p==='w'||p==='lw'?`${f(a)} to ${f(b)}`:p==='a'?`Since ${a.toLocaleDateString('en-US',{month:'long',year:'numeric'})}`:'';
@@ -6536,8 +6537,8 @@ function rpData(p){const R=rpRange(p),s=series().filter(x=>{const k=key(x.d);ret
   if(!tm.size)(st.tl||[]).forEach(e=>{if(e[0]>=R.ak&&e[0]<=R.bk)tm.set(e[1],(tm.get(e[1])||0)+e[2])});
   const top=[...tm.entries()].sort((x,y)=>y[1]-x[1]).slice(0,3);
   // Bars: one a day for a week or month, one a month for a year, one a month (or a year, past three years) for all time.
-  let bars=[];if(p==='w'||p==='lw'||p==='m'){const L=[];for(let d=new Date(R.a);d<=R.b;d.setDate(d.getDate()+1)){const v=map.get(key(d))||[0,0,0];L.push({imm:(v[1]||0)+(v[2]||0),srs:v[0]||0,lab:p==='m'?String(d.getDate()):'MTWTFSS'[(d.getDay()+6)%7]})}
-    if(p==='m'){const end=new Date(R.a.getFullYear(),R.a.getMonth()+1,0).getDate();for(let i=L.length+1;i<=end;i++)L.push({imm:0,srs:0,lab:String(i)})}bars=L}
+  let bars=[];if(p==='w'||p==='lw'||p==='m'||p==='lm'){const L=[];for(let d=new Date(R.a);d<=R.b;d.setDate(d.getDate()+1)){const v=map.get(key(d))||[0,0,0];L.push({imm:(v[1]||0)+(v[2]||0),srs:v[0]||0,lab:p==='m'||p==='lm'?String(d.getDate()):'MTWTFSS'[(d.getDay()+6)%7]})}
+    if(p==='m'||p==='lm'){const end=new Date(R.a.getFullYear(),R.a.getMonth()+1,0).getDate();for(let i=L.length+1;i<=end;i++)L.push({imm:0,srs:0,lab:String(i)})}bars=L}
   else{const months=p==='a'&&(R.b.getFullYear()-R.a.getFullYear())>=3;const g=new Map();s.forEach(x=>{const k=months?String(x.d.getFullYear()):x.d.getFullYear()+'-'+x.d.getMonth();const o=g.get(k)||{imm:0,srs:0,lab:months?"'"+String(x.d.getFullYear()).slice(2):x.d.toLocaleDateString('en-US',{month:'narrow'})};o.imm+=x.lis+x.read;o.srs+=x.srs;g.set(k,o)});
     bars=[...g.values()];if(p==='y')for(let i=bars.length;i<12;i++)bars.push({imm:0,srs:0,lab:new Date(2000,i,1).toLocaleDateString('en-US',{month:'narrow'})})}
   return{R,lis,read,srs,mins,days,span,best,top,bars}}
@@ -6586,7 +6587,7 @@ function rpOpen(p0){const o=rpPref();if(p0)o.p=p0;const chips=(list,k)=>list.map
   sh.el.addEventListener('change',e=>{const s=e.target.closest('[data-s]');if(s){o[s.dataset.s]=s.checked?1:0;keep()}});
   function keep(){sh.el.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',o[b.dataset.k]===b.dataset.v));st.rcp=o;save();rpDraw(sh.el.querySelector('canvas'),o)}
   const go=()=>rpDraw(sh.el.querySelector('canvas'),o);(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go);go()}
-$('rpOpen').onclick=()=>rpOpen('m');$('rpOpen2').onclick=()=>rpOpen('w');
+$('rpOpen').onclick=()=>rpOpen('lm');$('rpOpen2').onclick=()=>rpOpen('w');
 // ---------- Finished list: add many finished titles at once ----------
 // Used as step 2 of first-run setup and from Titles > Finished > Add a list.
 // One title per line, with a year after it if known ("君の名は。 2019"); no year means "Date unknown".
