@@ -2283,8 +2283,9 @@ function mFit(b,W,H){const n=Math.max(1,[...b.t.replace(/\n/g,'')].length),bw=b.
   for(let f=Math.min(long,short*1.2);f>=8;f-=0.5){const per=Math.max(1,Math.floor(long/(f*1.02))),rows=Math.ceil(n/per);if(rows*f*1.12<=short)return f}return 8}
 // Each line goes where the printed line is: from mokuro's line boxes, or from the ink columns found inside a bubble.
 function mDrawBlock(w,b,im){const W=im.clientWidth,H=im.clientHeight,d=document.createElement('div');d.className='mblk'+(b.v?' v':'');
-  Object.assign(d.style,{left:b.x*100+'%',top:b.y*100+'%',width:b.w*100+'%',height:b.h*100+'%'});
-  const L=b.L&&b.L.length?b.L:null;
+  // The box grows to take in every line, so a line that runs past the detected box (its last letters touched the edge) isn't cut off.
+  const L=b.L&&b.L.length?b.L:null;let x0=b.x,y0=b.y,x1=b.x+b.w,y1=b.y+b.h;if(L)for(const l of L){x0=Math.min(x0,l.x);y0=Math.min(y0,l.y);x1=Math.max(x1,l.x+l.w);y1=Math.max(y1,l.y+l.h)}
+  b={...b,x:x0,y:y0,w:x1-x0,h:y1-y0};Object.assign(d.style,{left:b.x*100+'%',top:b.y*100+'%',width:b.w*100+'%',height:b.h*100+'%'});
   if(L){d.classList.add('lined');for(const l of L){const s=document.createElement('span');s.className='mln';const lw=l.w*W,lh=l.h*H,cs=mCells(l.t),n=Math.max(1,cs.reduce((x,c)=>x+c.d,0)),len=b.v?lh:lw;
       // One size for the whole bubble where the layout measured it; shrink a line only if its text would run past the printed line.
       let f=l.f?l.f*(b.v?W:H):(b.v?Math.min(lw*1.1,lh/n*1.04):Math.min(lh*1.1,lw/n*1.04));if(n*f>len*1.08)f=len/n*1.04;f=Math.max(6,f);const gap=Math.max(0,Math.min(f*.6,(len-n*f)/n));
