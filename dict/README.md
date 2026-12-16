@@ -16,3 +16,7 @@ is marked as common, and has few other rare kanji). kanji.json is shared under C
 freq.json ranks JMdict entries by how often they turn up in Japanese text, for the mining rules in the readers. It is built
 with tools/freq.py from wordfreq's Japanese word list (https://github.com/rspeer/wordfreq, data under CC BY-SA 4.0), and marks
 made-in-Japan English loanwords (wasei-eigo) from the jamdict-data copy of JMdict. freq.json is shared under CC BY-SA 4.0.
+
+kwords.json lists, for each kanji, up to 20 of the most frequent words that use it (word and reading), for the kanji page and
+kanji cards. It is built with tools/kanjiwords.py from the JMdict files in b/ and the order in freq.json, and is shared under
+CC BY-SA 4.0.

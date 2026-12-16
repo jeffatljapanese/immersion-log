@@ -7,6 +7,24 @@ let KJD=null,kjP=null;const KJV='k3',kjSvg=new Map();
 function kjLoad(){if(KJD)return Promise.resolve(KJD);return kjP||(kjP=(async()=>{let d=null;try{const v=await dIdb('readonly',o=>o.get('kanji'));if(v&&v.v===KJV)d=v.d}catch(e){}
   if(!d){const r=await fetch('dict/kanji.json');if(!r.ok)throw new Error('kanji '+r.status);d=(await r.json()).k;dIdb('readwrite',o=>o.put({v:KJV,d},'kanji')).catch(()=>{})}
   KJD=d;return d})().catch(e=>{kjP=null;throw e}))}
+// The most frequent words that use each kanji, up to 20, from dict/kwords.json (tools/kanjiwords.py: JMdict words in wordfreq order).
+let KJW=null,kjwP=null;const KJWV='w1';
+function kjwLoad(){if(KJW)return Promise.resolve(KJW);return kjwP||(kjwP=(async()=>{let d=null;try{const v=await dIdb('readonly',o=>o.get('kwords'));if(v&&v.v===KJWV)d=v.d}catch(e){}
+  if(!d){const r=await fetch('dict/kwords.json');if(!r.ok)throw new Error('kwords '+r.status);d=(await r.json()).k;dIdb('readwrite',o=>o.put({v:KJWV,d},'kwords')).catch(()=>{})}
+  KJW=d;return d})().catch(e=>{kjwP=null;throw e}))}
+const kjCommon=k=>(KJW&&KJW[k]?KJW[k].split(';'):[]).map(x=>{const i=x.indexOf(',');return{w:x.slice(0,i),r:x.slice(i+1)}});
+// Your cards with this kanji: 'k' known, 'l' learning (blacklisted words left out).
+function kjMine(k){const m=new Map();for(const c of sLive())if(c.t!=='k'&&c.sus!==3&&c.w.includes(k)&&!m.has(c.w))m.set(c.w,kjKnown(c)?'k':'l');return m}
+// One common word: the word, its reading, and known or learning if it's in your cards. The kanji page opens it in the dictionary;
+// the card back makes it tappable like any Japanese text.
+function kjCwItem(x,mine,page){const s=mine.get(x.w),w=page?`<button type="button" class="lnk kjwd" data-dw="${esc(x.w)}" lang="ja">${esc(x.w)}</button>`:`<span class="tslook" lang="ja">${esc(x.w)}</span>`;
+  return `<span class="kjcw">${w}${x.r&&x.r!==x.w?`<span class="kjcr" lang="ja">${esc(x.r)}</span>`:''}${s?`<i class="kjst ${s}">${s==='k'?'known':'learning'}</i>`:''}</span>`}
+// Card back: the first few common words (the anchor word left out, it shows above). Fills in once the list has loaded.
+function kjCwBack(k,skip){const box=`<div class="srvcw" data-cw="${esc(k)}" data-skip="${esc(skip||'')}"></div>`;
+  kjwLoad().then(()=>document.querySelectorAll('.srvcw[data-cw]').forEach(el=>{if(el.dataset.done)return;el.dataset.done=1;
+    const ws=kjCommon(el.dataset.cw).filter(x=>x.w!==el.dataset.skip).slice(0,6);if(!ws.length)return;const mine=kjMine(el.dataset.cw);
+    el.innerHTML=`<span class="mute small">Common words</span><div class="kjcws">${ws.map(x=>kjCwItem(x,mine,0)).join('')}</div>`})).catch(()=>{});
+  return box}
 const kjIs=ch=>!!(KJD&&KJD[ch]&&ch!=='々'),kjAny=s=>/[㐀-䶿一-鿿]/.test(s||'');
 // A part gets its own card only if it is a jōyō kanji (KANJIDIC grades 1 to 8) with 2+ strokes, so 一 and 乙 don't. Other parts still show in the kanji panel.
 const kjTeach=p=>{const x=KJD&&KJD[p];return !!x&&x[0]>=2&&x[1]>=1&&x[1]<=8};
@@ -47,10 +65,10 @@ const kjTop=svg=>{const top=svg.querySelector('[id^="kvg:StrokePaths"] > g');if(
 // Your words with this kanji: known means acquired, or reviewed and past learning. Each opens in the dictionary.
 const kjKnown=c=>c.sus===2||c.q.st===2&&c.q.reps>0;
 const kjWords=list=>list.map(c=>`<button type="button" class="lnk kjwd" data-dw="${esc(c.w)}">${esc(c.w)}</button>`).join('');
-async function kjOpen(k){try{await kjLoad()}catch(e){banner("The kanji list couldn't load. Check your connection and try again.",true);return}
+async function kjOpen(k){try{await Promise.all([kjLoad(),kjwLoad().catch(()=>{})])}catch(e){banner("The kanji list couldn't load. Check your connection and try again.",true);return}
   dClose();const sh=lsheet('<div id="kjBody"></div>'),box=sh.el.querySelector('#kjBody'),hist=[];
   const draw=k=>{const x=KJD[k]||[0,0,0,0,0,'','','',''],card=sFindK(k),g20=+x[11]>=5?11-x[11]:0,grade=g20?'school grade '+g20:x[1]?(x[1]<=6?'school grade '+x[1]:x[1]===8?'jōyō, secondary school':'name kanji'):'',
-      rad=x[4]?KRAD[x[4]-1]:'',ui=kjUsedIn(k),like=kjLike(k),mine=sLive().filter(c=>c.t!=='k'&&c.sus!==3&&c.w.includes(k)),knw=mine.filter(kjKnown).slice(0,16),lrn=mine.filter(c=>!kjKnown(c)).slice(0,16),parts=kjParts(k,1);
+      rad=x[4]?KRAD[x[4]-1]:'',ui=kjUsedIn(k),like=kjLike(k),cw=kjCommon(k),cws=new Set(cw.map(x=>x.w)),mm=kjMine(k),mine=sLive().filter(c=>c.t!=='k'&&c.sus!==3&&c.w.includes(k)&&!cws.has(c.w)),knw=mine.filter(kjKnown).slice(0,16),lrn=mine.filter(c=>!kjKnown(c)).slice(0,16),parts=kjParts(k,1);
     box.innerHTML=`<h3><span>${hist.length?'<button type="button" class="kjback" aria-label="Back">‹</button> ':''}Kanji</span><button class="x" data-close aria-label="Close">×</button></h3>
       <div class="kjtop"><div class="kjbig" lang="ja">${esc(k)}</div><div class="kjsvgw" id="kjSvg"><span class="mute small">Loading stroke order…</span></div><button type="button" class="kjplay" id="kjAnim" aria-label="Play strokes" title="Play strokes">▶</button></div>
       <div class="kjm">${esc(x[7]||'')}</div>
@@ -59,8 +77,9 @@ async function kjOpen(k){try{await kjLoad()}catch(e){banner("The kanji list coul
       <div class="kjsec" id="kjParts">${parts.length?`<b>Parts</b><div>${kjChips(parts)}</div>`:''}</div>
       ${ui.list.length?`<div class="kjsec"><b>${ui.label}</b><div>${kjChips(ui.list)}</div></div>`:''}
       ${like.length?`<div class="kjsec"><b>Looks like</b><div>${kjChips(like)}</div></div>`:''}
-      ${knw.length?`<div class="kjsec"><b>Your known words</b><div class="kjw" lang="ja">${kjWords(knw)}</div></div>`:''}
-      ${lrn.length?`<div class="kjsec"><b>Words you're learning</b><div class="kjw" lang="ja">${kjWords(lrn)}</div></div>`:''}
+      ${cw.length?`<div class="kjsec"><b>Common words</b><div class="kjcws">${cw.slice(0,8).map(x=>kjCwItem(x,mm,1)).join('')}</div>${cw.length>8?`<details class="kjmore"><summary>More</summary><div class="kjcws">${cw.slice(8).map(x=>kjCwItem(x,mm,1)).join('')}</div></details>`:''}</div>`:''}
+      ${knw.length?`<div class="kjsec"><b>${cw.length?'Your other known words':'Your known words'}</b><div class="kjw" lang="ja">${kjWords(knw)}</div></div>`:''}
+      ${lrn.length?`<div class="kjsec"><b>${cw.length?'Other words you\'re learning':'Words you\'re learning'}</b><div class="kjw" lang="ja">${kjWords(lrn)}</div></div>`:''}
       <div class="srsrow">${card?`<button type="button" id="kjCard">Edit kanji card</button><span class="mute small kjdk">Deck: ${esc(sDeckName(sDeckOfC(card)))}</span>`:`<button type="button" class="prim" id="kjAdd">+ Add as a card</button>`}</div>
       <p class="small kjlinks">Look it up: <a href="https://jisho.org/search/${encodeURIComponent(k)}%23kanji" target="_blank" rel="noopener">Jisho</a> · <a href="https://www.kanjidamage.com/kanji/search?utf8=%E2%9C%93&q=${encodeURIComponent(k)}" target="_blank" rel="noopener">Kanji Damage</a></p>
       <p class="mute small">KANJIDIC2 and KRADFILE (EDRDG, CC BY-SA 4.0). JLPT and Kanken levels: <a href="https://github.com/mifunetoshiro/kanjium" target="_blank" rel="noopener">Kanjium</a> (CC BY-SA 4.0); the JLPT levels are Jonathan Waller's unofficial lists. Stroke order: KanjiVG by Ulrich Apel (CC BY-SA 3.0).</p>`;
