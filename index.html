@@ -1242,6 +1242,19 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
       <p class="mute small" style="margin:0 0 10px">A short walk through each part of the app.</p>
       <button type="button" id="tourGo">Take the tour</button>
     </section>
+    <section class="sset" id="extSet">
+      <h3>Browser extension</h3>
+      <p class="mute small" style="margin:0 0 10px">Counts your watch time on Netflix, YouTube, Crunchyroll and Twitch, and lets you tap Netflix subtitles and YouTube captions to look up words. For Chrome or Edge on a computer. Phones can't use it.</p>
+      <a class="btnlink" id="extDl" href="extension/tsumiage-for-netflix.zip" download>Download</a>
+      <p class="mute small" id="extOn" hidden style="margin:8px 0 0">The extension is on in this browser. Download again to update it.</p>
+      <details class="how mute small" style="margin-top:10px"><summary>How to install</summary><ol style="margin:6px 0 0;padding-left:20px">
+        <li>Unzip the file. On Windows, right-click it and pick Extract All.</li>
+        <li>Open chrome://extensions in Chrome, or edge://extensions in Edge.</li>
+        <li>Turn on Developer mode.</li>
+        <li>Click Load unpacked and pick the folder with manifest.json in it.</li>
+        <li>Reload this page.</li>
+      </ol><p style="margin:6px 0 0">Keep the folder where it is. The browser runs the extension from it. To update, download again, replace the folder and click the reload arrow on the extension.</p></details>
+    </section>
     <section class="sset">
       <h3>Learning path</h3>
       <label class="chkrow"><input type="checkbox" id="pathSet"><span>Show the ATLJapanese learning path (stages 0 to VI)</span></label>
@@ -1349,7 +1362,7 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 186</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 187</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -4172,6 +4185,7 @@ async function extTake(m){await SR.ready;const tok=String(m.tok||'').slice(0,40)
   if(mins)refresh();if(added.length||mins){srsChanged();banner('From the extension: '+[added.length?added.length+(added.length===1?' word':' words'):'',mins?mins+' min of listening':''].filter(Boolean).join(' and ')+'.')}
   extPost({type:'ack',tok,cards:extCards()})}
 window.addEventListener('message',e=>{if(e.source!==window||e.origin!==location.origin)return;const m=e.data;if(!m||m.from!=='tsumiage-ext')return;
+  if(m.type==='ping'){$('extOn').hidden=false;$('extDl').textContent='Download again'}
   if(m.type==='ping')SR.ready.then(()=>extPost({type:'hello',cards:extCards()}));else if(m.type==='items')extTake(m).catch(()=>{})});
 SR.ready.then(()=>extPost({type:'hello',cards:extCards()}));
 

@@ -24,5 +24,6 @@ async function extTake(m){await SR.ready;const tok=String(m.tok||'').slice(0,40)
   if(mins)refresh();if(added.length||mins){srsChanged();banner('From the extension: '+[added.length?added.length+(added.length===1?' word':' words'):'',mins?mins+' min of listening':''].filter(Boolean).join(' and ')+'.')}
   extPost({type:'ack',tok,cards:extCards()})}
 window.addEventListener('message',e=>{if(e.source!==window||e.origin!==location.origin)return;const m=e.data;if(!m||m.from!=='tsumiage-ext')return;
+  if(m.type==='ping'){$('extOn').hidden=false;$('extDl').textContent='Download again'}
   if(m.type==='ping')SR.ready.then(()=>extPost({type:'hello',cards:extCards()}));else if(m.type==='items')extTake(m).catch(()=>{})});
 SR.ready.then(()=>extPost({type:'hello',cards:extCards()}));
