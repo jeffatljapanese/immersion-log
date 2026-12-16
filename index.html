@@ -2176,6 +2176,13 @@ function rFocus(on){const w=$('rdr');if(!w||!rd)return;on=on===undefined?!w.clas
   w.classList.toggle('focus',on);w.classList.remove('peek');$('rFs').setAttribute('aria-pressed',on);rd.reb=true;
   if(on){rd.fsOn=false;if(w.requestFullscreen&&!document.fullscreenElement)w.requestFullscreen().then(()=>{if(rd)rd.fsOn=true}).catch(()=>{})}else{rd.fsOn=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
   setTimeout(()=>{if(rd&&at)at.scrollIntoView({block:'start',inline:'start'})},120);$('rScr').focus()}
+// Opening a saved book or manga puts its title in Now on the Titles tab if it isn't there (back from On hold or Dropped,
+// or added again), and the reader counts the time toward it. Not when the student picked "Reading only" for this file,
+// and not for a Wikipedia article.
+function rNowLink(m,y){if(m.link&&st.bc.some(b=>b.t===m.link&&!b.st))return false;if(m.nolink||!m.title||/^wp:/.test(m.id||''))return false;
+  const t=tagless(m.title),k=lnowKey(t);if(!k)return false;
+  let b=st.bc.find(b=>!b.st&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)||lnowKey(b.t)===k))||st.bc.find(b=>b.st&&lnowKey(b.t)===k);
+  if(!b){b={t,y,v:0,r:0};st.bc.unshift(b)}else if(b.st)delete b.st;m.link=b.t;refresh();return true}
 function rLinkOpts(m,none){const now=st.bc.filter(b=>!b.st);const has=now.some(b=>b.t===m.link);
   return `<option value="">${none||"Don't count toward a title"}</option>`+now.map(b=>`<option value="${esc(b.t)}"${b.t===m.link?' selected':''}>${esc(b.t)}</option>`).join('')+(m.title&&!now.some(b=>b.t===m.title)?`<option value="+add">Add “${esc(m.title)}” to Library</option>`:'')+(m.link&&!has?`<option value="${esc(m.link)}" selected>${esc(m.link)}</option>`:'')}
 async function rOpen(id){await posFresh();const m=(await rMetaAll()).find(x=>x.id===id),f=await rFileGet(id);if(!m||!f){banner('That book is no longer saved in this browser. Open the file again.');return}
@@ -2186,7 +2193,7 @@ async function rOpen(id){await posFresh();const m=(await rMetaAll()).find(x=>x.i
     <div class="rscr${pref.v?' v':''}" id="rScr" tabindex="0"><div class="rtxt" id="rTxt" style="--rf:${pref.fs}px"><p class="mute">Opening…</p></div></div>
     <div class="rst" id="rSt"><i class="rpg" aria-hidden="true"><i id="rPg"></i></i><span id="rStx" role="status"></span></div><button type="button" class="posjump" id="rJump" hidden></button>`;
   document.body.append(wrap);rd={meta:m,pref,urls:[],leaves:[],sec:0,done:0,pos:m.pos||0,p0:m.pos||0,idle:false,held:false,last:Date.now(),sid:'b'+Date.now(),d0:key(today()),chs:0,hi:m.pos||0,pgA:0,dHi:null};
-  if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('rLink').innerHTML=rLinkOpts(m,'Reading only')}}
+  if(rNowLink(m,'Novel'))$('rLink').innerHTML=rLinkOpts(m,'Reading only');
   try{const bk=await rEpub(f.buf),tx=$('rTxt');tx.innerHTML='';for(const it of bk.spine){if(!/html|xml/.test(it.t))continue;const s=await rChapter(bk,it,rd.urls);if(s)tx.append(s)}
     let c=0;rd.leaves=[...tx.querySelectorAll(RBLK)].filter(el=>!el.querySelector(RBLK)&&(el.textContent.trim()||el.querySelector('img')));
     for(const el of rd.leaves){el.dataset.c=c;c+=rCount(el)}m.total=c;await rCovFill(m,bk);if(!m.fp)m.fp='b'+fpHash((bk.title||'')+'|'+c+'|'+rd.leaves.length);drvNote(m);
@@ -2208,7 +2215,7 @@ async function rOpen(id){await posFresh();const m=(await rMetaAll()).find(x=>x.i
   $('rX').onclick=rClose;$('rFs').onclick=()=>rFocus();document.addEventListener('fullscreenchange',()=>{if(rd&&!document.fullscreenElement&&wrap.classList.contains('focus')&&rd.fsOn)rFocus(false)});rTheme(wrap,$('rTh'));$('rTh').onclick=()=>rTheme(wrap,$('rTh'),true);$('rRec').onclick=()=>{if(rd.idle){rd.idle=false;rd.last=Date.now()}else rd.held=!rd.held;rStatus()};
   const fs=d=>{rd.pref.fs=Math.max(14,Math.min(40,rd.pref.fs+d));rd.reb=true;$('rTxt').style.setProperty('--rf',rd.pref.fs+'px');rPrefSet(rd.pref)};$('rSm').onclick=()=>fs(-2);$('rLg').onclick=()=>fs(2);
   $('rDir').onclick=()=>{const at=rd.leaves.find(el=>+el.dataset.c>=rd.pos);rd.pref.v=!rd.pref.v;rd.reb=true;rPrefSet(rd.pref);sc.classList.toggle('v',rd.pref.v);$('rDir').textContent=rd.pref.v?'横書き':'縦書き';$('rDir').title=rd.pref.v?'Switch to horizontal text':'Switch to vertical text';if(at)at.scrollIntoView({block:'start',inline:'start'})};
-  $('rLink').onchange=e=>{let v=e.target.value;if(v==='+add'){const t=tagless(m.title);st.bc.unshift({t,y:'Novel',v:0,r:0});v=t;refresh();banner(`Added ${t} to Reading now.`)}m.link=v||null;rMetaPut(m).catch(()=>{});$('rLink').innerHTML=rLinkOpts(m,'Reading only')};
+  $('rLink').onchange=e=>{let v=e.target.value;if(v==='+add'){const t=tagless(m.title);st.bc.unshift({t,y:'Novel',v:0,r:0});v=t;refresh();banner(`Added ${t} to Reading now.`)}m.link=v||null;m.nolink=!v;rMetaPut(m).catch(()=>{});$('rLink').innerHTML=rLinkOpts(m,'Reading only')};
   rStatus()}
 async function rHome(){const list=(await rMetaAll().catch(()=>[])).sort((a,b)=>(b.opened||0)-(a.opened||0)),mlist=(await mMetaAll().catch(()=>[])).sort((a,b)=>(b.opened||0)-(a.opened||0));
   const row=m=>{const pct=m.total?Math.min(100,Math.floor((m.pos||0)/m.total*100)):0,sp=m.sec>=600?Math.round(m.ch/(m.sec/60)):0;
@@ -2521,7 +2528,7 @@ async function mOpen(id){await posFresh();const m=(await mMetaAll()).find(x=>x.i
     <span class="rtools"><button type="button" id="mAuto" aria-pressed="${pref.auto?'true':'false'}" title="Find and read every speech bubble on each page">Scan all pages</button><button type="button" id="mOcrB" aria-pressed="false" title="Drag a box around a speech bubble to read its text">Scan a box</button><button type="button" id="mScr" title="Switch between turning pages and scrolling sideways through them">${pref.scroll?'Page flip':'Scroll'}</button><button type="button" id="mTwo"${pref.scroll?' hidden':''}>${pref.two?'One page':'Two pages'}</button><button type="button" id="mDir">${pref.rtl?'Left to right':'Right to left'}</button><button type="button" id="mFull" aria-pressed="false" title="Fill the screen and hide the bars. Move the mouse to the top or bottom edge to see them again (F)">Full screen</button><button type="button" id="mTh"></button></span></div>
     <div class="mview" id="mView" tabindex="0"></div><div class="rst" id="mSt" role="status"></div><button type="button" class="posjump" id="mJump" hidden></button>`;
   document.body.append(wrap);const z=await rUnzip(f.buf);mg={meta:m,pref,z,names:mNames(z),urls:[],seen:new Set(),sec:0,done:0,ch:0,idle:false,held:false,last:Date.now(),seq:0,ocrMode:false,viewed:new Set(),counted:new Map(),q:[],qRun:false,sid:'m'+Date.now(),d0:key(today()),tp:0};
-  if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('mLink').innerHTML=rLinkOpts(m)}}
+  if(rNowLink(m,'Manga'))$('mLink').innerHTML=rLinkOpts(m);
   if(!m.fp){try{const n=mg.names,a=await z.get(n[0]),b=await z.get(n[n.length-1]),L=x=>x?(x.byteLength||x.length||0):0;m.fp='m'+fpHash(n.length+'|'+n.map(x=>x.split('/').pop()).join('/')+'|'+L(a)+'|'+L(b));mMetaPut(m).catch(()=>{})}catch(e){}}
   drvNote(m,mg.names.length);if(!m.cov)rdCover(z,mg.names[0]).then(c=>{if(c){m.cov=c;mMetaPut(m).catch(()=>{})}});
   {const P=posNewer(m,m.page||0);if(P&&P.p<mg.names.length){m.page=P.p;m.pt=P.t;posTip('mJump','Picked up on page '+(P.p+1)+', where you stopped on your other device.')}}
@@ -2547,7 +2554,7 @@ async function mOpen(id){await posFresh();const m=(await mMetaAll()).find(x=>x.i
   $('mFull').onclick=()=>mFocus();
   $('mTwo').onclick=()=>{mg.pref.two=!mg.pref.two;mPrefSet(mg.pref);$('mTwo').textContent=mg.pref.two?'One page':'Two pages';mShow()};
   $('mDir').onclick=()=>{mg.pref.rtl=!mg.pref.rtl;mPrefSet(mg.pref);$('mDir').textContent=mg.pref.rtl?'Left to right':'Right to left';mShow()};
-  $('mLink').onchange=e=>{let val=e.target.value;if(val==='+add'){const t=tagless(m.title);st.bc.unshift({t,y:'Manga',v:0,r:0});val=t;refresh();banner(`Added ${t} to Reading now.`)}m.link=val||null;mMetaPut(m).catch(()=>{});$('mLink').innerHTML=rLinkOpts(m)};
+  $('mLink').onchange=e=>{let val=e.target.value;if(val==='+add'){const t=tagless(m.title);st.bc.unshift({t,y:'Manga',v:0,r:0});val=t;refresh();banner(`Added ${t} to Reading now.`)}m.link=val||null;m.nolink=!val;mMetaPut(m).catch(()=>{});$('mLink').innerHTML=rLinkOpts(m)};
   window.addEventListener('resize',()=>{if(!mg)return;if(mg.pref.scroll){const p=mg.meta.page||0;document.querySelectorAll('#mView .mpg').forEach(w=>w._draw&&w._draw());mScrollTo(p,false)}else mShow()});
   document.addEventListener('fullscreenchange',()=>{if(mg&&!document.fullscreenElement&&wrap.classList.contains('focus')&&mg.fsOn)mFocus(false)});mStatus()}
 window.addEventListener('pagehide',()=>{if(mg){mCommit(true);mPosWrite(true);mMetaPut(mg.meta).catch(()=>{})}});
@@ -6235,8 +6242,12 @@ function scFromYt(){if(!yt)return;let t=0,v='';try{t=yt.p.getCurrentTime()||0;v=
   if(!v){banner('Play a video first, then tap Scene.',true);return}const name=yt.lg.name||yt.name||'YouTube video',add=yt.add,link=yt.lg.link;ytClose(true);scOpen({kind:'y',v,t,name,add,link})}
 function scFile(f){if(!f)return;if(f.type&&!/^video\//.test(f.type)&&!/\.(mkv|mp4|m4v|webm|mov)$/i.test(f.name)){banner('Pick a video file, like an MP4, MKV or WebM.',true);return}
   scOpen({kind:'f',file:f,name:f.name.replace(/\.[^.]+$/,'')})}
+// A video file of the student's own counts toward the title in Now that its file name contains (葬送のフリーレン 03.mkv
+// counts toward 葬送のフリーレン). One that's on hold or dropped goes back to Now. A file name is no title, so none is added.
+function scNowHit(o){if(o.kind!=='f'||!o.name)return null;const k=lnowKey(o.name),has=b=>{const q=lnowKey(b.t);return q.length>1&&k.includes(q)};
+  const b=st.bc.filter(b=>!b.st).find(has)||st.bc.find(b=>b.st&&has(b));if(b&&b.st){delete b.st;refresh()}return b||null}
 function scOpen(o){if(sc)scClose();if(typeof ytClose==='function')ytClose();
-  const k=o.kind==='y'?'y:'+o.v:'f:'+o.file.name+'|'+o.file.size,saved=scAll()[k]||{},lg=lgNew(o.name,o.link||(st.bc.find(b=>!b.st&&o.add&&b.t===o.add)||{}).t);lg.vid=true;lg.src='Video player';
+  const k=o.kind==='y'?'y:'+o.v:'f:'+o.file.name+'|'+o.file.size,saved=scAll()[k]||{},lg=lgNew(o.name,o.link||(st.bc.find(b=>!b.st&&o.add&&b.t===o.add)||scNowHit(o)||{}).t);lg.vid=true;lg.src='Video player';
   const w=document.createElement('div');w.id='scw';w.setAttribute('role','dialog');w.setAttribute('aria-label','Video player');
   w.innerHTML=`<div class="rbar"><span class="rsess"><button type="button" class="rrec" id="scRec"></button><button type="button" class="prim" id="scX" aria-label="Save your watching time and close the player">Save</button><select id="scLink" aria-label="Count watching time toward">${lgOpts(lg,o.add,'YouTube')}</select></span><b class="rttl">${esc(o.name)}</b></div>
     <div class="ytbox scbox"><div class="ytfr" id="scFr">${o.kind==='y'?'<div id="scP"></div>':'<video id="scV" playsinline controls preload="auto"></video>'}</div>

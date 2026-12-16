@@ -104,6 +104,13 @@ function rFocus(on){const w=$('rdr');if(!w||!rd)return;on=on===undefined?!w.clas
   w.classList.toggle('focus',on);w.classList.remove('peek');$('rFs').setAttribute('aria-pressed',on);rd.reb=true;
   if(on){rd.fsOn=false;if(w.requestFullscreen&&!document.fullscreenElement)w.requestFullscreen().then(()=>{if(rd)rd.fsOn=true}).catch(()=>{})}else{rd.fsOn=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
   setTimeout(()=>{if(rd&&at)at.scrollIntoView({block:'start',inline:'start'})},120);$('rScr').focus()}
+// Opening a saved book or manga puts its title in Now on the Titles tab if it isn't there (back from On hold or Dropped,
+// or added again), and the reader counts the time toward it. Not when the student picked "Reading only" for this file,
+// and not for a Wikipedia article.
+function rNowLink(m,y){if(m.link&&st.bc.some(b=>b.t===m.link&&!b.st))return false;if(m.nolink||!m.title||/^wp:/.test(m.id||''))return false;
+  const t=tagless(m.title),k=lnowKey(t);if(!k)return false;
+  let b=st.bc.find(b=>!b.st&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)||lnowKey(b.t)===k))||st.bc.find(b=>b.st&&lnowKey(b.t)===k);
+  if(!b){b={t,y,v:0,r:0};st.bc.unshift(b)}else if(b.st)delete b.st;m.link=b.t;refresh();return true}
 function rLinkOpts(m,none){const now=st.bc.filter(b=>!b.st);const has=now.some(b=>b.t===m.link);
   return `<option value="">${none||"Don't count toward a title"}</option>`+now.map(b=>`<option value="${esc(b.t)}"${b.t===m.link?' selected':''}>${esc(b.t)}</option>`).join('')+(m.title&&!now.some(b=>b.t===m.title)?`<option value="+add">Add “${esc(m.title)}” to Library</option>`:'')+(m.link&&!has?`<option value="${esc(m.link)}" selected>${esc(m.link)}</option>`:'')}
 async function rOpen(id){await posFresh();const m=(await rMetaAll()).find(x=>x.id===id),f=await rFileGet(id);if(!m||!f){banner('That book is no longer saved in this browser. Open the file again.');return}
@@ -114,7 +121,7 @@ async function rOpen(id){await posFresh();const m=(await rMetaAll()).find(x=>x.i
     <div class="rscr${pref.v?' v':''}" id="rScr" tabindex="0"><div class="rtxt" id="rTxt" style="--rf:${pref.fs}px"><p class="mute">Opening…</p></div></div>
     <div class="rst" id="rSt"><i class="rpg" aria-hidden="true"><i id="rPg"></i></i><span id="rStx" role="status"></span></div><button type="button" class="posjump" id="rJump" hidden></button>`;
   document.body.append(wrap);rd={meta:m,pref,urls:[],leaves:[],sec:0,done:0,pos:m.pos||0,p0:m.pos||0,idle:false,held:false,last:Date.now(),sid:'b'+Date.now(),d0:key(today()),chs:0,hi:m.pos||0,pgA:0,dHi:null};
-  if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('rLink').innerHTML=rLinkOpts(m,'Reading only')}}
+  if(rNowLink(m,'Novel'))$('rLink').innerHTML=rLinkOpts(m,'Reading only');
   try{const bk=await rEpub(f.buf),tx=$('rTxt');tx.innerHTML='';for(const it of bk.spine){if(!/html|xml/.test(it.t))continue;const s=await rChapter(bk,it,rd.urls);if(s)tx.append(s)}
     let c=0;rd.leaves=[...tx.querySelectorAll(RBLK)].filter(el=>!el.querySelector(RBLK)&&(el.textContent.trim()||el.querySelector('img')));
     for(const el of rd.leaves){el.dataset.c=c;c+=rCount(el)}m.total=c;await rCovFill(m,bk);if(!m.fp)m.fp='b'+fpHash((bk.title||'')+'|'+c+'|'+rd.leaves.length);drvNote(m);
@@ -136,7 +143,7 @@ async function rOpen(id){await posFresh();const m=(await rMetaAll()).find(x=>x.i
   $('rX').onclick=rClose;$('rFs').onclick=()=>rFocus();document.addEventListener('fullscreenchange',()=>{if(rd&&!document.fullscreenElement&&wrap.classList.contains('focus')&&rd.fsOn)rFocus(false)});rTheme(wrap,$('rTh'));$('rTh').onclick=()=>rTheme(wrap,$('rTh'),true);$('rRec').onclick=()=>{if(rd.idle){rd.idle=false;rd.last=Date.now()}else rd.held=!rd.held;rStatus()};
   const fs=d=>{rd.pref.fs=Math.max(14,Math.min(40,rd.pref.fs+d));rd.reb=true;$('rTxt').style.setProperty('--rf',rd.pref.fs+'px');rPrefSet(rd.pref)};$('rSm').onclick=()=>fs(-2);$('rLg').onclick=()=>fs(2);
   $('rDir').onclick=()=>{const at=rd.leaves.find(el=>+el.dataset.c>=rd.pos);rd.pref.v=!rd.pref.v;rd.reb=true;rPrefSet(rd.pref);sc.classList.toggle('v',rd.pref.v);$('rDir').textContent=rd.pref.v?'横書き':'縦書き';$('rDir').title=rd.pref.v?'Switch to horizontal text':'Switch to vertical text';if(at)at.scrollIntoView({block:'start',inline:'start'})};
-  $('rLink').onchange=e=>{let v=e.target.value;if(v==='+add'){const t=tagless(m.title);st.bc.unshift({t,y:'Novel',v:0,r:0});v=t;refresh();banner(`Added ${t} to Reading now.`)}m.link=v||null;rMetaPut(m).catch(()=>{});$('rLink').innerHTML=rLinkOpts(m,'Reading only')};
+  $('rLink').onchange=e=>{let v=e.target.value;if(v==='+add'){const t=tagless(m.title);st.bc.unshift({t,y:'Novel',v:0,r:0});v=t;refresh();banner(`Added ${t} to Reading now.`)}m.link=v||null;m.nolink=!v;rMetaPut(m).catch(()=>{});$('rLink').innerHTML=rLinkOpts(m,'Reading only')};
   rStatus()}
 async function rHome(){const list=(await rMetaAll().catch(()=>[])).sort((a,b)=>(b.opened||0)-(a.opened||0)),mlist=(await mMetaAll().catch(()=>[])).sort((a,b)=>(b.opened||0)-(a.opened||0));
   const row=m=>{const pct=m.total?Math.min(100,Math.floor((m.pos||0)/m.total*100)):0,sp=m.sec>=600?Math.round(m.ch/(m.sec/60)):0;

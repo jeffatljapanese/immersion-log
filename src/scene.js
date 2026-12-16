@@ -16,8 +16,12 @@ function scFromYt(){if(!yt)return;let t=0,v='';try{t=yt.p.getCurrentTime()||0;v=
   if(!v){banner('Play a video first, then tap Scene.',true);return}const name=yt.lg.name||yt.name||'YouTube video',add=yt.add,link=yt.lg.link;ytClose(true);scOpen({kind:'y',v,t,name,add,link})}
 function scFile(f){if(!f)return;if(f.type&&!/^video\//.test(f.type)&&!/\.(mkv|mp4|m4v|webm|mov)$/i.test(f.name)){banner('Pick a video file, like an MP4, MKV or WebM.',true);return}
   scOpen({kind:'f',file:f,name:f.name.replace(/\.[^.]+$/,'')})}
+// A video file of the student's own counts toward the title in Now that its file name contains (葬送のフリーレン 03.mkv
+// counts toward 葬送のフリーレン). One that's on hold or dropped goes back to Now. A file name is no title, so none is added.
+function scNowHit(o){if(o.kind!=='f'||!o.name)return null;const k=lnowKey(o.name),has=b=>{const q=lnowKey(b.t);return q.length>1&&k.includes(q)};
+  const b=st.bc.filter(b=>!b.st).find(has)||st.bc.find(b=>b.st&&has(b));if(b&&b.st){delete b.st;refresh()}return b||null}
 function scOpen(o){if(sc)scClose();if(typeof ytClose==='function')ytClose();
-  const k=o.kind==='y'?'y:'+o.v:'f:'+o.file.name+'|'+o.file.size,saved=scAll()[k]||{},lg=lgNew(o.name,o.link||(st.bc.find(b=>!b.st&&o.add&&b.t===o.add)||{}).t);lg.vid=true;lg.src='Video player';
+  const k=o.kind==='y'?'y:'+o.v:'f:'+o.file.name+'|'+o.file.size,saved=scAll()[k]||{},lg=lgNew(o.name,o.link||(st.bc.find(b=>!b.st&&o.add&&b.t===o.add)||scNowHit(o)||{}).t);lg.vid=true;lg.src='Video player';
   const w=document.createElement('div');w.id='scw';w.setAttribute('role','dialog');w.setAttribute('aria-label','Video player');
   w.innerHTML=`<div class="rbar"><span class="rsess"><button type="button" class="rrec" id="scRec"></button><button type="button" class="prim" id="scX" aria-label="Save your watching time and close the player">Save</button><select id="scLink" aria-label="Count watching time toward">${lgOpts(lg,o.add,'YouTube')}</select></span><b class="rttl">${esc(o.name)}</b></div>
     <div class="ytbox scbox"><div class="ytfr" id="scFr">${o.kind==='y'?'<div id="scP"></div>':'<video id="scV" playsinline controls preload="auto"></video>'}</div>
