@@ -13,6 +13,8 @@ WF = wordfreq.get_frequency_dict('ja')
 G = {'u': 'わいえおっ', 'k': 'かきけこい', 'g': 'がぎげごい', 's': 'さしせそし', 't': 'たちてとっ', 'n': 'なにねのん', 'b': 'ばびべぼん',
      'm': 'まみめもん', 'r': 'らりれろっ'}
 KEEP = 35000
+# Particles, endings and other grammar written in kana (て, ます, たい) keep their whole count.
+GRAMMAR = {'prt', 'aux', 'aux-v', 'aux-adj', 'cop', 'conj', 'suf', 'n-suf', 'pref', 'ctr', 'cop-da', 'exp'}
 
 
 def stems(form, pos):
@@ -44,6 +46,15 @@ def main():
     for f in sorted(glob.glob(os.path.join(ROOT, 'dict', 'b', '*.json'))):
         for e in json.load(open(f, encoding='utf-8')):
             seen.setdefault(e[0], e)
+    # Kana spellings that are a common reading of a word written in kanji (とき for 時, ため for 為). A word with no kanji
+    # spelling that shares one (とき the Joetsu train, タメ "the same age") isn't credited with that spelling's whole count,
+    # since nearly all of it belongs to the kanji word. It gets 2% unless it's marked common in that spelling or is grammar.
+    owners = {}
+    for seq, e in seen.items():
+        if e[1]:
+            for rd in e[2]:
+                if rd[1]:
+                    owners.setdefault(rd[0], set()).add(seq)
     score = []
     for seq, e in seen.items():
         pos = {p for s in e[3] for p in s[0].split(',')}
@@ -56,18 +67,26 @@ def main():
             forms += [r[0] for r in e[2]]
         tot = 0.0
         for fm in set(forms):
+            share = 1.0
+            if not e[1] and fm in owners and not pos & GRAMMAR:
+                # A word marked common in that spelling (はい, うん) keeps its count.
+                share = 1.0 if any(rd[0] == fm and rd[1] for rd in e[2]) else 0.02
             kana = not any('\u4e00' <= ch <= '\u9fff' or ch in '々〆' for ch in fm)
             for s in stems(fm, pos):
                 # Short kana stems (し, な, ない) belong to grammar more than to any one word.
                 if kana and s != fm and len(s) <= 2 and not com:
                     continue
-                tot += WF.get(s, 0.0)
+                tot += WF.get(s, 0.0) * share
         if tot > 0:
             score.append((-tot, 0 if com else 1, seq))
     score.sort()
     ranked = [s[2] for s in score[:KEEP]]
-    wasei = []
     db = sys.argv[1] if len(sys.argv) > 1 else None
+    # Without the JMdict database, keep the loanword list from the last run.
+    try:
+        wasei = json.load(open(os.path.join(ROOT, 'dict', 'freq.json'), encoding='utf-8')).get('w', [])
+    except Exception:
+        wasei = []
     if db:
         c = sqlite3.connect(db)
         wasei = sorted({r[0] for r in c.execute("select Sense.idseq from SenseSource join Sense on Sense.ID=SenseSource.sid where SenseSource.wasei='y'")} & set(seen))
