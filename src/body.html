@@ -376,6 +376,18 @@
       <p class="mute small" style="margin:0 0 10px">A short walk through each part of the app.</p>
       <button type="button" id="tourGo">Take the tour</button>
     </section>
+    <section class="sset" id="gvSet" hidden>
+      <h3>Manga page reading</h3>
+      <label class="chkrow"><input type="checkbox" id="gvOn"><span>Read manga pages with Google</span></label>
+      <p class="mute small" style="margin:6px 0 0">For ATLJapanese students your teacher has approved. It reads a page in a second or two, and it's more accurate. Each manga page you open is sent to Google to be read. After <span id="gvCapTx">100</span> pages a month, pages are read on this device as usual.</p>
+      <p id="gvSt" class="mute small" style="margin:6px 0 0"></p>
+      <div id="gvAdm" hidden style="margin-top:10px">
+        <label class="obh" for="gvAdd">Approve students by their Google account, one per line</label>
+        <textarea id="gvAdd" rows="3" style="width:100%" placeholder="student@gmail.com"></textarea>
+        <div class="acctbtns"><button type="button" id="gvAddB">Approve</button></div>
+        <ul id="gvList" class="small" style="margin:8px 0 0;padding:0;list-style:none;line-height:1.9"></ul>
+      </div>
+    </section>
     <section class="sset">
       <h3>Learning path</h3>
       <label class="chkrow"><input type="checkbox" id="pathSet"><span>Show the ATLJapanese learning path (stages 0 to VI)</span></label>
