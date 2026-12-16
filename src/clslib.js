@@ -1,5 +1,6 @@
 
 // ---------- Class access: the class library and the Genki graded readers, for students the teacher approves ----------
+// A folder of page images (how mokuro leaves a volume) with its .mokuro file beside it opens as one manga volume, its text already read.
 // Both come from the teacher's Drive through the class server (cloud/ocr-worker.js, the same one as Google page reading),
 // which checks the student's Google sign-in against the list the teacher approves in Settings. Files stream from
 // /__class/<file id>: the service worker adds the sign-in and sends the request to the class server.
@@ -14,8 +15,8 @@ function clCheck(force){if(clP)return clP;if(!gvBase()||!everSigned()||!tokenOk(
   clP=(async()=>{try{const was=JSON.stringify([cl.ok,cl.items]),{s,j}=await gvCall('/status');if(s!==200)return false;
       if(cl.email&&cl.email!==j.email)cl.items=[];Object.assign(cl,{t:Date.now(),email:String(j.email||''),ok:!!j.approved,lib:!!j.lib,genki:!!j.genki});
       if(!cl.ok||!cl.lib)cl.items=[];
-      else{const r=await gvCall('/lib');if(r.s===200&&Array.isArray(r.j.items))cl.items=r.j.items.filter(x=>x&&x.i&&x.n).map(x=>{const n=String(x.n).slice(0,160),k=lbKind(n);
-        return{i:String(x.i),n,k,s:String(x.s||'')||(k==='v'||k==='s'?vSeries(n):rdSeries(n)),z:+x.z||0,p:String(x.p||'')}}).filter(x=>x.k&&x.k!=='i')}
+      else{const r=await gvCall('/lib');if(r.s===200&&Array.isArray(r.j.items))cl.items=r.j.items.filter(x=>x&&x.i&&x.n).map(x=>{const n=String(x.n).slice(0,160),k=x.g?'m':lbKind(n);
+        return Object.assign({i:String(x.i),n,k,s:String(x.s||'')||(k==='v'||k==='s'?vSeries(n):rdSeries(n)),z:+x.z||0,p:String(x.p||'')},x.g?{g:+x.g||1}:{})}).filter(x=>x.k&&x.k!=='i')}
       clSave();return was!==JSON.stringify([cl.ok,cl.items])}
     catch(e){return false}finally{clP=null}})();return clP}
 const clUrl=id=>gvBase()+'/file/'+encodeURIComponent(id);

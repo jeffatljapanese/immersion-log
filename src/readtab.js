@@ -56,12 +56,14 @@ async function drvApi(u){const r=await fetch(u,{headers:{Authorization:'Bearer '
 async function drvKids(id){let out=[],pt='';do{const j=await(await drvApi('https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent(`'${id}' in parents and trashed=false`)+'&fields=nextPageToken,files(id,name,mimeType,size)&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true'+(pt?'&pageToken='+encodeURIComponent(pt):''))).json();out=out.concat(j.files||[]);pt=j.nextPageToken}while(pt);return out}
 const drvBlob=async id=>(await drvApi('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(id)+'?alt=media&supportsAllDrives=true')).blob();
 // A folder of page images: download every page (four at a time), pack them into a CBZ like pages added by hand, and use a .mokuro file in the folder if there is one.
-async function drvFolder(e,say){const kids=await drvKids(e.i),ims=kids.filter(f=>MIMG.test(f.name)).sort((a,b)=>mNat(a.name,b.name)),mkf=kids.find(f=>/\.mokuro$/i.test(f.name));
+// A folder volume in the class library (pages from mokuro, say) lists its pages through the class server instead.
+async function drvFolder(e,say){let kids;if(e.cls){const {s,j}=await gvCall('/dir/'+encodeURIComponent(e.i));if(s===401){tok=null;throw{auth:true}}if(s===403){cl.ok=false;cl.t=0;clSave();throw new Error("Your teacher hasn't approved this Google account for the class library.")}if(s!==200||!Array.isArray(j.pages))throw new Error("The class library didn't answer. Try again in a moment.");kids=j.pages.map(x=>({id:String(x.i),name:String(x.n)}))}else kids=await drvKids(e.i);
+  const blob=e.cls?clBlob:drvBlob,ims=kids.filter(f=>MIMG.test(f.name)).sort((a,b)=>mNat(a.name,b.name)),mkf=kids.find(f=>/\.mokuro$/i.test(f.name));
   if(!ims.length)throw new Error("The app can't see the pages in that folder. Tap Add from Google Drive, open the folder, select all the pages and add them.");
   const files=new Array(ims.length);let next=0,done=0;
-  const work=async()=>{while(next<ims.length){const i=next++;files[i]=new File([await drvBlob(ims[i].id)],ims[i].name);done++;say(`Downloading page ${done} of ${ims.length}`)}};
+  const work=async()=>{while(next<ims.length){const i=next++;files[i]=new File([await blob(ims[i].id)],ims[i].name);done++;say(`Downloading page ${done} of ${ims.length}`)}};
   say(`Downloading page 1 of ${ims.length}`);await Promise.all([work(),work(),work(),work()]);
-  let mk=null;if(mkf){try{mk=JSON.parse(await(await drvBlob(mkf.id)).text())}catch(x){}}
+  let mk=null;const mkid=mkf?mkf.id:e.mk;if(mkid){try{mk=JSON.parse(await(await blob(mkid)).text())}catch(x){}}
   say('Packing pages…');return{buf:await(await mZip(files)).arrayBuffer(),mk}}
 // Download a Drive file with progress shown on its row, then save it like a file added by hand.
 async function drvFetch(e,row){const st_=row&&row.querySelector('[data-rdst]');const say=t=>{if(st_)st_.textContent=t};
@@ -85,7 +87,7 @@ async function drvFetch(e,row){const st_=row&&row.querySelector('[data-rdst]');c
 
 async function rdOpen(id,btn){const row=btn&&btn.closest('.rdrow'),k=id.slice(0,1),key=id.slice(2);
   if(k==='d'||k==='l'||k==='c'){let e=k==='l'?lbFind(key):k==='c'?(clFind(key)&&Object.assign({},clFind(key),{cls:1})):drvList().find(x=>x.i===key);if(!e)return;
-    if((k==='l'||k==='c')&&e.k==='m'){const b=lbBase(e.n).toLowerCase(),mk=(k==='c'?cl:lb).items.find(y=>y.k==='k'&&y.p===e.p&&lbBase(y.n).toLowerCase()===b);if(mk)e=Object.assign({},e,{mk:mk.i})}
+    if((k==='l'||k==='c')&&e.k==='m'){const b=(e.g?e.n:lbBase(e.n)).toLowerCase(),mk=(k==='c'?cl:lb).items.find(y=>y.k==='k'&&y.p===e.p&&lbBase(y.n).toLowerCase()===b);if(mk)e=Object.assign({},e,{mk:mk.i})}
     const list=await(e.k==='b'?rMetaAll():mMetaAll()).catch(()=>[]),loc=list.find(m=>m.drv===e.i)||(e.f&&list.find(m=>!m.drv&&m.fp===e.f));
     if(loc){loc.opened=Date.now();await(e.k==='b'?rMetaPut(loc):mMetaPut(loc)).catch(()=>{});e.k==='b'?rOpen(loc.id):mOpen(loc.id);return}
     if(!tokenOk()){try{await requestToken(false)}catch(x){banner(k==='c'?'Sign in with Google to download this from the class library.':'Sign in with Google to download this from your Drive.',true);return}}

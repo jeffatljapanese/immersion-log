@@ -61,20 +61,24 @@ async function saToken(env,fx){if(sa.until>Date.now())return sa.t;const k=JSON.p
   if(!r.ok)throw new Error('service account '+r.status);const j=await r.json();sa={t:j.access_token,until:Date.now()+((+j.expires_in||3600)-120)*1000};return sa.t}
 // Every file under the library and Genki folders (three folders deep, shortcuts followed), kept for ten minutes.
 // Library files come back as {i id, n name, s series (the first folder under the library), p parent, z size}.
-let tree={until:0,lib:[],ok:new Set()};
-async function walk(env,fx){if(tree.until>Date.now())return tree;const t=await saToken(env,fx),lib=[],ok=new Set(),seenDir=new Set();
+// A folder of page images (as mokuro leaves a volume, next to its .mokuro file) comes back as one volume: {i folder id, n folder name, g pages}.
+let tree={until:0,lib:[],ok:new Set(),pages:new Map()};
+const IMG=/\.(jpe?g|png|webp|gif|avif)$/i;
+async function walk(env,fx){if(tree.until>Date.now())return tree;const t=await saToken(env,fx),lib=[],ok=new Set(),seenDir=new Set(),pages=new Map();
   const kids=async id=>{let out=[],pt='';do{const r=await fx('https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent(`'${id}' in parents and trashed=false`)+
       '&fields=nextPageToken,files(id,name,mimeType,size,shortcutDetails)&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true'+(pt?'&pageToken='+encodeURIComponent(pt):''),{headers:{Authorization:'Bearer '+t}});
     if(!r.ok)throw new Error('list '+r.status);const j=await r.json();out=out.concat(j.files||[]);pt=j.nextPageToken||''}while(pt);return out};
-  const go=async(id,s,d,isLib)=>{if(seenDir.has(id))return;seenDir.add(id);
+  const go=async(id,s,d,isLib,name,par)=>{if(seenDir.has(id))return;seenDir.add(id);const ims=[];
     for(const f of await kids(id)){let fid=f.id,mt=f.mimeType,z=+f.size||0;
       if(mt==='application/vnd.google-apps.shortcut'&&f.shortcutDetails){fid=f.shortcutDetails.targetId;mt=f.shortcutDetails.targetMimeType;z=0}
-      if(mt==='application/vnd.google-apps.folder'){if(d<3)await go(fid,s||f.name,d+1,isLib);continue}
+      if(mt==='application/vnd.google-apps.folder'){if(d<3)await go(fid,s||f.name,d+1,isLib,f.name,id);continue}
       if(/^application\/vnd\.google-apps\./.test(mt))continue;
-      ok.add(fid);if(isLib)lib.push({i:fid,n:f.name,s:s||'',p:id,z})}};
+      ok.add(fid);if(!isLib)continue;if(/^image\//.test(mt)||IMG.test(f.name))ims.push({i:fid,n:f.name,z});else lib.push({i:fid,n:f.name,s:s||'',p:id,z})}
+    if(ims.length&&d>0){ims.sort((a,b)=>a.n.localeCompare(b.n,undefined,{numeric:true}));pages.set(id,ims.map(x=>({i:x.i,n:x.n})));
+      lib.push({i:id,n:name,s:d>1?s:'',p:par,z:ims.reduce((a,x)=>a+x.z,0),g:ims.length})}};
   for(const id of ids(env.LIB_FOLDER))await go(id,'',0,true);
   for(const id of ids(env.GENKI_FOLDERS))await go(id,'',0,false);
-  tree={until:Date.now()+600e3,lib,ok};return tree}
+  tree={until:Date.now()+600e3,lib,ok,pages};return tree}
 // One file, streamed. The app's player asks for pieces of a video (Range), and this passes them on.
 async function file(req,env,fx,id,h){const t=await saToken(env,fx),H={Authorization:'Bearer '+t},rg=req.headers.get('Range');if(rg)H.Range=rg;
   const r=await fx('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(id)+'?alt=media&supportsAllDrives=true',{headers:H});
@@ -107,6 +111,9 @@ export async function handle(req,env,fx=fetch){const h=cors(req,env),J=(o,s=200)
   if(fm&&req.method==='GET'){if(!env.SA_KEY)return J({err:'off'},404);if(!await approvedNow(env,email))return J({err:'not approved'},403);
     try{if(!(await walk(env,fx)).ok.has(fm[1]))return J({err:'not found'},404);return await file(req,env,fx,fm[1],h)}catch(e){return J({err:'drive'},502)}}
   const st=await state(env,email);
+  // The pages of one folder volume, in order, for the app to download.
+  const dm=url.pathname.match(/^\/dir\/([A-Za-z0-9_-]+)$/);
+  if(dm){if(!st.approved)return J({err:'not approved'},403);try{const p=(await walk(env,fx)).pages.get(dm[1]);return p?J({pages:p}):J({err:'not found'},404)}catch(e){return J({err:'drive'},502)}}
   if(url.pathname==='/lib'){if(!st.approved)return J({err:'not approved'},403);if(!st.lib)return J({items:[]});
     try{return J({items:(await walk(env,fx)).lib})}catch(e){return J({err:'drive'},502)}}
   if(url.pathname==='/status')return J({email,...st});
