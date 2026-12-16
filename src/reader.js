@@ -66,8 +66,7 @@ const rPref=()=>{let p={};try{p=JSON.parse(localStorage.getItem(STORE+'-rdr')||'
 const rClock=s=>{s=Math.floor(s);return Math.floor(s/3600)?Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60):Math.floor(s/60)+':'+pad(s%60)};
 // Reading time goes to today's Reading total and, if linked, to the title. Whole minutes are added as they build up; leftovers of 30 seconds or more round up when you close.
 function rCommit(final){if(!rd)return;rsNote(rd);const left=rd.sec-rd.done-(final?0:RHOLD),m=Math.floor(left/60)+(final&&left%60>=30?1:0);if(m<1)return;rd.done+=m*60;
-  const d=key(today());let r=st.days.find(x=>x[0]===d);if(!r){r=[d,0,0,0,0,0];st.days.push(r)}r[3]=(r[3]||0)+m;
-  const x=rd.meta.link&&st.bc.find(b=>b.t===rd.meta.link&&!b.st);if(x){x.min=(x.min||0)+m;tlAdd(d,x.t,m)}refresh()}
+  ssLog(2,m,{t:rd.meta.title||rd.meta.name||'',src:'Book reader',link:rd.meta.link});refresh()}
 // short: the book reader's compact pill, the clock and Pause only. The words stay in its tooltip.
 function rRecPill(o,el,short){const off=o.held||o.idle;el.classList.toggle('off',off);el.classList.toggle('short',!!short);
   el.innerHTML=`<i class="dot"></i>${short?'':`<span>${off?(o.held?'Paused':'Paused, you seemed away'):'Logging reading time'}</span>`}<b>${rClock(o.sec)}</b><span class="rrk">${off?'Resume':'Pause'}</span>`;

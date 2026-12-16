@@ -153,7 +153,7 @@ function srsBadge(){const k=srsCounts(),n=k.lrnDue+k.rev+k.nw;document.querySele
 let sv=null;
 function sHl(s,f,w){const e=esc(s);for(const x of [f,w])if(x&&s.includes(x)){const i=s.indexOf(x);return esc(s.slice(0,i))+'<b>'+esc(x)+'</b>'+esc(s.slice(i+x.length))}return e}
 function srsCommit(final){if(!sv)return;const left=sv.ms-sv.done*SMIN,m=Math.floor(left/SMIN)+(final&&left%SMIN>=30e3?1:0);if(m<1)return;sv.done+=m;
-  const d=key(today());let r=st.days.find(x=>x[0]===d);if(!r){r=[d,0,0,0,0,0];st.days.push(r)}r[1]=(r[1]||0)+m;refresh()}
+  ssLog(0,m,{src:'Word reviews'});refresh()}
 function srsClose(){if(!sv)return;srsCommit(true);clearInterval(sv.tick);document.removeEventListener('keydown',sv.kd,true);sv.el.remove();sv=null;dClose();srsChanged()}
 function srsReview(){if(sv)return;const el=document.createElement('div');el.id='srv';el.className='srv';el.setAttribute('role','dialog');el.setAttribute('aria-label','Review');
   el.innerHTML=`<div class="srvbar"><button type="button" class="srvx" aria-label="Close reviews">×</button><span class="srvn" id="srvN"></span><span class="srvt" id="srvT"></span><button type="button" id="srvU" disabled>Undo</button></div>

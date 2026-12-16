@@ -439,15 +439,20 @@ em{color:#b9b2a8;font-size:12px}
     if (V.audio) return /^ja\b/.test(V.audio);
     return V.mode === 'ttml' || V.mode === 'dom';
   }
+  // Each stretch on one show is a session; a break over 5 minutes, or another show, starts a new one.
   function flush() {
     if (V.sec < 1 || !alive()) return;
-    const sec = V.sec;
+    const sec = V.sec, t = V.title || 'Netflix';
     V.sec = 0;
-    bg({ k: 'addTime', d: dateKey(new Date()), t: V.title || 'Netflix', sec });
+    bg({ k: 'watch', p: { sid: V.sid, d: V.sd, start: V.sStart, end: Date.now(), sec, src: 'Netflix', ch: t, name: t, t, lang: 'ja', bg: 0 } });
   }
   function logTick() {
     if (!alive()) return stop();
-    if (counting()) { V.sec++; V.total++; }
+    if (counting()) {
+      const now = Date.now(), d = dateKey(new Date(now)), t = V.title || 'Netflix';
+      if (!V.sid || V.sT !== t || V.sd !== d || now - V.sLast > 5 * 60e3) { flush(); V.sid = now.toString(36) + Math.random().toString(36).slice(2, 6); V.sT = t; V.sd = d; V.sStart = now - 1000; }
+      V.sLast = now; V.sec++; V.total++;
+    }
     if (V.sec >= 30) flush();
     pillDraw();
   }

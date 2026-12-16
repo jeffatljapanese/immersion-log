@@ -533,7 +533,7 @@ function kAnswer(got){const d=kD;if(!d||!d.flip||d.fin)return;kActive();const id
   kShow()}
 function kEnd(full){const d=kD;if(!d)return;kActive();d.fin=true;const L=KL(),m=d.act+(L.rem||0),mins=Math.floor(m/60000);L.rem=m-mins*60000;
   if(full&&d.onDone)d.onDone();
-  if(mins>0){const dk=key(today());let r=st.days.find(x=>x[0]===dk);if(!r){r=[dk,0,0,0,0,0];st.days.push(r)}r[1]=(r[1]||0)+mins;refresh()}else save();
+  if(mins>0){ssLog(0,mins,{src:'Kana'});refresh()}else save();
   if(!full){kClose();return}
   const miss=Object.entries(d.miss).sort((a,b)=>b[1]-a[1]),slow=Object.entries(d.slow).filter(([k])=>!d.miss[k]).sort((a,b)=>b[1]-a[1]),sec=Math.round(d.act/1000),pile=d.ids.every(kIsKana)?kPile(d.ids).length:0;
   $('knDrill').innerHTML=`<div class="kdtop"><span><b>${esc(d.label)}</b></span></div>

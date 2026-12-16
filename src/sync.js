@@ -1,7 +1,7 @@
 // ---------- Google sign-in and sync ----------
 const CLIENT_ID='913414363085-ae9r9j5vkg98ajqen56l8uiifr7gufe8.apps.googleusercontent.com';
 const SCOPE='https://www.googleapis.com/auth/drive.file';
-const K={tok:STORE+'-tok',sid:STORE+'-sid',acct:STORE+'-acct',base:STORE+'-base',local:STORE+'-local',last:STORE+'-last',rtab:STORE+'-rtab'};
+const K={tok:STORE+'-tok',sid:STORE+'-sid',acct:STORE+'-acct',base:STORE+'-base',local:STORE+'-local',last:STORE+'-last',rtab:STORE+'-rtab',stab:STORE+'-stab'};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const SHEETS='https://sheets.googleapis.com/v4/spreadsheets';
 let tok=null,tc=null,tcWait=null,syncing=false,again=false,syncTimer=null,syncState='local',lastErr='';
@@ -50,17 +50,17 @@ async function ensureSheet(){let id=ls.get(K.sid);freshSheet=false;
     await api(`https://www.googleapis.com/drive/v3/files/${id}`,{method:'PATCH',body:JSON.stringify({appProperties:{tsumiageApp:'1'}})})}
   ls.set(K.sid,id);sheetChecked=true;return id}
 
-const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH','noPath','mock','dc','tl','pos','drv','pre','rsHide','kanaL','gramL','shc','sw','genkiL','shd','lbr','lbv'];
+const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH','noPath','mock','dc','tl','pos','drv','pre','rsHide','kanaL','gramL','shc','sw','genkiL','shd','lbr','lbv','mgoal','ygoal','bgOff','rcp'];
 function proj(s){const days={};s.days.forEach(r=>{if(r[1]||r[2]||r[3])days[r[0]]=[+r[1]||0,+r[2]||0,+r[3]||0]});
   const prof={};PROF.forEach(k=>prof[k]=JSON.stringify(s[k]===undefined?null:s[k]));
-  return{days,lib:JSON.stringify({bc:s.bc||[],fin:s.finished||[]}),prof,rs:JSON.stringify(rsNorm(s.rs))}}
+  return{days,lib:JSON.stringify({bc:s.bc||[],fin:s.finished||[]}),prof,rs:JSON.stringify(rsNorm(s.rs)),ss:JSON.stringify(ssNorm(s.ss))}}
 // Reading sessions from the book and manga readers (reading speed), one row each on the sheet's Reading tab.
 const rsNorm=a=>(a||[]).map(r=>[String(r[0]),String(r[1]||''),String(r[2]||''),r[3]==='m'?'m':'b',+r[4]||0,+r[5]||0,+r[6]||0,+r[7]||0]).sort((x,y)=>x[1]<y[1]?-1:x[1]>y[1]?1:x[0]<y[0]?-1:x[0]>y[0]?1:0);
-const baseProj=()=>{try{const b=JSON.parse(ls.get(K.base));if(b){if(b.rs==null)b.rs='[]';return b}}catch(e){}return Object.assign(proj(blank()),{days:{},lib:JSON.stringify({bc:[],fin:[]}),rs:'[]'})};
-function localChanged(){const L=proj(st),B=baseProj();if(JSON.stringify(L.days)!==JSON.stringify(B.days))return true;if(L.lib!==B.lib||L.rs!==B.rs)return true;return PROF.some(k=>L.prof[k]!==B.prof[k])}
+const baseProj=()=>{try{const b=JSON.parse(ls.get(K.base));if(b){if(b.rs==null)b.rs='[]';if(b.ss==null)b.ss='[]';return b}}catch(e){}return Object.assign(proj(blank()),{days:{},lib:JSON.stringify({bc:[],fin:[]}),rs:'[]',ss:'[]'})};
+function localChanged(){const L=proj(st),B=baseProj();if(JSON.stringify(L.days)!==JSON.stringify(B.days))return true;if(L.lib!==B.lib||L.rs!==B.rs||L.ss!==B.ss)return true;return PROF.some(k=>L.prof[k]!==B.prof[k])}
 
-async function pull(id){const r=await api(`${SHEETS}/${id}/values:batchGet?ranges=Days!A2:D&ranges=Library!A2:M&ranges=Profile!A1:B&ranges=Reading!A2:H&valueRenderOption=UNFORMATTED_VALUE`);
-  const [d,l,p,rd0]=r.valueRanges.map(v=>v.values||[]);
+async function pull(id){const r=await api(`${SHEETS}/${id}/values:batchGet?ranges=Days!A2:D&ranges=Library!A2:M&ranges=Profile!A1:B&ranges=Reading!A2:H${ssTabOk(id)?'&ranges=Sessions!A2:K':''}&valueRenderOption=UNFORMATTED_VALUE`);
+  const [d,l,p,rd0,ss0]=r.valueRanges.map(v=>v.values||[]);
   // Dates may come back as text (2026-12-11) or, if someone edited the sheet by hand, as Sheets date numbers.
   const dk=v=>{if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);return d.toISOString().slice(0,10)}
     const t=String(v||'').trim(),m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0')}return t};
@@ -70,7 +70,8 @@ async function pull(id){const r=await api(`${SHEETS}/${id}/values:batchGet?range
     else{const b={t,y,v:String(x[2])==='0'?0:(+x[2]||1),r:+x[3]||0};const u=String(x[5]||'');if(/^(vols|pages|eps|vids|ch|none)$/.test(u))b.u=u;if(x[6]==='hold'||x[6]==='drop')b.st=String(x[6]);if(m.lv)b.lv=m.lv;if(m.s)b.s=m.s;if(m.c)b.c=m.c;if(m.min)b.min=m.min;if(x[12]!==''&&x[12]!=null&&!isNaN(+x[12]))b.rt=+x[12];bc.push(b)}});
   const prof={};p.forEach(x=>{if(PROF.includes(x[0]))prof[x[0]]=String(x[1]??'null')});
   const rs=rsNorm(rd0.filter(x=>x[0]).map(x=>[x[0],dk(x[1]),x[2],x[3]==='Manga'?'m':'b',Math.round((+x[4]||0)*60),x[5],x[6],x[7]]));
-  return{days,bc,fin,prof,rs,empty:!d.length&&!l.length&&!p.length}}
+  const ss=ss0?ssNorm(ss0.filter(x=>x[0]&&dk(x[1])).map(x=>[x[0],dk(x[1]),+x[8]||0,SS_CAT.indexOf(String(x[3]))<0?1:SS_CAT.indexOf(String(x[3])),+x[4]||0,x[5],x[6],x[7]?1:0,+x[9]||0,x[10]])):null;
+  return{days,bc,fin,prof,rs,ss,empty:!d.length&&!l.length&&!p.length}}
 
 function merge(R){const L=proj(st),B=baseProj();
   const days=Object.assign({},R.days);
@@ -83,7 +84,8 @@ function merge(R){const L=proj(st),B=baseProj();
   {const P=s=>{try{return JSON.parse(s||'null')||[]}catch(e){return[]}};if(R.prof.drv!==undefined||st.drv)st.drv=mergeList(P(L.prof.drv),P(B.prof.drv),P(R.prof.drv),x=>x.i)}
   PROF.forEach(k=>{if(k!=='pos'&&k!=='drv'&&L.prof[k]===B.prof[k]&&R.prof[k]!==undefined){try{st[k]=JSON.parse(R.prof[k])}catch(e){}}});
   let rp={};try{rp=JSON.parse(R.prof.pos||'null')||{}}catch(e){}st.pos=mergePos(st.pos,rp);
-  if(R.rs)st.rs=rsNorm(mergeList(JSON.parse(L.rs),JSON.parse(B.rs),R.rs,x=>x[0]))}
+  if(R.rs)st.rs=rsNorm(mergeList(JSON.parse(L.rs),JSON.parse(B.rs),R.rs,x=>x[0]));
+  if(R.ss)st.ss=ssNorm(mergeList(JSON.parse(L.ss),JSON.parse(B.ss),R.ss,x=>x[0]))}
 // Three-way merge of a list, one title at a time: a title changed on this device keeps this device's version,
 // anything else takes the sheet's version, so changes made on two devices both survive. Same keys are told apart by count.
 function mergeList(L,B,R,key){const ix=a=>{const m=new Map(),seen={};(a||[]).forEach(x=>{let k=key(x);seen[k]=(seen[k]||0)+1;m.set(k+'#'+seen[k],x)});return m};
@@ -100,17 +102,22 @@ async function push(id){const days=st.days.filter(r=>r[1]||r[2]||r[3]).map(r=>[r
   const lib=[...st.bc.map(b=>[b.t,b.y,b.v,b.r,'',b.u||'',b.st||'',b.lv||'','',b.s||'',b.c||'',b.min||'',b.rt!=null?b.rt:'']),...st.finished.map(f=>{const m=f[3]||{};return[f[2],f[1],'','',f[0]||'Date unknown','','',m.lv||'',m.p||'',m.s||'',m.c||(m.nc?'-':''),m.min||'','']})];
   const prof=PROF.map(k=>[k,JSON.stringify(st[k]===undefined?null:st[k])]);
   const rs=rsNorm(st.rs).map(r=>[r[0],r[1],r[2],r[3]==='m'?'Manga':'Book',Math.round(r[4]/60*100)/100,r[5],r[6]||'',r[7]||'',r[4]>=60&&r[5]?Math.round(r[5]/(r[4]/60)):'']);
+  const ssOn=ssTabOk(id),sr=ssOn?ssNorm(st.ss).map(x=>[x[0],x[1],x[2]?ssClock(x[2]):'',SS_CAT[x[3]],x[4],x[5],x[6],x[7]?'yes':'',x[2]||'',x[8]||'',x[9]]):[];
   await api(`${SHEETS}/${id}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'RAW',data:[
     {range:'Days!A1',values:[['Date','SRS and Grammar (min)','Listening (min)','Reading (min)'],...days]},
     {range:'Library!A1',values:[['Title','Type','Total','Progress','Finished on','Count by','Status','Level','Pages','Series','Cover','Minutes','Episode minutes'],...lib]},
     {range:'Profile!A1',values:prof},
-    {range:'Reading!A1',values:[['Session','Date','Title','Type','Minutes','Characters','Pages','Pages with text','Characters per minute'],...rs]}]})});
-  await api(`${SHEETS}/${id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:[`Days!A${days.length+2}:D`,`Library!A${lib.length+2}:M`,`Profile!A${prof.length+1}:B`,`Reading!A${rs.length+2}:I`]})})}
+    {range:'Reading!A1',values:[['Session','Date','Title','Type','Minutes','Characters','Pages','Pages with text','Characters per minute'],...rs]},
+    ...(ssOn?[{range:'Sessions!A1',values:[['Session','Date','Start','Activity','Minutes','Title','Source','Background','Start (ms)','End (ms)','Counts toward'],...sr]}]:[])]})});
+  await api(`${SHEETS}/${id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:[`Days!A${days.length+2}:D`,`Library!A${lib.length+2}:M`,`Profile!A${prof.length+1}:B`,`Reading!A${rs.length+2}:I`,...(ssOn?[`Sessions!A${sr.length+2}:K`]:[])]})})}
 
 // Sheets made before reading speed have no Reading tab, so it's added the first time this device syncs with them.
-async function ensureReadTab(id){if(ls.get(K.rtab)===id)return;const r=await api(`${SHEETS}/${id}?fields=sheets.properties.title`);
-  if(!((r&&r.sheets)||[]).some(s=>s.properties&&s.properties.title==='Reading'))await api(`${SHEETS}/${id}:batchUpdate`,{method:'POST',body:JSON.stringify({requests:[{addSheet:{properties:{title:'Reading',gridProperties:{frozenRowCount:1}}}}]})});
-  ls.set(K.rtab,id)}
+// Sessions (Stats > History) get a Sessions tab the same way.
+async function ensureReadTab(id){if(ls.get(K.rtab)===id&&ls.get(K.stab)===id)return;const r=await api(`${SHEETS}/${id}?fields=sheets.properties.title`),have=((r&&r.sheets)||[]).map(s=>s.properties&&s.properties.title);
+  const add=['Reading','Sessions'].filter(t=>!have.includes(t)).map(title=>({addSheet:{properties:{title,gridProperties:{frozenRowCount:1}}}}));
+  if(add.length)await api(`${SHEETS}/${id}:batchUpdate`,{method:'POST',body:JSON.stringify({requests:add})});
+  ls.set(K.rtab,id);ls.set(K.stab,id)}
+const ssTabOk=id=>ls.get(K.stab)===id;
 let inSync=false;
 async function sync(){if(!everSigned()){setSync('local');return}
   if(!tokenOk()){setSync('warn','Tap to reconnect');return}
@@ -119,10 +126,10 @@ async function sync(){if(!everSigned()){setSync('local');return}
   try{const id=await ensureSheet();await ensureReadTab(id);try{await srsTabs(id)}catch(e){ls.del(SK2.tab)}const R=freshSheet?null:await pull(id);
     if(R){inSync=true;merge(R);quiet=true;refresh();quiet=false;inSync=false;if(window.posPulled)posPulled()}
     const L=proj(st);
-    const same=R&&JSON.stringify(L.days)===JSON.stringify(R.days)&&L.rs===JSON.stringify(R.rs)&&L.lib===JSON.stringify({bc:R.bc,fin:R.fin})&&PROF.every(k=>R.prof[k]===L.prof[k]);
+    const same=R&&JSON.stringify(L.days)===JSON.stringify(R.days)&&L.rs===JSON.stringify(R.rs)&&(!R.ss||L.ss===JSON.stringify(R.ss))&&L.lib===JSON.stringify({bc:R.bc,fin:R.fin})&&PROF.every(k=>R.prof[k]===L.prof[k]);
     if(!same)await push(id);
     ls.set(K.base,JSON.stringify(L));try{await srsSync(id)}catch(e){if(e&&e.auth)throw e;console.warn('cards sync',e)}await cardSync();ls.set(K.last,String(Date.now()));setSync('ok','Saved');acct()}
-  catch(e){inSync=false;if(/Reading/.test(String(e&&e.message)))ls.del(K.rtab);if(e&&e.auth)setSync('warn','Tap to reconnect');else if(!navigator.onLine)setSync('warn','Offline');else{lastErr=String(e&&e.message||e);setSync('bad','Sync problem')}}
+  catch(e){inSync=false;if(/Reading|Sessions/.test(String(e&&e.message))){ls.del(K.rtab);ls.del(K.stab)}if(e&&e.auth)setSync('warn','Tap to reconnect');else if(!navigator.onLine)setSync('warn','Offline');else{lastErr=String(e&&e.message||e);setSync('bad','Sync problem')}}
   syncing=false;if(again){again=false;sync()}}
 
 function afterSave(){if(inSync||!everSigned())return;if(!localChanged())return;

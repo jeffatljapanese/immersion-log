@@ -111,7 +111,7 @@ function shOpen(o){if(sh)shClose();const el=document.createElement('div');el.cla
   shLoad()}
 // Minutes go to Listening, a whole minute at a time while the screen is open and in use.
 function shCommit(final){if(!sh)return;const left=sh.ms-sh.cm*6e4,m=Math.floor(left/6e4)+(final&&left%6e4>=3e4?1:0);if(m<1)return;sh.cm+=m;
-  const d=key(today());let r=st.days.find(x=>x[0]===d);if(!r){r=[d,0,0,0,0,0];st.days.push(r)}r[2]=(r[2]||0)+m;refresh()}
+  ssLog(1,m,{src:'Shadowing'});refresh()}
 function shClose(){if(!sh)return;shStopAll();shCommit(true);clearInterval(sh.tick);document.removeEventListener('keydown',sh.kd,true);sh.takes.forEach(t=>t&&URL.revokeObjectURL(t.url));
   try{if(sh.ac)sh.ac.close()}catch(e){}const n=sh.done.size,el=sh.el;sh=null;el.remove();shPanel();if(n)banner(`You shadowed ${n} ${n===1?'item':'items'}.`)}
 async function shLoad(){const tok=++sh.tok;sh.items=[];sh.takes=[];sh.i=0;sh.done=new Set();sh.note='';

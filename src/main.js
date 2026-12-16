@@ -29,8 +29,8 @@ function load(){try{const s=JSON.parse(localStorage.getItem(STORE));if(s&&s.days
 const blank=()=>({days:[],goal:30,wgoal:2.5,words:0,kanji:0,kana:false,finished:[],bc:[],wH:[],kH:[],pace:false});
 function save(){try{localStorage.setItem(STORE,JSON.stringify(st))}catch(e){}if(window.__syncReady)afterSave()}
 // New students see a simpler app: Charts shows up after 14 days with study, records after 7.
-function trim(){const n=st.days.filter(r=>r[1]||r[2]||r[3]).length,cb=document.querySelector('#subnav [data-sub=charts]');if(cb){cb.dataset.off=n<14?'1':'';if(n<14&&!$('p-charts').hidden)show('progress');else{const v=document.querySelector('.panel:not([hidden])');if(v)subSync(v.id.slice(2))}}const rc=$('recCard');if(rc)rc.hidden=n<7;try{kanaNav()}catch(e){}}
-function refresh(){try{filmFix()}catch(e){}st.days.sort((a,b)=>a[0]<b[0]?-1:1);map=new Map(st.days.map(r=>[r[0],r.slice(1)]));log.finished=st.finished;years();fill();stats();goal();stage();bookclub();badges();recap();share();mockDraw();dcShow();records();speedCard();heatmap();save();draw();drawAll();trim();try{if(!$('p-shadow').hidden)shPanel()}catch(e){}try{swDraw(true)}catch(e){}try{lbDraw(true).catch(()=>{})}catch(e){}try{qsDraw()}catch(e){}}
+function trim(){const n=st.days.filter(r=>r[1]||r[2]||r[3]).length,cb=document.querySelector('#subnav [data-sub=charts]');if(cb){cb.dataset.off=n<14?'1':'';if(n<14&&!$('p-charts').hidden)show('progress');else{const v=document.querySelector('.panel:not([hidden])');if(v)subSync(v.id.slice(2))}}const rc=$('recCard');if(rc)rc.hidden=n<7;const hb=document.querySelector('#subnav [data-sub=hist]');if(hb)hb.dataset.off=(st.ss||[]).length?'':'1';try{kanaNav()}catch(e){}}
+function refresh(){try{filmFix()}catch(e){}st.days.sort((a,b)=>a[0]<b[0]?-1:1);map=new Map(st.days.map(r=>[r[0],r.slice(1)]));log.finished=st.finished;years();fill();stats();goal();stage();bookclub();badges();recap();share();mockDraw();dcShow();records();speedCard();heatmap();save();draw();drawAll();trim();try{if(!$('p-shadow').hidden)shPanel()}catch(e){}try{swDraw(true)}catch(e){}try{lbDraw(true).catch(()=>{})}catch(e){}try{qsDraw()}catch(e){}try{insRefresh()}catch(e){}}
 
 function toMin(s){s=String(s??'').trim().toLowerCase();if(!s)return 0;let m;
   if(m=s.match(/^(\d+):(\d{1,2})$/))return +m[1]*60+ +m[2];
@@ -119,8 +119,8 @@ function tShow(){const ms=tElapsed(),s=Math.floor(ms/1000),h=Math.floor(s/3600),
 function tLoop(){clearInterval(tick);if(tEl().start)tick=setInterval(tShow,1000);tShow();try{qsDraw()}catch(e){}}
 $('tGo').onclick=()=>{if(st.timer&&st.timer.pod&&pod){pod.a.paused?pod.a.play().catch(()=>{}):pod.a.pause();return}const t=tEl();if(t.start){t.acc+=Date.now()-t.start;t.start=0}else t.start=Date.now();t.cat=tcat;st.timer=t;save();tLoop()};
 segs.forEach(b=>b.onclick=()=>{setCat(b.dataset.cat);if(st.timer){st.timer.cat=tcat;save()}});
-$('tStop').onclick=()=>{if(st.timer&&st.timer.pod&&pod){pod.a.pause();podSave();$('status').textContent='Saved your listening time.';return}const mins=Math.round(tElapsed()/60000),cat=+tEl().cat,tt=tEl().t;st.timer=null;tLoop();
-  if(mins<1){save();$('status').textContent='Less than a minute, so nothing was added.';return}
+$('tStop').onclick=()=>{if(st.timer&&st.timer.pod&&pod){pod.a.pause();podSave();$('status').textContent='Saved your listening time.';return}const mins=Math.round(tElapsed()/60000),cat=+tEl().cat,tt=tEl().t;ssNext={d:key(today()),start:Date.now()-tElapsed()};st.timer=null;tLoop();
+  if(mins<1){ssNext=null;save();$('status').textContent='Less than a minute, so nothing was added.';return}
   setDate(today());const id=['f0','f1','f2'][cat],cur=toMin($(id).value);if(tt){const o=[...$('fT').options].find(o=>o.value&&(st.bc[+o.value]||{}).t===tt);if(o){$('fT').value=o.value;ttlShow()}}$(id).value=hm((isNaN(cur)?0:cur)+mins);$('form').requestSubmit?$('form').requestSubmit():$('form').dispatchEvent(new Event('submit',{cancelable:true}))};
 function goal(){const g=st.goal||30,s=series(),last=s[s.length-1]||{lis:0,read:0,srs:0},mn=tot(last);
   $('gMin').value=g;$('gNow').textContent=hm(mn);$('gOf').textContent='of '+hm(g)+' today';
@@ -226,17 +226,17 @@ document.querySelectorAll('.chips').forEach(c=>{const inp=$(c.dataset.for);
 $('form').onsubmit=e=>{e.preventDefault();const s=$('status'),v=[];s.classList.remove('err');['f0','f1','f2'].forEach(i=>$(i).classList.remove('bad'));
   for(const id of ['f0','f1','f2']){const m=toMin($(id).value);if(isNaN(m)){s.textContent='Could not read "'+$(id).value+'". Try 45, 1:30 or 1.5h.';s.classList.add('err');$(id).classList.add('bad');$(id).focus();return}v.push(m)}
   v.push(0,0);
-  const d=$('date').value,r=st.days.find(x=>x[0]===d),sum=a=>a?a[1]+a[2]+a[3]:0,was=sum(r),g=st.goal||30;if(r)r.splice(1,5,...v);else st.days.push([d,...v]);const now=v[0]+v[1]+v[2];
-  const tx=ttlApply(now-was),back=now<was?tlBack(d,was-now):[];
+  const d=$('date').value,r=st.days.find(x=>x[0]===d),sum=a=>a?a[1]+a[2]+a[3]:0,was=sum(r),g=st.goal||30,was3=r?[+r[1]||0,+r[2]||0,+r[3]||0]:[0,0,0],tsel=$('fT')&&$('fT').value?(st.bc[+$('fT').value]||{}).t:'';if(r)r.splice(1,5,...v);else st.days.push([d,...v]);const now=v[0]+v[1]+v[2];
+  ssForm(d,was3,v,tsel);const tx=ttlApply(now-was),back=now<was?tlBack(d,was-now):[];
   refresh();if(tx&&tx.v&&tx.r>=tx.v)banner(`That's the end of ${tx.t}. Mark it finished with the Finished button in Library.`);s.textContent='Saved '+parse(d).toLocaleDateString('en-US',{month:'short',day:'numeric'})+' ✓';if(back.length)banner('Took '+back.map(([t,mm])=>hm(mm)+' back off '+t).join(' and ')+'.');
   const gb=$('go');pop(gb,'flash');if(now>was)floatAt(gb.getBoundingClientRect(),'+'+hm(now-was));pop($('streak').parentNode);
   if(d===key(today())){pop($('ring').closest('.ringwrap'));if(was<g&&now>=g){const rr=$('ring').getBoundingClientRect();setTimeout(()=>confetti(rr,90,1.4),150);banner('Daily goal met. 🎉')}else if(now>was)confetti(gb.getBoundingClientRect(),18,.7)}};
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{chart=b.dataset.c;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('yr').hidden=chart!=='year';$('rsSel').hidden=chart!=='speed'&&chart!=='chars';draw()});
+document.querySelectorAll('.tabs button[data-c]').forEach(b=>b.onclick=()=>{chart=b.dataset.c;document.querySelectorAll('.tabs button[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('yr').hidden=chart!=='year';$('rsSel').hidden=chart!=='speed'&&chart!=='chars';draw()});
 $('yr').onchange=()=>draw();
 const tabs=[...document.querySelectorAll('.nav button')];
 // Study holds Kana, Words, Grammar and Shadowing; Stats holds Progress, Charts, Titles (finished-title stats) and Year (year in review). Each part keeps its own panel (p-kana, p-words…), so show('words') still works.
 // A part marked data-off (Kana after Stage 0, Charts before 14 logged days) isn't offered. The switcher shows only when a group has two or more parts.
-const GRP={study:['kana','words','grammar','shadow'],stats:['progress','charts','tstats','year']};
+const GRP={study:['kana','words','grammar','shadow'],stats:['progress','charts','hist','tstats','year']};
 const grpOf=t=>Object.keys(GRP).find(g=>GRP[g].includes(t));
 const subOn=t=>{const b=document.querySelector('#subnav [data-sub='+t+']');return !!b&&!b.dataset.off};
 function subPick(g){let last='';try{last=localStorage.getItem(STORE+'-sub-'+g)||''}catch(e){}return GRP[g].includes(last)&&subOn(last)?last:GRP[g].find(subOn)||GRP[g][0]}
@@ -245,7 +245,7 @@ function subSync(t){const g=grpOf(t),sn=$('subnav');if(!sn)return;const on=g?GRP
   sn.setAttribute('aria-label',g==='study'?'Study':'Stats')}
 function show(t){if(GRP[t])t=subPick(t);else{const g=grpOf(t);if(g&&!subOn(t))t=subPick(g)}
   const g=grpOf(t);if(g)try{localStorage.setItem(STORE+'-sub-'+g,t)}catch(e){}
-  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===(g||t)));subSync(t);document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='today')try{qsDraw()}catch(e){}try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{draw();drawAll();heatmap()});if(t==='library')libDraw();if(t==='tstats')drawLStats();if(t==='year')drawLYear();if(t==='read')setTimeout(()=>imDraw(),0);if(t==='kana')setTimeout(()=>knDraw(),0);if(t==='grammar')setTimeout(()=>{try{grDraw()}catch(e){}},0);if(t==='progress')setTimeout(()=>{try{swDraw()}catch(e){}try{lbDraw()}catch(e){}},0);if(t==='shadow')setTimeout(()=>{try{shPanel()}catch(e){}},0);if(t==='words')setTimeout(()=>{try{srsDraw()}catch(e){}try{mnDraw()}catch(e){}},0);scrollTo(0,0)}
+  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===(g||t)));subSync(t);document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='today')try{qsDraw()}catch(e){}try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{try{inDraw()}catch(e){}draw();drawAll();heatmap()});if(t==='hist')histDraw();if(t==='library')libDraw();if(t==='tstats')drawLStats();if(t==='year')drawLYear();if(t==='read')setTimeout(()=>imDraw(),0);if(t==='kana')setTimeout(()=>knDraw(),0);if(t==='grammar')setTimeout(()=>{try{grDraw()}catch(e){}},0);if(t==='progress')setTimeout(()=>{try{swDraw()}catch(e){}try{lbDraw()}catch(e){}},0);if(t==='shadow')setTimeout(()=>{try{shPanel()}catch(e){}},0);if(t==='words')setTimeout(()=>{try{srsDraw()}catch(e){}try{mnDraw()}catch(e){}},0);scrollTo(0,0)}
 tabs.forEach(b=>b.onclick=()=>show(b.dataset.tab));
 $('subnav').onclick=e=>{const b=e.target.closest('[data-sub]');if(b)show(b.dataset.sub)};
 st=load();setDate(today());try{const t=localStorage.getItem(STORE+'-tab');if(t)show(t)}catch(e){}

@@ -164,7 +164,7 @@ function gRecord(w,f,ok){const L=GL(),k=w.k+'.'+f,c=L.c[k]||[0,0,0,0];c[0]++;if(
   const ks=Object.keys(L.c);if(ks.length>600){ks.sort((a,b)=>(L.c[b][2]-L.c[a][2])||(L.c[a][3]-L.c[b][3]));ks.slice(0,ks.length-600).forEach(x=>delete L.c[x])}}
 // Practice time: up to a minute per answer counts, added to today's SRS and Grammar a whole minute at a time.
 function gTime(ms){const L=GL(),m=Math.min(ms,60000)+(L.rem||0),mins=Math.floor(m/60000);L.rem=m-mins*60000;
-  if(mins>0){const dk=key(today());let r=st.days.find(x=>x[0]===dk);if(!r){r=[dk,0,0,0,0,0];st.days.push(r)}r[1]=(r[1]||0)+mins;refresh()}else save()}
+  if(mins>0){ssLog(0,mins,{src:'Grammar'});refresh()}else save()}
 
 // ---------- Drawing ----------
 const gBody=()=>$('grBody');

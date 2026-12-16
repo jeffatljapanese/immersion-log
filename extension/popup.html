@@ -4,30 +4,44 @@
 <meta charset="utf-8">
 <title>Tsumiage</title>
 <style>
-  body{margin:0;width:300px;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1d2238;background:#fbf7f1}
+  body{margin:0;width:310px;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1d2238;background:#fbf7f1}
   header{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#1d2238;color:#fbf7f1}
   header img{width:28px;height:28px;border-radius:7px}
   header b{font-size:15px}
-  main{padding:12px 14px}
-  .row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid #ece4d8}
-  .row:last-of-type{border-bottom:0}
+  main{padding:4px 14px 12px}
+  h2{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#6d6a76;margin:14px 0 2px;font-weight:600}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #ece4d8}
+  .row:last-child{border-bottom:0}
+  .row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   label{cursor:pointer}
-  input[type=checkbox]{width:18px;height:18px;accent-color:#e0705c;cursor:pointer}
-  .wait{margin:10px 0 4px;padding:10px;background:#fff;border:1px solid #ece4d8;border-radius:10px}
+  input[type=checkbox]{width:18px;height:18px;accent-color:#e0705c;cursor:pointer;flex:none}
+  select{font:13px system-ui,sans-serif;border:1px solid #ddd3c4;border-radius:6px;background:#fff;padding:2px 4px;flex:none}
+  .wait{margin:12px 0 4px;padding:10px;background:#fff;border:1px solid #ece4d8;border-radius:10px}
   .mute{color:#6d6a76;font-size:12px}
   button{font:600 13px system-ui,sans-serif;border-radius:8px;border:0;background:#e0705c;color:#fff;padding:7px 12px;cursor:pointer;margin-top:8px}
+  button.lnk{background:none;color:#b04a37;padding:2px 0;margin:0;flex:none}
+  details{margin-top:12px}summary{cursor:pointer;font-weight:600;font-size:13px}
   p{margin:8px 0 0}
 </style>
 </head>
 <body>
-<header><img src="icons/48.png" alt=""><b>Tsumiage for Netflix</b></header>
+<header><img src="icons/48.png" alt=""><b>Tsumiage</b></header>
 <main>
+  <h2>Watch time</h2>
+  <div class="row"><label for="log">Count watch time</label><input type="checkbox" id="log"></div>
+  <div class="row"><label for="yt">YouTube</label><input type="checkbox" id="yt"></div>
+  <div class="row"><label for="cr">Crunchyroll</label><input type="checkbox" id="cr"></div>
+  <div class="row"><label for="tw">Twitch</label><input type="checkbox" id="tw"></div>
+  <div id="sites"></div>
+  <button id="add" hidden></button>
+  <p class="mute">Counts Japanese video while it plays with sound. A tab behind others counts as background listening.</p>
+  <h2>Netflix subtitles</h2>
   <div class="row"><label for="look">Tap lookups</label><input type="checkbox" id="look"></div>
   <div class="row"><label for="furi">Furigana</label><input type="checkbox" id="furi"></div>
   <div class="row"><label for="pause">Pause on tap</label><input type="checkbox" id="pause"></div>
-  <div class="row"><label for="log">Log watch time</label><input type="checkbox" id="log"></div>
+  <details id="chans" hidden><summary>Channels you answered</summary><div id="chlist"></div></details>
   <div class="wait" id="wait"></div>
-  <p class="mute">Turn on Japanese subtitles in Netflix, then tap a word. Hold Shift and point to look up without pausing.</p>
+  <p class="mute">On Netflix, turn on Japanese subtitles, then tap a word. Hold Shift and point to look up without pausing.</p>
   <p class="mute">Dictionary: JMdict (EDRDG), CC BY-SA 4.0</p>
 </main>
 <script src="popup.js"></script>

@@ -27,6 +27,7 @@
   <button type="button" role="tab" data-sub="shadow" aria-selected="false"><b lang="ja">話す</b><span>Shadowing</span></button>
   <button type="button" role="tab" data-sub="progress" aria-selected="false"><b lang="ja">成長</b><span>Progress</span></button>
   <button type="button" role="tab" data-sub="charts" aria-selected="false"><b lang="ja">グラフ</b><span>Charts</span></button>
+  <button type="button" role="tab" data-sub="hist" aria-selected="false"><b lang="ja">履歴</b><span>History</span></button>
   <button type="button" role="tab" data-sub="tstats" aria-selected="false"><b lang="ja">作品</b><span>Titles</span></button>
   <button type="button" role="tab" data-sub="year" aria-selected="false"><b lang="ja">年間</b><span>Year</span></button>
 </div>
@@ -44,7 +45,8 @@
         <div class="week" id="week" aria-label="Daily goal met, last 7 days"></div>
         <div class="bar" id="wkBar"></div>
         <button type="button" class="textbtn glink" id="gEdit" aria-expanded="false" aria-controls="gBox">Change goal</button>
-        <div class="goals" id="gBox" hidden><label>Daily goal <input id="gMin" inputmode="numeric"> min</label><label>Weekly goal <input id="wGoal" inputmode="decimal"> hours</label></div>
+        <div class="goals" id="gBox" hidden><label>Daily goal <input id="gMin" inputmode="numeric"> min</label><label>Weekly goal <input id="wGoal" inputmode="decimal"> hours</label><label>Monthly goal <input id="mGoal" inputmode="decimal" placeholder="Off"> hours</label><label>Yearly goal <input id="yGoal" inputmode="decimal" placeholder="Off"> hours</label></div>
+        <div id="myBars"></div>
       </div>
     </section>
 
@@ -77,7 +79,7 @@
     <section class="card a-share">
       <h2>Share your week <span class="jp">共有</span></h2>
       <details class="shpv"><summary>Preview</summary><pre id="sharePrev" aria-label="What gets shared"></pre></details>
-      <div class="share2"><button type="button" id="shareBtn">Copy my week</button><button type="button" id="dcBtn" hidden>Post to Discord</button><span id="shareMsg" class="mute small"></span></div>
+      <div class="share2"><button type="button" id="shareBtn">Copy my week</button><button type="button" id="rpOpen2">Picture</button><button type="button" id="dcBtn" hidden>Post to Discord</button><span id="shareMsg" class="mute small"></span></div>
       <p class="mute small" id="dcHint" hidden></p>
     </section>
 
@@ -110,6 +112,7 @@
         <div class="fig1"><b id="k-365">0:00</b><span>Past year average</span></div>
         <div class="fig1"><b id="k-all">0</b><span>All-time hours</span></div>
       </div>
+      <div id="nextMs" class="nextms" hidden></div>
     </section>
     <section class="card wide" id="recCard">
       <h2>Personal records <span class="jp">ベスト</span></h2>
@@ -163,6 +166,7 @@
       <section class="card">
         <h2>Last month <span class="jp">先月</span></h2>
         <div id="recap"></div>
+        <button type="button" id="rpOpen" class="rpopen">Make a picture</button>
       </section>
       <section class="card">
       <h2>Badges <span class="jp">バッジ</span></h2>
@@ -302,8 +306,23 @@
     </section>
   </div>
 </section>
+<section class="panel" id="p-hist" hidden>
+  <section class="card">
+    <h2>History <span class="jp">履歴</span></h2>
+    <input id="hiFind" type="search" placeholder="Find a title or source" aria-label="Find a title or source" autocomplete="off">
+    <div id="hiList" class="hilist"></div>
+    <button type="button" id="hiMore" hidden>Show more</button>
+    <p class="mute small" style="margin:12px 0 0">Tap a session to fix it, join it with the one before, or delete it. Time from imports, and time logged before sessions were kept, stays in your day totals but isn't listed here.</p>
+  </section>
+</section>
 <section class="panel" id="p-charts" hidden>
   <div class="stack">
+    <section class="card" id="inCard" hidden>
+      <h2>Sessions <span class="jp">時間帯</span></h2>
+      <div class="lseg inseg" role="tablist" aria-label="Which view"><button type="button" role="tab" data-in="src" aria-selected="true">Sources</button><button type="button" role="tab" data-in="time" aria-selected="false">Time of day</button><button type="button" role="tab" data-in="len" aria-selected="false">Length</button></div>
+      <div class="tabs inrng" role="group" aria-label="Time span"><button type="button" data-r="7" aria-pressed="false">7 days</button><button type="button" data-r="30" aria-pressed="true">30 days</button><button type="button" data-r="365" aria-pressed="false">12 months</button><button type="button" data-r="0" aria-pressed="false">All</button></div>
+      <div id="inBody"></div>
+    </section>
     <section class="card">
       <h2>Past year <span class="jp">カレンダー</span></h2>
       <div id="heat" class="heat"></div>
@@ -361,9 +380,14 @@
     <section class="sset" id="dataSet">
       <h3>Your data</h3>
       <p class="mute small" style="margin:0 0 10px">Download your whole log anytime. Keep a backup, move it to another app, or open it in a spreadsheet. If you don't sign in, your log lives only in this browser, so download a backup now and then.</p>
-      <div class="acctbtns"><button type="button" id="exJson">Download a backup</button><button type="button" id="exDays">Days as CSV</button><button type="button" id="exLib">Titles as CSV</button></div>
+      <div class="acctbtns"><button type="button" id="exJson">Download a backup</button><button type="button" id="exDays">Days as CSV</button><button type="button" id="exLib">Titles as CSV</button><button type="button" id="exSess">Sessions as CSV</button></div>
       <label class="btnlink" style="display:inline-flex;align-items:center;margin-top:10px;cursor:pointer">Restore a backup<input type="file" id="imJson" accept=".json,application/json" hidden></label>
       <p id="exSt" class="mute small" style="margin:6px 0 0"></p>
+    </section>
+    <section class="sset">
+      <h3>Background listening</h3>
+      <label class="chkrow"><input type="checkbox" id="bgSet"><span>Count video that plays in a background tab</span></label>
+      <p class="mute small" style="margin:6px 0 0">For the Tsumiage extension. Time from a tab you're looking at always counts. Time from a tab behind others counts as Listening too, marked background in History and Sources. Turn this off to count only the tab in front.</p>
     </section>
     <section class="sset">
       <h3>Look</h3>

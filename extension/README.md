@@ -1,13 +1,19 @@
-# Tsumiage for Netflix
+# Tsumiage extension
 
-A Chrome extension that works with Tsumiage on netflix.com:
+A Chrome extension that works with Tsumiage. (It was called Tsumiage for Netflix; the download keeps that file name.)
+
+- **Watch time:** minutes of Japanese video on Netflix, YouTube (also Shorts and YouTube videos embedded on other sites), Crunchyroll, Twitch and sites you add go to Listening for that day as sessions you can see and fix in Stats > History, and to a title on the Titles tab if its name matches. Time counts only while a video plays with sound, and not during YouTube or Twitch ads.
+- **Language:** YouTube's automatic captions or the audio track playing say whether a video is in Japanese, Twitch's 日本語 tag does on Twitch, and a "Dub" in the title rules a Crunchyroll episode out. When a site doesn't say, the extension asks once per channel or series and remembers. The toolbar button lists the answers so a wrong one can be changed.
+- **Background listening:** a video playing in a tab behind others counts as Listening marked background. Settings > Background listening in the app turns that off.
+- **Other sites:** on any other site with Japanese video, click the toolbar button, then **Count** and the site's name. Chrome asks you to allow that site.
+- **YouTube captions in Tsumiage:** in Tsumiage's own YouTube player, the video's Japanese captions (ones a person made, or YouTube's auto captions when that's all there is) show as the app's tappable subtitle line, and YouTube's caption box is hidden.
+
+On Netflix:
 
 - **Tap lookups:** turn on Japanese subtitles and tap any word to see it in the dictionary (the same JMdict lookups as the app). The video pauses while the popup is open and plays again when you close it. Hold Shift and point to look up without pausing.
 - **Save words:** + Add saves the word with the subtitle line it came from. It goes into your cards on the Words tab the next time Tsumiage is open in the same Chrome.
-- **Watch time:** minutes you watch with Japanese audio are added to Listening for that day, and to the show on the Titles tab if its name matches.
-- **YouTube captions in Tsumiage:** in Tsumiage's own YouTube player, the video's Japanese captions (ones a person made, or YouTube's auto captions when that's all there is) show as the app's tappable subtitle line, and YouTube's caption box is hidden.
 
-It works in Chrome, Edge and Brave on a computer. The Netflix phone and TV apps don't allow extensions.
+It works in Chrome, Edge and Brave on a computer. Phone and TV apps don't allow extensions.
 
 ## Install
 
@@ -15,7 +21,7 @@ It works in Chrome, Edge and Brave on a computer. The Netflix phone and TV apps 
 2. In Chrome, open `chrome://extensions`.
 3. Turn on **Developer mode** (top right).
 4. Click **Load unpacked** and pick the `tsumiage-for-netflix` folder.
-5. Click the puzzle piece in the toolbar and pin **Tsumiage for Netflix**.
+5. Click the puzzle piece in the toolbar and pin **Tsumiage**.
 
 Keep the folder where it is. Chrome runs the extension from it.
 
@@ -25,7 +31,7 @@ Keep the folder where it is. Chrome runs the extension from it.
 2. Tap a word. Tap **+ Add** to save it, or ▶ to hear it.
 3. Open [Tsumiage](https://tsumiage.atljapanese.com) in the same Chrome. Saved words and minutes go in by themselves, and sync to your sheet if you're signed in.
 
-The toolbar button has switches for Tap lookups, Furigana, Pause on tap and Log watch time, and shows what's waiting to go into Tsumiage.
+The toolbar button has switches for watch time on each site and for Netflix's Tap lookups, Furigana and Pause on tap, lists the sites you added, and shows what's waiting to go into Tsumiage.
 
 ## YouTube in Tsumiage
 
@@ -42,6 +48,8 @@ Download the zip again, replace the old folder with the new one, then click the 
 - `dict.js` is built from the app's `src/lookup.js` by `build.py`, so lookups match the app. `background.js` fetches dictionary pieces from tsumiage.atljapanese.com and keeps a copy.
 - `background.js` keeps saved words and watch seconds (by date and show) in `chrome.storage.local`. `bridge.js` runs on the Tsumiage site and hands them to the app (`src/ext.js`) with `window.postMessage`. Each batch has a token so it's only added once; anything the app doesn't confirm within a minute goes back in the queue.
 - `youtube.js` runs inside YouTube's embedded player only when that player sits in a Tsumiage page (checked with `location.ancestorOrigins`). YouTube doesn't let other sites read captions, so it copies each caption file the player itself downloads from `/api/timedtext` (json3, srv1, srv3 or WebVTT) and posts the lines to the Tsumiage page. The app (`src/immersion.js`, `ycTake`) takes them only from its own player frame, asks the player for the Japanese track, and asks this script to hide YouTube's caption box.
-- Watch time counts only while the video is playing in a visible tab with Japanese audio (or Japanese subtitles, if the audio language can't be read).
+- Netflix watch time counts only while the video is playing in a visible tab with Japanese audio (or Japanese subtitles, if the audio language can't be read).
+- `watch.js` counts the other sites, in every frame (Crunchyroll's player is in a frame from static.crunchyroll.com; the page around it tells the worker the series). `ytpage.js` runs in YouTube's page and reads its player (`getPlayerResponse()`) for the channel, title and automatic-caption language. A YouTube video embedded in the Tsumiage app isn't counted, since the app logs its own player. Sites you add are registered with `chrome.scripting.registerContentScripts` after Chrome grants that site.
+- Time goes to the worker as sessions (`q.s`, an id, day, start, end, seconds, site, channel, front or background). Time on a channel nobody has answered for waits in `q.p`, up to 6 hours a channel. The app gets whole minutes; a finished session rounds 30 seconds or more up to a minute.
 
 After changing `src/lookup.js` or anything here, run `python3 extension/build.py` to rebuild `dict.js` and the zip, and raise `version` in `manifest.json`.

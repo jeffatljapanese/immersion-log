@@ -812,6 +812,38 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
 .fll{display:flex;gap:8px;align-items:center}.flc{display:flex;gap:6px;align-items:center;font-size:14px;min-height:40px}.flc input{width:20px;height:20px;min-height:0;padding:0}
 .fln{width:6em!important;min-height:40px}
 .flhow{margin-top:-2px}.flsum{margin:10px 0 0}
+/* History, Sessions card, goals, recap picture */
+#hiFind{width:100%;margin:4px 0 14px}
+.hilist{display:flex;flex-direction:column;gap:18px}
+.hidh{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;padding:0 2px 6px;border-bottom:1px solid var(--line)}
+.hirow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 2px;min-height:52px;color:inherit;font:inherit}
+.hirow:last-child{border-bottom:0}.hirow:hover{background:var(--card2)}
+.hit{flex:0 0 64px;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.hin{flex:1;min-width:0}.hin b{display:block;font-weight:500;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hin small{display:block;color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hid{flex:0 0 auto;font-variant-numeric:tabular-nums;font-size:14px}
+#hiMore{margin-top:12px}
+.hif{display:block;margin:12px 0 4px;font-size:13px;color:var(--mute)}.hif input{display:block;width:100%;margin-top:4px}
+.inseg{margin:6px 0 12px}.inrng{margin-bottom:12px}.inrng button{min-height:34px;font-size:13px;padding:0 12px}
+.infigs{margin-bottom:14px}@media(min-width:620px){.infigs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.inh{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:14px 0 4px}
+.inrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,38%) 84px;align-items:center;gap:10px;width:100%;padding:6px 0;background:none;border:0;border-radius:0;color:inherit;font:inherit;text-align:left;min-height:0}
+button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
+.inl{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inb{height:8px;border-radius:999px;background:var(--card2);overflow:hidden}.inb i{display:block;height:100%;border-radius:999px;background:var(--acc2,var(--pur))}
+.inv{text-align:right;font-size:13.5px;font-variant-numeric:tabular-nums}.inv small{color:var(--mute);font-size:12px}
+.ingcap{font-size:14.5px;margin:0 0 10px}
+.ingrid{display:flex;flex-direction:column;gap:3px;overflow-x:auto}
+.ingr{display:grid;grid-template-columns:32px repeat(24,minmax(7px,1fr));gap:2px;align-items:center}
+.ingr i{display:block;aspect-ratio:1;border-radius:2px;background:var(--acc2,var(--pur));box-shadow:inset 0 0 0 1px var(--line)}
+.ingr i[style*="opacity:0"]{opacity:1!important;background:var(--card2)}
+.ingd{font-size:11px;color:var(--mute)}
+.inax b{font-size:10px;font-weight:400;color:var(--mute);white-space:nowrap;overflow:visible}
+.nextms{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14.5px}.nextms .lab{display:flex;justify-content:space-between;gap:12px}.nextms b{font-weight:600}
+#myBars{margin-top:12px}#myBars .lab{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;margin-top:10px}
+.rpopen{margin-top:12px}
+.rpchips{margin:8px 0}.rpchips button{min-height:34px;font-size:13.5px;padding:0 12px}
+.rpshow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;margin:6px 0 10px}
+.rpcv{display:block;width:100%;max-width:340px;height:auto;margin:6px auto 12px;border-radius:12px;box-shadow:0 1px 0 var(--line)}
 </style>
 </head>
 <body>
@@ -843,6 +875,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
   <button type="button" role="tab" data-sub="shadow" aria-selected="false"><b lang="ja">話す</b><span>Shadowing</span></button>
   <button type="button" role="tab" data-sub="progress" aria-selected="false"><b lang="ja">成長</b><span>Progress</span></button>
   <button type="button" role="tab" data-sub="charts" aria-selected="false"><b lang="ja">グラフ</b><span>Charts</span></button>
+  <button type="button" role="tab" data-sub="hist" aria-selected="false"><b lang="ja">履歴</b><span>History</span></button>
   <button type="button" role="tab" data-sub="tstats" aria-selected="false"><b lang="ja">作品</b><span>Titles</span></button>
   <button type="button" role="tab" data-sub="year" aria-selected="false"><b lang="ja">年間</b><span>Year</span></button>
 </div>
@@ -860,7 +893,8 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
         <div class="week" id="week" aria-label="Daily goal met, last 7 days"></div>
         <div class="bar" id="wkBar"></div>
         <button type="button" class="textbtn glink" id="gEdit" aria-expanded="false" aria-controls="gBox">Change goal</button>
-        <div class="goals" id="gBox" hidden><label>Daily goal <input id="gMin" inputmode="numeric"> min</label><label>Weekly goal <input id="wGoal" inputmode="decimal"> hours</label></div>
+        <div class="goals" id="gBox" hidden><label>Daily goal <input id="gMin" inputmode="numeric"> min</label><label>Weekly goal <input id="wGoal" inputmode="decimal"> hours</label><label>Monthly goal <input id="mGoal" inputmode="decimal" placeholder="Off"> hours</label><label>Yearly goal <input id="yGoal" inputmode="decimal" placeholder="Off"> hours</label></div>
+        <div id="myBars"></div>
       </div>
     </section>
 
@@ -893,7 +927,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
     <section class="card a-share">
       <h2>Share your week <span class="jp">共有</span></h2>
       <details class="shpv"><summary>Preview</summary><pre id="sharePrev" aria-label="What gets shared"></pre></details>
-      <div class="share2"><button type="button" id="shareBtn">Copy my week</button><button type="button" id="dcBtn" hidden>Post to Discord</button><span id="shareMsg" class="mute small"></span></div>
+      <div class="share2"><button type="button" id="shareBtn">Copy my week</button><button type="button" id="rpOpen2">Picture</button><button type="button" id="dcBtn" hidden>Post to Discord</button><span id="shareMsg" class="mute small"></span></div>
       <p class="mute small" id="dcHint" hidden></p>
     </section>
 
@@ -926,6 +960,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
         <div class="fig1"><b id="k-365">0:00</b><span>Past year average</span></div>
         <div class="fig1"><b id="k-all">0</b><span>All-time hours</span></div>
       </div>
+      <div id="nextMs" class="nextms" hidden></div>
     </section>
     <section class="card wide" id="recCard">
       <h2>Personal records <span class="jp">ベスト</span></h2>
@@ -979,6 +1014,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
       <section class="card">
         <h2>Last month <span class="jp">先月</span></h2>
         <div id="recap"></div>
+        <button type="button" id="rpOpen" class="rpopen">Make a picture</button>
       </section>
       <section class="card">
       <h2>Badges <span class="jp">バッジ</span></h2>
@@ -1118,8 +1154,23 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
     </section>
   </div>
 </section>
+<section class="panel" id="p-hist" hidden>
+  <section class="card">
+    <h2>History <span class="jp">履歴</span></h2>
+    <input id="hiFind" type="search" placeholder="Find a title or source" aria-label="Find a title or source" autocomplete="off">
+    <div id="hiList" class="hilist"></div>
+    <button type="button" id="hiMore" hidden>Show more</button>
+    <p class="mute small" style="margin:12px 0 0">Tap a session to fix it, join it with the one before, or delete it. Time from imports, and time logged before sessions were kept, stays in your day totals but isn't listed here.</p>
+  </section>
+</section>
 <section class="panel" id="p-charts" hidden>
   <div class="stack">
+    <section class="card" id="inCard" hidden>
+      <h2>Sessions <span class="jp">時間帯</span></h2>
+      <div class="lseg inseg" role="tablist" aria-label="Which view"><button type="button" role="tab" data-in="src" aria-selected="true">Sources</button><button type="button" role="tab" data-in="time" aria-selected="false">Time of day</button><button type="button" role="tab" data-in="len" aria-selected="false">Length</button></div>
+      <div class="tabs inrng" role="group" aria-label="Time span"><button type="button" data-r="7" aria-pressed="false">7 days</button><button type="button" data-r="30" aria-pressed="true">30 days</button><button type="button" data-r="365" aria-pressed="false">12 months</button><button type="button" data-r="0" aria-pressed="false">All</button></div>
+      <div id="inBody"></div>
+    </section>
     <section class="card">
       <h2>Past year <span class="jp">カレンダー</span></h2>
       <div id="heat" class="heat"></div>
@@ -1177,9 +1228,14 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
     <section class="sset" id="dataSet">
       <h3>Your data</h3>
       <p class="mute small" style="margin:0 0 10px">Download your whole log anytime. Keep a backup, move it to another app, or open it in a spreadsheet. If you don't sign in, your log lives only in this browser, so download a backup now and then.</p>
-      <div class="acctbtns"><button type="button" id="exJson">Download a backup</button><button type="button" id="exDays">Days as CSV</button><button type="button" id="exLib">Titles as CSV</button></div>
+      <div class="acctbtns"><button type="button" id="exJson">Download a backup</button><button type="button" id="exDays">Days as CSV</button><button type="button" id="exLib">Titles as CSV</button><button type="button" id="exSess">Sessions as CSV</button></div>
       <label class="btnlink" style="display:inline-flex;align-items:center;margin-top:10px;cursor:pointer">Restore a backup<input type="file" id="imJson" accept=".json,application/json" hidden></label>
       <p id="exSt" class="mute small" style="margin:6px 0 0"></p>
+    </section>
+    <section class="sset">
+      <h3>Background listening</h3>
+      <label class="chkrow"><input type="checkbox" id="bgSet"><span>Count video that plays in a background tab</span></label>
+      <p class="mute small" style="margin:6px 0 0">For the Tsumiage extension. Time from a tab you're looking at always counts. Time from a tab behind others counts as Listening too, marked background in History and Sources. Turn this off to count only the tab in front.</p>
     </section>
     <section class="sset">
       <h3>Look</h3>
@@ -1419,8 +1475,8 @@ function load(){try{const s=JSON.parse(localStorage.getItem(STORE));if(s&&s.days
 const blank=()=>({days:[],goal:30,wgoal:2.5,words:0,kanji:0,kana:false,finished:[],bc:[],wH:[],kH:[],pace:false});
 function save(){try{localStorage.setItem(STORE,JSON.stringify(st))}catch(e){}if(window.__syncReady)afterSave()}
 // New students see a simpler app: Charts shows up after 14 days with study, records after 7.
-function trim(){const n=st.days.filter(r=>r[1]||r[2]||r[3]).length,cb=document.querySelector('#subnav [data-sub=charts]');if(cb){cb.dataset.off=n<14?'1':'';if(n<14&&!$('p-charts').hidden)show('progress');else{const v=document.querySelector('.panel:not([hidden])');if(v)subSync(v.id.slice(2))}}const rc=$('recCard');if(rc)rc.hidden=n<7;try{kanaNav()}catch(e){}}
-function refresh(){try{filmFix()}catch(e){}st.days.sort((a,b)=>a[0]<b[0]?-1:1);map=new Map(st.days.map(r=>[r[0],r.slice(1)]));log.finished=st.finished;years();fill();stats();goal();stage();bookclub();badges();recap();share();mockDraw();dcShow();records();speedCard();heatmap();save();draw();drawAll();trim();try{if(!$('p-shadow').hidden)shPanel()}catch(e){}try{swDraw(true)}catch(e){}try{lbDraw(true).catch(()=>{})}catch(e){}try{qsDraw()}catch(e){}}
+function trim(){const n=st.days.filter(r=>r[1]||r[2]||r[3]).length,cb=document.querySelector('#subnav [data-sub=charts]');if(cb){cb.dataset.off=n<14?'1':'';if(n<14&&!$('p-charts').hidden)show('progress');else{const v=document.querySelector('.panel:not([hidden])');if(v)subSync(v.id.slice(2))}}const rc=$('recCard');if(rc)rc.hidden=n<7;const hb=document.querySelector('#subnav [data-sub=hist]');if(hb)hb.dataset.off=(st.ss||[]).length?'':'1';try{kanaNav()}catch(e){}}
+function refresh(){try{filmFix()}catch(e){}st.days.sort((a,b)=>a[0]<b[0]?-1:1);map=new Map(st.days.map(r=>[r[0],r.slice(1)]));log.finished=st.finished;years();fill();stats();goal();stage();bookclub();badges();recap();share();mockDraw();dcShow();records();speedCard();heatmap();save();draw();drawAll();trim();try{if(!$('p-shadow').hidden)shPanel()}catch(e){}try{swDraw(true)}catch(e){}try{lbDraw(true).catch(()=>{})}catch(e){}try{qsDraw()}catch(e){}try{insRefresh()}catch(e){}}
 
 function toMin(s){s=String(s??'').trim().toLowerCase();if(!s)return 0;let m;
   if(m=s.match(/^(\d+):(\d{1,2})$/))return +m[1]*60+ +m[2];
@@ -1509,8 +1565,8 @@ function tShow(){const ms=tElapsed(),s=Math.floor(ms/1000),h=Math.floor(s/3600),
 function tLoop(){clearInterval(tick);if(tEl().start)tick=setInterval(tShow,1000);tShow();try{qsDraw()}catch(e){}}
 $('tGo').onclick=()=>{if(st.timer&&st.timer.pod&&pod){pod.a.paused?pod.a.play().catch(()=>{}):pod.a.pause();return}const t=tEl();if(t.start){t.acc+=Date.now()-t.start;t.start=0}else t.start=Date.now();t.cat=tcat;st.timer=t;save();tLoop()};
 segs.forEach(b=>b.onclick=()=>{setCat(b.dataset.cat);if(st.timer){st.timer.cat=tcat;save()}});
-$('tStop').onclick=()=>{if(st.timer&&st.timer.pod&&pod){pod.a.pause();podSave();$('status').textContent='Saved your listening time.';return}const mins=Math.round(tElapsed()/60000),cat=+tEl().cat,tt=tEl().t;st.timer=null;tLoop();
-  if(mins<1){save();$('status').textContent='Less than a minute, so nothing was added.';return}
+$('tStop').onclick=()=>{if(st.timer&&st.timer.pod&&pod){pod.a.pause();podSave();$('status').textContent='Saved your listening time.';return}const mins=Math.round(tElapsed()/60000),cat=+tEl().cat,tt=tEl().t;ssNext={d:key(today()),start:Date.now()-tElapsed()};st.timer=null;tLoop();
+  if(mins<1){ssNext=null;save();$('status').textContent='Less than a minute, so nothing was added.';return}
   setDate(today());const id=['f0','f1','f2'][cat],cur=toMin($(id).value);if(tt){const o=[...$('fT').options].find(o=>o.value&&(st.bc[+o.value]||{}).t===tt);if(o){$('fT').value=o.value;ttlShow()}}$(id).value=hm((isNaN(cur)?0:cur)+mins);$('form').requestSubmit?$('form').requestSubmit():$('form').dispatchEvent(new Event('submit',{cancelable:true}))};
 function goal(){const g=st.goal||30,s=series(),last=s[s.length-1]||{lis:0,read:0,srs:0},mn=tot(last);
   $('gMin').value=g;$('gNow').textContent=hm(mn);$('gOf').textContent='of '+hm(g)+' today';
@@ -1711,7 +1767,7 @@ function libFinish(i,d,pre){const snap=pre||libSnap(),x=st.bc.splice(i,1)[0],m={
 $('lnow').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.rd){show('read');rdOpen(b.dataset.rd,null);return}
   if(b.dataset.a){const i=+b.dataset.i,x=st.bc[i],rc=b.getBoundingClientRect(),pre=libSnap(),before=x.r;x.r=Math.max(0,x.v?Math.min(x.v,x.r+ +b.dataset.a):x.r+ +b.dataset.a);const step=x.r-before,rt=rtOf(x);
-    if(step&&rt){addToday(1,step*rt);x.min=Math.max(0,(x.min||0)+step*rt)}
+    if(step&&rt){if(step>0)ssLog(1,step*rt,{t:x.t,src:'Episode button',link:x.t});else{addToday(1,step*rt);ssTrim(key(today()),1,-step*rt);x.min=Math.max(0,(x.min||0)+step*rt)}}
     if(x.v&&x.r>=x.v)return libFinish(i,null,pre);if(step>0){floatAt(rc,rt?'+'+hm(rt):'+1','#7c9cff');confetti(rc,12,.8)}}
   else if(b.dataset.d)return libFinish(+b.dataset.d);
   else if(b.dataset.m)return libMore(+b.dataset.m);
@@ -2076,8 +2132,7 @@ const rPref=()=>{let p={};try{p=JSON.parse(localStorage.getItem(STORE+'-rdr')||'
 const rClock=s=>{s=Math.floor(s);return Math.floor(s/3600)?Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60):Math.floor(s/60)+':'+pad(s%60)};
 // Reading time goes to today's Reading total and, if linked, to the title. Whole minutes are added as they build up; leftovers of 30 seconds or more round up when you close.
 function rCommit(final){if(!rd)return;rsNote(rd);const left=rd.sec-rd.done-(final?0:RHOLD),m=Math.floor(left/60)+(final&&left%60>=30?1:0);if(m<1)return;rd.done+=m*60;
-  const d=key(today());let r=st.days.find(x=>x[0]===d);if(!r){r=[d,0,0,0,0,0];st.days.push(r)}r[3]=(r[3]||0)+m;
-  const x=rd.meta.link&&st.bc.find(b=>b.t===rd.meta.link&&!b.st);if(x){x.min=(x.min||0)+m;tlAdd(d,x.t,m)}refresh()}
+  ssLog(2,m,{t:rd.meta.title||rd.meta.name||'',src:'Book reader',link:rd.meta.link});refresh()}
 // short: the book reader's compact pill, the clock and Pause only. The words stay in its tooltip.
 function rRecPill(o,el,short){const off=o.held||o.idle;el.classList.toggle('off',off);el.classList.toggle('short',!!short);
   el.innerHTML=`<i class="dot"></i>${short?'':`<span>${off?(o.held?'Paused':'Paused, you seemed away'):'Logging reading time'}</span>`}<b>${rClock(o.sec)}</b><span class="rrk">${off?'Resume':'Pause'}</span>`;
@@ -2355,8 +2410,7 @@ function mStatus(){if(!mg)return;const sp=mg.sec>=60&&mg.ch?Math.round(mg.ch/(mg
   rRecPill(mg,$('mRec'));$('mSt').textContent=(mg.idle?'Logging paused after 5 minutes with no activity, and those last 3 minutes were taken off. Press Resume to go on. · ':'')+(mg.ocrMsg?mg.ocrMsg+' · ':(!mg.pref.auto&&!mg.meta.mk&&!mg.hinted?(mg.hinted=1,'No .mokuro file, so turn on Scan all pages or drag boxes with Scan a box. · '):''))+
     `Page ${last+1} of ${mg.names.length}`+(pv?` · ${pv} page${pv===1?'':'s'} and ${mg.ch.toLocaleString()} characters this session`:'')+(sp?` · ${sp.toLocaleString()} per minute`:'')}
 function mCommit(final){if(!mg)return;rsNote(mg);const left=mg.sec-mg.done-(final?0:RHOLD),m=Math.floor(left/60)+(final&&left%60>=30?1:0);if(m<1)return;mg.done+=m*60;
-  const d=key(today());let r=st.days.find(x=>x[0]===d);if(!r){r=[d,0,0,0,0,0];st.days.push(r)}r[3]=(r[3]||0)+m;
-  const x=mg.meta.link&&st.bc.find(b=>b.t===mg.meta.link&&!b.st);if(x){x.min=(x.min||0)+m;tlAdd(d,x.t,m)}refresh()}
+  ssLog(2,m,{t:mg.meta.title||mg.meta.name||'',src:'Manga reader',link:mg.meta.link});refresh()}
 async function mClose(){if(!mg)return;clearInterval(mg.tick);mCommit(true);mPosWrite(true);const m=mg.meta,added=Math.round(mg.done/60),lk=m.link&&st.bc.some(b=>b.t===m.link&&!b.st)?m.link:'';m.sec=(m.sec||0)+mg.sec;m.ch=(m.ch||0)+mg.ch;rsNote(mg);await mMetaPut(m).catch(()=>{});
   if(m.tdk&&(m.page||0)>=(m.pages||1)-1&&typeof imDoneSet==='function')imDoneSet(m.tdk,true);
   mg.urls.forEach(u=>u&&URL.revokeObjectURL(u));if(mg.obs)mg.obs.forEach(o=>o.disconnect());if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.removeEventListener(ev,mg.act));$('mgr').remove();mg=null;mnClear();rSavedNote(added,lk);mnAfter()}
@@ -2851,7 +2905,7 @@ async function wpOpen(title){const bid='wp:'+title,have=(await rMetaAll().catch(
 // Time counts only while something is playing. Whole minutes go to Listening as they build up; on close, 30 seconds or more rounds up.
 function lgNew(name,link){return{name,link:link||null,sec:0,done:0,on:false}}
 function lgCommit(lg,final){if(!lg)return;const left=lg.sec-lg.done,m=Math.floor(left/60)+(final&&left%60>=30?1:0);if(m<1)return;lg.done+=m*60;
-  addToday(lg.cat||1,m);const x=lg.link&&st.bc.find(b=>b.t===lg.link&&!b.st);if(x){x.min=(x.min||0)+m;tlAdd(key(today()),x.t,m)}refresh()}
+  ssLog(lg.cat||1,m,{t:lg.name,src:lg.src||'',link:lg.link});refresh()}
 // Audio that plays while the book or manga reader is open counts as Reading there, so it isn't counted twice.
 const rdOpenNow=()=>!!(rd||mg);
 function lgTick(lg){if(!lg||!lg.on||document.hidden&&lg.vid||lg.aud&&rdOpenNow())return;lg.sec++;if(lg.sec-lg.done>=60)lgCommit(lg,false)}
@@ -2865,7 +2919,7 @@ function ytLoad(){if(ytApi)return ytApi;ytApi=new Promise((ok,no)=>{if(window.YT
   window.onYouTubeIframeAPIReady=()=>{prev&&prev();ok(window.YT)};const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{ytApi=null;no(new Error('load'))};document.head.append(s)});return ytApi}
 function ytParse(u){u=String(u||'').trim();let m=u.match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live)\/)([A-Za-z0-9_-]{11})/);const l=u.match(/[?&]list=([A-Za-z0-9_-]{10,})/);
   if(m)return{v:m[1],list:l&&l[1]};if(l)return{list:l[1]};if(/^[A-Za-z0-9_-]{11}$/.test(u))return{v:u};return null}
-async function ytOpen(o,name,addName){ytClose();const lg=lgNew(name,(st.bc.find(b=>!b.st&&addName&&b.t===addName)||{}).t);lg.vid=true;
+async function ytOpen(o,name,addName){ytClose();const lg=lgNew(name,(st.bc.find(b=>!b.st&&addName&&b.t===addName)||{}).t);lg.vid=true;lg.src='YouTube';
   const w=document.createElement('div');w.id='ytw';w.setAttribute('role','dialog');w.setAttribute('aria-label','YouTube player');
   w.innerHTML=`<div class="rbar"><b class="rttl">${esc(name)}</b><select id="ytLink" aria-label="Count listening time toward">${lgOpts(lg,addName,'YouTube')}</select><button type="button" class="prim rsave" id="ytX" aria-label="Save your watching time and close the player">Save</button></div>
     <div class="ytbox"><div class="ytfr" id="ytFr"><div id="ytP"></div><div id="ytBar" class="ytbar" hidden title="Drag to move. Drag the corner to resize."><span class="ytbarr" aria-hidden="true"></span></div><div id="ytSub" class="ytsub" lang="ja"></div><button type="button" class="ytfsx" id="ytFsX" aria-label="Leave full screen">×</button></div>
@@ -2945,7 +2999,7 @@ let pod=null;
 function podPlay(id,i,link){const v=pc[id],x=imFind(id);if(!v||!v.eps[i])return;const e=v.eps[i],tt=podTitle(x),ty=x.az?'Novel':'Podcast';
   if(pod&&pod.e.g===e.g){pod.a.paused?pod.a.play().catch(()=>{}):pod.a.pause();return}podClose();
   const bar=document.createElement('div');bar.id='podbar';bar.setAttribute('role','region');bar.setAttribute('aria-label','Podcast player');
-  const show=v.n||x.t;const lg=lgNew(show,link!==undefined?link:(st.bc.find(b=>!b.st&&(b.t===tt||b.t===show))||{}).t);lg.aud=true;
+  const show=v.n||x.t;const lg=lgNew(show,link!==undefined?link:(st.bc.find(b=>!b.st&&(b.t===tt||b.t===show))||{}).t);lg.aud=true;lg.src='Podcast';
   bar.innerHTML=`<div class="pbrow"><button type="button" id="pbPlay" class="prim" aria-label="Play">▶</button><button type="button" id="pbBack" aria-label="Back 15 seconds">−15</button><button type="button" id="pbFwd" aria-label="Forward 30 seconds">+30</button>
     <div class="pbt"><b>${esc(e.t)}</b><span class="mute small" id="pbSt"></span></div><button type="button" id="pbRate" aria-label="Playback speed">1×</button><button type="button" id="pbX" aria-label="Save your listening time and close the player">Save</button></div>
     <div class="pbrow2"><input type="range" id="pbSeek" min="0" max="${e.s||1}" value="0" aria-label="Position"><select id="pbLink" aria-label="Count listening time toward">${lgOpts(lg,tt,ty)}</select></div>`;
@@ -2979,7 +3033,7 @@ function podSync(){if(!pod)return;const want=!pod.a.paused&&!pod.a.ended&&!rdOpe
   else{if(!t||!t.start)return;t.acc+=Date.now()-t.start;t.start=0}
   save();tLoop();imTimerBar()}
 function podSave(){const t=podT();if(!t)return;const m=Math.round((t.acc+(t.start?Date.now()-t.start:0))/60000);st.timer=null;
-  if(m>=1){addToday(1,m);const x=t.t&&st.bc.find(b=>b.t===t.t&&!b.st);if(x){x.min=(x.min||0)+m;tlAdd(key(today()),x.t,m)}}
+  if(m>=1)ssLog(1,m,{t:(pod&&pod.lg&&pod.lg.name)||t.t||'',src:'Podcast',link:t.t});
   tLoop();imTimerBar();refresh()}
 // After the app was closed mid-episode, stop the timer where the episode was last heard playing and leave it paused to save.
 function podTimerFix(){const t=podT();if(t&&t.start){t.acc+=Math.max(0,(t.seen||t.start)-t.start);t.start=0}if(t)delete t.pod}
@@ -3007,7 +3061,7 @@ function tdkPage(x,k){const kn=tdkKnown(x);if(kn[k-1])return Promise.resolve(kn[
     return null})().finally(()=>{delete tdkBusy[key]})}
 let tk=null;
 function tdkOpen(id){const x=imFind(id);if(!x)return;tdkClose();const c=tdkCount(x),n=c?c+2:0,P=tdkPos()[id]||{},start=P.done?0:Math.max(0,n?Math.min(P.p||0,n-2):P.p||0);
-  const lg=lgNew(x.t,(st.bc.find(b=>!b.st&&b.t===x.t)||{}).t);lg.cat=2;
+  const lg=lgNew(x.t,(st.bc.find(b=>!b.st&&b.t===x.t)||{}).t);lg.cat=2;lg.src='Graded reader';
   const w=document.createElement('div');w.id='tdw';w.setAttribute('role','dialog');w.setAttribute('aria-label',x.t);
   const hasAu=!!(x.au||x.b);
   w.innerHTML=`<div class="rbar"><button type="button" id="tdX" aria-label="Close the book">×</button><b class="rttl">${esc(x.t)}</b>${hasAu?'<button type="button" id="tdAu">▶ Read aloud</button>':''}<select id="tdLink" aria-label="Count reading time toward">${lgOpts(lg,x.t,'Graded reader')}</select></div>
@@ -3678,7 +3732,7 @@ function srsBadge(){const k=srsCounts(),n=k.lrnDue+k.rev+k.nw;document.querySele
 let sv=null;
 function sHl(s,f,w){const e=esc(s);for(const x of [f,w])if(x&&s.includes(x)){const i=s.indexOf(x);return esc(s.slice(0,i))+'<b>'+esc(x)+'</b>'+esc(s.slice(i+x.length))}return e}
 function srsCommit(final){if(!sv)return;const left=sv.ms-sv.done*SMIN,m=Math.floor(left/SMIN)+(final&&left%SMIN>=30e3?1:0);if(m<1)return;sv.done+=m;
-  const d=key(today());let r=st.days.find(x=>x[0]===d);if(!r){r=[d,0,0,0,0,0];st.days.push(r)}r[1]=(r[1]||0)+m;refresh()}
+  ssLog(0,m,{src:'Word reviews'});refresh()}
 function srsClose(){if(!sv)return;srsCommit(true);clearInterval(sv.tick);document.removeEventListener('keydown',sv.kd,true);sv.el.remove();sv=null;dClose();srsChanged()}
 function srsReview(){if(sv)return;const el=document.createElement('div');el.id='srv';el.className='srv';el.setAttribute('role','dialog');el.setAttribute('aria-label','Review');
   el.innerHTML=`<div class="srvbar"><button type="button" class="srvx" aria-label="Close reviews">×</button><span class="srvn" id="srvN"></span><span class="srvt" id="srvT"></span><button type="button" id="srvU" disabled>Undo</button></div>
@@ -4101,9 +4155,9 @@ async function wlOpen(){await SR.ready;let tab='g',file=null,genki=null;
   $('wlLists').onclick=async e=>{const b=e.target.closest('[data-wlrm]');if(!b)return;const wl=b.dataset.wlrm,cs=sLive().filter(c=>c.wl===wl&&c.t!=='k'),n=cs.filter(c=>!c.sus&&c.q.st===0&&!c.q.reps).length;
     if(!confirm(`Remove ${n.toLocaleString()} card${n===1?'':'s'} from ${wlName(wl,cs)} that you haven't started? Cards you've studied stay.`))return;const k=await wlRemove(wl);banner(`Removed ${k.toLocaleString()} card${k===1?'':'s'}.`)}})();
 
-// ---------- Tsumiage for Netflix (browser extension, in extension/) ----------
-// The extension keeps words saved and time watched on Netflix until this app is open, then its bridge script hands
-// them over here. Only messages from this same window count. Each batch has a token, so a batch sent twice is added once.
+// ---------- Tsumiage extension (in extension/) ----------
+// The extension keeps words saved on Netflix and time watched on Netflix, YouTube, Crunchyroll, Twitch and sites the
+// student adds until this app is open, then its bridge script hands them over here. Only messages from this same window count. Each batch has a token, so a batch sent twice is added once.
 const EXT_SEEN=STORE+'-ext';
 function extPost(o){window.postMessage(Object.assign({from:'tsumiage-app'},o),location.origin)}
 const extCards=()=>{const a=[];for(const c of SR.cards.values())if(!c.x&&c.t!=='k')a.push(c.w+'|'+(c.r||''));return a};
@@ -4115,15 +4169,19 @@ async function extTake(m){await SR.ready;const tok=String(m.tok||'').slice(0,40)
   for(const o of (Array.isArray(m.w)?m.w:[]).slice(0,200)){if(!o||typeof o.w!=='string'||!o.w)continue;const w=cut(o.w,40),r=cut(o.r,40);if(srsFind(w,r))continue;
     const c={id:sId('c'),t:'',w,r,m:cut(o.m,500),s:cut(o.s,200),f:cut(o.f,40),src:cut(o.src,120),n:'',seq:+o.seq||0,a:now+added.length,u:now,q:sQ0(),sus:0,x:0};SR.cards.set(c.id,c);added.push(c)}
   if(added.length){await sPutCards(added);if(sPref().kf){try{await srsKanjiFor(added)}catch(e){}}}
+  // Watch time counts as Listening, as a session, and toward a title on the Titles tab when the names match.
+  // Older extension versions send minutes by day and show (m.t); newer ones send sessions (m.s).
+  const match=t=>{const b=t&&st.bc.find(x=>!x.st&&extNorm(x.t)===extNorm(t));return b?b.t:''};
   for(const o of (Array.isArray(m.t)?m.t:[]).slice(0,400)){if(!o||!/^\d{4}-\d\d-\d\d$/.test(o.d))continue;const n=Math.round(+o.m||0);if(!(n>0&&n<=1440))continue;
-    let r=st.days.find(z=>z[0]===o.d);if(!r){r=[o.d,0,0,0,0,0];st.days.push(r)}r[2]=(r[2]||0)+n;mins+=n;
-    // Time counts toward a title on the Titles tab when the names match.
-    const b=o.t&&st.bc.find(x=>!x.st&&extNorm(x.t)===extNorm(o.t));if(b){b.min=(b.min||0)+n;tlAdd(o.d,b.t,n)}}
-  if(mins)refresh();if(added.length||mins){srsChanged();banner('From Netflix: '+[added.length?added.length+(added.length===1?' word':' words'):'',mins?mins+' min of listening':''].filter(Boolean).join(' and ')+'.')}
+    ssLog(1,n,{d:o.d,t:cut(o.t,120),src:'Netflix',link:match(o.t),past:o.d!==key(today())});mins+=n}
+  for(const o of (Array.isArray(m.s)?m.s:[]).slice(0,400)){if(!o||!/^\d{4}-\d\d-\d\d$/.test(o.d))continue;const n=Math.round(+o.m||0);if(!(n>0&&n<=1440))continue;
+    if(o.bg&&st.bgOff)continue;const start=+o.start||0,end=+o.end||0,okT=start>0&&end>=start&&end-start<2*864e5;
+    ssLog(1,n,{d:o.d,id:cut(o.sid,30)||undefined,t:cut(o.t,120),src:cut(o.src,60),bg:o.bg?1:0,link:match(o.t),start:okT?start:0,end:okT?end:0,past:!okT});mins+=n}
+  if(mins)refresh();if(added.length||mins){srsChanged();banner('From the extension: '+[added.length?added.length+(added.length===1?' word':' words'):'',mins?mins+' min of listening':''].filter(Boolean).join(' and ')+'.')}
   extPost({type:'ack',tok,cards:extCards()})}
 window.addEventListener('message',e=>{if(e.source!==window||e.origin!==location.origin)return;const m=e.data;if(!m||m.from!=='tsumiage-ext')return;
-  if(m.type==='ping')SR.ready.then(()=>extPost({type:'hello',cards:extCards()}));else if(m.type==='items')extTake(m).catch(()=>{})});
-SR.ready.then(()=>extPost({type:'hello',cards:extCards()}));
+  if(m.type==='ping')SR.ready.then(()=>{extPost({type:'hello',cards:extCards()});extPost({type:'prefs',bgOff:!!st.bgOff})});else if(m.type==='items')extTake(m).catch(()=>{})});
+SR.ready.then(()=>{extPost({type:'hello',cards:extCards()});extPost({type:'prefs',bgOff:!!st.bgOff})});
 
 // ---------- Mining rules ----------
 // From the ATLJapanese mining guide: add a word once you've met it 3 times, and only inside your frequency cutoff
@@ -5043,7 +5101,7 @@ function kAnswer(got){const d=kD;if(!d||!d.flip||d.fin)return;kActive();const id
   kShow()}
 function kEnd(full){const d=kD;if(!d)return;kActive();d.fin=true;const L=KL(),m=d.act+(L.rem||0),mins=Math.floor(m/60000);L.rem=m-mins*60000;
   if(full&&d.onDone)d.onDone();
-  if(mins>0){const dk=key(today());let r=st.days.find(x=>x[0]===dk);if(!r){r=[dk,0,0,0,0,0];st.days.push(r)}r[1]=(r[1]||0)+mins;refresh()}else save();
+  if(mins>0){ssLog(0,mins,{src:'Kana'});refresh()}else save();
   if(!full){kClose();return}
   const miss=Object.entries(d.miss).sort((a,b)=>b[1]-a[1]),slow=Object.entries(d.slow).filter(([k])=>!d.miss[k]).sort((a,b)=>b[1]-a[1]),sec=Math.round(d.act/1000),pile=d.ids.every(kIsKana)?kPile(d.ids).length:0;
   $('knDrill').innerHTML=`<div class="kdtop"><span><b>${esc(d.label)}</b></span></div>
@@ -5282,7 +5340,7 @@ function shOpen(o){if(sh)shClose();const el=document.createElement('div');el.cla
   shLoad()}
 // Minutes go to Listening, a whole minute at a time while the screen is open and in use.
 function shCommit(final){if(!sh)return;const left=sh.ms-sh.cm*6e4,m=Math.floor(left/6e4)+(final&&left%6e4>=3e4?1:0);if(m<1)return;sh.cm+=m;
-  const d=key(today());let r=st.days.find(x=>x[0]===d);if(!r){r=[d,0,0,0,0,0];st.days.push(r)}r[2]=(r[2]||0)+m;refresh()}
+  ssLog(1,m,{src:'Shadowing'});refresh()}
 function shClose(){if(!sh)return;shStopAll();shCommit(true);clearInterval(sh.tick);document.removeEventListener('keydown',sh.kd,true);sh.takes.forEach(t=>t&&URL.revokeObjectURL(t.url));
   try{if(sh.ac)sh.ac.close()}catch(e){}const n=sh.done.size,el=sh.el;sh=null;el.remove();shPanel();if(n)banner(`You shadowed ${n} ${n===1?'item':'items'}.`)}
 async function shLoad(){const tok=++sh.tok;sh.items=[];sh.takes=[];sh.i=0;sh.done=new Set();sh.note='';
@@ -5926,7 +5984,7 @@ function gRecord(w,f,ok){const L=GL(),k=w.k+'.'+f,c=L.c[k]||[0,0,0,0];c[0]++;if(
   const ks=Object.keys(L.c);if(ks.length>600){ks.sort((a,b)=>(L.c[b][2]-L.c[a][2])||(L.c[a][3]-L.c[b][3]));ks.slice(0,ks.length-600).forEach(x=>delete L.c[x])}}
 // Practice time: up to a minute per answer counts, added to today's SRS and Grammar a whole minute at a time.
 function gTime(ms){const L=GL(),m=Math.min(ms,60000)+(L.rem||0),mins=Math.floor(m/60000);L.rem=m-mins*60000;
-  if(mins>0){const dk=key(today());let r=st.days.find(x=>x[0]===dk);if(!r){r=[dk,0,0,0,0,0];st.days.push(r)}r[1]=(r[1]||0)+mins;refresh()}else save()}
+  if(mins>0){ssLog(0,mins,{src:'Grammar'});refresh()}else save()}
 
 // ---------- Drawing ----------
 const gBody=()=>$('grBody');
@@ -6153,7 +6211,7 @@ function scFromYt(){if(!yt)return;let t=0,v='';try{t=yt.p.getCurrentTime()||0;v=
 function scFile(f){if(!f)return;if(f.type&&!/^video\//.test(f.type)&&!/\.(mkv|mp4|m4v|webm|mov)$/i.test(f.name)){banner('Pick a video file, like an MP4, MKV or WebM.',true);return}
   scOpen({kind:'f',file:f,name:f.name.replace(/\.[^.]+$/,'')})}
 function scOpen(o){if(sc)scClose();if(typeof ytClose==='function')ytClose();
-  const k=o.kind==='y'?'y:'+o.v:'f:'+o.file.name+'|'+o.file.size,saved=scAll()[k]||{},lg=lgNew(o.name,o.link||(st.bc.find(b=>!b.st&&o.add&&b.t===o.add)||{}).t);lg.vid=true;
+  const k=o.kind==='y'?'y:'+o.v:'f:'+o.file.name+'|'+o.file.size,saved=scAll()[k]||{},lg=lgNew(o.name,o.link||(st.bc.find(b=>!b.st&&o.add&&b.t===o.add)||{}).t);lg.vid=true;lg.src='Scene player';
   const w=document.createElement('div');w.id='scw';w.setAttribute('role','dialog');w.setAttribute('aria-label','Scene method');
   w.innerHTML=`<div class="rbar"><button type="button" id="scX" aria-label="Close">×</button><b class="rttl">${esc(o.name)}</b><select id="scLink" aria-label="Count listening time toward">${lgOpts(lg,o.add,'YouTube')}</select></div>
     <div class="ytbox scbox"><div class="ytfr" id="scFr">${o.kind==='y'?'<div id="scP"></div>':'<video id="scV" playsinline controls preload="auto"></video>'}</div>
@@ -6304,6 +6362,229 @@ $('qs').onclick=async e=>{const b=e.target.closest('[data-q]');if(!b)return;cons
     const k=KIND(t.y);setCat(k==='manga'||k==='book'||k==='game'?2:1);st.timer={acc:0,start:Date.now(),cat:tcat,t:t.t};save();tLoop();pop(tm)}};
 // Cards load from this browser's storage after the first draw, so draw again once they're in.
 SR.ready.then(()=>setTimeout(()=>{try{qsDraw()}catch(e){}},0));
+// ---------- sessions (Stats > History) ----------
+// Each sitting is kept as a session: [id, date, start ms, cat, minutes, title, source, background, end ms, linked title].
+// cat is 0 SRS and Grammar, 1 Listening, 2 Reading (the order of a Days row). A session's minutes are also in its day's
+// totals, so changing or deleting a session here changes the day too. Start is 0 when the time of day isn't known
+// (time typed in for an earlier day). Imported time, and time from before sessions were kept, has no session.
+// Linked title: the Titles tab item the minutes counted toward (its x.min), so moving or deleting the time moves it there too.
+const SS_GAP=5*60000,SS_CAT=['SRS and Grammar','Listening','Reading'];
+function ssId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function dayRow(d){let r=st.days.find(z=>z[0]===d);if(!r){r=[d,0,0,0,0,0];st.days.push(r)}return r}
+// The session part only: adds m minutes to a matching session that ended in the last 5 minutes, or starts a new one.
+// o: {d, t title, src source, bg, link, id (a session id from the extension), start, end}
+function ssNote(cat,m,o){o=o||{};m=Math.round(m);if(!(m>0))return null;const a=st.ss=st.ss||[],now=Date.now(),d=o.d||key(today()),t=String(o.t||'').slice(0,160),src=String(o.src||'').slice(0,60);
+  let s=o.id?a.find(x=>x[0]===o.id):null;
+  if(!s&&!o.id&&!o.past)for(let i=a.length-1;i>=0&&i>=a.length-40;i--){const x=a[i];if(x[1]===d&&x[3]===cat&&x[5]===t&&x[6]===src&&!!x[7]===!!o.bg&&(x[9]||'')===(o.link||'')&&x[8]&&now-x[8]<=SS_GAP){s=x;break}}
+  if(s){s[4]+=m;if(o.end||!o.past)s[8]=Math.max(s[8]||0,o.end||now);if(o.start&&(!s[2]||o.start<s[2]))s[2]=o.start;return s}
+  const end=o.past?0:(o.end||now),start=o.past?0:(o.start||end-m*60000);
+  s=[o.id||ssId(),d,start,cat,m,t,src,o.bg?1:0,end,o.link||''];a.push(s);return s}
+// Adds time to a day and to a session, and to a linked title. This is how players, readers, reviews and the extension log time.
+function ssLog(cat,m,o){o=o||{};m=Math.round(m);if(!(m>0))return null;const d=o.d||key(today()),r=dayRow(d);r[cat+1]=(+r[cat+1]||0)+m;
+  let link=o.link||'';if(link){const x=st.bc.find(b=>b.t===link&&!b.st);if(x){x.min=(x.min||0)+m;tlAdd(d,x.t,m)}else link=''}
+  const s=ssNote(cat,m,Object.assign({},o,{d,link}));try{if($('date').value===d)fill()}catch(e){}return s}
+// The day's totals went down by hand: take the time off that day's latest sessions of that kind.
+function ssTrim(d,cat,amt){const a=st.ss||[];for(let i=a.length-1;i>=0&&amt>0;i--){const x=a[i];if(x[1]!==d||x[3]!==cat)continue;const t=Math.min(amt,x[4]);x[4]-=t;amt-=t}
+  st.ss=a.filter(x=>x[4]>0)}
+// The next save of the Log time form came from the Today timer, so its session gets the timer's start time.
+let ssNext=null;
+function ssForm(d,was,now,title){const o=ssNext&&ssNext.d===d?ssNext:null;ssNext=null;
+  for(let c=0;c<3;c++){const dl=(now[c]||0)-(was[c]||0);if(dl>0)ssNote(c,dl,{d,t:title||'',link:title||'',src:o?'Timer':'By hand',past:!o&&d!==key(today()),start:o&&o.start});else if(dl<0)ssTrim(d,c,-dl)}}
+
+// Changes one session and keeps its day and linked title in step.
+function ssEdit(id,ch){const a=st.ss||[],i=a.findIndex(x=>x[0]===id);if(i<0)return;const s=a[i],d=s[1],r=dayRow(d);
+  r[s[3]+1]=Math.max(0,(+r[s[3]+1]||0)-s[4]);ssUnlink(s);
+  if(ch.del){a.splice(i,1);return}
+  if(ch.cat!=null)s[3]=ch.cat;if(ch.m!=null)s[4]=Math.max(1,Math.round(ch.m));if(ch.t!=null){s[5]=String(ch.t).slice(0,160);const x=st.bc.find(b=>b.t===s[5]&&!b.st);s[9]=x?x.t:s[9]===s[5]?'':s[9]}
+  if(ch.bg!=null)s[7]=ch.bg&&s[3]===1?1:0;
+  if(ch.m!=null&&s[2]&&s[8])s[8]=s[2]+s[4]*60000;
+  r[s[3]+1]=(+r[s[3]+1]||0)+s[4];ssRelink(s)}
+function ssUnlink(s){if(!s[9])return;const x=st.bc.find(b=>b.t===s[9]);if(x)x.min=Math.max(0,(x.min||0)-s[4]);
+  const tl=st.tl||[];let left=s[4];for(let i=tl.length-1;i>=0&&left>0;i--){const e=tl[i];if(e[0]!==s[1]||e[1]!==s[9])continue;const t=Math.min(left,e[2]);e[2]-=t;left-=t}st.tl=tl.filter(e=>e[2]>0)}
+function ssRelink(s){if(!s[9])return;const x=st.bc.find(b=>b.t===s[9]&&!b.st);if(!x){s[9]='';return}x.min=(x.min||0)+s[4];tlAdd(s[1],x.t,s[4])}
+// Joins a session into the one before it (same day, same kind): pieces of one episode or one book.
+function ssJoin(id){const a=st.ss||[],i=a.findIndex(x=>x[0]===id),p=ssPrev(id);if(i<0||!p)return;const s=a[i];
+  ssUnlink(s);const r=dayRow(s[1]);r[s[3]+1]=Math.max(0,(+r[s[3]+1]||0)-s[4]);
+  p[4]+=s[4];if(s[2]&&(!p[2]||s[2]<p[2]))p[2]=s[2];p[8]=Math.max(p[8]||0,s[8]||0);r[p[3]+1]=(+r[p[3]+1]||0)+s[4];
+  if(p[9]){const x=st.bc.find(b=>b.t===p[9]&&!b.st);if(x){x.min=(x.min||0)+s[4];tlAdd(p[1],x.t,s[4])}}
+  a.splice(i,1)}
+function ssPrev(id){const a=(st.ss||[]).slice().sort(ssOrder),i=a.findIndex(x=>x[0]===id);if(i<1)return null;const s=a[i];
+  for(let j=i-1;j>=0;j--){const p=a[j];if(p[1]!==s[1])return null;if(p[3]===s[3])return p}return null}
+const ssOrder=(x,y)=>x[1]<y[1]?-1:x[1]>y[1]?1:(x[2]||0)-(y[2]||0)||(x[0]<y[0]?-1:1);
+// For the sheet: one row a session, sorted, with plain numbers.
+const ssNorm=a=>(a||[]).filter(x=>x&&x[0]&&+x[4]>0).map(x=>[String(x[0]),String(x[1]||''),+x[2]||0,+x[3]||0,+x[4]||0,String(x[5]||''),String(x[6]||''),x[7]?1:0,+x[8]||0,String(x[9]||'')]).sort(ssOrder);
+
+// ----- History -----
+let hiFind='',hiDays=21;
+function ssLabel(s){return s[5]||SS_CAT[s[3]]}
+function ssClock(ms){return ms?new Date(ms).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):''}
+function dur(m){m=Math.round(m||0);const h=Math.floor(m/60),r=m%60;return h?(r?`${h}h ${r}m`:`${h}h`):`${r}m`}
+function histDraw(){const box=$('hiList');if(!box)return;const f=hiFind.trim().toLowerCase(),a=(st.ss||[]).filter(s=>!f||(s[5]+' '+s[6]+' '+SS_CAT[s[3]]).toLowerCase().includes(f)).sort(ssOrder).reverse();
+  if(!(st.ss||[]).length){box.innerHTML='<div class="pempty"><b>Your sessions show up here</b><span>Each time you use the timer, a player, a reader, your reviews or the Netflix and YouTube extension, the session is kept here with its time and title. You can fix or delete any of them.</span></div>';$('hiMore').hidden=true;return}
+  if(!a.length){box.innerHTML='<p class="mute">No sessions match.</p>';$('hiMore').hidden=true;return}
+  const byDay=new Map();a.forEach(s=>{if(!byDay.has(s[1]))byDay.set(s[1],[]);byDay.get(s[1]).push(s)});
+  const days=[...byDay.keys()],shown=days.slice(0,hiDays),tk=key(today()),yk=key(new Date(today().getTime()-864e5));
+  box.innerHTML=shown.map(d=>{const L=byDay.get(d),sum=L.reduce((p,s)=>p+s[4],0),dn=d===tk?'Today':d===yk?'Yesterday':parse(d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+    return `<div class="hiday"><div class="hidh"><b>${dn}</b><span class="mute">${dur(sum)}</span></div>${L.map(s=>`<button type="button" class="hirow" data-ss="${esc(s[0])}"><span class="hit">${esc(ssClock(s[2]))}</span><span class="hin"><b>${esc(ssLabel(s))}</b><small>${esc([s[6],s[5]?SS_CAT[s[3]]:'',s[7]?'background':''].filter(Boolean).join(' · '))}</small></span><span class="hid">${dur(s[4])}</span></button>`).join('')}</div>`}).join('');
+  $('hiMore').hidden=days.length<=hiDays}
+function histOpen(id){const s=(st.ss||[]).find(x=>x[0]===id);if(!s)return;const p=ssPrev(id);let cat=s[3];
+  const when=parse(s[1]).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+(s[2]?', '+ssClock(s[2])+(s[8]?' to '+ssClock(s[8]):''):'');
+  const sh=lsheet(`<h3>${esc(ssLabel(s))}<button type="button" data-close aria-label="Close">✕</button></h3>
+    <p class="mute small" style="margin:-6px 0 12px">${esc(when)}${s[6]?' · '+esc(s[6]):''}</p>
+    <div class="lseg hiseg" role="group" aria-label="What it was">${[1,2,0].map(c=>`<button type="button" data-cat="${c}" aria-selected="${c===cat}">${c===0?'SRS':SS_CAT[c]}</button>`).join('')}</div>
+    <label class="hif">Minutes<input id="hiM" inputmode="numeric" value="${s[4]}"></label>
+    <label class="hif">Title<input id="hiT" value="${esc(s[5])}" placeholder="${esc(SS_CAT[s[3]])}" list="hiTl" autocomplete="off"></label>
+    <datalist id="hiTl">${st.bc.filter(b=>!b.st).map(b=>`<option value="${esc(b.t)}">`).join('')}</datalist>
+    <label class="chkrow" id="hiBgRow"${cat===1?'':' hidden'}><input type="checkbox" id="hiBg"${s[7]?' checked':''}><span>Background listening (another tab was in front)</span></label>
+    <p class="mute small" id="hiNote" style="margin:6px 0 0">${s[9]?'This time also counts toward '+esc(s[9])+' on the Titles tab.':''}</p>
+    <div class="obnav"><button type="button" class="prim" data-act="save">Save</button>${p?'<button type="button" data-act="join">Join with the one before</button>':''}</div>
+    <button type="button" class="textbtn" data-act="del">Delete this session</button>`,(e,close)=>{
+      const c=e.target.closest('[data-cat]');if(c){cat=+c.dataset.cat;sh.el.querySelectorAll('.hiseg button').forEach(b=>b.setAttribute('aria-selected',b===c));sh.el.querySelector('#hiBgRow').hidden=cat!==1;return}
+      const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;
+      if(act==='save'){const m=toMin(sh.el.querySelector('#hiM').value);if(!(m>0)||m>1440){sh.el.querySelector('#hiM').classList.add('bad');return}
+        ssEdit(id,{cat,m,t:sh.el.querySelector('#hiT').value.trim(),bg:sh.el.querySelector('#hiBg').checked});close();refresh();histDraw();banner('Session saved.')}
+      else if(act==='join'){ssJoin(id);close();refresh();histDraw();banner('Joined with the session before it.')}
+      else if(act==='del'){if(b.dataset.sure){ssEdit(id,{del:1});close();refresh();histDraw();banner(`Deleted. ${dur(s[4])} came off ${parse(s[1]).toLocaleDateString('en-US',{month:'short',day:'numeric'})}.`)}else{b.dataset.sure='1';b.textContent=`Delete, and take ${dur(s[4])} off that day`}}})}
+$('hiList').onclick=e=>{const b=e.target.closest('[data-ss]');if(b)histOpen(b.dataset.ss)};
+$('hiFind').oninput=()=>{hiFind=$('hiFind').value;hiDays=21;histDraw()};
+$('hiMore').onclick=()=>{hiDays+=30;histDraw()};
+// Opens History searched for one title (from the Sources list).
+function histFor(t){hiFind=t;$('hiFind').value=t;hiDays=21;show('hist')}
+// ---------- Charts > Sessions: sources, time of day, session length ----------
+// Built from the sessions in History, so imported time and time from before sessions were kept isn't in it.
+let inView='src',inRange=30;
+function inSessions(){const a=st.ss||[];if(!inRange)return a.slice();const from=key(new Date(today().getTime()-(inRange-1)*864e5));return a.filter(s=>s[1]>=from)}
+const inRngName=()=>inRange===7?'the last 7 days':inRange===30?'the last 30 days':inRange===365?'the last 12 months':'all time';
+function inBar(lab,m,max,tot,extra,data){const w=max?Math.max(2,m/max*100):0;return `<${data?'button type="button" '+data:'div'} class="inrow"><span class="inl">${lab}${extra||''}</span><span class="inb"><i style="width:${w.toFixed(1)}%"></i></span><span class="inv">${dur(m)}${tot?` <small>${Math.round(m/tot*100)}%</small>`:''}</span></${data?'button':'div'}>`}
+function inDraw(){const card=$('inCard');if(!card)return;card.hidden=!(st.ss||[]).length;if(card.hidden)return;
+  card.querySelectorAll('.inseg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.in===inView));
+  card.querySelectorAll('.inrng button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===inRange));
+  const a=inSessions(),box=$('inBody');
+  if(!a.length){box.innerHTML=`<p class="mute">No sessions in ${inRngName()}.</p>`;return}
+  box.innerHTML=inView==='time'?inTime(a):inView==='len'?inLen(a):inSrc(a)}
+function inSrc(a){const tot=a.reduce((p,s)=>p+s[4],0),by=(f)=>{const m=new Map();a.forEach(s=>{const k=f(s);if(k)m.set(k,(m.get(k)||0)+s[4])});return[...m.entries()].sort((x,y)=>y[1]-x[1])};
+  const src=by(s=>s[6]||'Other'),ttl=by(s=>s[5]),lis=a.filter(s=>s[3]===1).reduce((p,s)=>p+s[4],0),bg=a.filter(s=>s[7]).reduce((p,s)=>p+s[4],0);
+  const sMax=src.length?src[0][1]:0,tMax=ttl.length?ttl[0][1]:0;
+  return `<div class="figs infigs"><div class="fig1"><b>${dur(tot)}</b><span>${a.length} ${a.length===1?'session':'sessions'}</span></div><div class="fig1"><b>${dur(lis-bg)}</b><span>Focused listening</span></div><div class="fig1"><b>${dur(bg)}</b><span>Background</span></div></div>
+    <h4 class="ih">Where</h4>${src.slice(0,8).map(([k,m])=>inBar(esc(k),m,sMax,tot)).join('')}
+    ${ttl.length?`<h4 class="ih">What</h4>${ttl.slice(0,10).map(([k,m])=>inBar(esc(k),m,tMax,tot,'',`data-hi="${esc(k)}" title="See these sessions"`)).join('')}${ttl.length>10?`<p class="mute small" style="margin:6px 0 0">And ${ttl.length-10} more in History.</p>`:''}`:''}`}
+// Minutes spread over the hours each session ran, by weekday (Monday first) and hour.
+function inGrid(a){const g=Array.from({length:7},()=>new Array(24).fill(0));let n=0;
+  a.forEach(s=>{if(!s[2])return;n++;const st0=s[2],end=Math.max(s[8]||0,st0+s[4]*60000),span=end-st0;let t=st0;
+    while(t<end){const d=new Date(t),nx=new Date(d);nx.setMinutes(0,0,0);nx.setHours(nx.getHours()+1);const e=Math.min(end,nx.getTime());g[(d.getDay()+6)%7][d.getHours()]+=s[4]*(e-t)/span;t=e}});return{g,n}}
+const IN_DAY=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],IN_DAYL=['Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays','Sundays'];
+const inHr=h=>h===0?'12 am':h<12?h+' am':h===12?'12 pm':(h-12)+' pm';
+function inTime(a){const{g,n}=inGrid(a);if(!n)return '<p class="mute">None of these sessions has a start time. Sessions from the timer, players, readers and the extension do.</p>';
+  let max=0,bi=0,bh=0;g.forEach((r,i)=>r.forEach((v,h)=>{if(v>max){max=v;bi=i;bh=h}}));
+  const hrs=new Array(24).fill(0);g.forEach(r=>r.forEach((v,h)=>hrs[h]+=v));const part=h=>h<5?'late at night':h<12?'in the morning':h<17?'in the afternoon':h<21?'in the evening':'at night';
+  let pk=0;hrs.forEach((v,h)=>{if(v>hrs[pk])pk=h});
+  const cells=g.map((r,i)=>`<div class="ingr"><span class="ingd">${IN_DAY[i]}</span>${r.map((v,h)=>`<i style="opacity:${v?(.18+.82*v/max).toFixed(2):0}" title="${IN_DAY[i]} ${inHr(h)}: ${dur(v)}"></i>`).join('')}</div>`).join('');
+  return `<p class="ingcap">Most of your time is ${part(pk)}, around ${inHr(pk)}. Your busiest hour is ${IN_DAYL[bi]} at ${inHr(bh)}.</p>
+    <div class="ingrid" role="img" aria-label="Minutes by weekday and hour">${cells}<div class="ingr inax"><span class="ingd"></span>${hrs.map((v,h)=>`<b>${h%6===0?inHr(h).replace(' ',''):''}</b>`).join('')}</div></div>
+    <p class="mute small" style="margin:8px 0 0">Darker squares mean more time in that hour. From ${n} ${n===1?'session':'sessions'} in ${inRngName()}.</p>`}
+function inLen(a){const B=[['Under 15 min',0,15],['15 to 30 min',15,30],['30 min to 1 hour',30,60],['1 to 2 hours',60,120],['2 hours or more',120,1e9]];
+  const c=B.map(([l,lo,hi])=>a.filter(s=>s[4]>=lo&&s[4]<hi).length),max=Math.max(...c),m=a.map(s=>s[4]).sort((x,y)=>x-y),med=m[Math.floor((m.length-1)/2)],L=a.reduce((p,s)=>s[4]>p[4]?s:p,a[0]);
+  return `<div class="figs infigs"><div class="fig1"><b>${dur(med)}</b><span>Typical session</span></div><div class="fig1"><b>${dur(L[4])}</b><span>Longest</span></div><div class="fig1"><b>${a.length}</b><span>Sessions</span></div></div>
+    ${B.map(([l],i)=>`<div class="inrow"><span class="inl">${l}</span><span class="inb"><i style="width:${max?Math.max(c[i]?2:0,c[i]/max*100).toFixed(1):0}%"></i></span><span class="inv">${c[i]}</span></div>`).join('')}
+    <p class="mute small" style="margin:8px 0 0">Longest: ${esc(ssLabel(L))}, ${parse(L[1]).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}. Breaks under 5 minutes stay in one session.</p>`}
+$('inCard').onclick=e=>{const v=e.target.closest('[data-in]'),r=e.target.closest('[data-r]'),h=e.target.closest('[data-hi]');
+  if(v){inView=v.dataset.in;inDraw()}else if(r){inRange=+r.dataset.r;inDraw()}else if(h)histFor(h.dataset.hi)};
+
+// ---------- Progress: next hours milestone ----------
+const MS_H=[10,25,50,100,150,200,250,300,400,500,750,1000,1500,2000,2500,3000,4000,5000,7500,10000];
+function msDraw(){const el=$('nextMs');if(!el)return;const h=badgeVals().h,nx=MS_H.find(x=>x>h);if(!nx||!st.days.some(r=>r[1]||r[2]||r[3])){el.hidden=true;return}
+  const prev=[0,...MS_H].filter(x=>x<=h).pop()||0,s=series().slice(-30),avg=s.reduce((p,x)=>p+tot(x),0)/30,left=(nx-h)*60;
+  let when='';if(avg>=1){const d=new Date(today().getTime()+Math.ceil(left/avg)*864e5);when=`Around ${d.toLocaleDateString('en-US',Math.ceil(left/avg)<60?{month:'long',day:'numeric'}:{month:'long',year:'numeric'})} at your 30-day pace of ${dur(avg)} a day.`}
+  else when='Log some time this month and a date shows up here.';
+  el.hidden=false;el.innerHTML=`<div class="lab"><span>Next: <b>${nx.toLocaleString()} hours</b></span><span>${Math.ceil(nx-h).toLocaleString()} to go</span></div><div class="trk"><div class="fill" style="width:${Math.min(100,(h-prev)/(nx-prev)*100).toFixed(1)}%"></div></div><p class="mute small" style="margin:6px 0 0">${when}</p>`}
+
+// ---------- Today: monthly and yearly goals (hours, off when blank) ----------
+function myDraw(){const t=today(),box=$('myBars');if(!box)return;$('mGoal').value=st.mgoal||'';$('yGoal').value=st.ygoal||'';
+  const s=series(),mk=key(new Date(t.getFullYear(),t.getMonth(),1)),yk=t.getFullYear()+'-01-01',sum=k=>s.filter(x=>key(x.d)>=k).reduce((p,x)=>p+tot(x),0);
+  const dim=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(),diy=(new Date(t.getFullYear()+1,0,1)-new Date(t.getFullYear(),0,1))/864e5,doy=Math.round((t-new Date(t.getFullYear(),0,1))/864e5)+1;
+  const bar=(lab,m,g,frac)=>{const gm=g*60,on=m/gm,pace=on>=1?'Done':on>=frac?'On pace':`${dur(Math.max(0,gm*frac-m))} behind`;return `<div class="lab"><span>${lab} · ${pace}</span><span>${dur(m)} of ${dur(gm)}</span></div><div class="trk"><div class="fill" style="width:${Math.min(100,on*100).toFixed(1)}%;background:#4ade80"></div></div>`};
+  box.innerHTML=(st.mgoal?bar(t.toLocaleDateString('en-US',{month:'long'}),sum(mk),st.mgoal,t.getDate()/dim):'')+(st.ygoal?bar(String(t.getFullYear()),sum(yk),st.ygoal,doy/diy):'');box.hidden=!box.innerHTML}
+function goalIn(id,k,max){$(id).onchange=()=>{const raw=$(id).value.trim(),v=parseFloat(raw);if(!raw||v===0){st[k]=null;refresh()}else if(v>0&&v<=max){st[k]=Math.round(v*4)/4;refresh()}else $(id).value=st[k]||''}}
+goalIn('mGoal','mgoal',744);goalIn('yGoal','ygoal',8784);
+
+// ---------- Settings: background listening, sessions as CSV ----------
+$('bgSet').onchange=()=>{st.bgOff=!$('bgSet').checked;save();try{extPost({type:'prefs',bgOff:!!st.bgOff})}catch(e){}};
+$('exSess').onclick=()=>{const rows=ssNorm(st.ss).map(x=>[x[1],x[2]?ssClock(x[2]):'',SS_CAT[x[3]],x[4],x[5],x[6],x[7]?'yes':'',x[9]]);
+  dl(`tsumiage-sessions-${stamp()}.csv`,csvOut([['Date','Start','Activity','Minutes','Title','Source','Background','Counts toward'],...rows]),'text/csv');say('exSt',rows.length?'Sessions downloaded.':'No sessions yet. The file has just the headings.')};
+
+function insRefresh(){myDraw();msDraw();$('bgSet').checked=!st.bgOff;if(!$('p-charts').hidden)inDraw();if(!$('p-hist').hidden)histDraw()}
+// ---------- Recap picture ----------
+// A card for a week, month, year or all time, drawn on this device in the app's current colors. The student picks
+// the big number and what else shows, then saves it, copies it or shares it (Discord, messages). Nothing is uploaded.
+const RP_P=[['w','This week'],['lw','Last week'],['m','This month'],['y','This year'],['a','All time']],RP_N=[['h','Hours'],['d','Days'],['s','Streak']],
+  RP_S=[['ch','Chart'],['sp','Listening, reading, SRS'],['tt','Top titles'],['bd','Best day']];
+function rpPref(){return Object.assign({p:'w',n:'h',ch:1,sp:1,tt:1,bd:0},st.rcp||{})}
+function rpRange(p){const t=today();let a,b=t,name;
+  if(p==='w'){a=parse(monday(t));name='This week'}
+  else if(p==='lw'){b=new Date(parse(monday(t)).getTime()-864e5);a=parse(monday(b));name='Last week'}
+  else if(p==='m'){a=new Date(t.getFullYear(),t.getMonth(),1);name=t.toLocaleDateString('en-US',{month:'long',year:'numeric'})}
+  else if(p==='y'){a=new Date(t.getFullYear(),0,1);name=String(t.getFullYear())}
+  else{const k=[...map.keys()].sort()[0];a=k?parse(k):t;name='All time'}
+  const f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});const sub=p==='w'||p==='lw'?`${f(a)} to ${f(b)}`:p==='a'?`Since ${a.toLocaleDateString('en-US',{month:'long',year:'numeric'})}`:'';
+  return{a,b,ak:key(a),bk:key(b),name,sub}}
+function rpData(p){const R=rpRange(p),s=series().filter(x=>{const k=key(x.d);return k>=R.ak&&k<=R.bk}),sum=f=>s.reduce((q,x)=>q+f(x),0);
+  const lis=sum(x=>x.lis),read=sum(x=>x.read),srs=sum(x=>x.srs),mins=lis+read+srs,days=s.filter(x=>tot(x)>0).length,span=Math.round((R.b-R.a)/864e5)+1;
+  const best=s.reduce((q,x)=>tot(x)>(q?tot(q):0)?x:q,null);
+  const tm=new Map();(st.ss||[]).forEach(x=>{if(x[1]>=R.ak&&x[1]<=R.bk&&(x[9]||x[5]))tm.set(x[9]||x[5],(tm.get(x[9]||x[5])||0)+x[4])});
+  if(!tm.size)(st.tl||[]).forEach(e=>{if(e[0]>=R.ak&&e[0]<=R.bk)tm.set(e[1],(tm.get(e[1])||0)+e[2])});
+  const top=[...tm.entries()].sort((x,y)=>y[1]-x[1]).slice(0,3);
+  // Bars: one a day for a week or month, one a month for a year, one a month (or a year, past three years) for all time.
+  let bars=[];if(p==='w'||p==='lw'||p==='m'){const L=[];for(let d=new Date(R.a);d<=R.b;d.setDate(d.getDate()+1)){const v=map.get(key(d))||[0,0,0];L.push({imm:(v[1]||0)+(v[2]||0),srs:v[0]||0,lab:p==='m'?String(d.getDate()):'MTWTFSS'[(d.getDay()+6)%7]})}
+    if(p==='m'){const end=new Date(R.a.getFullYear(),R.a.getMonth()+1,0).getDate();for(let i=L.length+1;i<=end;i++)L.push({imm:0,srs:0,lab:String(i)})}bars=L}
+  else{const months=p==='a'&&(R.b.getFullYear()-R.a.getFullYear())>=3;const g=new Map();s.forEach(x=>{const k=months?String(x.d.getFullYear()):x.d.getFullYear()+'-'+x.d.getMonth();const o=g.get(k)||{imm:0,srs:0,lab:months?"'"+String(x.d.getFullYear()).slice(2):x.d.toLocaleDateString('en-US',{month:'narrow'})};o.imm+=x.lis+x.read;o.srs+=x.srs;g.set(k,o)});
+    bars=[...g.values()];if(p==='y')for(let i=bars.length;i<12;i++)bars.push({imm:0,srs:0,lab:new Date(2000,i,1).toLocaleDateString('en-US',{month:'narrow'})})}
+  return{R,lis,read,srs,mins,days,span,best,top,bars}}
+function rpColors(){const cs=getComputedStyle(document.documentElement),v=(n,d)=>(cs.getPropertyValue(n)||'').trim()||d;
+  return{bg:v('--bg','#000'),card:v('--card','#161616'),ink:v('--ink','#f7f5f0'),mute:v('--mute','#a3a3a3'),line:v('--line','#2a2a2a'),imm:v('--pur','#9db2ff'),srs:v('--srs','#fbbf24'),serif:v('--serif','Georgia,serif')}}
+function rpDraw(cv,o){const W=1080,H=1350,x=cv.getContext('2d'),C=rpColors(),D=rpData(o.p),sans='"Noto Sans JP","Hiragino Kaku Gothic ProN",system-ui,sans-serif';cv.width=W;cv.height=H;
+  x.fillStyle=C.bg;x.fillRect(0,0,W,H);const P=64;x.fillStyle=C.card;rr(x,P/2,P/2,W-P,H-P,44);x.fill();x.strokeStyle=C.line;x.lineWidth=3;x.stroke();
+  const L=P+40,Rr=W-P-40;let y=P+90;
+  x.fillStyle=C.imm;x.font=`700 30px ${sans}`;x.fillText('積み上げ  TSUMIAGE',L,y);
+  x.fillStyle=C.mute;x.font=`500 34px ${sans}`;x.textAlign='right';x.fillText(D.R.sub||'',Rr,y);x.textAlign='left';
+  y+=90;x.fillStyle=C.ink;x.font=`800 64px ${C.serif}`;x.fillText(D.R.name,L,y);
+  // the big number
+  const big=o.n==='d'?String(D.days):o.n==='s'?String(st._streak||0):(()=>{const m=Math.round(D.mins),h=Math.floor(m/60);return h?h+'h'+(m%60?' '+m%60+'m':''):m+'m'})();
+  const under=o.n==='d'?(o.p==='a'?'days studied':`of ${D.span} days studied`):o.n==='s'?((st._streak||0)===1?'day in a row':'days in a row'):'of Japanese'+(D.days?` on ${D.days} ${D.days===1?'day':'days'}`:'');
+  y+=200;x.fillStyle=C.ink;x.font=`800 ${big.length>7?150:190}px ${C.serif}`;x.fillText(big,L-6,y);y+=64;x.fillStyle=C.mute;x.font=`500 40px ${sans}`;x.fillText(under,L,y);y+=40;
+  if(o.ch&&D.bars.length){const top=y+40,hgt=250,n=D.bars.length,gap=n>20?6:14,bw=(Rr-L-gap*(n-1))/n,max=Math.max(1,...D.bars.map(b=>b.imm+b.srs));
+    D.bars.forEach((b,i)=>{const bx=L+i*(bw+gap),hi=(b.imm/max)*hgt,hs=(b.srs/max)*hgt;x.fillStyle=C.line;rr(x,bx,top,bw,hgt,Math.min(10,bw/2));x.fill();
+      if(hs>0){x.fillStyle=C.srs;rr(x,bx,top+hgt-hs,bw,hs,Math.min(10,bw/2));x.fill()}if(hi>0){x.fillStyle=C.imm;rr(x,bx,top+hgt-hs-hi,bw,hi,Math.min(10,bw/2));x.fill()}
+      if(n<=12||(i%5===0)){x.fillStyle=C.mute;x.font=`500 ${n>20?22:28}px ${sans}`;x.textAlign='center';x.fillText(b.lab,bx+bw/2,top+hgt+40);x.textAlign='left'}});
+    y=top+hgt+60}
+  const rows=[];if(o.sp)rows.push(['Listening',D.lis],['Reading',D.read],['SRS and Grammar',D.srs]);
+  if(o.bd&&D.best&&tot(D.best))rows.push(['Best day, '+D.best.d.toLocaleDateString('en-US',{month:'short',day:'numeric'}),tot(D.best)]);
+  if(o.tt)D.top.forEach(([t,m],i)=>rows.push([(i?'':'Top: ')+t,m,1]));
+  const fmt=m=>{m=Math.round(m);const h=Math.floor(m/60);return h?h+'h '+pad(m%60)+'m':m+'m'};
+  y+=30;const room=H-P-120-y,lh=Math.min(64,room/Math.max(1,rows.length));
+  rows.slice(0,Math.max(0,Math.floor(room/44))).forEach(([lab,m,isT])=>{y+=lh;x.font=`500 ${Math.min(38,lh-14)}px ${sans}`;x.fillStyle=isT?C.ink:C.mute;let t=lab;while(x.measureText(t).width>Rr-L-220&&t.length>4)t=t.slice(0,-2);if(t!==lab)t=t.trimEnd()+'…';x.fillText(t,L,y);
+    x.fillStyle=C.ink;x.font=`700 ${Math.min(38,lh-14)}px ${sans}`;x.textAlign='right';x.fillText(fmt(m),Rr,y);x.textAlign='left'});
+  x.fillStyle=C.mute;x.font=`500 28px ${sans}`;x.fillText('tsumiage.atljapanese.com',L,H-P-60);
+  if(st._streak&&o.n!=='s'){x.textAlign='right';x.fillText(`${st._streak}-day streak`,Rr,H-P-60);x.textAlign='left'}}
+function rr(x,a,b,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+function rpOpen(p0){const o=rpPref();if(p0)o.p=p0;const chips=(list,k)=>list.map(([v,l])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${o[k]===v}">${l}</button>`).join('');
+  const canShare=!!(navigator.canShare&&navigator.share);
+  const sh=lsheet(`<h3>Recap picture<button type="button" data-close aria-label="Close">✕</button></h3>
+    <div class="tabs rpchips" role="group" aria-label="Which time">${chips(RP_P,'p')}</div>
+    <div class="tabs rpchips" role="group" aria-label="Big number">${chips(RP_N,'n')}</div>
+    <div class="rpshow">${RP_S.map(([k,l])=>`<label class="chkrow"><input type="checkbox" data-s="${k}"${o[k]?' checked':''}><span>${l}</span></label>`).join('')}</div>
+    <canvas class="rpcv" aria-label="Recap picture preview"></canvas>
+    <div class="obnav"><button type="button" class="prim" data-act="save">Save</button><button type="button" data-act="copy">Copy</button>${canShare?'<button type="button" data-act="share">Share</button>':''}</div>
+    <p class="mute small rpmsg" role="status" style="margin:8px 0 0">Made on this device in your current colors. Only what you see goes in the picture.</p>`,async(e)=>{
+      const c=e.target.closest('[data-k]');if(c){o[c.dataset.k]=c.dataset.v;keep();return}
+      const b=e.target.closest('[data-act]');if(!b)return;const cv=sh.el.querySelector('canvas'),msg=sh.el.querySelector('.rpmsg'),name=`tsumiage-${o.p==='a'?'all-time':rpRange(o.p).name.toLowerCase().replace(/\s+/g,'-')}.png`;
+      const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob){msg.textContent="Couldn't make the picture.";return}
+      if(b.dataset.act==='save'){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);msg.textContent='Saved to your downloads.'}
+      else if(b.dataset.act==='copy'){try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);msg.textContent='Copied. Paste it in Discord.'}catch(err){msg.textContent="This browser can't copy pictures. Use Save instead."}}
+      else{const f=new File([blob],name,{type:'image/png'});try{if(navigator.canShare({files:[f]}))await navigator.share({files:[f]});else msg.textContent="This device can't share pictures. Use Save instead."}catch(err){}}});
+  sh.el.addEventListener('change',e=>{const s=e.target.closest('[data-s]');if(s){o[s.dataset.s]=s.checked?1:0;keep()}});
+  function keep(){sh.el.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',o[b.dataset.k]===b.dataset.v));st.rcp=o;save();rpDraw(sh.el.querySelector('canvas'),o)}
+  const go=()=>rpDraw(sh.el.querySelector('canvas'),o);(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go);go()}
+$('rpOpen').onclick=()=>rpOpen('m');$('rpOpen2').onclick=()=>rpOpen('w');
 // ---------- Finished list: add many finished titles at once ----------
 // Used as step 2 of first-run setup and from Titles > Finished > Add a list.
 // One title per line, with a year after it if known ("君の名は。 2019"); no year means "Date unknown".
@@ -7280,17 +7561,17 @@ document.querySelectorAll('.chips').forEach(c=>{const inp=$(c.dataset.for);
 $('form').onsubmit=e=>{e.preventDefault();const s=$('status'),v=[];s.classList.remove('err');['f0','f1','f2'].forEach(i=>$(i).classList.remove('bad'));
   for(const id of ['f0','f1','f2']){const m=toMin($(id).value);if(isNaN(m)){s.textContent='Could not read "'+$(id).value+'". Try 45, 1:30 or 1.5h.';s.classList.add('err');$(id).classList.add('bad');$(id).focus();return}v.push(m)}
   v.push(0,0);
-  const d=$('date').value,r=st.days.find(x=>x[0]===d),sum=a=>a?a[1]+a[2]+a[3]:0,was=sum(r),g=st.goal||30;if(r)r.splice(1,5,...v);else st.days.push([d,...v]);const now=v[0]+v[1]+v[2];
-  const tx=ttlApply(now-was),back=now<was?tlBack(d,was-now):[];
+  const d=$('date').value,r=st.days.find(x=>x[0]===d),sum=a=>a?a[1]+a[2]+a[3]:0,was=sum(r),g=st.goal||30,was3=r?[+r[1]||0,+r[2]||0,+r[3]||0]:[0,0,0],tsel=$('fT')&&$('fT').value?(st.bc[+$('fT').value]||{}).t:'';if(r)r.splice(1,5,...v);else st.days.push([d,...v]);const now=v[0]+v[1]+v[2];
+  ssForm(d,was3,v,tsel);const tx=ttlApply(now-was),back=now<was?tlBack(d,was-now):[];
   refresh();if(tx&&tx.v&&tx.r>=tx.v)banner(`That's the end of ${tx.t}. Mark it finished with the Finished button in Library.`);s.textContent='Saved '+parse(d).toLocaleDateString('en-US',{month:'short',day:'numeric'})+' ✓';if(back.length)banner('Took '+back.map(([t,mm])=>hm(mm)+' back off '+t).join(' and ')+'.');
   const gb=$('go');pop(gb,'flash');if(now>was)floatAt(gb.getBoundingClientRect(),'+'+hm(now-was));pop($('streak').parentNode);
   if(d===key(today())){pop($('ring').closest('.ringwrap'));if(was<g&&now>=g){const rr=$('ring').getBoundingClientRect();setTimeout(()=>confetti(rr,90,1.4),150);banner('Daily goal met. 🎉')}else if(now>was)confetti(gb.getBoundingClientRect(),18,.7)}};
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{chart=b.dataset.c;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('yr').hidden=chart!=='year';$('rsSel').hidden=chart!=='speed'&&chart!=='chars';draw()});
+document.querySelectorAll('.tabs button[data-c]').forEach(b=>b.onclick=()=>{chart=b.dataset.c;document.querySelectorAll('.tabs button[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('yr').hidden=chart!=='year';$('rsSel').hidden=chart!=='speed'&&chart!=='chars';draw()});
 $('yr').onchange=()=>draw();
 const tabs=[...document.querySelectorAll('.nav button')];
 // Study holds Kana, Words, Grammar and Shadowing; Stats holds Progress, Charts, Titles (finished-title stats) and Year (year in review). Each part keeps its own panel (p-kana, p-words…), so show('words') still works.
 // A part marked data-off (Kana after Stage 0, Charts before 14 logged days) isn't offered. The switcher shows only when a group has two or more parts.
-const GRP={study:['kana','words','grammar','shadow'],stats:['progress','charts','tstats','year']};
+const GRP={study:['kana','words','grammar','shadow'],stats:['progress','charts','hist','tstats','year']};
 const grpOf=t=>Object.keys(GRP).find(g=>GRP[g].includes(t));
 const subOn=t=>{const b=document.querySelector('#subnav [data-sub='+t+']');return !!b&&!b.dataset.off};
 function subPick(g){let last='';try{last=localStorage.getItem(STORE+'-sub-'+g)||''}catch(e){}return GRP[g].includes(last)&&subOn(last)?last:GRP[g].find(subOn)||GRP[g][0]}
@@ -7299,7 +7580,7 @@ function subSync(t){const g=grpOf(t),sn=$('subnav');if(!sn)return;const on=g?GRP
   sn.setAttribute('aria-label',g==='study'?'Study':'Stats')}
 function show(t){if(GRP[t])t=subPick(t);else{const g=grpOf(t);if(g&&!subOn(t))t=subPick(g)}
   const g=grpOf(t);if(g)try{localStorage.setItem(STORE+'-sub-'+g,t)}catch(e){}
-  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===(g||t)));subSync(t);document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='today')try{qsDraw()}catch(e){}try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{draw();drawAll();heatmap()});if(t==='library')libDraw();if(t==='tstats')drawLStats();if(t==='year')drawLYear();if(t==='read')setTimeout(()=>imDraw(),0);if(t==='kana')setTimeout(()=>knDraw(),0);if(t==='grammar')setTimeout(()=>{try{grDraw()}catch(e){}},0);if(t==='progress')setTimeout(()=>{try{swDraw()}catch(e){}try{lbDraw()}catch(e){}},0);if(t==='shadow')setTimeout(()=>{try{shPanel()}catch(e){}},0);if(t==='words')setTimeout(()=>{try{srsDraw()}catch(e){}try{mnDraw()}catch(e){}},0);scrollTo(0,0)}
+  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===(g||t)));subSync(t);document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='today')try{qsDraw()}catch(e){}try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{try{inDraw()}catch(e){}draw();drawAll();heatmap()});if(t==='hist')histDraw();if(t==='library')libDraw();if(t==='tstats')drawLStats();if(t==='year')drawLYear();if(t==='read')setTimeout(()=>imDraw(),0);if(t==='kana')setTimeout(()=>knDraw(),0);if(t==='grammar')setTimeout(()=>{try{grDraw()}catch(e){}},0);if(t==='progress')setTimeout(()=>{try{swDraw()}catch(e){}try{lbDraw()}catch(e){}},0);if(t==='shadow')setTimeout(()=>{try{shPanel()}catch(e){}},0);if(t==='words')setTimeout(()=>{try{srsDraw()}catch(e){}try{mnDraw()}catch(e){}},0);scrollTo(0,0)}
 tabs.forEach(b=>b.onclick=()=>show(b.dataset.tab));
 $('subnav').onclick=e=>{const b=e.target.closest('[data-sub]');if(b)show(b.dataset.sub)};
 st=load();setDate(today());try{const t=localStorage.getItem(STORE+'-tab');if(t)show(t)}catch(e){}
@@ -7308,7 +7589,7 @@ try{podTimerFix()}catch(e){}quiet=true;refresh();quiet=false;tLoop();jaInit();
 // ---------- Google sign-in and sync ----------
 const CLIENT_ID='913414363085-ae9r9j5vkg98ajqen56l8uiifr7gufe8.apps.googleusercontent.com';
 const SCOPE='https://www.googleapis.com/auth/drive.file';
-const K={tok:STORE+'-tok',sid:STORE+'-sid',acct:STORE+'-acct',base:STORE+'-base',local:STORE+'-local',last:STORE+'-last',rtab:STORE+'-rtab'};
+const K={tok:STORE+'-tok',sid:STORE+'-sid',acct:STORE+'-acct',base:STORE+'-base',local:STORE+'-local',last:STORE+'-last',rtab:STORE+'-rtab',stab:STORE+'-stab'};
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const SHEETS='https://sheets.googleapis.com/v4/spreadsheets';
 let tok=null,tc=null,tcWait=null,syncing=false,again=false,syncTimer=null,syncState='local',lastErr='';
@@ -7357,17 +7638,17 @@ async function ensureSheet(){let id=ls.get(K.sid);freshSheet=false;
     await api(`https://www.googleapis.com/drive/v3/files/${id}`,{method:'PATCH',body:JSON.stringify({appProperties:{tsumiageApp:'1'}})})}
   ls.set(K.sid,id);sheetChecked=true;return id}
 
-const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH','noPath','mock','dc','tl','pos','drv','pre','rsHide','kanaL','gramL','shc','sw','genkiL','shd','lbr','lbv'];
+const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH','noPath','mock','dc','tl','pos','drv','pre','rsHide','kanaL','gramL','shc','sw','genkiL','shd','lbr','lbv','mgoal','ygoal','bgOff','rcp'];
 function proj(s){const days={};s.days.forEach(r=>{if(r[1]||r[2]||r[3])days[r[0]]=[+r[1]||0,+r[2]||0,+r[3]||0]});
   const prof={};PROF.forEach(k=>prof[k]=JSON.stringify(s[k]===undefined?null:s[k]));
-  return{days,lib:JSON.stringify({bc:s.bc||[],fin:s.finished||[]}),prof,rs:JSON.stringify(rsNorm(s.rs))}}
+  return{days,lib:JSON.stringify({bc:s.bc||[],fin:s.finished||[]}),prof,rs:JSON.stringify(rsNorm(s.rs)),ss:JSON.stringify(ssNorm(s.ss))}}
 // Reading sessions from the book and manga readers (reading speed), one row each on the sheet's Reading tab.
 const rsNorm=a=>(a||[]).map(r=>[String(r[0]),String(r[1]||''),String(r[2]||''),r[3]==='m'?'m':'b',+r[4]||0,+r[5]||0,+r[6]||0,+r[7]||0]).sort((x,y)=>x[1]<y[1]?-1:x[1]>y[1]?1:x[0]<y[0]?-1:x[0]>y[0]?1:0);
-const baseProj=()=>{try{const b=JSON.parse(ls.get(K.base));if(b){if(b.rs==null)b.rs='[]';return b}}catch(e){}return Object.assign(proj(blank()),{days:{},lib:JSON.stringify({bc:[],fin:[]}),rs:'[]'})};
-function localChanged(){const L=proj(st),B=baseProj();if(JSON.stringify(L.days)!==JSON.stringify(B.days))return true;if(L.lib!==B.lib||L.rs!==B.rs)return true;return PROF.some(k=>L.prof[k]!==B.prof[k])}
+const baseProj=()=>{try{const b=JSON.parse(ls.get(K.base));if(b){if(b.rs==null)b.rs='[]';if(b.ss==null)b.ss='[]';return b}}catch(e){}return Object.assign(proj(blank()),{days:{},lib:JSON.stringify({bc:[],fin:[]}),rs:'[]',ss:'[]'})};
+function localChanged(){const L=proj(st),B=baseProj();if(JSON.stringify(L.days)!==JSON.stringify(B.days))return true;if(L.lib!==B.lib||L.rs!==B.rs||L.ss!==B.ss)return true;return PROF.some(k=>L.prof[k]!==B.prof[k])}
 
-async function pull(id){const r=await api(`${SHEETS}/${id}/values:batchGet?ranges=Days!A2:D&ranges=Library!A2:M&ranges=Profile!A1:B&ranges=Reading!A2:H&valueRenderOption=UNFORMATTED_VALUE`);
-  const [d,l,p,rd0]=r.valueRanges.map(v=>v.values||[]);
+async function pull(id){const r=await api(`${SHEETS}/${id}/values:batchGet?ranges=Days!A2:D&ranges=Library!A2:M&ranges=Profile!A1:B&ranges=Reading!A2:H${ssTabOk(id)?'&ranges=Sessions!A2:K':''}&valueRenderOption=UNFORMATTED_VALUE`);
+  const [d,l,p,rd0,ss0]=r.valueRanges.map(v=>v.values||[]);
   // Dates may come back as text (2026-12-11) or, if someone edited the sheet by hand, as Sheets date numbers.
   const dk=v=>{if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);return d.toISOString().slice(0,10)}
     const t=String(v||'').trim(),m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0')}return t};
@@ -7377,7 +7658,8 @@ async function pull(id){const r=await api(`${SHEETS}/${id}/values:batchGet?range
     else{const b={t,y,v:String(x[2])==='0'?0:(+x[2]||1),r:+x[3]||0};const u=String(x[5]||'');if(/^(vols|pages|eps|vids|ch|none)$/.test(u))b.u=u;if(x[6]==='hold'||x[6]==='drop')b.st=String(x[6]);if(m.lv)b.lv=m.lv;if(m.s)b.s=m.s;if(m.c)b.c=m.c;if(m.min)b.min=m.min;if(x[12]!==''&&x[12]!=null&&!isNaN(+x[12]))b.rt=+x[12];bc.push(b)}});
   const prof={};p.forEach(x=>{if(PROF.includes(x[0]))prof[x[0]]=String(x[1]??'null')});
   const rs=rsNorm(rd0.filter(x=>x[0]).map(x=>[x[0],dk(x[1]),x[2],x[3]==='Manga'?'m':'b',Math.round((+x[4]||0)*60),x[5],x[6],x[7]]));
-  return{days,bc,fin,prof,rs,empty:!d.length&&!l.length&&!p.length}}
+  const ss=ss0?ssNorm(ss0.filter(x=>x[0]&&dk(x[1])).map(x=>[x[0],dk(x[1]),+x[8]||0,SS_CAT.indexOf(String(x[3]))<0?1:SS_CAT.indexOf(String(x[3])),+x[4]||0,x[5],x[6],x[7]?1:0,+x[9]||0,x[10]])):null;
+  return{days,bc,fin,prof,rs,ss,empty:!d.length&&!l.length&&!p.length}}
 
 function merge(R){const L=proj(st),B=baseProj();
   const days=Object.assign({},R.days);
@@ -7390,7 +7672,8 @@ function merge(R){const L=proj(st),B=baseProj();
   {const P=s=>{try{return JSON.parse(s||'null')||[]}catch(e){return[]}};if(R.prof.drv!==undefined||st.drv)st.drv=mergeList(P(L.prof.drv),P(B.prof.drv),P(R.prof.drv),x=>x.i)}
   PROF.forEach(k=>{if(k!=='pos'&&k!=='drv'&&L.prof[k]===B.prof[k]&&R.prof[k]!==undefined){try{st[k]=JSON.parse(R.prof[k])}catch(e){}}});
   let rp={};try{rp=JSON.parse(R.prof.pos||'null')||{}}catch(e){}st.pos=mergePos(st.pos,rp);
-  if(R.rs)st.rs=rsNorm(mergeList(JSON.parse(L.rs),JSON.parse(B.rs),R.rs,x=>x[0]))}
+  if(R.rs)st.rs=rsNorm(mergeList(JSON.parse(L.rs),JSON.parse(B.rs),R.rs,x=>x[0]));
+  if(R.ss)st.ss=ssNorm(mergeList(JSON.parse(L.ss),JSON.parse(B.ss),R.ss,x=>x[0]))}
 // Three-way merge of a list, one title at a time: a title changed on this device keeps this device's version,
 // anything else takes the sheet's version, so changes made on two devices both survive. Same keys are told apart by count.
 function mergeList(L,B,R,key){const ix=a=>{const m=new Map(),seen={};(a||[]).forEach(x=>{let k=key(x);seen[k]=(seen[k]||0)+1;m.set(k+'#'+seen[k],x)});return m};
@@ -7407,17 +7690,22 @@ async function push(id){const days=st.days.filter(r=>r[1]||r[2]||r[3]).map(r=>[r
   const lib=[...st.bc.map(b=>[b.t,b.y,b.v,b.r,'',b.u||'',b.st||'',b.lv||'','',b.s||'',b.c||'',b.min||'',b.rt!=null?b.rt:'']),...st.finished.map(f=>{const m=f[3]||{};return[f[2],f[1],'','',f[0]||'Date unknown','','',m.lv||'',m.p||'',m.s||'',m.c||(m.nc?'-':''),m.min||'','']})];
   const prof=PROF.map(k=>[k,JSON.stringify(st[k]===undefined?null:st[k])]);
   const rs=rsNorm(st.rs).map(r=>[r[0],r[1],r[2],r[3]==='m'?'Manga':'Book',Math.round(r[4]/60*100)/100,r[5],r[6]||'',r[7]||'',r[4]>=60&&r[5]?Math.round(r[5]/(r[4]/60)):'']);
+  const ssOn=ssTabOk(id),sr=ssOn?ssNorm(st.ss).map(x=>[x[0],x[1],x[2]?ssClock(x[2]):'',SS_CAT[x[3]],x[4],x[5],x[6],x[7]?'yes':'',x[2]||'',x[8]||'',x[9]]):[];
   await api(`${SHEETS}/${id}/values:batchUpdate`,{method:'POST',body:JSON.stringify({valueInputOption:'RAW',data:[
     {range:'Days!A1',values:[['Date','SRS and Grammar (min)','Listening (min)','Reading (min)'],...days]},
     {range:'Library!A1',values:[['Title','Type','Total','Progress','Finished on','Count by','Status','Level','Pages','Series','Cover','Minutes','Episode minutes'],...lib]},
     {range:'Profile!A1',values:prof},
-    {range:'Reading!A1',values:[['Session','Date','Title','Type','Minutes','Characters','Pages','Pages with text','Characters per minute'],...rs]}]})});
-  await api(`${SHEETS}/${id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:[`Days!A${days.length+2}:D`,`Library!A${lib.length+2}:M`,`Profile!A${prof.length+1}:B`,`Reading!A${rs.length+2}:I`]})})}
+    {range:'Reading!A1',values:[['Session','Date','Title','Type','Minutes','Characters','Pages','Pages with text','Characters per minute'],...rs]},
+    ...(ssOn?[{range:'Sessions!A1',values:[['Session','Date','Start','Activity','Minutes','Title','Source','Background','Start (ms)','End (ms)','Counts toward'],...sr]}]:[])]})});
+  await api(`${SHEETS}/${id}/values:batchClear`,{method:'POST',body:JSON.stringify({ranges:[`Days!A${days.length+2}:D`,`Library!A${lib.length+2}:M`,`Profile!A${prof.length+1}:B`,`Reading!A${rs.length+2}:I`,...(ssOn?[`Sessions!A${sr.length+2}:K`]:[])]})})}
 
 // Sheets made before reading speed have no Reading tab, so it's added the first time this device syncs with them.
-async function ensureReadTab(id){if(ls.get(K.rtab)===id)return;const r=await api(`${SHEETS}/${id}?fields=sheets.properties.title`);
-  if(!((r&&r.sheets)||[]).some(s=>s.properties&&s.properties.title==='Reading'))await api(`${SHEETS}/${id}:batchUpdate`,{method:'POST',body:JSON.stringify({requests:[{addSheet:{properties:{title:'Reading',gridProperties:{frozenRowCount:1}}}}]})});
-  ls.set(K.rtab,id)}
+// Sessions (Stats > History) get a Sessions tab the same way.
+async function ensureReadTab(id){if(ls.get(K.rtab)===id&&ls.get(K.stab)===id)return;const r=await api(`${SHEETS}/${id}?fields=sheets.properties.title`),have=((r&&r.sheets)||[]).map(s=>s.properties&&s.properties.title);
+  const add=['Reading','Sessions'].filter(t=>!have.includes(t)).map(title=>({addSheet:{properties:{title,gridProperties:{frozenRowCount:1}}}}));
+  if(add.length)await api(`${SHEETS}/${id}:batchUpdate`,{method:'POST',body:JSON.stringify({requests:add})});
+  ls.set(K.rtab,id);ls.set(K.stab,id)}
+const ssTabOk=id=>ls.get(K.stab)===id;
 let inSync=false;
 async function sync(){if(!everSigned()){setSync('local');return}
   if(!tokenOk()){setSync('warn','Tap to reconnect');return}
@@ -7426,10 +7714,10 @@ async function sync(){if(!everSigned()){setSync('local');return}
   try{const id=await ensureSheet();await ensureReadTab(id);try{await srsTabs(id)}catch(e){ls.del(SK2.tab)}const R=freshSheet?null:await pull(id);
     if(R){inSync=true;merge(R);quiet=true;refresh();quiet=false;inSync=false;if(window.posPulled)posPulled()}
     const L=proj(st);
-    const same=R&&JSON.stringify(L.days)===JSON.stringify(R.days)&&L.rs===JSON.stringify(R.rs)&&L.lib===JSON.stringify({bc:R.bc,fin:R.fin})&&PROF.every(k=>R.prof[k]===L.prof[k]);
+    const same=R&&JSON.stringify(L.days)===JSON.stringify(R.days)&&L.rs===JSON.stringify(R.rs)&&(!R.ss||L.ss===JSON.stringify(R.ss))&&L.lib===JSON.stringify({bc:R.bc,fin:R.fin})&&PROF.every(k=>R.prof[k]===L.prof[k]);
     if(!same)await push(id);
     ls.set(K.base,JSON.stringify(L));try{await srsSync(id)}catch(e){if(e&&e.auth)throw e;console.warn('cards sync',e)}await cardSync();ls.set(K.last,String(Date.now()));setSync('ok','Saved');acct()}
-  catch(e){inSync=false;if(/Reading/.test(String(e&&e.message)))ls.del(K.rtab);if(e&&e.auth)setSync('warn','Tap to reconnect');else if(!navigator.onLine)setSync('warn','Offline');else{lastErr=String(e&&e.message||e);setSync('bad','Sync problem')}}
+  catch(e){inSync=false;if(/Reading|Sessions/.test(String(e&&e.message))){ls.del(K.rtab);ls.del(K.stab)}if(e&&e.auth)setSync('warn','Tap to reconnect');else if(!navigator.onLine)setSync('warn','Offline');else{lastErr=String(e&&e.message||e);setSync('bad','Sync problem')}}
   syncing=false;if(again){again=false;sync()}}
 
 function afterSave(){if(inSync||!everSigned())return;if(!localChanged())return;

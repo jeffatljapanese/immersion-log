@@ -1,4 +1,4 @@
-// Tsumiage for Netflix: runs on the Tsumiage site. When the app is open, it hands over the words and
+// Tsumiage extension: runs on the Tsumiage site. When the app is open, it hands over the words and
 // watch time the extension has been keeping, and learns which words are already in the student's cards.
 // The app answers only messages from this same window (see src/ext.js).
 (() => {
@@ -13,7 +13,7 @@
     busy = true;
     try {
       const q = await bg({ k: 'take' });
-      if (q && q.tok) post({ type: 'items', tok: q.tok, w: q.w, t: q.t });
+      if (q && q.tok) post({ type: 'items', tok: q.tok, w: q.w, t: q.t, s: q.s || [] });
     } finally { busy = false; }
   }
 
@@ -25,6 +25,8 @@
       ready = true;
       if (Array.isArray(m.cards)) bg({ k: 'known', list: m.cards });
       deliver();
+    } else if (m.type === 'prefs') {
+      bg({ k: 'prefs', bgOff: !!m.bgOff });
     } else if (m.type === 'ack' && typeof m.tok === 'string') {
       bg({ k: 'ack', tok: m.tok }).then(() => deliver());
       if (Array.isArray(m.cards)) bg({ k: 'known', list: m.cards });

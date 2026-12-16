@@ -6,13 +6,15 @@ Open the app: https://tsumiage.atljapanese.com
 
 ## What it does
 - Log listening, reading, and SRS time, plus the shows, games, and books you're working through
-- Set your own daily goal and keep a streak going
+- Set your own daily goal, plus monthly and yearly goals if you like, and keep a streak going
+- See every session in Stats > History, and fix, join or delete any of them
 - Track your stage on the ATLJapanese learning path
 - Keep a log for your book club
 - Check off each Genki chapter: grammar drills, dialogue video, two graded readers, My Kikitori listening (Genki I), workbook and review, with mock JLPT N5 and N4 at the end of each book
-- See your 7-day, 30-day, and past-year averages
+- See your 7-day, 30-day, and past-year averages, where your time goes (sources, time of day, session length), and your next hours milestone with a projected date
+- Make a recap picture of a week, month, year or all time to save, copy or share
 - Installs to the home screen on phones and laptops, and works offline
-- Tsumiage for Netflix, a Chrome extension: tap Japanese subtitles to look words up, save them to your cards, and log watch time. See [extension/README.md](extension/README.md)
+- The Tsumiage extension for Chrome: logs Japanese watch time on Netflix, YouTube, Crunchyroll, Twitch and sites you add, as focused or background listening, and on Netflix lets you tap subtitles to look words up and save them to your cards. See [extension/README.md](extension/README.md)
 
 Your log is saved to a sheet called "Tsumiage" in your own Google Drive (drive.file access only). There's no server, and nobody else can see your data unless you share the sheet. See the [privacy page](https://tsumiage.atljapanese.com/privacy.html).
 

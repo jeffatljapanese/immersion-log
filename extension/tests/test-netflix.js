@@ -64,8 +64,8 @@ const chromeCS={runtime:{id:'ext',sendMessage:send},storage};
   // Watch time: playing with Japanese audio counts.
   t=2;await sleep(3200);
   w.document.dispatchEvent(new w.Event('visibilitychange'));Object.defineProperty(w.document,'hidden',{get:()=>true,configurable:true});w.dispatchEvent(new w.Event('pagehide'));await sleep(200);
-  console.log('  time queue:',JSON.stringify(store.q.t));const secs=Object.values(store.q.t).reduce((a,b)=>a+b,0);
-  ok(secs>=3&&Object.keys(store.q.t)[0].endsWith('|Midnight Diner'),'watch seconds are kept by date and show');
+  console.log('  sessions:',JSON.stringify(store.q.s));const ps=Object.values(store.q.s||{}),secs=ps.reduce((a,b)=>a+b.sec,0);
+  ok(secs>=3&&ps.length===1&&ps[0].t==='Midnight Diner'&&ps[0].src==='Netflix'&&ps[0].start>0,'watch seconds are kept as a session for the show, with its start time');
   // Shift + point looks up without pausing.
   Object.defineProperty(w.document,'hidden',{get:()=>false,configurable:true});
   const n0=calls.length;const sp2=[...SR.querySelectorAll('.box .c')].find(x=>x.textContent==='今');
