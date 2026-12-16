@@ -96,16 +96,22 @@ const sLive=()=>[...SR.cards.values()].filter(c=>!c.x);
 function srsFind(w,r){for(const c of SR.cards.values())if(!c.x&&c.t!=='k'&&c.w===w&&(c.r===r||!r))return c;return null}
 function sFindK(k){for(const c of SR.cards.values())if(!c.x&&c.t==='k'&&c.w===k)return c;return null}
 const sKMap=()=>{const m=new Map();for(const c of SR.cards.values())if(!c.x&&c.t==='k')m.set(c.w,c);return m};
-// A new card waits until the kanji cards it builds on are past their first learning steps (or suspended).
-function sLocked(c,km){const need=c.t==='k'?[...(c.p||'')]:[...new Set([...c.w])];
-  return need.some(ch=>{if(c.t==='k'&&ch===c.w)return false;const k=km.get(ch);return k&&k!==c&&!k.sus&&k.q.st!==2})}
+// A new card waits until each kanji card it builds on is open: out of learning and first studied 3 or more days ago
+// (or suspended or Acquired). A card with no reviews kept here (brought in from elsewhere) needs an interval of 3 days instead.
+const SK_OPEN=3;let sKPC={n:-1,f:null};
+function sKFirst(){if(sKPC.n!==SR.revs.size){const f=new Map();for(const r of SR.revs.values()){if(r.undone)continue;const t=f.get(r.c);if(t==null||r.t<t)f.set(r.c,r.t)}sKPC={n:SR.revs.size,f}}return sKPC.f}
+function sKOpen(k,now){if(k.sus)return true;const q=k.q;if(q.st!==2)return false;const t=sKFirst().get(k.id);
+  if(t!=null)return Math.round((sMid(now||Date.now())-sMid(t))/SDAY)>=SK_OPEN;
+  return (q.ivl||Math.max(1,Math.round((sMid(q.due)-sMid(q.last||Date.now()))/SDAY)))>=SK_OPEN}
+function sLocked(c,km,now){const need=c.t==='k'?[...(c.p||'')]:[...new Set([...c.w])];
+  return need.some(ch=>{if(c.t==='k'&&ch===c.w)return false;const k=km.get(ch);return k&&k!==c&&!sKOpen(k,now)})}
 // Word cards on Stats. Each word card is counted once: learned (studied in reviews), acquired (out of reviews), new, or suspended.
 // Long-term is part of learned. Kanji cards are counted apart. Known words on Stats is the student's own total and stays separate.
 function srsStats(){let l=0,lt=0,a=0,n=0,p=0,k=0;for(const c of sLive()){if(c.sus===3)continue;if(c.t==='k'){if(!c.sus)k++;continue}
   if(c.sus===2)a++;else if(c.sus)p++;else if(c.q.reps>0){l++;if(c.q.st===2&&(c.q.ivl||0)>=21)lt++}else n++}return{l,lt,a,n,p,k}}
 function srsLA(){const x=srsStats();return{l:x.l,a:x.a}}
 function srsLAShow(){try{const box=$('wcCard');if(!box)return;const x=srsStats(),f=v=>v.toLocaleString(),all=x.l+x.a+x.n+x.p;
-  const t0=sMid(Date.now()),rv=[...SR.revs.values()].filter(r=>!r.undone),td=rv.filter(r=>r.t>=t0).length,m30=rv.filter(r=>r.st===2&&r.t>=Date.now()-30*SDAY);
+  const t0=sMid(Date.now()),rv=[...SR.revs.values()].filter(r=>!r.undone),td=rv.filter(r=>!r.jt&&r.t>=t0).length,m30=rv.filter(r=>r.st===2&&r.t>=Date.now()-30*SDAY);
   box.hidden=!(all||x.k||td);if(box.hidden)return;
   $('wcTot').innerHTML=`<b>${f(all)}</b> word${all===1?'':'s'} in your cards`;
   const row=(v,h,t,t2)=>`<div class="wcrow"><b>${f(v)}</b><div><b>${h}</b><span>${t}</span>${t2?`<span>${t2}</span>`:''}</div></div>`;
@@ -130,12 +136,22 @@ async function srsAddKanji(list,before,acc){await SR.ready;try{await kjLoad()}ca
 // Saves once at the end, so a long word list doesn't redraw the page for every kanji. New kanji cards share the word's list (c.wl).
 async function srsKanjiFor(cards){await kjLoad();const got=[],acc=[];for(const c of cards.filter(c=>c.t!=='k'&&c.q.st===0&&!c.x).sort((a,b)=>a.a-b.a)){const n=acc.length;got.push(...await srsAddKanji(kjOrder(c.w),c.a,acc));if(c.wl)for(let i=n;i<acc.length;i++)acc[i].wl=c.wl}
   if(acc.length){await sPutCards(acc);srsChanged()}return got}
+// Kanji you already know from your words: every kanji (and the kanji it's built from) in a word you know (Acquired, or reviewed
+// and past learning) gets a kanji card marked Acquired, so it never comes up and never holds a word back. A kanji card you've
+// already started keeps its schedule. Asked when bringing in cards from another app.
+async function srsKanjiKnown(){await kjLoad();const km=sKMap(),now=Date.now(),put=[],ks=new Set();
+  for(const c of sLive())if(c.t!=='k'&&c.sus!==3&&kjKnown(c))for(const k of kjOrder(c.w))ks.add(k);
+  for(const k of ks){if(!KJD[k])continue;let c=km.get(k);
+    if(c){if(!c.sus&&c.q.st===0&&!c.q.reps){c.sus=2;c.u=now;put.push(c)}continue}
+    const x=KJD[k],an=x[9]||'';c={id:sId('k'),t:'k',w:k,r:kjRead(k),m:x[7]||'',s:'',f:'',src:'',n:'',seq:0,p:kjParts(k).join(''),an:an?an.join('|'):'',a:now,u:now,q:sQ0(),sus:2,x:0};
+    SR.cards.set(c.id,c);km.set(k,c);put.push(c)}
+  if(put.length){await sPutCards(put);srsChanged()}return put.length}
 async function srsKanjiAll(){if(!sPref().kf)return[];const cs=sLive().filter(c=>c.t!=='k'&&c.q.st===0&&kjAny(c.w));if(!cs.length)return[];try{return await srsKanjiFor(cs)}catch(e){return[]}}
 async function srsSave(c){c.u=Date.now();SR.cards.set(c.id,c);await sPutCards([c]);srsChanged()}
 
 // Today's queue: cards in learning that are due, then reviews, then new cards up to the daily limit.
 // Reviews done today of cards that were already in review (learning steps don't count toward the daily review limit).
-const sRevToday=now=>{const t0=sMid(now);let n=0;for(const r of SR.revs.values())if(!r.undone&&r.st===2&&r.t>=t0)n++;return n};
+const sRevToday=now=>{const t0=sMid(now);let n=0;for(const r of SR.revs.values())if(!r.undone&&!r.jt&&r.st===2&&r.t>=t0)n++;return n};
 function srsCounts(now=Date.now()){const cs=sLive().filter(c=>!c.sus),t0=sMid(now),tk=key(today()),km=sKMap(),pr=sPref();
   const lrn=cs.filter(c=>(c.q.st===1||c.q.st===3)),rev=cs.filter(c=>c.q.st===2&&c.q.due<=now),nwToday=cs.filter(c=>c.q.first&&c.q.first>=t0).length,nw=cs.filter(c=>c.q.st===0),nwOpen=sNewList(cs,km);
   const left=Math.max(0,pr.nw-nwToday),rl=pr.mx?Math.max(0,pr.mx-sRevToday(now)):Infinity;
@@ -203,7 +219,7 @@ async function sKnown(){if(!sv||!sv.card)return;const c=sv.card,before=JSON.pars
   sv.undo={before,known:1};sv.kn++;$('srvU').disabled=false;$('srvF').onclick=null;await sPutCards([c]);srsChanged();sNext()}
 // Swipe the answer side: left for Again, right for Good. Tap the card (not a word to look up) to show the answer.
 function sSwipe(el){let x0=0,y0=0,dx=0,on=false,drag=false,pid=null;const W=()=>Math.max(60,Math.min(110,el.clientWidth*.28));
-  const skip=t=>t.closest('button,a,input,textarea,select,label,summary,.srvs,.tslook,.srvtb,.srvkj,.srvan,.kjchip');
+  const skip=t=>t.closest('button,a,input,textarea,select,label,summary,.srvs,.tslook,.srvtb,.srvkj,.srvan,.srvcw,.kjchip');
   el.addEventListener('pointerdown',e=>{if(!sv||!sv.card||e.button>0)return;x0=e.clientX;y0=e.clientY;dx=0;on=true;drag=false;pid=e.pointerId});
   el.addEventListener('pointermove',e=>{if(!on||e.pointerId!==pid)return;const ddx=e.clientX-x0,ddy=e.clientY-y0;
     if(!drag){if(!sv.show||Math.abs(ddx)<12||Math.abs(ddx)<Math.abs(ddy)*1.4){if(Math.abs(ddy)>12)on=false;return}drag=true;try{el.setPointerCapture(pid)}catch(_){}el.classList.add('drag')}
@@ -222,7 +238,7 @@ async function sUndo(){if(!sv||!sv.undo)return;const {before,r,known}=sv.undo;sv
     sv.card=before;sv.show=false;sv.seen=Date.now();sHead(srsCounts());sFront(before);return}
   SR.revs.delete(r.id);await sPutCards([before]);try{await sIdb('revs','readwrite',o=>o.delete(r.id))}catch(e){}
   // A review already on the sheet stays there; it's marked as undone so stats can skip it.
-  if(r.sent){r.undone=1;r.sent=0;SR.revs.set(r.id,r);await sPutRevs([r])}
+  if(r.sent){r.undone=1;r.sent=0;SR.revs.set(r.id,r);await sPutRevs([r])}sKPC.n=-1;
   sv.n=Math.max(0,sv.n-1);srsChanged();sv.card=before;sv.show=false;sv.seen=Date.now();
   sHead(srsCounts());
   sFront(before)}
@@ -232,6 +248,7 @@ function sBack(c){const pr=sPref();
   if(c.t==='k'){const an=(c.an||'').split('|'),parts=[...(c.p||'')];
     return `<div class="srvm">${esc(c.m)}</div><div class="srvr kjrd" lang="ja">${esc(c.r)}</div>
       ${pr.an&&an[0]?`<div class="srvan"><span class="mute small">Anchor word</span> <span class="tslook" lang="ja"><b>${esc(an[0])}</b></span>${an[1]&&an[1]!==an[0]?` <span lang="ja">${esc(an[1])}</span>`:''} <button type="button" class="dlsay" data-say="${esc(an[1]||an[0])}" aria-label="Say it" title="Play (R)">▶</button><span class="mute"> ${esc(an[2]||'')}</span></div>`:''}
+      ${kjCwBack(c.w,pr.an?an[0]:"")}
       ${parts.length?`<div class="srvkj"><span class="mute small">Parts</span> ${kjChips(parts)}</div>`:''}
       ${c.n?`<div class="srvnote">${esc(c.n)}</div>`:''}
       <div class="srvsrc mute small"><button type="button" class="lnk" data-kj="${esc(c.w)}">Stroke order and more</button> · <button type="button" class="lnk" data-ed>Edit card</button></div>`}
@@ -245,11 +262,13 @@ function sBackWire(b,c,inReview){b.onclick=e=>{const s=e.target.closest('[data-s
 
 // A card's review history, newest first, with its schedule. Shown in the edit sheet.
 function sHist(c){const L=['Again','Hard','Good','Easy'],ST=['New','Learning','Review','Relearning'],rs=[...SR.revs.values()].filter(r=>r.c===c.id&&!r.undone).sort((a,b)=>b.t-a.t),q=c.q,dt=t=>new Date(t).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
-  const jt=c.src==='Jiten'||c.jw?'<p class="mute small">Reviews you did in Jiten aren\'t included, only the ones here.</p>':'';
+  // Jiten reviews come in with the backup. A card brought over before they were kept says so, with how to add them.
+  const nj=rs.filter(r=>r.jt).length,jt=nj?`<p class="mute small">${nj===rs.length?'All':`${nj} of`} these ${nj===1&&rs.length===1?'is':'are'} from Jiten.</p>`
+    :(c.src==='Jiten'||c.jw)&&q.reps>rs.length?`<p class="mute small">${(q.reps-rs.length).toLocaleString()} review${q.reps-rs.length===1?' was':'s were'} done in Jiten. To see them here, bring in your Jiten backup again under Words, Your Jiten cards. Your cards keep their schedules.</p>`:'';
   const f=q.st===2||q.S?`<div class="sehf"><div><span>Next review</span><b>${q.st===0?'Not yet':dt(q.due)}</b></div><div><span>Stability</span><b>${q.S?Math.round(q.S*10)/10+' days':'Not yet'}</b></div><div><span>Difficulty</span><b>${q.D?Math.round(q.D*10)/10+' of 10':'Not yet'}</b></div><div><span>First studied</span><b>${q.first?dt(q.first):'Not here'}</b></div></div>
     <p class="mute small">Stability is about how long you'd remember it with a 90% chance. Difficulty goes up when you forget it and down when it's easy.</p>`:'';
   return `<details class="srsmore sehist"><summary>Review history${rs.length?` (${rs.length})`:''}</summary>${f}
-    ${rs.length?`<table class="sehtab"><tr><th>Date</th><th>Answer</th><th>Was</th><th>Time</th></tr>${rs.slice(0,100).map(r=>`<tr><td>${dt(r.t)}</td><td class="g${r.g}">${L[r.g-1]||''}</td><td>${ST[r.st]||''}</td><td>${r.d?r.d+'s':''}</td></tr>`).join('')}</table>${rs.length>100?`<p class="mute small">Showing the latest 100 of ${rs.length}.</p>`:''}`:'<p class="mute small">No reviews here yet.</p>'}${jt}</details>`}
+    ${rs.length?`<table class="sehtab"><tr><th>Date</th><th>Answer</th><th>Was</th><th>Time</th></tr>${rs.slice(0,100).map(r=>`<tr><td>${dt(r.t)}</td><td class="g${r.g}">${L[r.g-1]||''}</td><td>${ST[r.st]||''}</td><td>${r.d?r.d+'s':''}${r.jt?' <span class="mute small">Jiten</span>':''}</td></tr>`).join('')}</table>${rs.length>100?`<p class="mute small">Showing the latest 100 of ${rs.length}.</p>`:''}`:'<p class="mute small">No reviews here yet.</p>'}${jt}</details>`}
 
 // Edit a card.
 function srsEdit(id,inReview){const c=SR.cards.get(id);if(!c)return;dClose();
@@ -284,19 +303,27 @@ async function srsJiten(j,say){await SR.ready;const cards=Array.isArray(j.cards)
   // Backups made without "Include word readings" carry only Jiten's word ids, which are JMdict ids: find the words in the dictionary.
   let ids=new Map();const bare=(cards||[]).filter(x=>x&&!(typeof x.t==='string'&&x.t.trim())&&+x.w>0);
   if(bare.length){if(say)say(`Looking up ${bare.length.toLocaleString()} words in the dictionary…`);try{ids=await dBySeq(bare.map(x=>+x.w))}catch(e){}}
+  // A card already here keeps its schedule (and anything changed here, like Acquired or Suspended) unless Jiten has a newer review,
+  // so bringing in the same backup again only adds the review history.
   const take=(c,x)=>{const q=sJq(x),st=+x.s,sus=st===4?3:st===5?2:st===6?1:0;
-    if(c.id&&SR.cards.has(c.id)&&(!q.reps&&!sus||c.q.reps&&(c.q.last||0)>=(q.last||0)&&c.sus===sus)){res.same++;return false}c.q=q;c.sus=sus;c.u=now;return true};
+    if(c.id&&SR.cards.has(c.id)&&(q.last||0)<=(c.q.last||0)){res.same++;return false}c.q=q;c.sus=sus;c.u=now;return true};
+  // Each review done in Jiten goes into the card's history, marked jt and never sent to the Reviews tab. Ids come from the card,
+  // the time and the answer, so the same backup brought in twice adds nothing twice.
+  const revs=[],rid=new Set(),logs=(c,x)=>{for(const l of (Array.isArray(x.l)?x.l:[])){const t=sJt(l.dt),g=+l.r;if(!t||!(g>=1&&g<=4))continue;
+    let id='j'+c.id+'.'+t+'.'+g;while(rid.has(id))id+='+';rid.add(id);const st=l.s==null?-1:+l.s;
+    revs.push({id,c:c.id,w:c.w,t,g,st:st>=0&&st<=3?st:-1,d:Math.min(120,Math.round((+l.d||0)/1000)),jt:1,sent:1})}};
   for(const x of cards||[]){if(!x)continue;if(+x.s===4)res.black++;let w=typeof x.t==='string'?x.t.trim():'',r=typeof x.k==='string'?x.k.trim():'';
     if(!w){const e=ids.get(+x.w),f=e&&dJitenForm(e,+x.r||0);if(!f){res.noText++;continue}w=f.w;r=f.r;res.byId++}let c=srsFind(w,r);
     if(c){if(take(c,x)){put.push(c);res.upd++}}
     else{c={id:sId('c'),t:'',w,r,m:'',s:'',f:'',src:'Jiten',n:'',seq:+x.w||0,a:sJt(x.ca)||now,u:now,q:sQ0(),sus:0,x:0,jw:+x.w||0};take(c,x);SR.cards.set(c.id,c);put.push(c);res.add++}
+    logs(c,x);
     if(x.w)byId.set(x.w+':'+(+x.r||0),c),byId.has(String(x.w))||byId.set(String(x.w),c)}
   try{if(kc.length)await kjLoad()}catch(e){}
   for(const x of kc){if(!x||typeof x.c!=='string'||!x.c||+x.s===4)continue;const k=x.c;let c=sFindK(k);
-    if(c){if(take(c,x)){put.push(c);res.kan++}continue}
+    if(c){if(take(c,x)){put.push(c);res.kan++}logs(c,x);continue}
     const d=(KJD&&KJD[k])||null,an=d&&d[9]||'';
     c={id:sId('k'),t:'k',w:k,r:d?kjRead(k):'',m:d?d[7]||'':'',s:'',f:'',src:'Jiten',n:'',seq:0,p:d?kjParts(k).join(''):'',an:an?an.join('|'):'',a:sJt(x.ca)||now,u:now,q:sQ0(),sus:0,x:0};
-    take(c,x);SR.cards.set(c.id,c);put.push(c);res.kan++}
+    take(c,x);SR.cards.set(c.id,c);put.push(c);res.kan++;logs(c,x)}
   // The user's own sentences (the word is marked with **) and notes, for the words that came in.
   const seen=new Set();
   for(const x of (Array.isArray(j.customSentences)?j.customSentences:[]).slice().sort((a,b)=>(+a.o||0)-(+b.o||0))){if(!x||typeof x.s!=='string')continue;
@@ -304,7 +331,11 @@ async function srsJiten(j,say){await SR.ready;const cards=Array.isArray(j.cards)
     const m=x.s.match(/\*\*(.+?)\*\*/);c.s=x.s.replace(/\*\*/g,'').trim();c.f=m?m[1]:'';if(x.src&&!c.src.includes(x.src))c.src=String(x.src);c.u=now;if(!put.includes(c))put.push(c);res.sent++}
   for(const x of (Array.isArray(j.customMeanings)?j.customMeanings:[])){if(!x||typeof x.m!=='string')continue;const c=byId.get(String(x.w));if(!c||c.n)continue;c.n=x.m.trim();c.u=now;if(!put.includes(c))put.push(c);res.notes++}
   for(const x of (Array.isArray(j.kanjiNotes)?j.kanjiNotes:[])){if(!x||!x.c)continue;const c=sFindK(x.c);if(!c||c.n)continue;c.n=[x.k,x.m].filter(Boolean).join(' · ');if(!c.n)continue;c.u=now;if(!put.includes(c))put.push(c);res.notes++}
-  await sPutCards(put);srsChanged();
+  await sPutCards(put);
+  const nr=revs.filter(r=>!SR.revs.has(r.id));res.logs=nr.length;res.logsAll=revs.length;
+  if(revs.length){if(say)say(`Adding ${revs.length.toLocaleString()} Jiten reviews to your card histories…`);revs.forEach(r=>SR.revs.set(r.id,r));
+    for(let i=0;i<revs.length;i+=5000)await sPutRevs(revs.slice(i,i+5000))}
+  srsChanged();
   const need=put.filter(c=>c.t!=='k'&&!c.m);if(need.length)srsMeanings(need,say).catch(()=>{});
   return res}
 // Fills in meanings from the dictionary, a few words at a time, saving as it goes.
@@ -326,8 +357,8 @@ async function srsKanjiFix(){const ks=sLive().filter(c=>c.t==='k');if(!ks.length
 let sJfill=0;
 function srsJitenWire(){if(!sJfill){sJfill=1;SR.ready.then(()=>{srsKanjiFix().catch(()=>{});const need=sLive().filter(c=>c.t!=='k'&&!c.m&&c.src==='Jiten');if(need.length)srsMeanings(need).catch(()=>{})})}const f=$('srsJf');if(!f)return;const out=$('srsJs'),say=t=>{out.classList.remove('err');out.textContent=t};
   f.onchange=async()=>{const file=f.files[0];if(!file)return;say('Reading the backup…');
-    try{const j=JSON.parse(await file.text()),r=await srsJiten(j,say);
-      const parts=[r.add&&`${r.add.toLocaleString()} new word cards`,r.upd&&`${r.upd.toLocaleString()} word cards updated`,r.kan&&`${r.kan.toLocaleString()} kanji cards`,r.sent&&`${r.sent.toLocaleString()} of your sentences`,r.notes&&`${r.notes.toLocaleString()} notes`].filter(Boolean);
+    try{const j=JSON.parse(await file.text()),r=await srsJiten(j,say);if($('srsJk')&&$('srsJk').checked){say('Marking the kanji in words you know…');try{r.kk=await srsKanjiKnown()}catch(e){}}
+      const parts=[r.add&&`${r.add.toLocaleString()} new word cards`,r.upd&&`${r.upd.toLocaleString()} word cards updated`,r.kan&&`${r.kan.toLocaleString()} kanji cards`,r.sent&&`${r.sent.toLocaleString()} of your sentences`,r.notes&&`${r.notes.toLocaleString()} notes`,r.logs&&`${r.logs.toLocaleString()} Jiten reviews into your card histories`,r.kk&&`${r.kk.toLocaleString()} kanji from words you know marked as known`].filter(Boolean);
       let t=parts.length?'Brought in '+parts.join(', ')+'.':'Nothing new to bring in.';if(r.same)t+=` ${r.same.toLocaleString()} cards here were already up to date.`;
       if(r.noText)t+=` ${r.noText.toLocaleString()} words couldn't be found in the dictionary: export again with "Include word readings" ticked to bring them in.`;
       if(r.black)t+=` ${r.black.toLocaleString()} blacklisted word${r.black===1?'':'s'} came in blacklisted.`;say(t);f.value=''}

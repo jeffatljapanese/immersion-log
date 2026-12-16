@@ -14,7 +14,7 @@ async function mnIdb(s,mode,fn){const db=await mnDb();return new Promise((ok,no)
 function mnLoad(){return MN.ready||(MN.ready=(async()=>{try{(await mnIdb('w','readonly',o=>o.getAll())||[]).forEach(r=>MN.w.set(r.id,r));(await mnIdb('snt','readonly',o=>o.getAllKeys())||[]).forEach(k=>MN.snt.add(k))}catch(e){}})())}
 // Word ranks: entry id to its place in the frequency list. Saved in this browser after the first download.
 function mnFreq(){return MN.fqP||(MN.fqP=(async()=>{let j=null;try{j=await mnIdb('meta','readonly',o=>o.get('freq'))}catch(e){}
-  if(!j||j.v!==2){const r=await fetch('dict/freq.json');if(!r.ok)throw new Error('freq '+r.status);j={v:2,d:await r.json()};mnIdb('meta','readwrite',o=>o.put(j,'freq')).catch(()=>{})}
+  if(!j||j.v!==3){const r=await fetch('dict/freq.json');if(!r.ok)throw new Error('freq '+r.status);j={v:3,d:await r.json()};mnIdb('meta','readwrite',o=>o.put(j,'freq')).catch(()=>{})}
   const m=new Map();j.d.r.forEach((s,i)=>m.set(s,i+1));MN.fq=m;MN.wasei=new Set(j.d.w||[]);return m})().catch(e=>{MN.fqP=null;throw e}))}
 const mnRank=seq=>MN.fq?MN.fq.get(seq)||0:0;
 // Known words: everything in your cards, mastered and Jiten words included.
@@ -51,9 +51,13 @@ const MNSEG=(()=>{try{return new Intl.Segmenter('ja',{granularity:'word'})}catch
 // this hiragana spelling (ガス is usually kana, but がす is not 瓦斯).
 const mnKanaFirst=(it,span)=>{const e=it.e;if(MNG.has(e[3][0]&&e[3][0][0].split(',')[0]))return 1;const hira=span&&e[2].some(r=>r[0]===span||r[0]===it.form);
   return !e[1].length&&(hira||!span)||e[3].length&&e[3][0][1].split(',').includes('uk')&&(hira||!span)?1:0};
+const mnKanaToo=(it,span,r)=>{const e=it.e,p=e[3][0]?e[3][0][0].split(','):[];
+  return !!(r&&r<=500&&e[2][0]&&e[2][0][0]===span&&e[2][0][1]&&p.some(x=>/^(n|adv|adj-i|adj-na|v1|v5)/.test(x))&&!p.some(x=>/^(pref|suf|n-suf|pn)$/.test(x)))};
 function mnCost(it,span){let c=1+it.why.length*.05;const r=mnRank(it.e[0]);if(MN.fq)c+=r?Math.max(0,Math.log2(r/1000))*.25:1.5;
   // A word normally written in kanji, matched in plain hiragana, costs more, and much more when it's rare.
-  if(/^[ぁ-ゖー]+$/.test(span)&&!mnKanaFirst(it,span))c+=MN.fq&&(!r||r>20000)?2.3:.8;
+  // Not for the most common nouns, verbs and adjectives, which are often written in kana when that's their main reading
+  // (とき for 時 in 寝るとき, ほう for 方, かえる for 帰る). Prefixes and pronouns keep it (おお is rarely 大, なんだ is often なのだ).
+  if(/^[ぁ-ゖー]+$/.test(span)&&!mnKanaFirst(it,span)&&!mnKanaToo(it,span,r))c+=MN.fq&&(!r||r>20000)?2.3:.8;
   // ...and more again when the match is one of its less usual readings (にい for 新, in 家にいた).
   if(/^[ぁ-ゖー]+$/.test(span)&&it.e[1].length&&it.e[2][0]&&it.e[2][0][0]!==span&&it.e[2][0][0]!==it.form)c+=.8;
   // A hiragana match that's not in the frequency list at all is a rare word, often one usually in kanji (はないか, a cuttlefish).
