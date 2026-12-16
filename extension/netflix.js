@@ -439,7 +439,7 @@ em{color:#b9b2a8;font-size:12px}
     if (V.audio) return /^ja\b/.test(V.audio);
     return V.mode === 'ttml' || V.mode === 'dom';
   }
-  // Each stretch on one show is a session; a break over 5 minutes, or another show, starts a new one.
+  // Each stretch on one show is a session; a break over 30 minutes, or another show, starts a new one.
   function flush() {
     if (V.sec < 1 || !alive()) return;
     const sec = V.sec, t = V.title || 'Netflix';
@@ -450,7 +450,7 @@ em{color:#b9b2a8;font-size:12px}
     if (!alive()) return stop();
     if (counting()) {
       const now = Date.now(), d = dateKey(new Date(now)), t = V.title || 'Netflix';
-      if (!V.sid || V.sT !== t || V.sd !== d || now - V.sLast > 5 * 60e3) { flush(); V.sid = now.toString(36) + Math.random().toString(36).slice(2, 6); V.sT = t; V.sd = d; V.sStart = now - 1000; }
+      if (!V.sid || V.sT !== t || V.sd !== d || now - V.sLast > 30 * 60e3) { flush(); V.sid = now.toString(36) + Math.random().toString(36).slice(2, 6); V.sT = t; V.sd = d; V.sStart = now - 1000; }
       V.sLast = now; V.sec++; V.total++;
     }
     if (V.sec >= 30) flush();

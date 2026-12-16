@@ -7,7 +7,7 @@ Open the app: https://tsumiage.atljapanese.com
 ## What it does
 - Log listening, reading, and SRS time, plus the shows, games, and books you're working through
 - Set your own daily goal, plus monthly and yearly goals if you like, and keep a streak going
-- See every session in Stats > History, and fix, join or delete any of them
+- See every session in Stats > History, and fix or delete any of them
 - Track your stage on the ATLJapanese learning path
 - Keep a log for your book club
 - Check off each Genki chapter: grammar drills, dialogue video, two graded readers, My Kikitori listening (Genki I), workbook and review, with mock JLPT N5 and N4 at the end of each book

@@ -1160,7 +1160,7 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
     <input id="hiFind" type="search" placeholder="Find a title or source" aria-label="Find a title or source" autocomplete="off">
     <div id="hiList" class="hilist"></div>
     <button type="button" id="hiMore" hidden>Show more</button>
-    <p class="mute small" style="margin:12px 0 0">Tap a session to fix it, join it with the one before, or delete it. Time from imports, and time logged before sessions were kept, stays in your day totals but isn't listed here.</p>
+    <p class="mute small" style="margin:12px 0 0">Tap a session to fix it or delete it. Time from imports, and time logged before sessions were kept, stays in your day totals but isn't listed here.</p>
   </section>
 </section>
 <section class="panel" id="p-charts" hidden>
@@ -6368,10 +6368,10 @@ SR.ready.then(()=>setTimeout(()=>{try{qsDraw()}catch(e){}},0));
 // totals, so changing or deleting a session here changes the day too. Start is 0 when the time of day isn't known
 // (time typed in for an earlier day). Imported time, and time from before sessions were kept, has no session.
 // Linked title: the Titles tab item the minutes counted toward (its x.min), so moving or deleting the time moves it there too.
-const SS_GAP=5*60000,SS_CAT=['SRS and Grammar','Listening','Reading'];
+const SS_GAP=30*60000,SS_CAT=['SRS and Grammar','Listening','Reading'];
 function ssId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function dayRow(d){let r=st.days.find(z=>z[0]===d);if(!r){r=[d,0,0,0,0,0];st.days.push(r)}return r}
-// The session part only: adds m minutes to a matching session that ended in the last 5 minutes, or starts a new one.
+// The session part only: adds m minutes to a matching session that ended in the last 30 minutes, or starts a new one.
 // o: {d, t title, src source, bg, link, id (a session id from the extension), start, end}
 function ssNote(cat,m,o){o=o||{};m=Math.round(m);if(!(m>0))return null;const a=st.ss=st.ss||[],now=Date.now(),d=o.d||key(today()),t=String(o.t||'').slice(0,160),src=String(o.src||'').slice(0,60);
   let s=o.id?a.find(x=>x[0]===o.id):null;
@@ -6402,14 +6402,6 @@ function ssEdit(id,ch){const a=st.ss||[],i=a.findIndex(x=>x[0]===id);if(i<0)retu
 function ssUnlink(s){if(!s[9])return;const x=st.bc.find(b=>b.t===s[9]);if(x)x.min=Math.max(0,(x.min||0)-s[4]);
   const tl=st.tl||[];let left=s[4];for(let i=tl.length-1;i>=0&&left>0;i--){const e=tl[i];if(e[0]!==s[1]||e[1]!==s[9])continue;const t=Math.min(left,e[2]);e[2]-=t;left-=t}st.tl=tl.filter(e=>e[2]>0)}
 function ssRelink(s){if(!s[9])return;const x=st.bc.find(b=>b.t===s[9]&&!b.st);if(!x){s[9]='';return}x.min=(x.min||0)+s[4];tlAdd(s[1],x.t,s[4])}
-// Joins a session into the one before it (same day, same kind): pieces of one episode or one book.
-function ssJoin(id){const a=st.ss||[],i=a.findIndex(x=>x[0]===id),p=ssPrev(id);if(i<0||!p)return;const s=a[i];
-  ssUnlink(s);const r=dayRow(s[1]);r[s[3]+1]=Math.max(0,(+r[s[3]+1]||0)-s[4]);
-  p[4]+=s[4];if(s[2]&&(!p[2]||s[2]<p[2]))p[2]=s[2];p[8]=Math.max(p[8]||0,s[8]||0);r[p[3]+1]=(+r[p[3]+1]||0)+s[4];
-  if(p[9]){const x=st.bc.find(b=>b.t===p[9]&&!b.st);if(x){x.min=(x.min||0)+s[4];tlAdd(p[1],x.t,s[4])}}
-  a.splice(i,1)}
-function ssPrev(id){const a=(st.ss||[]).slice().sort(ssOrder),i=a.findIndex(x=>x[0]===id);if(i<1)return null;const s=a[i];
-  for(let j=i-1;j>=0;j--){const p=a[j];if(p[1]!==s[1])return null;if(p[3]===s[3])return p}return null}
 const ssOrder=(x,y)=>x[1]<y[1]?-1:x[1]>y[1]?1:(x[2]||0)-(y[2]||0)||(x[0]<y[0]?-1:1);
 // For the sheet: one row a session, sorted, with plain numbers.
 const ssNorm=a=>(a||[]).filter(x=>x&&x[0]&&+x[4]>0).map(x=>[String(x[0]),String(x[1]||''),+x[2]||0,+x[3]||0,+x[4]||0,String(x[5]||''),String(x[6]||''),x[7]?1:0,+x[8]||0,String(x[9]||'')]).sort(ssOrder);
@@ -6427,7 +6419,7 @@ function histDraw(){const box=$('hiList');if(!box)return;const f=hiFind.trim().t
   box.innerHTML=shown.map(d=>{const L=byDay.get(d),sum=L.reduce((p,s)=>p+s[4],0),dn=d===tk?'Today':d===yk?'Yesterday':parse(d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
     return `<div class="hiday"><div class="hidh"><b>${dn}</b><span class="mute">${dur(sum)}</span></div>${L.map(s=>`<button type="button" class="hirow" data-ss="${esc(s[0])}"><span class="hit">${esc(ssClock(s[2]))}</span><span class="hin"><b>${esc(ssLabel(s))}</b><small>${esc([s[6],s[5]?SS_CAT[s[3]]:'',s[7]?'background':''].filter(Boolean).join(' · '))}</small></span><span class="hid">${dur(s[4])}</span></button>`).join('')}</div>`}).join('');
   $('hiMore').hidden=days.length<=hiDays}
-function histOpen(id){const s=(st.ss||[]).find(x=>x[0]===id);if(!s)return;const p=ssPrev(id);let cat=s[3];
+function histOpen(id){const s=(st.ss||[]).find(x=>x[0]===id);if(!s)return;let cat=s[3];
   const when=parse(s[1]).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+(s[2]?', '+ssClock(s[2])+(s[8]?' to '+ssClock(s[8]):''):'');
   const sh=lsheet(`<h3>${esc(ssLabel(s))}<button type="button" data-close aria-label="Close">✕</button></h3>
     <p class="mute small" style="margin:-6px 0 12px">${esc(when)}${s[6]?' · '+esc(s[6]):''}</p>
@@ -6437,13 +6429,12 @@ function histOpen(id){const s=(st.ss||[]).find(x=>x[0]===id);if(!s)return;const 
     <datalist id="hiTl">${st.bc.filter(b=>!b.st).map(b=>`<option value="${esc(b.t)}">`).join('')}</datalist>
     <label class="chkrow" id="hiBgRow"${cat===1?'':' hidden'}><input type="checkbox" id="hiBg"${s[7]?' checked':''}><span>Background listening (another tab was in front)</span></label>
     <p class="mute small" id="hiNote" style="margin:6px 0 0">${s[9]?'This time also counts toward '+esc(s[9])+' on the Titles tab.':''}</p>
-    <div class="obnav"><button type="button" class="prim" data-act="save">Save</button>${p?'<button type="button" data-act="join">Join previous</button>':''}</div>
+    <div class="obnav"><button type="button" class="prim" data-act="save">Save</button></div>
     <button type="button" class="textbtn" data-act="del">Delete this session</button>`,(e,close)=>{
       const c=e.target.closest('[data-cat]');if(c){cat=+c.dataset.cat;sh.el.querySelectorAll('.hiseg button').forEach(b=>b.setAttribute('aria-selected',b===c));sh.el.querySelector('#hiBgRow').hidden=cat!==1;return}
       const b=e.target.closest('[data-act]');if(!b)return;const act=b.dataset.act;
       if(act==='save'){const m=toMin(sh.el.querySelector('#hiM').value);if(!(m>0)||m>1440){sh.el.querySelector('#hiM').classList.add('bad');return}
         ssEdit(id,{cat,m,t:sh.el.querySelector('#hiT').value.trim(),bg:sh.el.querySelector('#hiBg').checked});close();refresh();histDraw();banner('Session saved.')}
-      else if(act==='join'){ssJoin(id);close();refresh();histDraw();banner('Joined with the session before it.')}
       else if(act==='del'){if(b.dataset.sure){ssEdit(id,{del:1});close();refresh();histDraw();banner(`Deleted. ${dur(s[4])} came off ${parse(s[1]).toLocaleDateString('en-US',{month:'short',day:'numeric'})}.`)}else{b.dataset.sure='1';b.textContent=`Delete, and take ${dur(s[4])} off that day`}}})}
 $('hiList').onclick=e=>{const b=e.target.closest('[data-ss]');if(b)histOpen(b.dataset.ss)};
 $('hiFind').oninput=()=>{hiFind=$('hiFind').value;hiDays=21;histDraw()};
@@ -6486,7 +6477,7 @@ function inLen(a){const B=[['Under 15 min',0,15],['15 to 30 min',15,30],['30 min
   const c=B.map(([l,lo,hi])=>a.filter(s=>s[4]>=lo&&s[4]<hi).length),max=Math.max(...c),m=a.map(s=>s[4]).sort((x,y)=>x-y),med=m[Math.floor((m.length-1)/2)],L=a.reduce((p,s)=>s[4]>p[4]?s:p,a[0]);
   return `<div class="figs infigs"><div class="fig1"><b>${dur(med)}</b><span>Typical session</span></div><div class="fig1"><b>${dur(L[4])}</b><span>Longest</span></div><div class="fig1"><b>${a.length}</b><span>Sessions</span></div></div>
     ${B.map(([l],i)=>`<div class="inrow"><span class="inl">${l}</span><span class="inb"><i style="width:${max?Math.max(c[i]?2:0,c[i]/max*100).toFixed(1):0}%"></i></span><span class="inv">${c[i]}</span></div>`).join('')}
-    <p class="mute small" style="margin:8px 0 0">Longest: ${esc(ssLabel(L))}, ${parse(L[1]).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}. Breaks under 5 minutes stay in one session.</p>`}
+    <p class="mute small" style="margin:8px 0 0">Longest: ${esc(ssLabel(L))}, ${parse(L[1]).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}. Breaks under 30 minutes stay in one session.</p>`}
 $('inCard').onclick=e=>{const v=e.target.closest('[data-in]'),r=e.target.closest('[data-r]'),h=e.target.closest('[data-hi]');
   if(v){inView=v.dataset.in;inDraw()}else if(r){inRange=+r.dataset.r;inDraw()}else if(h)histFor(h.dataset.hi)};
 

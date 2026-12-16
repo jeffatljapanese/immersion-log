@@ -81,7 +81,7 @@
   }
 
   // ---- counting ----
-  // A session is one stretch on one channel or series, in front or behind; a break over 5 minutes starts a new one.
+  // A session is one stretch on one channel or series, in front or behind; a break over 30 minutes starts a new one.
   const sid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   let last = Date.now(), cur = null, lastCount = 0, lastMeta = '';
   function tick() {
@@ -95,7 +95,7 @@
     if (top && site === 'cr' && m) { const k = JSON.stringify(m); if (k !== lastMeta) { lastMeta = k; bg({ k: 'meta', meta: m }); } }
     if (!v || isAd(v) || (site !== 'cr' && !m) || (m && m.ad)) return;
     const b = document.hidden ? 1 : 0, ck = (m ? m.ch : '') + '|' + b;
-    if (!cur || cur.ck !== ck || now - lastCount > 5 * 60e3 || cur.d !== dateKey(new Date(now))) {
+    if (!cur || cur.ck !== ck || now - lastCount > 30 * 60e3 || cur.d !== dateKey(new Date(now))) {
       flush();
       cur = { ck, id: sid(), d: dateKey(new Date(now)), start: now - dt, ms: 0, m, bg: b };
     }
