@@ -2170,7 +2170,7 @@ function rPosCheck(){if(!rd||!rd.leaves.length)return;const P=posNewer(rd.meta,r
   posTip('rJump','Your other device is further along. Go there',()=>{rd.pos=rd.hi=rd.meta.pos=P.p;rd.reb=true;rd.meta.pt=P.t;const at=[...rd.leaves].reverse().find(el=>+el.dataset.c<=P.p);if(at)at.scrollIntoView({block:'start',inline:'start'});rMetaPut(rd.meta).catch(()=>{})})}
 async function rClose(){if(!rd)return;clearInterval(rd.tick);rCommit(true);rPosWrite(true);const m=rd.meta,s=rd.sec,added=Math.round(rd.done/60),lk=m.link&&st.bc.some(b=>b.t===m.link&&!b.st)?m.link:'';
   m.sec=(m.sec||0)+s;m.ch=(m.ch||0)+rd.chs;rsNote(rd);
-  await rMetaPut(m).catch(()=>{});mnClear();rd.urls.forEach(u=>URL.revokeObjectURL(u));['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.removeEventListener(ev,rd.act));if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('rdr').remove();rd=null;wcDrop(null);const d=key(today());savedNote({m:added,cat:2,to:lk||tagless(m.title||m.name||''),undo:()=>ssBack(d,2,added,lk)});mnAfter()}
+  await rMetaPut(m).catch(()=>{});mnClear();rd.urls.forEach(u=>URL.revokeObjectURL(u));['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.removeEventListener(ev,rd.act));if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});$('rdr').remove();rd=null;wcDrop(null);const d=key(today());savedNote({m:added,cat:2,to:lk,from:lk?'':tagless(m.title||m.name||''),undo:()=>ssBack(d,2,added,lk)});mnAfter()}
 // Full screen (F): fills the screen and hides the bars. They come back when the pointer reaches the top or bottom edge.
 function rFocus(on){const w=$('rdr');if(!w||!rd)return;on=on===undefined?!w.classList.contains('focus'):on;const at=rd.leaves.find(el=>+el.dataset.c>=rd.pos);
   w.classList.toggle('focus',on);w.classList.remove('peek');$('rFs').setAttribute('aria-pressed',on);rd.reb=true;
@@ -2446,7 +2446,7 @@ function mCommit(final){if(!mg)return;rsNote(mg);const left=mg.sec-mg.done-(fina
   ssLog(2,m,{t:mg.meta.title||mg.meta.name||'',src:'Manga reader',link:mg.meta.link});refresh()}
 async function mClose(){if(!mg)return;clearInterval(mg.tick);mCommit(true);mPosWrite(true);const m=mg.meta,added=Math.round(mg.done/60),lk=m.link&&st.bc.some(b=>b.t===m.link&&!b.st)?m.link:'';m.sec=(m.sec||0)+mg.sec;m.ch=(m.ch||0)+mg.ch;rsNote(mg);await mMetaPut(m).catch(()=>{});
   if(m.tdk&&(m.page||0)>=(m.pages||1)-1&&typeof imDoneSet==='function')imDoneSet(m.tdk,true);
-  mg.urls.forEach(u=>u&&URL.revokeObjectURL(u));if(mg.obs)mg.obs.forEach(o=>o.disconnect());if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.removeEventListener(ev,mg.act));$('mgr').remove();mg=null;mnClear();const d=key(today());savedNote({m:added,cat:2,to:lk||m.title||m.name||'',undo:()=>ssBack(d,2,added,lk)});mnAfter()}
+  mg.urls.forEach(u=>u&&URL.revokeObjectURL(u));if(mg.obs)mg.obs.forEach(o=>o.disconnect());if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.removeEventListener(ev,mg.act));$('mgr').remove();mg=null;mnClear();const d=key(today());savedNote({m:added,cat:2,to:lk,from:lk?'':m.title||m.name||'',undo:()=>ssBack(d,2,added,lk)});mnAfter()}
 // Reading a bubble: crop the box from the full-size page and run manga-ocr (the model mokuro uses) in the browser.
 // All model work runs in a background worker, so the page never freezes (Chrome closes tabs that stop responding).
 const MWORK=`importScripts('ORTBASEort.webgpu.min.js');ort.env.wasm.wasmPaths='ORTBASE';ort.env.wasm.numThreads=1;let det,enc,dec,runs=0;const o={executionProviders:['wasm']};
@@ -2955,9 +2955,14 @@ async function wpOpen(title){const bid='wp:'+title,have=await imHave(bid);if(hav
 function lgNew(name,link){return{name,link:link||null,sec:0,done:0,on:false}}
 function lgCommit(lg,final){if(!lg)return;const left=lg.sec-lg.done,m=Math.floor(left/60)+(final&&left%60>=30?1:0);if(m<1)return;lg.done+=m*60;
   ssLog(lg.cat||1,m,{t:lg.name,src:lg.src||'',link:lg.link});refresh()}
-// Audio that plays while the book or manga reader is open counts as Reading there, so it isn't counted twice.
-const rdOpenNow=()=>!!(rd||mg);
-function lgTick(lg){if(!lg||!lg.on||document.hidden&&lg.vid||lg.aud&&rdOpenNow())return;lg.sec++;if(lg.sec-lg.done>=60)lgCommit(lg,false)}
+// Audio that plays while the book or manga reader is counting counts as Reading there, so it isn't counted twice.
+// Once the reader pauses (you seem away, you paused it, or you're on another tab or the phone is locked), the audio counts as Listening.
+const rdLive=o=>!!o&&!o.held&&!o.idle&&document.visibilityState==='visible';
+const rdOpenNow=()=>rdLive(rd)||rdLive(mg);
+// Listening keeps counting while it plays in the background (another tab, another app, a locked phone). Browsers slow timers down
+// there, so this goes by the clock, and while something plays it can't count more than the video or audio actually moved on.
+function lgTick(lg,pos,rate){if(!lg)return;const now=Date.now(),gap=lg.at?Math.max(0,(now-lg.at)/1000):1,mv=pos!=null&&lg.pos!=null?(pos-lg.pos)/(rate||1):null;lg.at=now;lg.pos=pos;
+  if(!lg.on||lg.aud&&rdOpenNow())return;lg.sec+=Math.min(gap,mv>0?mv+1.5:1.5);if(lg.sec-lg.done>=60)lgCommit(lg,false)}
 function lgOpts(lg,addName,y){const now=st.bc.filter(b=>!b.st);return `<option value="">Don't count toward a title</option>`+now.map(b=>`<option value="${esc(b.t)}"${b.t===lg.link?' selected':''}>${esc(b.t)}</option>`).join('')+(addName&&!now.some(b=>b.t===addName)?`<option value="+add">Add “${esc(addName)}” to Titles as ${esc(y)}</option>`:'')}
 function lgPick(lg,sel,addName,y){let v=sel.value;if(v==='+add'){if(!onList(addName))st.bc.unshift({t:addName,y,v:0,r:0});v=addName;refresh();banner(`Added ${addName} to Reading now on the Titles tab.`)}lg.link=v||null;sel.innerHTML=lgOpts(lg,addName,y)}
 const lgClock=s=>Math.floor(s/60)+':'+pad(s%60);
@@ -2987,7 +2992,7 @@ async function ytOpen(o,name,addName){ytClose();const lg=lgNew(name,(st.bc.find(
 // The timer in the player's top bar counts while the video plays, and also while it's stopped for a word: pointing at the line
 // or an open lookup from the line. That pause counts for up to 3 minutes, so a popup left open doesn't run the timer on.
 function ytTick(){if(!yt)return;const lg=yt.lg;const c=yt.cur;if(c&&!c.ok){try{const d=yt.p.getVideoData();if(d&&d.video_id===c.v&&d.title){c.t=lg.name=d.title;c.ch=d.author||c.ch;c.ok=1;$('ytT').textContent=d.title}}catch(e){}}let s=-1;try{s=yt.p&&yt.p.getPlayerState?yt.p.getPlayerState():-1}catch(e){}
-  const look=s!==1&&(yt.hp&&yt.inSub||!!dPop&&dPop===yt.subPop&&dPop.isConnected);yt.lk=look?(yt.lk||0)+1:0;yt.look=look&&yt.lk<=180;lg.on=s===1||yt.look;lgTick(lg);ytSay()}
+  const look=s!==1&&(yt.hp&&yt.inSub||!!dPop&&dPop===yt.subPop&&dPop.isConnected);yt.lk=look?(yt.lk||0)+1:0;yt.look=look&&yt.lk<=180;lg.on=s===1||yt.look;let pos=null,rate=1;try{if(s===1){pos=yt.p.getCurrentTime();rate=yt.p.getPlaybackRate()||1}}catch(e){}lgTick(lg,pos,rate);ytSay()}
 function ytSay(){if(!yt)return;recPill($('ytRec'),{sec:yt.lg.sec,on:yt.lg.on,verb:'watching',to:'Listening'});const el=$('ytSt');if(!el||/can't|didn't/.test(el.textContent)&&!yt.lg.on)return;
   el.textContent=yt.look?'Paused while you read. The timer keeps going.':yt.lg.on?'':'Paused. The timer starts again when you play.'}
 // Pause on the timer pauses the video. While the video is stopped for a word, it stops that time from counting. Resume plays.
@@ -3109,7 +3114,7 @@ function podSync(){if(!pod)return;const want=!pod.a.paused&&!pod.a.ended&&!rdOpe
 function podSave(){const t=podT();if(!t)return;const m=Math.round((t.acc+(t.start?Date.now()-t.start:0))/60000);st.timer=null;
   const nm=(pod&&pod.lg&&pod.lg.name)||t.t||'',lk=t.t&&st.bc.some(b=>b.t===t.t&&!b.st)?t.t:'',d=key(today());
   if(m>=1)ssLog(1,m,{t:nm,src:(pod&&pod.lg&&pod.lg.src)||'Podcast',link:t.t});
-  tLoop();refresh();savedNote({m,cat:1,to:lk||nm,undo:()=>ssBack(d,1,m,lk)})}
+  tLoop();refresh();savedNote({m,cat:1,to:lk,from:lk?'':nm,undo:()=>ssBack(d,1,m,lk)})}
 // After the app was closed mid-episode, stop the timer where the episode was last heard playing and leave it paused to save.
 function podTimerFix(){const t=podT();if(t&&t.start){t.acc+=Math.max(0,(t.seen||t.start)-t.start);t.start=0}if(t)delete t.pod}
 
@@ -6242,7 +6247,7 @@ function scOpen(o){if(sc)scClose();if(typeof ytClose==='function')ytClose();
   // Pick up an unfinished scene, or start where the last finished one ended, or where the video was.
   const cur=saved.cur;if(cur&&cur.s!=null){sc.s=cur.s;sc.e=cur.e;sc.resume=cur.step||0}if(o.t>1)sc.at=o.t;else if(!sc.resume&&sc.done.length)sc.at=sc.done[sc.done.length-1][1];
   $('scX').onclick=scClose;$('scLink').onchange=e=>lgPick(lg,e.target,o.add,'YouTube');
-  sc.tick=setInterval(scPoll,100);sc.sec=setInterval(()=>{lgTick(lg);scRecSay()},1000);$('scRec').onclick=()=>{if(!sc||!sc.ready)return;if(scPlaying())scPause();else scPlay();scBtn();scRecSay()};
+  sc.tick=setInterval(scPoll,100);sc.sec=setInterval(()=>{let pos=null,rate=1;try{if(scPlaying()){pos=scT();rate=(sc.kind==='y'?sc.p.getPlaybackRate():sc.p.playbackRate)||1}}catch(e){}lgTick(lg,pos,rate);scRecSay()},1000);$('scRec').onclick=()=>{if(!sc||!sc.ready)return;if(scPlaying())scPause();else scPlay();scBtn();scRecSay()};
   sc.kd=e=>{if(!sc||document.querySelector('.lscrim')||/^(INPUT|SELECT|TEXTAREA)$/.test((e.target||{}).tagName||''))return;
     if(e.key==='Escape'){e.preventDefault();scClose()}else if(e.key===' '&&e.target.tagName!=='BUTTON'){const b=w.querySelector('#scC .scmain');if(b){e.preventDefault();b.click()}else if(sc.step<0&&e.target.tagName!=='VIDEO'&&sc.ready){e.preventDefault();scPlaying()?scPause():scPlay()}}
     else if(sc.step===3&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();scLine(e.key==='ArrowRight'?1:-1)}};
@@ -6253,7 +6258,7 @@ function scOpen(o){if(sc)scClose();if(typeof ytClose==='function')ytClose();
 function scRecSay(){if(sc)recPill($('scRec'),{sec:sc.lg.sec,on:sc.lg.on,verb:'watching',to:'Listening'})}
 function scClose(){if(!sc)return;clearInterval(sc.tick);clearInterval(sc.sec);document.removeEventListener('keydown',sc.kd);lgCommit(sc.lg,true);const lg=sc.lg,sm=Math.round(lg.done/60),sd=key(today());
   try{if(sc.kind==='y')sc.p&&sc.p.destroy();else{sc.p.pause();sc.p.removeAttribute('src');sc.p.load()}}catch(e){}if(sc.url)URL.revokeObjectURL(sc.url);
-  if(typeof dClose==='function')dClose();sc.w.remove();sc=null;savedNote({m:sm,cat:lg.cat||1,to:lg.link||lg.name||'',undo:()=>ssBack(sd,lg.cat||1,sm,lg.link)})}
+  if(typeof dClose==='function')dClose();sc.w.remove();sc=null;savedNote({m:sm,cat:lg.cat||1,to:lg.link||'',from:lg.link?'':lg.name||'',undo:()=>ssBack(sd,lg.cat||1,sm,lg.link)})}
 
 // The two players behind one set of calls.
 function scVideo(){const v=$('scV');sc.p=v;sc.url=URL.createObjectURL(sc.o.file);v.src=sc.url;
@@ -6757,7 +6762,7 @@ function outPause(){const t=st.timer;if(!t||t.pod)return;if(t.start){t.acc+=Date
 function outSave(){if(!st.timer)return;const m=Math.round((st.timer.acc+(st.timer.start?Date.now()-st.timer.start:0))/60000),c=+st.timer.cat,nm=st.timer.n||st.timer.t||'';
   if(outWin)outMsg={m:m<1?'Nothing added':'Saved '+outMin(m),l:(OUT_CAT[c]||'Listening')+(nm?' · '+nm:''),until:Date.now()+2500};
   const lk=st.timer.t&&st.bc.some(b=>b.t===st.timer.t&&!b.st)?st.timer.t:'',d=key(today());
-  $('tStop').click();outPend=null;savedNote({m,cat:c,to:lk||nm,undo:()=>ssBack(d,c,m,lk)});
+  $('tStop').click();outPend=null;savedNote({m,cat:c,to:lk,from:lk?'':nm,undo:()=>ssBack(d,c,m,lk)});
   outDraw()}
 // The small window. It shares this page's code, so it reads the same timer.
 async function outPop(){if(outWin){outDraw();return}

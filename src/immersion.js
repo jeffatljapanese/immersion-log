@@ -206,9 +206,14 @@ async function wpOpen(title){const bid='wp:'+title,have=await imHave(bid);if(hav
 function lgNew(name,link){return{name,link:link||null,sec:0,done:0,on:false}}
 function lgCommit(lg,final){if(!lg)return;const left=lg.sec-lg.done,m=Math.floor(left/60)+(final&&left%60>=30?1:0);if(m<1)return;lg.done+=m*60;
   ssLog(lg.cat||1,m,{t:lg.name,src:lg.src||'',link:lg.link});refresh()}
-// Audio that plays while the book or manga reader is open counts as Reading there, so it isn't counted twice.
-const rdOpenNow=()=>!!(rd||mg);
-function lgTick(lg){if(!lg||!lg.on||document.hidden&&lg.vid||lg.aud&&rdOpenNow())return;lg.sec++;if(lg.sec-lg.done>=60)lgCommit(lg,false)}
+// Audio that plays while the book or manga reader is counting counts as Reading there, so it isn't counted twice.
+// Once the reader pauses (you seem away, you paused it, or you're on another tab or the phone is locked), the audio counts as Listening.
+const rdLive=o=>!!o&&!o.held&&!o.idle&&document.visibilityState==='visible';
+const rdOpenNow=()=>rdLive(rd)||rdLive(mg);
+// Listening keeps counting while it plays in the background (another tab, another app, a locked phone). Browsers slow timers down
+// there, so this goes by the clock, and while something plays it can't count more than the video or audio actually moved on.
+function lgTick(lg,pos,rate){if(!lg)return;const now=Date.now(),gap=lg.at?Math.max(0,(now-lg.at)/1000):1,mv=pos!=null&&lg.pos!=null?(pos-lg.pos)/(rate||1):null;lg.at=now;lg.pos=pos;
+  if(!lg.on||lg.aud&&rdOpenNow())return;lg.sec+=Math.min(gap,mv>0?mv+1.5:1.5);if(lg.sec-lg.done>=60)lgCommit(lg,false)}
 function lgOpts(lg,addName,y){const now=st.bc.filter(b=>!b.st);return `<option value="">Don't count toward a title</option>`+now.map(b=>`<option value="${esc(b.t)}"${b.t===lg.link?' selected':''}>${esc(b.t)}</option>`).join('')+(addName&&!now.some(b=>b.t===addName)?`<option value="+add">Add “${esc(addName)}” to Titles as ${esc(y)}</option>`:'')}
 function lgPick(lg,sel,addName,y){let v=sel.value;if(v==='+add'){if(!onList(addName))st.bc.unshift({t:addName,y,v:0,r:0});v=addName;refresh();banner(`Added ${addName} to Reading now on the Titles tab.`)}lg.link=v||null;sel.innerHTML=lgOpts(lg,addName,y)}
 const lgClock=s=>Math.floor(s/60)+':'+pad(s%60);
@@ -238,7 +243,7 @@ async function ytOpen(o,name,addName){ytClose();const lg=lgNew(name,(st.bc.find(
 // The timer in the player's top bar counts while the video plays, and also while it's stopped for a word: pointing at the line
 // or an open lookup from the line. That pause counts for up to 3 minutes, so a popup left open doesn't run the timer on.
 function ytTick(){if(!yt)return;const lg=yt.lg;const c=yt.cur;if(c&&!c.ok){try{const d=yt.p.getVideoData();if(d&&d.video_id===c.v&&d.title){c.t=lg.name=d.title;c.ch=d.author||c.ch;c.ok=1;$('ytT').textContent=d.title}}catch(e){}}let s=-1;try{s=yt.p&&yt.p.getPlayerState?yt.p.getPlayerState():-1}catch(e){}
-  const look=s!==1&&(yt.hp&&yt.inSub||!!dPop&&dPop===yt.subPop&&dPop.isConnected);yt.lk=look?(yt.lk||0)+1:0;yt.look=look&&yt.lk<=180;lg.on=s===1||yt.look;lgTick(lg);ytSay()}
+  const look=s!==1&&(yt.hp&&yt.inSub||!!dPop&&dPop===yt.subPop&&dPop.isConnected);yt.lk=look?(yt.lk||0)+1:0;yt.look=look&&yt.lk<=180;lg.on=s===1||yt.look;let pos=null,rate=1;try{if(s===1){pos=yt.p.getCurrentTime();rate=yt.p.getPlaybackRate()||1}}catch(e){}lgTick(lg,pos,rate);ytSay()}
 function ytSay(){if(!yt)return;recPill($('ytRec'),{sec:yt.lg.sec,on:yt.lg.on,verb:'watching',to:'Listening'});const el=$('ytSt');if(!el||/can't|didn't/.test(el.textContent)&&!yt.lg.on)return;
   el.textContent=yt.look?'Paused while you read. The timer keeps going.':yt.lg.on?'':'Paused. The timer starts again when you play.'}
 // Pause on the timer pauses the video. While the video is stopped for a word, it stops that time from counting. Resume plays.
@@ -360,7 +365,7 @@ function podSync(){if(!pod)return;const want=!pod.a.paused&&!pod.a.ended&&!rdOpe
 function podSave(){const t=podT();if(!t)return;const m=Math.round((t.acc+(t.start?Date.now()-t.start:0))/60000);st.timer=null;
   const nm=(pod&&pod.lg&&pod.lg.name)||t.t||'',lk=t.t&&st.bc.some(b=>b.t===t.t&&!b.st)?t.t:'',d=key(today());
   if(m>=1)ssLog(1,m,{t:nm,src:(pod&&pod.lg&&pod.lg.src)||'Podcast',link:t.t});
-  tLoop();refresh();savedNote({m,cat:1,to:lk||nm,undo:()=>ssBack(d,1,m,lk)})}
+  tLoop();refresh();savedNote({m,cat:1,to:lk,from:lk?'':nm,undo:()=>ssBack(d,1,m,lk)})}
 // After the app was closed mid-episode, stop the timer where the episode was last heard playing and leave it paused to save.
 function podTimerFix(){const t=podT();if(t&&t.start){t.acc+=Math.max(0,(t.seen||t.start)-t.start);t.start=0}if(t)delete t.pod}
 
