@@ -4831,7 +4831,7 @@
    "id": "cij5",
    "k": "yt",
    "t": "Natural Japanese: Complete Beginner",
-   "lv": 6,
+   "lv": 5,
    "j": 1,
    "ch": "UCXo8kuCtqLjL1EH6m4FJJNA",
    "u": "https://www.youtube.com/playlist?list=PLPdNX2arS9Mb1iiA0xHkxj3KVwssHQxYP",
@@ -4926,7 +4926,7 @@
    "id": "iroirona",
    "k": "yt",
    "t": "Iroirona Nihongo",
-   "lv": 4,
+   "lv": 3,
    "j": 1,
    "u": "https://www.youtube.com/channel/UCgG7oz-Oq-7Etn0_bz0WimQ",
    "n": "Mostly reads manga aloud, and has a comprehensible input playlist.",
@@ -4948,7 +4948,7 @@
    "id": "iroirona6",
    "k": "yt",
    "t": "Iroirona Nihongo: Complete Beginners",
-   "lv": 6,
+   "lv": 5,
    "j": 1,
    "ch": "UCgG7oz-Oq-7Etn0_bz0WimQ",
    "pls": [
@@ -5045,7 +5045,7 @@
    "id": "interviewing",
    "k": "yt",
    "t": "Interviewing Japan",
-   "lv": 3,
+   "lv": 2,
    "j": 1,
    "u": "https://www.youtube.com/channel/UCmjzC93AhDkSNj3oWK0vxdg",
    "n": "Street interviews.",
@@ -5108,6 +5108,17 @@
    "n": "Short educational videos made for Japanese school kids."
   },
   {
+   "id": "asami6",
+   "k": "yt",
+   "t": "Asami: Complete Beginners",
+   "lv": 5,
+   "ch": "UCIciBLpZ6BP2XNYTFXb6eRQ",
+   "pl": "PLt4c6vHCiki0kC-X_PHF_6WYOEd1qhSZS",
+   "u": "https://www.youtube.com/playlist?list=PLt4c6vHCiki0kC-X_PHF_6WYOEd1qhSZS",
+   "n": "Slow, clear stories with pictures.",
+   "src": "Tofugu"
+  },
+  {
    "id": "asami",
    "t": "Japanese Immersion with Asami",
    "u": "https://www.youtube.com/channel/UCIciBLpZ6BP2XNYTFXb6eRQ",
@@ -5121,24 +5132,13 @@
    ]
   },
   {
-   "id": "asami6",
-   "k": "yt",
-   "t": "Asami: Complete Beginners",
-   "lv": 6,
-   "ch": "UCIciBLpZ6BP2XNYTFXb6eRQ",
-   "pl": "PLt4c6vHCiki0kC-X_PHF_6WYOEd1qhSZS",
-   "u": "https://www.youtube.com/playlist?list=PLt4c6vHCiki0kC-X_PHF_6WYOEd1qhSZS",
-   "n": "Slow, clear stories with pictures.",
-   "src": "Tofugu"
-  },
-  {
    "id": "peppa",
    "t": "ペッパピッグ (Peppa Pig in Japanese)",
    "ch": "UCldXjuJ7Qg8wTNktOnVXkGw",
    "n": "Short kids' episodes with simple everyday Japanese.",
    "src": "ciciswann list",
    "k": "yt",
-   "lv": 5,
+   "lv": 4,
    "u": "https://www.youtube.com/channel/UCldXjuJ7Qg8wTNktOnVXkGw"
   },
   {
