@@ -11,7 +11,7 @@ function inDraw(){const card=$('inCard');if(!card)return;card.hidden=!(st.ss||[]
   if(!a.length){box.innerHTML=`<p class="mute">No sessions in ${inRngName()}.</p>`;return}
   box.innerHTML=inView==='time'?inTime(a):inView==='len'?inLen(a):inSrc(a)}
 function inSrc(a){const tot=a.reduce((p,s)=>p+s[4],0),by=(f)=>{const m=new Map();a.forEach(s=>{const k=f(s);if(k)m.set(k,(m.get(k)||0)+s[4])});return[...m.entries()].sort((x,y)=>y[1]-x[1])};
-  const src=by(s=>s[6]||'Other'),ttl=by(s=>s[5]),lis=a.filter(s=>s[3]===1).reduce((p,s)=>p+s[4],0);
+  const src=by(s=>ssSrc(s)||'Other'),ttl=by(s=>s[5]),lis=a.filter(s=>s[3]===1).reduce((p,s)=>p+s[4],0);
   const sMax=src.length?src[0][1]:0,tMax=ttl.length?ttl[0][1]:0;
   return `<div class="figs infigs"><div class="fig1"><b>${dur(tot)}</b><span>${a.length} ${a.length===1?'session':'sessions'}</span></div><div class="fig1"><b>${dur(lis)}</b><span>Listening</span></div></div>
     <h4 class="ih">Where</h4>${src.slice(0,8).map(([k,m])=>inBar(esc(k),m,sMax,tot)).join('')}

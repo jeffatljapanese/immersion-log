@@ -1,5 +1,6 @@
 
-// ---- Scene method: one short scene of a YouTube video or a video file, worked through the listening guide's steps ----
+// ---- Video player: a video file (or a YouTube video) with Japanese subtitles you can tap to look words up ----
+// Scene loop is an optional mode inside it: one short scene worked through the listening guide's steps.
 // Pick a scene (about 2 minutes), watch it with no subtitles, with Japanese subtitles, line by line saying each line aloud,
 // with no subtitles again, then the whole episode with no subtitles. Time counts toward Listening while it plays.
 const SCP=STORE+'-scene',SCLEN=[60,120,180];
@@ -16,25 +17,27 @@ function scFromYt(){if(!yt)return;let t=0,v='';try{t=yt.p.getCurrentTime()||0;v=
 function scFile(f){if(!f)return;if(f.type&&!/^video\//.test(f.type)&&!/\.(mkv|mp4|m4v|webm|mov)$/i.test(f.name)){banner('Pick a video file, like an MP4, MKV or WebM.',true);return}
   scOpen({kind:'f',file:f,name:f.name.replace(/\.[^.]+$/,'')})}
 function scOpen(o){if(sc)scClose();if(typeof ytClose==='function')ytClose();
-  const k=o.kind==='y'?'y:'+o.v:'f:'+o.file.name+'|'+o.file.size,saved=scAll()[k]||{},lg=lgNew(o.name,o.link||(st.bc.find(b=>!b.st&&o.add&&b.t===o.add)||{}).t);lg.vid=true;lg.src='Scene player';
-  const w=document.createElement('div');w.id='scw';w.setAttribute('role','dialog');w.setAttribute('aria-label','Scene method');
-  w.innerHTML=`<div class="rbar"><button type="button" id="scX" aria-label="Close">×</button><b class="rttl">${esc(o.name)}</b><select id="scLink" aria-label="Count listening time toward">${lgOpts(lg,o.add,'YouTube')}</select></div>
+  const k=o.kind==='y'?'y:'+o.v:'f:'+o.file.name+'|'+o.file.size,saved=scAll()[k]||{},lg=lgNew(o.name,o.link||(st.bc.find(b=>!b.st&&o.add&&b.t===o.add)||{}).t);lg.vid=true;lg.src='Video player';
+  const w=document.createElement('div');w.id='scw';w.setAttribute('role','dialog');w.setAttribute('aria-label','Video player');
+  w.innerHTML=`<div class="rbar"><span class="rsess"><button type="button" class="rrec" id="scRec"></button><button type="button" class="prim" id="scX" aria-label="Save your watching time and close the player">Save</button><select id="scLink" aria-label="Count watching time toward">${lgOpts(lg,o.add,'YouTube')}</select></span><b class="rttl">${esc(o.name)}</b></div>
     <div class="ytbox scbox"><div class="ytfr" id="scFr">${o.kind==='y'?'<div id="scP"></div>':'<video id="scV" playsinline controls preload="auto"></video>'}</div>
     <div id="scSub" class="ytsub tslook" lang="ja" hidden></div><div id="scC"></div></div>`;
   document.body.append(w);
   const sub=o.kind==='y'?subAll()[o.v]:subAll()[k];
   sc={o,k,w,lg,kind:o.kind,step:0,len:saved.len||120,off:saved.off||0,cues:sub?sub.cues:null,subName:sub?sub.name:'',done:saved.done||[],
-    s:null,e:null,mode:null,stopAt:null,li:0,shown:-1,ready:false,title:o.name};
+    s:null,e:null,mode:null,stopAt:null,li:0,shown:-1,ready:false,title:o.name};sc.step=-1;
   // Pick up an unfinished scene, or start where the last finished one ended, or where the video was.
   const cur=saved.cur;if(cur&&cur.s!=null){sc.s=cur.s;sc.e=cur.e;sc.resume=cur.step||0}if(o.t>1)sc.at=o.t;else if(!sc.resume&&sc.done.length)sc.at=sc.done[sc.done.length-1][1];
   $('scX').onclick=scClose;$('scLink').onchange=e=>lgPick(lg,e.target,o.add,'YouTube');
-  sc.tick=setInterval(scPoll,100);sc.sec=setInterval(()=>{lgTick(lg)},1000);
+  sc.tick=setInterval(scPoll,100);sc.sec=setInterval(()=>{lgTick(lg);scRecSay()},1000);$('scRec').onclick=()=>{if(!sc||!sc.ready)return;if(scPlaying())scPause();else scPlay();scBtn();scRecSay()};
   sc.kd=e=>{if(!sc||document.querySelector('.lscrim')||/^(INPUT|SELECT|TEXTAREA)$/.test((e.target||{}).tagName||''))return;
-    if(e.key==='Escape'){e.preventDefault();scClose()}else if(e.key===' '&&e.target.tagName!=='BUTTON'){const b=w.querySelector('#scC .scmain');if(b){e.preventDefault();b.click()}}
+    if(e.key==='Escape'){e.preventDefault();scClose()}else if(e.key===' '&&e.target.tagName!=='BUTTON'){const b=w.querySelector('#scC .scmain');if(b){e.preventDefault();b.click()}else if(sc.step<0&&e.target.tagName!=='VIDEO'&&sc.ready){e.preventDefault();scPlaying()?scPause():scPlay()}}
     else if(sc.step===3&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault();scLine(e.key==='ArrowRight'?1:-1)}};
   document.addEventListener('keydown',sc.kd);
   if(o.kind==='f')scVideo();else scYt();
   scDraw()}
+// The timer pill at the top: the same one every reader and player has.
+function scRecSay(){if(sc)recPill($('scRec'),{sec:sc.lg.sec,on:sc.lg.on,verb:'watching',to:'Listening'})}
 function scClose(){if(!sc)return;clearInterval(sc.tick);clearInterval(sc.sec);document.removeEventListener('keydown',sc.kd);lgCommit(sc.lg,true);
   try{if(sc.kind==='y')sc.p&&sc.p.destroy();else{sc.p.pause();sc.p.removeAttribute('src');sc.p.load()}}catch(e){}if(sc.url)URL.revokeObjectURL(sc.url);
   if(typeof dClose==='function')dClose();sc.w.remove();sc=null}
@@ -75,32 +78,36 @@ function scRun(mode){if(sc.s==null&&mode!=='free')return;if(scPlaying()&&sc.mode
   scPlay();scBtn()}
 function scPoll(){if(!sc||!sc.ready)return;const t=scT(),on=scPlaying();
   if(on&&sc.stopAt!=null&&t>=sc.stopAt-.05){scPause();if(sc.mode==='scene')scSeek(sc.s);sc.stopAt=null;sc.mode=null;scBtn()}
-  // Subtitles show only in the steps that use them: the scene with subtitles, and line by line.
+  // Subtitles show when just playing the video, and in the Scene loop steps that use them: the scene with subtitles, and line by line.
   // Between lines the last one stays, dimmed, so it can still be tapped.
-  const el=$('scSub');if(!el)return;let txt='',old=false;const use=!!sc.cues&&(sc.step===2||sc.step===3);el.hidden=!use;
-  if(sc.step===2&&sc.cues){const i=scCue(t);if(i>=0){txt=sc.cues[i].t;sc.last=i}else{old=true;txt=sc.last!=null&&sc.cues[sc.last]?sc.cues[sc.last].t:''}}
+  const el=$('scSub');if(!el)return;let txt='',old=false;const use=!!sc.cues&&(sc.step<0||sc.step===2||sc.step===3);el.hidden=!use;
+  if((sc.step===2||sc.step<0)&&sc.cues){const i=scCue(t);if(i>=0){txt=sc.cues[i].t;sc.last=i}else{old=true;txt=sc.last!=null&&sc.cues[sc.last]?sc.cues[sc.last].t:''}}
   else if(sc.step===3){const L=scLines()[sc.li];txt=L?L.t:''}
   el.classList.toggle('old',old);
   if(txt!==el.textContent){el.textContent=txt;if(txt&&typeof mnScan==='function'){MN.q=MN.q.then(()=>{mnClear()});mnScan(el,true,sc.title)}}
   if(sc.step===0){const r=$('scNow');if(r)r.textContent=scClock(t)}}
-function scBtn(){if(!sc)return;const on=scPlaying();sc.w.querySelectorAll('[data-run]').forEach(b=>{const m=b.dataset.run,me=on&&(sc.mode===m||m==='free'&&!sc.mode);
+function scBtn(){if(!sc)return;scRecSay();const on=scPlaying();sc.w.querySelectorAll('[data-run]').forEach(b=>{const m=b.dataset.run,me=on&&(sc.mode===m||m==='free'&&!sc.mode);
   b.textContent=me&&m!=='line'?'Pause':b.dataset.l})}
 
 // One step on screen at a time.
 function scGo(n){scPause();sc.mode=null;sc.stopAt=null;sc.step=n;sc.whole=0;sc.last=null;if(n===3)sc.li=Math.min(sc.li,Math.max(0,scLines().length-1));
-  if(n>=1&&n<=4){scSeek(sc.s);scStore(sc.k,{cur:{s:sc.s,e:sc.e,step:n}})}scCaps(n===2||n===3);$('scSub').textContent='';scDraw()}
-function scDraw(){if(!sc)return;const c=$('scC'),n=sc.step,[en,ja]=SCST[n],dots=SCST.slice(1).map((_,i)=>`<i class="${i+1<n?'did':i+1===n?'now':''}"></i>`).join('');
-  const head=n?`<div class="schd"><span class="scdots" aria-hidden="true">${dots}</span><span class="mute small">Step ${n} of 5</span></div>`:'';
+  if(n>=1&&n<=4){scSeek(sc.s);scStore(sc.k,{cur:{s:sc.s,e:sc.e,step:n}})}scCaps(n<0||n===2||n===3);$('scSub').textContent='';scDraw()}
+function scDraw(){if(!sc)return;const c=$('scC'),n=sc.step,[en,ja]=SCST[Math.max(0,n)],dots=SCST.slice(1).map((_,i)=>`<i class="${i+1<n?'did':i+1===n?'now':''}"></i>`).join('');
+  const head=n>0?`<div class="schd"><span class="scdots" aria-hidden="true">${dots}</span><span class="mute small">Scene loop · Step ${n} of 5</span><button type="button" class="linkb scout" id="scOut">Leave Scene loop</button></div>`:'';
   const play=(l,m)=>`<button type="button" class="prim scmain" data-run="${m}" data-l="${l}">${l}</button>`;
   const span=sc.s!=null?`${scClock(sc.s)} to ${scClock(sc.e)}`:'';let body='',nav='';
-  if(n===0){const subs=sc.cues?`${esc(sc.subName)} · ${sc.cues.length} lines`:sc.kind==='y'?"YouTube's Japanese captions, if the video has them":'None yet';
+  const subs=sc.cues?`${esc(sc.subName)} · ${sc.cues.length} lines`:sc.kind==='y'?"YouTube's Japanese captions, if the video has them":'None yet',subF=`<label class="btnl scsubl">${sc.cues?'Change':'Add a file'}<input type="file" id="scSubF" accept=".srt,.vtt,.ass,.ssa" hidden></label>`;
+  if(n<0)body=`${sc.cues?'<p>Tap a word in the subtitles to look it up.</p>':''}<p class="mute small">Japanese subtitles: ${subs}. ${subF}</p>
+      <div class="scrow"><button type="button" id="scLoop">Scene loop</button><span class="mute small">Optional: work through one 2-minute scene in 5 steps.</span></div>
+      ${sc.cues?`<details class="scsync"><summary class="mute small">Subtitles out of time?</summary><div class="scrow"><button type="button" data-off="-0.5">−0.5 s</button><span id="scOff">${(sc.off>0?'+':'')+sc.off.toFixed(1)} s</span><button type="button" data-off="0.5">+0.5 s</button></div></details>`:''}`;
+  else if(n===0){
     body=`<p>Play the video and tap <b>Start here</b> where you want the scene to begin.</p>
       <div class="scrow"><button type="button" class="prim" id="scStart">Start here</button><span class="mute small">at <span id="scNow">${scClock(scT())}</span></span></div>
       <div class="lseg sclen" role="tablist" aria-label="Scene length">${SCLEN.map(x=>`<button type="button" data-len="${x}" aria-selected="${sc.len===x}">${x/60} min</button>`).join('')}</div>
       ${span?`<p class="scspan">Scene: <b>${span}</b> <button type="button" class="linkb" id="scSee">Watch from there</button></p>`:''}
       <p class="mute small">Japanese subtitles: ${subs}. <label class="btnl scsubl">${sc.cues?'Change':'Add a file'}<input type="file" id="scSubF" accept=".srt,.vtt,.ass,.ssa" hidden></label></p>
       ${sc.done.length?`<p class="mute small">Scenes done in this video: ${sc.done.length}</p>`:''}`;
-    nav=`<span></span>${sc.resume&&span?`<button type="button" id="scRes">Back to step ${sc.resume}</button>`:''}<button type="button" class="prim" id="scNext"${span?'':' disabled'}>Next</button>`}
+    nav=`<button type="button" id="scOut">Leave Scene loop</button>${sc.resume&&span?`<button type="button" id="scRes">Back to step ${sc.resume}</button>`:''}<button type="button" class="prim" id="scNext"${span?'':' disabled'}>Next</button>`}
   else if(n===1)body=`<p>Watch the scene with no subtitles. Guess what's happening and what people are saying.</p><div class="scrow">${play('Play scene','scene')}</div>`;
   else if(n===2)body=`<p>Watch it again with Japanese subtitles. Tap a word you don't know to look it up.</p><div class="scrow">${play('Play scene','scene')}</div>
     ${sc.cues?`<details class="scsync"><summary class="mute small">Subtitles out of time?</summary><div class="scrow"><button type="button" data-off="-0.5">−0.5 s</button><span id="scOff">${(sc.off>0?'+':'')+sc.off.toFixed(1)} s</span><button type="button" data-off="0.5">+0.5 s</button></div></details>`:''}`;
@@ -111,8 +118,8 @@ function scDraw(){if(!sc)return;const c=$('scC'),n=sc.step,[en,ja]=SCST[n],dots=
       <p class="mute small" id="scCount">${word} ${i+1} of ${L.length}</p>`}
   else if(n===4)body=`<p>Watch it once more with no subtitles. Notice what you catch now that you missed the first time.</p><div class="scrow">${play('Play scene','scene')}</div>`;
   else if(n===5)body=`<p>Now watch the whole episode with no subtitles. Tap Done when you finish, or any time you want to stop.</p><div class="scrow">${play('Play from the start','free')}</div>`;
-  if(n)nav=`<button type="button" id="scBack">Back</button><button type="button" class="prim" id="scNext">${n===5?'Done':'Next'}</button>`;
-  c.innerHTML=`${head}<h3 class="sch">${en} <span class="jp">${ja}</span></h3>${body}<p class="mute small" id="scMsg" role="status">${sc.ready?'':'Loading the video…'}</p><div class="scnav">${nav}</div>`;
+  if(n>0)nav=`<button type="button" id="scBack">Back</button><button type="button" class="prim" id="scNext">${n===5?'Done':'Next'}</button>`;
+  c.innerHTML=`${head}${n<0?'':`<h3 class="sch">${n?'':'Scene loop · '}${en} <span class="jp">${ja}</span></h3>`}${body}<p class="mute small" id="scMsg" role="status">${sc.ready?'':'Loading the video…'}</p>${nav?`<div class="scnav">${nav}</div>`:''}`;
   scWire();scBtn()}
 function scWire(){const c=$('scC');
   c.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
@@ -125,6 +132,7 @@ function scWire(){const c=$('scC');
       case'scRes':scGo(sc.resume);break;
       case'scNext':if(sc.step===5)scDone();else scGo(sc.step+1);break;
       case'scBack':scGo(sc.step-1);break;
+      case'scLoop':scGo(0);break;case'scOut':scGo(-1);break;
       case'scPrev':scLine(-1);break;case'scNxl':scLine(1);break}};
   const f=$('scSubF');if(f)f.onchange=async()=>{const file=f.files[0];f.value='';if(!file||!sc)return;let cues=[];try{cues=subParse(await file.text())}catch(e){}
     if(!cues.length){banner("That file has no subtitle lines Tsumiage can read. Use an .srt, .vtt or .ass file.",true);return}

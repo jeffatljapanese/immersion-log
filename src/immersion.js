@@ -208,7 +208,7 @@ function ytParse(u){u=String(u||'').trim();let m=u.match(/(?:youtu\.be\/|[?&]v=|
   if(m)return{v:m[1],list:l&&l[1]};if(l)return{list:l[1]};if(/^[A-Za-z0-9_-]{11}$/.test(u))return{v:u};return null}
 async function ytOpen(o,name,addName){ytClose();const lg=lgNew(name,(st.bc.find(b=>!b.st&&addName&&b.t===addName)||{}).t);lg.vid=true;lg.src='YouTube';lg.save=!lg.link;
   const w=document.createElement('div');w.id='ytw';w.setAttribute('role','dialog');w.setAttribute('aria-label','YouTube player');
-  w.innerHTML=`<div class="rbar"><b class="rttl" id="ytT">${esc(name)}</b><span class="yttm" id="ytTm" role="timer" title="Time counted while you watch, and while you stop to look up words">0:00</span><select id="ytLink" aria-label="Save to Titles">${ytLinkOpts(lg)}</select><button type="button" class="prim rsave" id="ytX" aria-label="Save your watching time and close the player">Save</button></div>
+  w.innerHTML=`<div class="rbar"><span class="rsess"><button type="button" class="rrec" id="ytRec"></button><button type="button" class="prim" id="ytX" aria-label="Save your watching time and close the player">Save</button><select id="ytLink" aria-label="Save to Titles">${ytLinkOpts(lg)}</select></span><b class="rttl" id="ytT">${esc(name)}</b></div>
     <div class="ytbox"><div class="ytfr" id="ytFr"><div id="ytP"></div><div id="ytBar" class="ytbar" hidden title="Drag to move. Drag the corner to resize."><span class="ytbarr" aria-hidden="true"></span></div><div id="ytSub" class="ytsub" lang="ja"></div><button type="button" class="ytfsx" id="ytFsX" aria-label="Leave full screen">×</button></div>
     <p class="mute small" id="ytSt" role="status">Loading the player…</p>
     <div class="ytsubf"><button type="button" id="ytSubPrev" hidden title="Back a line (Shift ←)">‹ Line</button><button type="button" id="ytSubRe" hidden title="Play this line again (R)">Replay</button><button type="button" id="ytSubNext" hidden title="Next line (Shift →)">Line ›</button><button type="button" id="ytLoop" hidden aria-pressed="false" title="Play this line over and over (L)">Loop</button><button type="button" id="ytFs" title="Full screen with the subtitle line (F)">Full screen</button><button type="button" id="ytBarB" aria-pressed="false" title="A black bar to cover subtitles burned into the video (B)">Black bar</button>
@@ -218,7 +218,7 @@ async function ytOpen(o,name,addName){ytClose();const lg=lgNew(name,(st.bc.find(
       <p class="mute small">Keys: Space play or pause · ← → 5 seconds · Shift ← → line by line · R replay the line · L loop it · V hide the line · B black bar · Z X move the subtitles earlier or later · [ ] slower or faster · M mute · F full screen. Click outside the video first.</p>
       <button type="button" id="ytSubX" hidden>Remove subtitles</button></details></div>`;
   document.body.append(w);yt={lg,w,o,name,add:addName,t:setInterval(ytTick,1000),sub:setInterval(subTick,200),kd:ytKey};
-  $('ytX').onclick=ytClose;$('ytFs').onclick=ytFull;$('ytFsX').onclick=ytFull;subBind();ybBind();subUi();document.addEventListener('keydown',ytKey);$('ytLink').onchange=e=>{const v=e.target.value;lg.save=v==='+vid';lg.link=lg.save?null:v||null;e.target.innerHTML=ytLinkOpts(lg)};
+  $('ytX').onclick=ytClose;$('ytRec').onclick=ytHold;$('ytFs').onclick=ytFull;$('ytFsX').onclick=ytFull;subBind();ybBind();subUi();document.addEventListener('keydown',ytKey);$('ytLink').onchange=e=>{const v=e.target.value;lg.save=v==='+vid';lg.link=lg.save?null:v||null;e.target.innerHTML=ytLinkOpts(lg)};
   try{const YT=await ytLoad();if(!yt||yt.w!==w)return;const pv={rel:0,playsinline:1,fs:0,iv_load_policy:3,hl:'ja',cc_lang_pref:'ja',cc_load_policy:1};if(o.list&&!o.v){pv.listType='playlist';pv.list=o.list}else if(o.list)pv.list=o.list;if(o.ids&&o.ids.length)pv.playlist=o.ids.join(',');
     yt.p=new YT.Player('ytP',{width:'100%',height:'100%',videoId:o.v||undefined,playerVars:pv,events:{onReady:()=>{ytSay();ycPost({type:'ping'})},onStateChange:e=>{lg.on=e.data===1||e.data===2&&!!yt&&!!(yt.hp||yt.lp);if(yt)yt.look=lg.on&&e.data!==1;if(e.data===1&&yt)yt.lp=false;if(e.data===0||e.data===2)lgCommit(lg,false);if(e.data===0){if(yt)yt.end=true;try{const v=yt.p.getVideoData().video_id;if(v){imDoneSet('ytv:'+v,true);imDoneUi('ytv:'+v,true)}}catch(_){}}ytSay()},onError:()=>{$('ytSt').textContent="YouTube can't play this here. The owner may have turned off playing on other sites. Use the YouTube button to watch it there."}}})}
   catch(e){$('ytSt').textContent="The YouTube player didn't load. Check your connection and try again."}}
@@ -226,8 +226,10 @@ async function ytOpen(o,name,addName){ytClose();const lg=lgNew(name,(st.bc.find(
 // or an open lookup from the line. That pause counts for up to 3 minutes, so a popup left open doesn't run the timer on.
 function ytTick(){if(!yt)return;const lg=yt.lg;const c=yt.cur;if(c&&!c.ok){try{const d=yt.p.getVideoData();if(d&&d.video_id===c.v&&d.title){c.t=lg.name=d.title;c.ch=d.author||c.ch;c.ok=1;$('ytT').textContent=d.title}}catch(e){}}let s=-1;try{s=yt.p&&yt.p.getPlayerState?yt.p.getPlayerState():-1}catch(e){}
   const look=s!==1&&(yt.hp&&yt.inSub||!!dPop&&dPop===yt.subPop&&dPop.isConnected);yt.lk=look?(yt.lk||0)+1:0;yt.look=look&&yt.lk<=180;lg.on=s===1||yt.look;lgTick(lg);ytSay()}
-function ytSay(){if(!yt)return;const tm=$('ytTm');if(tm){tm.textContent=lgClock(yt.lg.sec);tm.classList.toggle('off',!yt.lg.on)}const el=$('ytSt');if(!el||/can't|didn't/.test(el.textContent)&&!yt.lg.on)return;
+function ytSay(){if(!yt)return;recPill($('ytRec'),{sec:yt.lg.sec,on:yt.lg.on,verb:'watching',to:'Listening'});const el=$('ytSt');if(!el||/can't|didn't/.test(el.textContent)&&!yt.lg.on)return;
   el.textContent=yt.look?'Paused while you read. The timer keeps going.':yt.lg.on?'':'Paused. The timer starts again when you play.'}
+// Pause on the timer pauses the video. While the video is stopped for a word, it stops that time from counting. Resume plays.
+function ytHold(){if(!yt||!yt.p)return;let s=-1;try{s=yt.p.getPlayerState()}catch(e){}try{if(s===1)yt.p.pauseVideo();else if(yt.look){yt.lk=999;yt.look=false;yt.lg.on=false}else yt.p.playVideo()}catch(e){}ytSay()}
 // Titles: a watched video is saved on its own, with its channel as the series, like a manga volume. The shelf groups a channel's videos.
 function ytLinkOpts(lg){const now=st.bc.filter(b=>!b.st);return `<option value="+vid"${lg.save?' selected':''}>Save this video to Titles</option><option value=""${!lg.save&&!lg.link?' selected':''}>Don't save to Titles</option>`+now.map(b=>`<option value="${esc(b.t)}"${!lg.save&&b.t===lg.link?' selected':''}>${esc(b.t)}</option>`).join('')}
 // The video now in the player: its title goes on the bar and on the time it logs. The one before is saved to Titles first.
@@ -301,16 +303,17 @@ function podPlay(id,i,link){const v=pc[id],x=imFind(id);if(!v||!v.eps[i])return;
   if(pod&&pod.e.g===e.g){pod.a.paused?pod.a.play().catch(()=>{}):pod.a.pause();return}podClose();
   const bar=document.createElement('div');bar.id='podbar';bar.setAttribute('role','region');bar.setAttribute('aria-label','Podcast player');
   const show=v.n||x.t;const lg=lgNew(show,link!==undefined?link:(st.bc.find(b=>!b.st&&(b.t===tt||b.t===show))||{}).t);lg.aud=true;lg.src=ty==='Graded reader'?ty:'Podcast';
-  bar.innerHTML=`<div class="pbrow"><button type="button" id="pbPlay" class="prim" aria-label="Play">▶</button><button type="button" id="pbBack" aria-label="Back 15 seconds">−15</button><button type="button" id="pbFwd" aria-label="Forward 30 seconds">+30</button>
-    <div class="pbt"><b>${esc(e.t)}</b><span class="mute small" id="pbSt"></span></div><button type="button" id="pbRate" aria-label="Playback speed">1×</button><button type="button" id="pbX" aria-label="Save your listening time and close the player">Save</button></div>
-    <div class="pbrow2"><input type="range" id="pbSeek" min="0" max="${e.s||1}" value="0" aria-label="Position"><select id="pbLink" aria-label="Count listening time toward">${lgOpts(lg,tt,ty)}</select></div>`;
+  // Top row: the timer, Save and where the time counts (the same group in every reader and player), then the episode. Bottom row: playing.
+  bar.innerHTML=`<div class="pbrow"><span class="rsess"><button type="button" class="rrec" id="pbRec"></button><button type="button" class="prim" id="pbX" aria-label="Save your listening time and close the player">Save</button><select id="pbLink" aria-label="Count listening time toward">${lgOpts(lg,tt,ty)}</select></span>
+    <div class="pbt"><b>${esc(e.t)}</b><span class="mute small" id="pbSt"></span></div></div>
+    <div class="pbrow2"><button type="button" id="pbPlay" aria-label="Play">▶</button><button type="button" id="pbBack" aria-label="Back 15 seconds">−15</button><button type="button" id="pbFwd" aria-label="Forward 30 seconds">+30</button><input type="range" id="pbSeek" min="0" max="${e.s||1}" value="0" aria-label="Position"><button type="button" id="pbRate" aria-label="Playback speed">1×</button></div>`;
   document.body.append(bar);document.body.classList.add('haspod');
   const a=new Audio();a.preload='metadata';a.src=e.u;const P=epPos()[e.g];if(P&&P.t&&!P.done)a.currentTime=P.t;
   pod={a,e,id,lg,bar,t:setInterval(()=>{podSync();podSay();if(!a.paused)epPosSet(e.g,{t:Math.floor(a.currentTime)})},1000)};
   a.onplay=()=>{podSync();podSay()};a.onpause=()=>{podSync();podSay()};a.onended=()=>{epPosSet(e.g,{done:1,t:0});podSync();podSay();if(v.st&&v.eps[i+1]){const l=lg.link;setTimeout(()=>{if(pod&&pod.e===e)podPlay(id,i+1,l)},800)}};
   a.onloadedmetadata=()=>{if(isFinite(a.duration))$('pbSeek').max=Math.floor(a.duration);if(P&&P.t&&!P.done&&Math.abs(a.currentTime-P.t)>2)a.currentTime=P.t};
   a.onerror=()=>{$('pbSt').textContent="This episode didn't load. The podcast's host may be down. Try another episode or the show's page."};
-  $('pbPlay').onclick=()=>a.paused?a.play().catch(()=>{}):a.pause();$('pbBack').onclick=()=>a.currentTime=Math.max(0,a.currentTime-15);$('pbFwd').onclick=()=>a.currentTime=a.currentTime+30;
+  $('pbPlay').onclick=()=>a.paused?a.play().catch(()=>{}):a.pause();$('pbRec').onclick=()=>{const t=podT();t&&t.start?a.pause():a.play().catch(()=>{})};$('pbBack').onclick=()=>a.currentTime=Math.max(0,a.currentTime-15);$('pbFwd').onclick=()=>a.currentTime=a.currentTime+30;
   const rates=[1,1.25,0.75,0.9];$('pbRate').onclick=()=>{const r=rates[(rates.indexOf(a.playbackRate)+1)%rates.length];a.playbackRate=r;$('pbRate').textContent=r+'×'};
   $('pbSeek').oninput=ev=>{a.currentTime=+ev.target.value};$('pbX').onclick=podClose;$('pbLink').onchange=ev=>{lgPick(lg,ev.target,tt,ty);const t=podT();if(t){t.t=lg.link||undefined;save();tShow()}};
   if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:e.t,artist:show,artwork:v.art?[{src:v.art,sizes:'100x100'}]:[]});
@@ -319,7 +322,8 @@ function podPlay(id,i,link){const v=pc[id],x=imFind(id);if(!v||!v.eps[i])return;
   a.play().catch(()=>{});podSay()}
 function podSay(){if(!pod)return;const {a,lg}=pod;$('pbPlay').textContent=a.paused?'▶':'❚❚';$('pbPlay').setAttribute('aria-label',a.paused?'Play':'Pause');
   const s=$('pbSeek');if(document.activeElement!==s)s.value=Math.floor(a.currentTime||0);
-  if(!/didn't load/.test($('pbSt').textContent)||!a.paused)$('pbSt').textContent=`${lgClock(Math.floor(a.currentTime||0))}${isFinite(a.duration)?' of '+lgClock(Math.floor(a.duration)):''} · ${podT()&&podT().start?'Listening timer '+lgClock(Math.floor(tElapsed()/1000)):podT()&&podT().acc>=1000?'Paused · '+lgClock(Math.floor(tElapsed()/1000))+' counted':!a.paused&&rdOpenNow()?'counting as Reading in the book':!a.paused&&!podTimerFree()?'your timer is running':'paused'}`}
+  const t=podT();recPill($('pbRec'),{sec:t?Math.floor(tElapsed()/1000):0,on:!!(t&&t.start),verb:'listening',to:'Listening',off:!a.paused&&rdOpenNow()?'Counting as Reading in the book':!a.paused&&!podTimerFree()?'Your timer is running':'Paused'});
+  if(!/didn't load/.test($('pbSt').textContent)||!a.paused)$('pbSt').textContent=`${lgClock(Math.floor(a.currentTime||0))}${isFinite(a.duration)?' of '+lgClock(Math.floor(a.duration)):''}`}
 // A Tadoku book's read-aloud recording plays in the podcast player, so it counts as Listening.
 function tdkListen(id){const x=imFind(id);if(!x||!x.au)return;pc[id]={n:x.t,by:'NPO多言語多読',art:TDK+x.cv,eps:[{t:x.t,u:TDK+x.au,g:'tdk:'+x.id,s:0,d:0}]};podPlay(id,0)}
 async function azListen(id,btn){const x=imFind(id);if(!x)return;try{const v=await podLoad(x);pc[id]=v;const P=epPos();let i=v.eps.findIndex(e=>!(P[e.g]||{}).done);podPlay(id,i<0?0:i)}catch(e){banner("The recording didn't load. Check your connection and try again.",true)}}
@@ -368,14 +372,14 @@ let tk=null;
 function tdkOpen(id){const x=imFind(id);if(!x)return;tdkClose();const c=tdkCount(x),n=c?c+2:0,P=tdkPos()[id]||{},start=P.done?0:Math.max(0,n?Math.min(P.p||0,n-2):P.p||0);
   const lg=lgNew(x.t,(st.bc.find(b=>!b.st&&b.t===x.t)||{}).t);lg.cat=2;lg.src='Graded reader';
   const w=document.createElement('div');w.id='tdw';w.setAttribute('role','dialog');w.setAttribute('aria-label',x.t);
-  w.innerHTML=`<div class="rbar"><button type="button" id="tdX" aria-label="Close the book">×</button><b class="rttl">${esc(x.t)}</b><select id="tdLink" aria-label="Count reading time toward">${lgOpts(lg,x.t,'Graded reader')}</select></div>
+  w.innerHTML=`<div class="rbar"><span class="rsess"><button type="button" class="rrec" id="tdRec"></button><button type="button" class="prim" id="tdX" aria-label="Save your reading time and close the book">Save</button><select id="tdLink" aria-label="Count reading time toward">${lgOpts(lg,x.t,'Graded reader')}</select></span><b class="rttl">${esc(x.t)}</b></div>
     <div class="tdpg" id="tdPg"></div>
     <div class="tdnav"><button type="button" id="tdPrev">‹ Back</button><span class="mute small" id="tdN"></span><button type="button" class="prim" id="tdNext">Next ›</button></div>
-    <p class="mute small tdcr">${x.cr?esc(x.cr)+' · ':''}NPO多言語多読 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ja" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a><br><span id="tdSt" role="status"></span></p>`;
+    <p class="mute small tdcr">${x.cr?esc(x.cr)+' · ':''}NPO多言語多読 · <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ja" target="_blank" rel="noopener">CC BY-NC-ND 4.0</a></p>`;
   document.body.append(w);
   const a=null;  // The read-aloud recordings are in Listen, so reading time and listening time stay apart.
-  tk={x,w,lg,a,n,i:start,seq:0,last:Date.now(),t:setInterval(()=>{if(!tk)return;lg.on=!document.hidden&&(Date.now()-tk.last<180000||!!(a&&!a.paused));lgTick(lg);tdkSay()},1000)};
-  $('tdX').onclick=tdkClose;$('tdPrev').onclick=()=>tdkShow(tk.i-1);$('tdNext').onclick=()=>tk.n&&tk.i>=tk.n-1?tdkClose():tdkShow(tk.i+1);
+  tk={x,w,lg,a,n,i:start,seq:0,last:Date.now(),t:setInterval(()=>{if(!tk)return;lg.on=!tk.held&&!document.hidden&&(Date.now()-tk.last<180000||!!(a&&!a.paused));lgTick(lg);tdkSay()},1000)};
+  lg.on=true;tdkSay();$('tdX').onclick=tdkClose;$('tdRec').onclick=()=>{if(tk.lg.on)tk.held=true;else{tk.held=false;tk.last=Date.now()}tk.lg.on=!tk.held;tdkSay()};$('tdPrev').onclick=()=>tdkShow(tk.i-1);$('tdNext').onclick=()=>tk.n&&tk.i>=tk.n-1?tdkClose():tdkShow(tk.i+1);
   $('tdLink').onchange=e=>lgPick(lg,e.target,x.t,'Graded reader');
   $('tdPg').onclick=e=>{if(e.target.tagName!=='IMG')return;const r=e.target.getBoundingClientRect();tdkShow(tk.i+(e.clientX<r.left+r.width/3?-1:1))};
   w.onkeydown=e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();if(!(tk.n&&tk.i>=tk.n-1))tdkShow(tk.i+1)}else if(e.key==='ArrowLeft'){e.preventDefault();tdkShow(tk.i-1)}else if(e.key==='Escape')tdkClose()};
@@ -424,7 +428,7 @@ async function tdkShow(i){if(!tk)return;const {x}=tk;i=Math.max(0,i);if(tk.n)i=M
   tdkNav(i,end);
   if(end)imDoneSet(x.id,true);
   tdkPosSet(x.id,end?{p:0,done:1}:{p:i,done:i===0?(tdkPos()[x.id]||{}).done||0:0})}
-function tdkSay(){if(!tk)return;$('tdSt').textContent=`${tk.lg.on?'Counting toward Reading':'Paused. Turn a page to keep counting'} · ${lgClock(tk.lg.sec)} this session`}
+function tdkSay(){if(!tk)return;recPill($('tdRec'),{sec:tk.lg.sec,on:tk.lg.on,verb:'reading',to:'Reading',off:tk.held?'Paused':'Paused, you seemed away'})}
 function tdkClose(){if(!tk)return;clearInterval(tk.t);lgCommit(tk.lg,true);if(tk.a){tk.a.pause();tk.a.removeAttribute('src')}tk.w.remove();tk=null;imDraw()}
 
 // ---- Tatoeba: short sentences graded by the JLPT level of their kanji ----

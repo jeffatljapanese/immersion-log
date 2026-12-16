@@ -67,18 +67,19 @@ const rClock=s=>{s=Math.floor(s);return Math.floor(s/3600)?Math.floor(s/3600)+':
 // Reading time goes to today's Reading total and, if linked, to the title. Whole minutes are added as they build up; leftovers of 30 seconds or more round up when you close.
 function rCommit(final){if(!rd)return;rsNote(rd);const left=rd.sec-rd.done-(final?0:RHOLD),m=Math.floor(left/60)+(final&&left%60>=30?1:0);if(m<1)return;rd.done+=m*60;
   ssLog(2,m,{t:rd.meta.title||rd.meta.name||'',src:'Book reader',link:rd.meta.link});refresh()}
-// short: the book reader's compact pill, the clock and Pause only. The words stay in its tooltip.
-function rRecPill(o,el,short){const off=o.held||o.idle;el.classList.toggle('off',off);el.classList.toggle('short',!!short);
-  el.innerHTML=`<i class="dot"></i>${short?'':`<span>${off?(o.held?'Paused':'Paused, you seemed away'):'Logging reading time'}</span>`}<b>${rClock(o.sec)}</b><span class="rrk">${off?'Resume':'Pause'}</span>`;
-  el.title=off?(o.held?'Logging is paused':'Logging paused, you seemed away'):'Logging reading time. It goes to Reading on your Today page';
-  el.setAttribute('aria-label',off?'Logging is paused. Resume logging':'Logging reading time. Pause logging')}
+// One timer pill for every reader and player: a dot, what is being logged, the time, and Pause or Resume. Save sits right after it.
+// On a phone the words hide, so the pill is the dot, the time and Pause.
+function recPill(el,p){if(!el)return;const off=!p.on,w=off?p.off||'Paused':'Logging '+p.verb+' time';el.classList.toggle('off',off);
+  const h=`<i class="dot"></i><span>${w}</span><b>${rClock(p.sec)}</b><span class="rrk">${off?'Resume':'Pause'}</span>`;if(el._h!==h){el._h=h;el.innerHTML=h}
+  el.title=off?w:`${w}. It goes to ${p.to} on your Today page`;el.setAttribute('aria-label',off?w+'. Resume':w+'. Pause')}
+function rRecPill(o,el){recPill(el,{sec:o.sec,on:!(o.held||o.idle),verb:'reading',to:'Reading',off:o.held?'Paused':'Paused, you seemed away'})}
 // After Save: how much time went where, so nobody thinks it was lost.
 function rSavedNote(min,link){const t=min>0?`${min>=60?hm(min)+' hr':min+' min'} added to Reading${link?' and to '+link:''}.`:'Less than a minute, so no time was added.';
   const el=document.createElement('div');el.className='svnote';el.setAttribute('role','status');el.textContent=t;document.body.append(el);
   setTimeout(()=>el.classList.add('out'),3500);setTimeout(()=>el.remove(),4200)}
 // Speed shows after 3 minutes of logged time, since the first minutes swing a lot. It is characters moved past, per logged minute.
 function rStatus(){if(!rd)return;const ch=rd.chs,pg=Math.round(rd.pgA),pct=rd.meta.total?Math.min(100,Math.floor(rd.pos/rd.meta.total*100)):0,sp=rd.sec>=180?Math.round(ch/(rd.sec/60)):0;
-  rRecPill(rd,$('rRec'),true);$('rPg').style.width=pct+'%';
+  rRecPill(rd,$('rRec'));$('rPg').style.width=pct+'%';
   $('rStx').textContent=(rd.idle?'Paused after 5 minutes with no scrolling or mouse movement, and those 3 minutes were taken off. Scroll or press Resume to go on. · ':'')+
     `${pct}% · ${ch.toLocaleString()} characters · ${pg} page${pg===1?'':'s'}`+(sp?` · ${sp.toLocaleString()} a minute`:'')}
 function rPos(){if(!rd)return;const sc=$('rScr'),R=sc.getBoundingClientRect();let best=null;
@@ -102,12 +103,11 @@ function rLinkOpts(m,none){const now=st.bc.filter(b=>!b.st);const has=now.some(b
   return `<option value="">${none||"Don't count toward a title"}</option>`+now.map(b=>`<option value="${esc(b.t)}"${b.t===m.link?' selected':''}>${esc(b.t)}</option>`).join('')+(m.title&&!now.some(b=>b.t===m.title)?`<option value="+add">Add “${esc(m.title)}” to Library</option>`:'')+(m.link&&!has?`<option value="${esc(m.link)}" selected>${esc(m.link)}</option>`:'')}
 async function rOpen(id){await posFresh();const m=(await rMetaAll()).find(x=>x.id===id),f=await rFileGet(id);if(!m||!f){banner('That book is no longer saved in this browser. Open the file again.');return}
   const pref=rPref(),wrap=document.createElement('div');wrap.id='rdr';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Book reader');
-  // Top: the book, then how the page looks, then this session's clock and Save. Bottom: where the time counts, and progress.
-  wrap.innerHTML=`<div class="rbar"><b class="rttl" lang="ja">${esc(tagless(m.title||m.name))}</b>
-    <span class="rtools"><button type="button" id="rSm" aria-label="Smaller text" title="Smaller text">A−</button><button type="button" id="rLg" aria-label="Larger text" title="Larger text">A+</button><button type="button" id="rDir" title="${pref.v?'Switch to horizontal text':'Switch to vertical text'}">${pref.v?'横書き':'縦書き'}</button><button type="button" id="rTh"></button><button type="button" id="rFs" aria-pressed="false" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button></span>
-    <span class="rsess"><button type="button" class="rrec" id="rRec"></button><button type="button" class="prim" id="rX" aria-label="Save your reading time and close the book">Save</button></span></div>
+  // Top: the timer, Save and where the time counts (the same group in every reader and player), then the book and how the page looks. Bottom: progress.
+  wrap.innerHTML=`<div class="rbar"><span class="rsess"><button type="button" class="rrec" id="rRec"></button><button type="button" class="prim" id="rX" aria-label="Save your reading time and close the book">Save</button><select id="rLink" aria-label="Count reading time toward">${rLinkOpts(m,'Reading only')}</select></span><b class="rttl" lang="ja">${esc(tagless(m.title||m.name))}</b>
+    <span class="rtools"><button type="button" id="rSm" aria-label="Smaller text" title="Smaller text">A−</button><button type="button" id="rLg" aria-label="Larger text" title="Larger text">A+</button><button type="button" id="rDir" title="${pref.v?'Switch to horizontal text':'Switch to vertical text'}">${pref.v?'横書き':'縦書き'}</button><button type="button" id="rTh"></button><button type="button" id="rFs" aria-pressed="false" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button></span></div>
     <div class="rscr${pref.v?' v':''}" id="rScr" tabindex="0"><div class="rtxt" id="rTxt" style="--rf:${pref.fs}px"><p class="mute">Opening…</p></div></div>
-    <div class="rst" id="rSt"><i class="rpg" aria-hidden="true"><i id="rPg"></i></i><label class="rct">Counts toward <select id="rLink">${rLinkOpts(m,'Reading only')}</select></label><span id="rStx" role="status"></span></div><button type="button" class="posjump" id="rJump" hidden></button>`;
+    <div class="rst" id="rSt"><i class="rpg" aria-hidden="true"><i id="rPg"></i></i><span id="rStx" role="status"></span></div><button type="button" class="posjump" id="rJump" hidden></button>`;
   document.body.append(wrap);rd={meta:m,pref,urls:[],leaves:[],sec:0,done:0,pos:m.pos||0,p0:m.pos||0,idle:false,held:false,last:Date.now(),sid:'b'+Date.now(),d0:key(today()),chs:0,hi:m.pos||0,pgA:0,dHi:null};
   if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('rLink').innerHTML=rLinkOpts(m,'Reading only')}}
   try{const bk=await rEpub(f.buf),tx=$('rTxt');tx.innerHTML='';for(const it of bk.spine){if(!/html|xml/.test(it.t))continue;const s=await rChapter(bk,it,rd.urls);if(s)tx.append(s)}

@@ -9,6 +9,8 @@ function ssId(){return Date.now().toString(36)+Math.random().toString(36).slice(
 function dayRow(d){let r=st.days.find(z=>z[0]===d);if(!r){r=[d,0,0,0,0,0];st.days.push(r)}return r}
 // The session part only: adds m minutes to a matching session that ended in the last 30 minutes, or starts a new one.
 // o: {d, t title, src source, link, id (a session id from the extension), start, end}
+// Sessions from before the scene player was renamed show its new name.
+const ssSrc=s=>s[6]==='Scene player'?'Video player':s[6];
 function ssNote(cat,m,o){o=o||{};m=Math.round(m);if(!(m>0))return null;const a=st.ss=st.ss||[],now=Date.now(),d=o.d||key(today()),t=String(o.t||'').slice(0,160),src=String(o.src||'').slice(0,60);
   let s=o.id?a.find(x=>x[0]===o.id):null;
   if(!s&&!o.id&&!o.past)for(let i=a.length-1;i>=0&&i>=a.length-40;i--){const x=a[i];if(x[1]===d&&x[3]===cat&&x[5]===t&&x[6]===src&&(x[9]||'')===(o.link||'')&&x[8]&&now-x[8]<=SS_GAP){s=x;break}}
@@ -46,18 +48,18 @@ let hiFind='',hiDays=21;
 function ssLabel(s){return s[5]||SS_CAT[s[3]]}
 function ssClock(ms){return ms?new Date(ms).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):''}
 function dur(m){m=Math.round(m||0);const h=Math.floor(m/60),r=m%60;return h?(r?`${h}h ${r}m`:`${h}h`):`${r}m`}
-function histDraw(){const box=$('hiList');if(!box)return;const f=hiFind.trim().toLowerCase(),a=(st.ss||[]).filter(s=>!f||(s[5]+' '+s[6]+' '+SS_CAT[s[3]]).toLowerCase().includes(f)).sort(ssOrder).reverse();
+function histDraw(){const box=$('hiList');if(!box)return;const f=hiFind.trim().toLowerCase(),a=(st.ss||[]).filter(s=>!f||(s[5]+' '+ssSrc(s)+' '+SS_CAT[s[3]]).toLowerCase().includes(f)).sort(ssOrder).reverse();
   if(!(st.ss||[]).length){box.innerHTML='<div class="pempty"><b>Your sessions show up here</b><span>Each time you use the timer, a player, a reader, your reviews or the Netflix and YouTube extension, the session is kept here with its time and title. You can fix or delete any of them.</span></div>';$('hiMore').hidden=true;return}
   if(!a.length){box.innerHTML='<p class="mute">No sessions match.</p>';$('hiMore').hidden=true;return}
   const byDay=new Map();a.forEach(s=>{if(!byDay.has(s[1]))byDay.set(s[1],[]);byDay.get(s[1]).push(s)});
   const days=[...byDay.keys()],shown=days.slice(0,hiDays),tk=key(today()),yk=key(new Date(today().getTime()-864e5));
   box.innerHTML=shown.map(d=>{const L=byDay.get(d),sum=L.reduce((p,s)=>p+s[4],0),dn=d===tk?'Today':d===yk?'Yesterday':parse(d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
-    return `<div class="hiday"><div class="hidh"><b>${dn}</b><span class="mute">${dur(sum)}</span></div>${L.map(s=>`<button type="button" class="hirow" data-ss="${esc(s[0])}"><span class="hit">${esc(ssClock(s[2]))}</span><span class="hin"><b>${esc(ssLabel(s))}</b><small>${esc([s[6],s[5]?SS_CAT[s[3]]:''].filter(Boolean).join(' · '))}</small></span><span class="hid">${dur(s[4])}</span></button>`).join('')}</div>`}).join('');
+    return `<div class="hiday"><div class="hidh"><b>${dn}</b><span class="mute">${dur(sum)}</span></div>${L.map(s=>`<button type="button" class="hirow" data-ss="${esc(s[0])}"><span class="hit">${esc(ssClock(s[2]))}</span><span class="hin"><b>${esc(ssLabel(s))}</b><small>${esc([ssSrc(s),s[5]?SS_CAT[s[3]]:''].filter(Boolean).join(' · '))}</small></span><span class="hid">${dur(s[4])}</span></button>`).join('')}</div>`}).join('');
   $('hiMore').hidden=days.length<=hiDays}
 function histOpen(id){const s=(st.ss||[]).find(x=>x[0]===id);if(!s)return;let cat=s[3];
   const when=parse(s[1]).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+(s[2]?', '+ssClock(s[2])+(s[8]?' to '+ssClock(s[8]):''):'');
   const sh=lsheet(`<h3>${esc(ssLabel(s))}<button type="button" data-close aria-label="Close">✕</button></h3>
-    <p class="mute small" style="margin:-6px 0 12px">${esc(when)}${s[6]?' · '+esc(s[6]):''}</p>
+    <p class="mute small" style="margin:-6px 0 12px">${esc(when)}${s[6]?' · '+esc(ssSrc(s)):''}</p>
     <div class="lseg hiseg" role="group" aria-label="What it was">${[1,2,0].map(c=>`<button type="button" data-cat="${c}" aria-selected="${c===cat}">${c===0?'SRS':SS_CAT[c]}</button>`).join('')}</div>
     <label class="hif">Minutes<input id="hiM" inputmode="numeric" value="${s[4]}"></label>
     <label class="hif">Title<input id="hiT" value="${esc(s[5])}" placeholder="${esc(SS_CAT[s[3]])}" list="hiTl" autocomplete="off"></label>

@@ -157,7 +157,8 @@ function shMove(d){if(!sh||sh.rec||sh.wait)return;const n=Math.max(0,Math.min(sh
 // The audio player is made during a tap, so phones let it play. Your take plays through it too, turned up if it came out quiet.
 function shAc(){if(!sh)return null;try{if(!sh.ac)sh.ac=new(window.AudioContext||window.webkitAudioContext)();if(sh.ac.state!=='running')sh.ac.resume().catch(()=>{})}catch(e){}return sh.ac||null}
 const shVoiceOk=()=>{try{const vs=speechSynthesis.getVoices();return !vs.length||vs.some(v=>/^ja/i.test(v.lang))}catch(e){return false}};
-function shModel(it){return new Promise(ok=>{if(!sh)return ok(0);const t0=Date.now(),slow=shPref().slow;let fin=0;
+// A word with a VOICEVOX recording plays the recording, like the dictionary's ▶; the device voice is only for words without one.
+function shModel(it){if(!it.au&&it.say&&typeof vvHas==='function'&&vvHas(it.say))it=Object.assign({},it,{au:vvUrl(vvKey(it.say))});return new Promise(ok=>{if(!sh)return ok(0);const t0=Date.now(),slow=shPref().slow;let fin=0;
   const end=()=>{if(fin)return;fin=1;if(sh&&sh.stopM===stop)sh.stopM=null;ok((Date.now()-t0)/1000)};let stop=end;
   if(it.au){const a=sh.ma;a.onended=a.onerror=end;if(a.src!==it.au)a.src=it.au;try{a.currentTime=0}catch(e){}a.playbackRate=slow?.75:1;try{a.preservesPitch=true}catch(e){}
     stop=()=>{a.pause();end()};sh.stopM=stop;a.play().catch(end);return}

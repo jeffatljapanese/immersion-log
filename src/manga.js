@@ -44,6 +44,8 @@ function mCells(t){const out=[];const a=[...t.replace(/\n/g,'')];for(let i=0;i<a
 // Characters that don't start a printed line.
 const mNoStart=/^[、。，．！？!?)）」』】〕ー～ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ…]/;
 function mLines(img,b){try{const NW=img.naturalWidth,NH=img.naturalHeight,bx=b.x*NW,by=b.y*NH,bw=b.w*NW,bh=b.h*NH,s=Math.min(1,320/Math.max(bw,bh)),cw=Math.max(1,Math.round(bw*s)),ch=Math.max(1,Math.round(bh*s));
+  // A box with only dots or marks has nothing to share out, so it shows as one piece in the box's shape.
+  if(!/[^…‥．。、・！？!?.\s]/.test(b.t||''))return{v:b.h*NH>=b.w*NW,L:null};
   const c=document.createElement('canvas');c.width=cw;c.height=ch;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(img,bx,by,bw,bh,0,0,cw,ch);const px=g.getImageData(0,0,cw,ch).data;
   const dark=new Uint8Array(cw*ch);for(let k=0;k<cw*ch;k++)dark[k]=px[k*4]*.299+px[k*4+1]*.587+px[k*4+2]*.114<110?1:0;
   // Long straight strokes are panel borders, not lettering, even where they touch the art.
@@ -62,16 +64,31 @@ function mLines(img,b){try{const NW=img.naturalWidth,NH=img.naturalHeight,bx=b.x
   // Group the pieces into columns (or rows): pieces that overlap side to side belong to the same column.
   const scan=V=>{if(!T.length)return null;const it=T.map(p=>({a0:V?p.x0:p.y0,a1:V?p.x1:p.y1,q0:V?p.y0:p.x0,q1:V?p.y1:p.x1,n:p.pts.length})).sort((x,y)=>x.a0-y.a0);let gr=[];
     for(const p of it){const g2=gr[gr.length-1];if(g2&&p.a0<g2.a1&&Math.max(g2.a1,p.a1)-g2.a0<=gl*1.4){g2.a1=Math.max(g2.a1,p.a1);g2.p.push(p);g2.m+=p.n}else gr.push({a0:p.a0,a1:p.a1,p:[p],m:p.n})}
+    // When most pieces are smaller than a whole character (kana with separate strokes), one column can come out as two narrow halves side by side.
+    // A wide column can also come out as two groups that mostly overlap side to side. Two groups that overlap like that, or two touching halves that
+    // each are much narrower than the widest column, are joined back into one when they fit in about one column's width together.
+    {const ext=g2=>[Math.min(...g2.p.map(p=>p.q0)),Math.max(...g2.p.map(p=>p.q1))],m0=Math.max(...gr.map(g2=>g2.m));
+      for(const pass of [0,1]){const wmax=Math.max(...gr.filter(g2=>g2.m>=m0*.25).map(g2=>g2.a1-g2.a0));
+        for(let i=0;i+1<gr.length;i++){const x=gr[i],y=gr[i+1],[x0,x1]=ext(x),[y0,y1]=ext(y),ov=Math.min(x1,y1)-Math.max(x0,y0),ao=x.a1-y.a0,
+          join=pass?ao>Math.min(x.a1-x.a0,y.a1-y.a0)*.5:y.a0-x.a1<=1&&x.a1-x.a0<wmax*.75&&y.a1-y.a0<wmax*.75;
+          if(join&&Math.max(x.a1,y.a1)-x.a0<=wmax*1.3&&ov>Math.min(x1-x0,y1-y0)*.3){x.a1=Math.max(x.a1,y.a1);x.p=x.p.concat(y.p);x.m+=y.m;gr.splice(i+1,1);i--}}}}
     const mm=Math.max(...gr.map(g2=>g2.m)),strong=gr.filter(g2=>g2.m>=mm*.25),ws=strong.map(g2=>[g2.a1-g2.a0,g2.m]).sort((x,y)=>x[0]-y[0]),wt=ws.reduce((x,w)=>x+w[1],0);let acc=0,pw=ws[Math.floor((ws.length-1)*.5)][0];if(V)for(const w of ws){acc+=w[1];if(acc>=wt/2){pw=w[0];break}}const pitch=Math.max(2,pw)*1.05;
     // Along each column, keep the longest stretch with no gap bigger than a character, so stray marks above or below don't stretch it.
-    for(const g2 of gr){const ps=g2.p.slice().sort((x,y)=>x.q0-y.q0);let seg=null,best=null;for(const p of ps){if(seg&&p.q0<=seg.q1+pitch*.75){seg.q1=Math.max(seg.q1,p.q1);seg.m+=p.n}else{seg={q0:p.q0,q1:p.q1,m:p.n};if(!best||seg.m>best.m)best=seg}if(seg.m>best.m)best=seg}
-      g2.q0=best.q0;g2.q1=best.q1;g2.m=best.m;g2.sp=ps.filter(p=>p.q0>=best.q0&&p.q1<=best.q1)}
+    // A space after 、 or ！ leaves a gap of one or two characters inside a line; lettering on both sides of such a gap stays one column, and the gap is
+    // counted as blank cells so it doesn't take a character's place when the text is shared out.
+    for(const g2 of gr){const ps=g2.p.slice().sort((x,y)=>x.q0-y.q0),segs=[];let seg=null;for(const p of ps){if(seg&&p.q0<=seg.q1+pitch*.75){seg.q1=Math.max(seg.q1,p.q1);seg.m+=p.n}else{seg={q0:p.q0,q1:p.q1,m:p.n};segs.push(seg)}}
+      let bi=0;segs.forEach((x,i)=>{if(x.m>segs[bi].m)bi=i});const best={q0:segs[bi].q0,q1:segs[bi].q1,m:segs[bi].m,gap:0},dens=x=>x.m/Math.max(1,x.q1-x.q0),ok=x=>x.q1-x.q0>=pitch*.6&&dens(x)>=dens(segs[bi])*.4;
+      for(let i=bi+1;i<segs.length;i++){const gp=segs[i].q0-best.q1;if(gp>pitch*2.2||!ok(segs[i]))break;best.gap+=Math.max(0,Math.round(gp/pitch-.45));best.q1=segs[i].q1;best.m+=segs[i].m}
+      for(let i=bi-1;i>=0;i--){const gp=best.q0-segs[i].q1;if(gp>pitch*2.2||!ok(segs[i]))break;best.gap+=Math.max(0,Math.round(gp/pitch-.45));best.q0=segs[i].q0;best.m+=segs[i].m}
+      g2.q0=best.q0;g2.q1=best.q1;g2.m=best.m;g2.gap=best.gap;g2.sp=ps.filter(p=>p.q0>=best.q0&&p.q1<=best.q1)}
     // Columns that share the same strip across (a mark drawn above or below a column) keep only the one with more ink.
     // A column drawn a little slanted can come out as two stacked pieces; join them back into one.
     for(let i=0;i<gr.length;i++)for(let j=0;j<gr.length;j++){const x=gr[i],y=gr[j];if(i===j||!x||!y)continue;const ov=Math.min(x.a1,y.a1)-Math.max(x.a0,y.a0),gap=Math.max(x.q0,y.q0)-Math.min(x.q1,y.q1);
-      if(ov>Math.min(x.a1-x.a0,y.a1-y.a0)*.5&&gap>=0&&gap<=pitch*.5&&Math.max(x.a1,y.a1)-Math.min(x.a0,y.a0)<=pitch*1.4){x.a0=Math.min(x.a0,y.a0);x.a1=Math.max(x.a1,y.a1);x.q0=Math.min(x.q0,y.q0);x.q1=Math.max(x.q1,y.q1);x.m+=y.m;x.p=x.p.concat(y.p);x.sp=x.sp.concat(y.sp);gr[j]=null}}
+      if(ov>Math.min(x.a1-x.a0,y.a1-y.a0)*.5&&gap>=0&&gap<=pitch*.5&&Math.max(x.a1,y.a1)-Math.min(x.a0,y.a0)<=pitch*1.4){x.a0=Math.min(x.a0,y.a0);x.a1=Math.max(x.a1,y.a1);x.q0=Math.min(x.q0,y.q0);x.q1=Math.max(x.q1,y.q1);x.m+=y.m;x.gap+=y.gap;x.p=x.p.concat(y.p);x.sp=x.sp.concat(y.sp);gr[j]=null}}
     gr=gr.filter(Boolean);
     let gs=gr.filter(g2=>g2.a1-g2.a0<=pitch*1.6&&!gr.some(o=>o!==g2&&o.m>g2.m&&Math.min(o.a1,g2.a1)-Math.max(o.a0,g2.a0)>(g2.a1-g2.a0)*.5));
+    // Wide hand lettering can leave one column as two strips that mostly overlap side to side; they are joined back into one.
+    gs.sort((x,y)=>x.a0-y.a0);for(let i=0;i+1<gs.length;i++){const x=gs[i],y=gs[i+1];if(Math.min(x.a1,y.a1)-y.a0>Math.min(x.a1-x.a0,y.a1-y.a0)*.4&&Math.min(x.q1,y.q1)-Math.max(x.q0,y.q0)>Math.min(x.q1-x.q0,y.q1-y.q0)*.3){x.a1=Math.max(x.a1,y.a1);x.q0=Math.min(x.q0,y.q0);x.q1=Math.max(x.q1,y.q1);x.m+=y.m;x.gap=Math.max(x.gap||0,y.gap||0);x.p=x.p.concat(y.p);x.sp=x.sp.concat(y.sp);gs.splice(i+1,1);i--}}
     // Lettering starts every column at the same line, so a faint mark above that line is art, not text. A faint mark at the far left of a column's
     // end (a page number, a bit of border) is too; punctuation sits on the right or in the middle.
     {const tops=gs.filter(g2=>g2.m>=Math.max(...gs.map(o=>o.m))*.5).map(g2=>g2.q0).sort((x,y)=>x-y),top=tops[Math.floor((tops.length-1)/2)];
@@ -91,11 +108,11 @@ function mLines(img,b){try{const NW=img.naturalWidth,NH=img.naturalHeight,bx=b.x
     // Lettering that touches a line or the box's edge was dropped with it. Grow each column back over dropped ink that sits inside its strip and reads as a letter,
     // as far as the other columns reach.
     if(cols.length>1){const ink=q=>{let n=0;for(const o of [0]);return n};const T0=Math.min(...core.map(g2=>g2.q0)),T1=Math.max(...core.map(g2=>g2.q1));
-      for(const g2 of cols){const a0=Math.max(0,g2.a0),a1=g2.a1,need=Math.max(2,(a1-a0)*.15),row=q=>{let n=0;for(let a=a0;a<a1;a++)n+=V?dd[q*cw+a]:dd[a*cw+q];return n>=need},L=V?ch:cw;
+      for(const g2 of cols){const a0=Math.max(0,g2.a0),a1=g2.a1,need=Math.max(1.5,(a1-a0)*.1),row=q=>{let n=0;for(let a=a0;a<a1;a++)n+=V?dd[q*cw+a]:dd[a*cw+q];return n>=need},L=V?ch:cw;
         for(const dir of [-1,1]){let q=dir<0?g2.q0-1:g2.q1,gap=0,last=null,rows=0;const lim=dir<0?Math.max(0,T0-pitch*.3):Math.min(L-1,T1+pitch*1.2);
           while(dir<0?q>=lim:q<=lim){if(row(q)){last=q;rows++;gap=0}else if(++gap>pitch*.5)break;q+=dir}
           if(last!==null&&rows>=pitch*.4){if(dir<0)g2.q0=last;else g2.q1=last+1}}}}
-    if(!cols.length)return null;const est=cols.map(o=>Math.max(1,(o.q1-o.q0)/pitch)),tot=est.reduce((x,y)=>x+y,0);
+    if(!cols.length)return null;const est=cols.map(o=>Math.max(1,(o.q1-o.q0)/pitch-(o.gap||0))),tot=est.reduce((x,y)=>x+y,0);
     return{V,cols,est,pitch,score:Math.abs(Math.log(tot/Math.max(1,ND)))}};
   const sv=scan(true),sh=scan(false),wide=b.w*NW>b.h*NH*1.6;
   // Manga bubbles are nearly always written top to bottom, so a tall box reads as columns unless that clearly fails; a wide box reads as rows the same way.
@@ -107,16 +124,20 @@ function mLines(img,b){try{const NW=img.naturalWidth,NH=img.naturalHeight,bx=b.x
   const V=pick.V,ord=pick.cols.map((o,j)=>({o,e:pick.est[j]})).sort((p,q)=>V?q.o.a0-p.o.a0:p.o.a0-q.o.a0),K=Math.min(ord.length,N);
   const use=ord.length>K?ord.slice().sort((p,q)=>q.e-p.e).slice(0,K).sort((p,q)=>V?q.o.a0-p.o.a0:p.o.a0-q.o.a0):ord;
   // Share the text across the columns so each holds about as many characters as fit its length, and no column starts with punctuation or a small kana.
-  const eS=use.reduce((x,u)=>x+u.e,0),cost=(i,j,k)=>{const d=(cum[j]-cum[i])-use[k].e*ND/eS;return d*d+(mNoStart.test(cells[i].s)?1.5:0)},INF=1e9,D=[...Array(K+1)].map(()=>new Float64Array(N+1).fill(INF)),P=[...Array(K+1)].map(()=>new Int32Array(N+1));D[0][0]=0;
-  for(let k=1;k<=K;k++)for(let j=k;j<=N-(K-k);j++)for(let i=k-1;i<j;i++){const v=D[k-1][i]+cost(i,j,k-1);if(v<D[k][j]){D[k][j]=v;P[k][j]=i}}
-  const cut=[N];for(let k=K;k>0;k--)cut.unshift(P[k][cut[0]]);
+  // When the text ends in 、 or 。 the last column looks most of a character short, since the mark sits at the top of its cell (and a faint one can be lost).
+  const eS=use.reduce((x,u)=>x+u.e,0),endP=/^[、。，]$/,INF=1e9;let cut=null,bestC=INF,tail=0;
+  // Dots at the very end often sit in a column of their own that is too faint to find, so the last column may or may not hold them.
+  for(let i=N-1;i>=0&&/^[．…‥・.]+$/.test(cells[i].s);i--)tail+=cells[i].d;
+  for(const sc of tail?[ND/eS,(ND-tail)/eS]:[ND/eS]){const cost=(i,j,k)=>{const len=cum[j]-cum[i],e=use[k].e*sc,d=j<N?len-e:endP.test(cells[j-1].s)?len-.7-e:len-e<=0?len-e:Math.max(0,len-e-tail);return d*d+(mNoStart.test(cells[i].s)?1.5:0)},D=[...Array(K+1)].map(()=>new Float64Array(N+1).fill(INF)),P=[...Array(K+1)].map(()=>new Int32Array(N+1));D[0][0]=0;
+    for(let k=1;k<=K;k++)for(let j=k;j<=N-(K-k);j++)for(let i=k-1;i<j;i++){const v=D[k-1][i]+cost(i,j,k-1);if(v<D[k][j]){D[k][j]=v;P[k][j]=i}}
+    const c2=D[K][N];if(c2<bestC){bestC=c2;cut=[N];for(let k=K;k>0;k--)cut.unshift(P[k][cut[0]])}}
   const f=pick.pitch/1.05/s/(V?NW:NH);
   const L=use.map((u,k)=>{const {a0,a1,q0,q1}=u.o,part=cells.slice(cut[k],cut[k+1]),X=V?a0:q0,Y=V?q0:a0,WW=V?a1-a0:q1-q0,HH=V?q1-q0:a1-a0;
     return{x:(bx+X/s)/NW,y:(by+Y/s)/NH,w:(WW/s)/NW,h:(HH/s)/NH,t:part.map(c=>c.s).join(''),f}}).filter(l=>l.t);
   return{v:V,L:L.length?L:null}}catch(e){return null}}
 function mSpread(){const p=mg.pref,i=mg.meta.page||0;if(p.scroll)return[i];if(!p.two||i===0)return[i];return i+1<mg.names.length?[i,i+1]:[i]}
 function mPage(i,u){const w=document.createElement('div');w.className='mpg';w.dataset.i=i;const im=document.createElement('img');im.alt='';im.draggable=false;w.append(im);
-  w._draw=()=>{if(!im.complete||!im.naturalWidth)return;w.querySelectorAll('.mblk').forEach(e=>e.remove());let fresh=false;for(const b of mBlocks(i)){if(!b.fs&&b.lv!==6){const r=mLines(im,b);if(r){b.v=r.v;b.L=r.L||0}else b.L=0;b.lv=6;fresh=true}mDrawBlock(w,b,im)}
+  w._draw=()=>{if(!im.complete||!im.naturalWidth)return;w.querySelectorAll('.mblk').forEach(e=>e.remove());let fresh=false;for(const b of mBlocks(i)){if(!b.fs&&b.lv!==7){const r=mLines(im,b);if(r){b.v=r.v;b.L=r.L||0}else b.L=0;b.lv=7;fresh=true}mDrawBlock(w,b,im)}
     if(fresh)mMetaPut(mg.meta).catch(()=>{});mnManga(i,false)};
   im.onload=()=>{if(mg&&!mg.ar){mg.ar=im.naturalHeight/im.naturalWidth;$('mView').style.setProperty('--ar',mg.ar)}w.classList.add('in');w._draw()};if(u)im.src=u;w._img=im;return w}
 function mRedraw(i){const w=document.querySelector(`#mView .mpg[data-i="${i}"]`);if(w&&w._draw)w._draw()}
@@ -233,9 +254,8 @@ async function mOcr(w,r){const i=+w.dataset.i,im=w.querySelector('img'),nm=mg.na
   catch(e){if(mg)mg.ocrMsg="Couldn't load the text reader. It needs an internet connection the first time.";}mStatus()}
 async function mOpen(id){await posFresh();const m=(await mMetaAll()).find(x=>x.id===id),f=await mFileGet(id);if(!m||!f){banner('That manga is no longer saved in this browser. Open the file again.');return}
   const pref=mPref(),wrap=document.createElement('div');wrap.id='mgr';wrap.className='rdrlike';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Manga reader');
-  wrap.innerHTML=`<div class="rbar"><button type="button" class="rrec" id="mRec"></button><b class="rttl">${esc(tagless(m.title||m.name))}</b>
-    <select id="mLink" aria-label="Count reading time toward">${rLinkOpts(m)}</select>
-    <span class="rtools"><button type="button" id="mAuto" aria-pressed="${pref.auto?'true':'false'}" title="Find and read every speech bubble on each page">Scan all pages</button><button type="button" id="mOcrB" aria-pressed="false" title="Drag a box around a speech bubble to read its text">Scan a box</button><button type="button" id="mScr" title="Switch between turning pages and scrolling sideways through them">${pref.scroll?'Page flip':'Scroll'}</button><button type="button" id="mTwo"${pref.scroll?' hidden':''}>${pref.two?'One page':'Two pages'}</button><button type="button" id="mDir">${pref.rtl?'Left to right':'Right to left'}</button><button type="button" id="mFull" aria-pressed="false" title="Fill the screen and hide the bars. Move the mouse to the top or bottom edge to see them again (F)">Full screen</button><button type="button" id="mTh"></button></span><button type="button" class="prim rsave" id="mX" aria-label="Save your reading time and close the manga">Save</button></div>
+  wrap.innerHTML=`<div class="rbar"><span class="rsess"><button type="button" class="rrec" id="mRec"></button><button type="button" class="prim" id="mX" aria-label="Save your reading time and close the manga">Save</button><select id="mLink" aria-label="Count reading time toward">${rLinkOpts(m)}</select></span><b class="rttl">${esc(tagless(m.title||m.name))}</b>
+    <span class="rtools"><button type="button" id="mAuto" aria-pressed="${pref.auto?'true':'false'}" title="Find and read every speech bubble on each page">Scan all pages</button><button type="button" id="mOcrB" aria-pressed="false" title="Drag a box around a speech bubble to read its text">Scan a box</button><button type="button" id="mScr" title="Switch between turning pages and scrolling sideways through them">${pref.scroll?'Page flip':'Scroll'}</button><button type="button" id="mTwo"${pref.scroll?' hidden':''}>${pref.two?'One page':'Two pages'}</button><button type="button" id="mDir">${pref.rtl?'Left to right':'Right to left'}</button><button type="button" id="mFull" aria-pressed="false" title="Fill the screen and hide the bars. Move the mouse to the top or bottom edge to see them again (F)">Full screen</button><button type="button" id="mTh"></button></span></div>
     <div class="mview" id="mView" tabindex="0"></div><div class="rst" id="mSt" role="status"></div><button type="button" class="posjump" id="mJump" hidden></button>`;
   document.body.append(wrap);const z=await rUnzip(f.buf);mg={meta:m,pref,z,names:mNames(z),urls:[],seen:new Set(),sec:0,done:0,ch:0,idle:false,held:false,last:Date.now(),seq:0,ocrMode:false,viewed:new Set(),counted:new Map(),q:[],qRun:false,sid:'m'+Date.now(),d0:key(today()),tp:0};
   if(!m.link){const hit=st.bc.find(b=>!b.st&&m.title&&(b.t===m.title||b.t.includes(m.title)||m.title.includes(b.t)));if(hit){m.link=hit.t;$('mLink').innerHTML=rLinkOpts(m)}}

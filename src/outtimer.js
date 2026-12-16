@@ -37,28 +37,33 @@ function outBuild(w){const d=w.document,v=n=>getComputedStyle(document.documentE
   const acc=getComputedStyle(document.querySelector('.prim')||document.body),s=d.createElement('style');
   s.textContent=`html,body{margin:0;height:100%}body{background:${v('--card')||bs.backgroundColor};color:${v('--ink')||bs.color};font:15px/1.3 ${bs.fontFamily};display:flex;align-items:center;justify-content:center;user-select:none}
 .ow{width:100%;padding:10px 14px;box-sizing:border-box;text-align:center}.ol{font-size:13px;color:${v('--mute')||'inherit'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.oc{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;margin:2px 0 8px}.oc.off{opacity:.55}
-.ob{display:flex;gap:8px}.ob button{flex:1;min-height:38px;border-radius:8px;border:1px solid ${v('--line2')||'#888'};background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
-.ob .p{background:${acc.backgroundColor};border-color:${acc.backgroundColor};color:${acc.color}}`;
+.oc{font-size:20px;font-weight:700;padding:8px 0;flex:1}
+.ob{display:flex;gap:8px;margin-top:8px}.ob button{flex:1;min-height:44px;border-radius:8px;border:1px solid ${v('--line2')||'#888'};background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.ob .p{background:${acc.backgroundColor};border-color:${acc.backgroundColor};color:${acc.color}}
+.ob .pill{flex:2;display:flex;align-items:center;justify-content:center;gap:8px;border:2px solid #e5484d}.pill .d{width:10px;height:10px;border-radius:50%;background:#e5484d;flex:none}
+.pill b{font-size:24px;font-variant-numeric:tabular-nums}.pill .k{font-weight:400;font-size:12px;opacity:.8;border-left:1px solid currentColor;padding-left:8px}
+.ob .pill.off{border-color:${v('--line2')||'#888'}}.pill.off .d{background:${v('--mute')||'#888'}}.pill.off b{opacity:.6}`;
   d.head.append(s);d.title='Tsumiage timer';
-  d.body.innerHTML='<div class="ow"><div class="ol" id="ol"></div><div class="oc" id="oc">0:00</div><div class="ob" id="ob"></div></div>';
+  // The same timer group as in the app's readers and players: the time with Pause, and Save right after it.
+  d.body.innerHTML='<div class="ow"><div class="ol" id="ol"></div><div class="ob" id="ob"></div></div>';
   d.body.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
     if(a==='go'&&outPend){const p=outPend;outPend=null;window.open(p.u,'_blank','noopener');outStart(p.u,p.cat,p.name)}
     else if(a==='pause')outPause();else if(a==='save')outSave()})}
 function outDraw(){runBar();if(!outWin)return;if(outMsg&&(outOn()||outPend||Date.now()>outMsg.until))outMsg=null;const msg=outMsg&&outMsg.m,lbl=outMsg&&outMsg.l;const d=outWin.document,t=st.timer,on=outOn(),p=outPend,cat=p?p.cat:t?+t.cat:1,name=p?p.name:t&&(t.n||t.t)||'';
   if(!on&&!p&&!msg){outWin.close();return}
   d.getElementById('ol').textContent=msg?lbl||'':(OUT_CAT[cat]||'Listening')+(name?' · '+name:'')+(on&&!t.start&&!p?' · Paused':'');
-  const c=d.getElementById('oc');c.textContent=msg||outClock();c.classList.toggle('off',!!msg||!!(on&&!t.start));c.style.fontSize=msg?'22px':'';
-  const h=msg?'':p?'<button type="button" class="p" data-a="go">Open</button>':`<button type="button" data-a="pause">${t.start?'Pause':'Resume'}</button><button type="button" class="p" data-a="save">Save</button>`;
-  const ob=d.getElementById('ob');if(ob._h!==h){ob._h=h;ob.innerHTML=h}}
+  const ob=d.getElementById('ob'),k=msg?'m'+msg:p?'p':t.start?'on':'off';
+  if(ob._k!==k){ob._k=k;ob.innerHTML=msg?`<div class="oc">${esc(msg)}</div>`:p?'<button type="button" class="p" data-a="go">Open</button>':
+    `<button type="button" class="pill${t.start?'':' off'}" data-a="pause" aria-label="${t.start?'Pause':'Resume'}"><i class="d"></i><b id="oc"></b><span class="k">${t.start?'Pause':'Resume'}</span></button><button type="button" class="p" data-a="save">Save</button>`}
+  const c=d.getElementById('oc');if(c)c.textContent=outClock()}
 // The bar at the top of every page but Today (Today has the full timer). A podcast's own player shows its time instead.
+const OUT_VERB=['study','listening','reading'];
 function runBar(){const bar=$('runBar');if(!bar)return;const t=st.timer,today=!$('p-today').hidden;
-  bar.hidden=today||!outOn()||!!(t.pod&&typeof pod!=='undefined'&&pod);if(bar.hidden)return;
-  $('runTxt').textContent=`${OUT_CAT[+t.cat]||'Listening'}${t.n||t.t?' · '+(t.n||t.t):''} · ${outClock()}${t.start?'':' · Paused'}`;
-  const pb=$('runPause');pb.textContent=t.start?'Pause':'Resume';pb.hidden=!!t.pod;bar.classList.toggle('off',!t.start);
-  $('runPop').hidden=!outCan()||!!outWin||!!t.pod}
+  bar.hidden=today||!outOn()||!!(t.pod&&typeof pod!=='undefined'&&pod);if(bar.hidden)return;const c=+t.cat;
+  recPill($('runRec'),{sec:Math.floor((t.acc+(t.start?Date.now()-t.start:0))/1000),on:!!t.start,verb:OUT_VERB[c]||'listening',to:OUT_CAT[c]||'Listening'});
+  $('runTxt').textContent=t.n||t.t||'';$('runPop').hidden=!outCan()||!!outWin||!!t.pod}
 setInterval(()=>{if(outOn()||outWin)outDraw()},500);
-$('runPause').onclick=outPause;$('runSave').onclick=outSave;$('runPop').onclick=()=>{outPend=null;outPop()};
+$('runRec').onclick=outPause;$('runSave').onclick=outSave;$('runPop').onclick=()=>{outPend=null;outPop()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)outDraw()});
 document.querySelectorAll('.nav button,#subnav').forEach(b=>b.addEventListener('click',()=>setTimeout(runBar,0)));
 window.addEventListener('message',e=>{if(e.source===window&&e.data&&e.data.from==='tsumiage-ext')extHere=true});
