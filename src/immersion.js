@@ -75,7 +75,7 @@ function imDoneUi(k,on){
 function imDraw(){if(!$('p-read')||$('p-read').hidden)return;const sec=imPref().sec||'read';
   document.querySelectorAll('#imSeg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===sec));
   ['read','watch','listen'].forEach(s=>{const el=$('im-'+s);if(el)el.hidden=s!==sec});
-  imTimerBar();if(sec==='read')readDraw();imLevels(sec)}
+  if(sec==='read')readDraw();imLevels(sec)}
 const imDrawListen=()=>imLevels('listen');
 const imFind=id=>IMM.read.concat(IMM.watch,IMM.listen).find(x=>x.id===id);
 const lbxFor=azid=>IMM.listen.find(x=>x.az===azid);
@@ -115,14 +115,7 @@ async function ytVids(xid,more){const x=imFind(xid),box=$('yv-'+xid);if(!x||!box
   const need=shown.filter(v=>!ytTitles()[v]);let i=0;const work=async()=>{while(i<need.length){const v=need[i++],t=await ytTitle(v);box.querySelectorAll(`.ytvrow[data-vid="${v}"] .ytvt`).forEach(b=>b.textContent=t||'Untitled video')}};
   await Promise.all([work(),work(),work(),work()])}
 
-// ---- Link-outs: open in a new tab and start the timer ----
-function imTimerBar(){const bar=$('imTimer');if(!bar)return;const t=st.timer;bar.hidden=!(t&&(t.start||t.acc))||!!(t.pod&&pod);if(bar.hidden)return;
-  const ms=t.acc+(t.start?Date.now()-t.start:0),s=Math.floor(ms/1000);$('imTimerTxt').textContent=`Timer for ${['SRS and Grammar','Listening','Reading'][+t.cat]||'Listening'}: ${Math.floor(s/60)}:${pad(s%60)}${t.start?'':' (paused)'}`}
-setInterval(()=>{if($('imTimer')&&!$('p-read').hidden)imTimerBar()},1000);
-function imOpenOut(u,cat,name){window.open(u,'_blank','noopener');const t=st.timer;
-  if(t&&(t.start||t.acc)){banner(`Opened ${name}. Your timer was already running, so it keeps going.`);return}
-  st.timer={acc:0,start:Date.now(),cat:String(cat)};save();tLoop();imTimerBar();banner(`Opened ${name} in a new tab. The timer is running for ${cat==2?'Reading':'Listening'}. Stop and save it here or on Today when you're done.`)}
-
+// ---- Link-outs: outOpen (outtimer.js) opens the site and starts the timer ----
 // ---- Aozora Bunko: text file to EPUB ----
 const xesc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function azRuby(s){s=s.replace(/｜([^｜《》]+)《([^》]+)》/g,(m,a,b)=>`<ruby>${a}<rt>${b}</rt></ruby>`);
@@ -278,9 +271,9 @@ function epPosSet(g,o){const p=epPos();p[g]=Object.assign(p[g]||{},o,{at:Date.no
 async function podEps(id,force){const x=imFind(id),box=$('pe-'+id);if(!x||!box)return;box.innerHTML='<p class="mute small">Getting episodes…</p>';
   try{const v=await podLoad(x,force),P=epPos();pc[id]=v;
     box.classList.toggle('long',!!v.st);
-    box.innerHTML=(v.all?`<p class="mute small">The episode titles don't name a level, so this shows them all.</p>`:'')+`<p class="mute small">${esc(v.by)}${v.ap?` · <a href="${esc(v.ap)}" target="_blank" rel="noopener">Apple Podcasts</a>`:''}${x.u?` · <a href="${esc(x.u)}" target="_blank" rel="noopener">${v.st?'Recording page':'Show page'}</a>`:''}${x.az?` · <button type="button" class="linkb" data-azo="${esc(x.az)}">Read the text</button>`:''}</p>`+(v.st?v.eps:v.eps.slice(0,20)).map((e,i)=>{const p=P[e.g]||{},done=p.done,pct=!done&&e.s&&p.t?Math.min(99,Math.round(p.t/e.s*100)):0;
+    box.innerHTML=(v.all?`<p class="mute small">The episode titles don't name a level, so this shows them all.</p>`:'')+`<p class="mute small">${esc(v.by)}${v.ap?` · <a href="${esc(v.ap)}" target="_blank" rel="noopener" data-out="1" data-on="${esc(x.t)}">Apple Podcasts</a>`:''}${x.u?` · <a href="${esc(x.u)}" target="_blank" rel="noopener" data-out="1" data-on="${esc(x.t)}">${v.st?'Recording page':'Show page'}</a>`:''}${x.az?` · <button type="button" class="linkb" data-azo="${esc(x.az)}">Read the text</button>`:''}</p>`+(v.st?v.eps:v.eps.slice(0,20)).map((e,i)=>{const p=P[e.g]||{},done=p.done,pct=!done&&e.s&&p.t?Math.min(99,Math.round(p.t/e.s*100)):0;
       return `<div class="rdrow imrow"><div class="rdb"><b>${esc(e.t)}</b><div class="mute small">${e.d?new Date(e.d).toLocaleDateString():''}${e.s?' · '+Math.round(e.s/60)+' min':''}${done?' · Played':pct?` · ${pct}% played`:''}</div></div><span class="rdbtn"><button type="button" class="out" data-ep="${esc(id)}|${i}">Play</button></span></div>`}).join('')}
-  catch(e){box.innerHTML=`<p class="mute small">The episode list didn't load${e&&e.message==='notfound'?" because Apple's podcast directory didn't find this show":''}.${x.u?` You can listen on the <a href="${esc(x.u)}" target="_blank" rel="noopener">show's page</a> and use the timer.`:''} <button type="button" class="linkb" data-podr="${esc(id)}">Try again</button></p>`}}
+  catch(e){box.innerHTML=`<p class="mute small">The episode list didn't load${e&&e.message==='notfound'?" because Apple's podcast directory didn't find this show":''}.${x.u?` You can listen on the <a href="${esc(x.u)}" target="_blank" rel="noopener" data-out="1" data-on="${esc(x.t)}">show's page</a>, and the timer starts when you open it.`:''} <button type="button" class="linkb" data-podr="${esc(id)}">Try again</button></p>`}}
 let pod=null;
 function podPlay(id,i,link){const v=pc[id],x=imFind(id);if(!v||!v.eps[i])return;const e=v.eps[i],tt=podTitle(x),ty=x.az?'Novel':'Podcast';
   if(pod&&pod.e.g===e.g){pod.a.paused?pod.a.play().catch(()=>{}):pod.a.pause();return}podClose();
@@ -317,10 +310,10 @@ function podSync(){if(!pod)return;const want=!pod.a.paused&&!pod.a.ended&&!rdOpe
   if(want){if(!podTimerFree())return;if(!t)t=st.timer={acc:0,start:0,cat:'1',pod:1};t.t=pod.lg.link||undefined;t.seen=Date.now();
     if(t.start){if(!pod.hb||Date.now()-pod.hb>15000){pod.hb=Date.now();save()}return}t.start=Date.now()}
   else{if(!t||!t.start)return;t.acc+=Date.now()-t.start;t.start=0}
-  save();tLoop();imTimerBar()}
+  save();tLoop()}
 function podSave(){const t=podT();if(!t)return;const m=Math.round((t.acc+(t.start?Date.now()-t.start:0))/60000);st.timer=null;
   if(m>=1)ssLog(1,m,{t:(pod&&pod.lg&&pod.lg.name)||t.t||'',src:'Podcast',link:t.t});
-  tLoop();imTimerBar();refresh()}
+  tLoop();refresh()}
 // After the app was closed mid-episode, stop the timer where the episode was last heard playing and leave it paused to save.
 function podTimerFix(){const t=podT();if(t&&t.start){t.acc+=Math.max(0,(t.seen||t.start)-t.start);t.start=0}if(t)delete t.pod}
 
@@ -399,10 +392,10 @@ async function tdkShow(i){if(!tk)return;const {x}=tk;i=Math.max(0,i);if(tk.n)i=M
   else if(!end){const known=tdkKnown(x)[i-1];if(!known)box.innerHTML='<p class="mute">Finding the page on Tadoku\'s site…</p>';
     const f=known||await tdkPage(x,i);if(!tk||my!==tk.seq)return;
     if(f)src=TDK+f;
-    else if(i===1){box.innerHTML=`<p class="mute">This book's pages didn't load from Tadoku's site. Check your connection, or <a href="${book}" target="_blank" rel="noopener">read the book on Tadoku</a>.</p>`;tdkNav(i,false);return}
+    else if(i===1){box.innerHTML=`<p class="mute">This book's pages didn't load from Tadoku's site. Check your connection, or <a href="${book}" target="_blank" rel="noopener" data-out="2" data-on="${esc(x.t)}">read the book on Tadoku</a>.</p>`;tdkNav(i,false);return}
     else{tk.n=i+1;end=true}}
   if(!end){box.innerHTML=`<img src="${src}" alt="${i?'Page '+i:'Cover'}" referrerpolicy="no-referrer">`;
-    box.firstChild.onerror=()=>{box.innerHTML=`<p class="mute">This page didn't load from Tadoku's site. Check your connection, or <a href="${book}" target="_blank" rel="noopener">read the book on Tadoku</a>.</p>`};
+    box.firstChild.onerror=()=>{box.innerHTML=`<p class="mute">This page didn't load from Tadoku's site. Check your connection, or <a href="${book}" target="_blank" rel="noopener" data-out="2" data-on="${esc(x.t)}">read the book on Tadoku</a>.</p>`};
     tdkPage(x,i+1).then(f=>{if(!tk||tk.x!==x)return;if(f){const im=new Image();im.referrerPolicy='no-referrer';im.src=TDK+f}else if(i>0&&!tk.n&&tdkCount(x)){tk.n=tdkCount(x)+2;if(tk.i===i)tdkNav(i,false)}})}
   else box.innerHTML=`<div class="tdend"><h3>${esc(x.t)}</h3>${x.cr?`<p>${esc(x.cr)}</p>`:''}<p>発行：NPO多言語多読</p>
     <p>この作品は <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.ja" target="_blank" rel="noopener">クリエイティブ・コモンズ 表示-非営利-改変禁止 4.0 国際ライセンス</a> の下に提供されています。</p>
@@ -531,16 +524,15 @@ function ybBind(){const el=$('ytBar');el.onpointerdown=e=>{if(!yt||!yt.bar||e.bu
 // ---- Events ----
 if($('p-read')){
   $('imSeg').onclick=e=>{const b=e.target.closest('button[data-s]');if(!b)return;imPrefSet({sec:b.dataset.s});imDraw()};
-  $('imTimerStop').onclick=()=>{show('today');$('tStop').click()};
   $('ytGo').onclick=()=>{const o=ytParse($('ytQ').value);if(!o){banner('Paste a YouTube video or playlist link, like https://www.youtube.com/watch?v=…',true);return}$('ytQ').value='';ytOpen(o,'YouTube video')};
   $('p-read').addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
     if(d.done!==undefined)imDoneTap(t);else if(d.azo)azOpen(d.azo,t);else if(d.wp)wpOpen(d.wp);else if(d.imadd)imAddTitle(d.imadd,d.y);
-    else if(d.imgo){const x=imFind(d.imgo);if(x)imOpenOut(x.u,x.c,x.t)}
+    else if(d.imgo){const x=imFind(d.imgo);if(x)outOpen(x.u,x.c,x.t)}
     else if(d.yt){const x=imFind(d.yt);if(x){if(ytPlain(x))ytOpen({list:ytListOf(x)},x.t,x.t);else{const v=ytMerged[x.id];if(v&&v.length)ytOpen({v:v[0],ids:v.slice(1,150)},x.t,x.t)}}}
     else if(d.ytch){const open=imPref().ytch===d.ytch?'':d.ytch;imPrefSet({ytch:open});document.querySelectorAll('[data-ytch]').forEach(b=>b.setAttribute('aria-expanded',b.dataset.ytch===open));document.querySelectorAll('.ytvs').forEach(b=>b.hidden=b.id!=='yv-'+open);if(open)ytVids(open)}
     else if(d.ytmore)ytVids(d.ytmore,true);
     else if(d.ytv){const x=imFind(d.ytn),row=t.closest('.ytvrow'),tt=row&&row.querySelector('.ytvt').textContent;ytOpen({v:d.ytv},tt&&!/Loading/.test(tt)?tt:(x?x.t:'YouTube video'),x?x.t:undefined)}
-    else if(d.ytgo){const x=imFind(d.ytgo);if(x)imOpenOut(x.u||'https://www.youtube.com/channel/'+x.ch,1,x.t)}
+    else if(d.ytgo){const x=imFind(d.ytgo);if(x)outOpen(x.u||'https://www.youtube.com/channel/'+x.ch,1,x.t)}
     else if(d.podt){const open=imPref().pod===d.podt?'':d.podt;imPrefSet({pod:open});document.querySelectorAll('[data-podt]').forEach(b=>b.setAttribute('aria-expanded',b.dataset.podt===open));document.querySelectorAll('.podeps:not(.ytvs)').forEach(b=>b.hidden=b.id!=='pe-'+open);if(open)podEps(open)}
     else if(d.podr)podEps(d.podr,true);
     else if(d.tdkm)tdkManga(d.tdkm,t);else if(d.tdk)tdkOpen(d.tdk);else if(d.azl)azListen(d.azl,t);
