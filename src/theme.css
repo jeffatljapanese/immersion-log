@@ -122,3 +122,32 @@ html[data-theme=pnight] .top .nav{border-top:0}
 html[data-theme=pnight] #p-charts .fig,html[data-theme=pnight] #heat,html[data-theme=pnight] .lch{background:#0f0e0c}
 @media(max-width:759px){html[data-theme=pnight] .nav{background:#100e0c!important;border-top:1px solid var(--line2)!important}}
 html[data-theme=pnight] .lscrim,html[data-theme=pnight] .welcome{background:rgba(0,0,0,.6)!important}
+/* ---- Classic day: Anki's default light colors. Taken from Anki's own source (github.com/ankitects/anki, ts/lib/sass/_vars.scss light values and _color-palette.scss):
+   canvas #f5f5f5, containers and inputs white, text #020202, borders #e4e4e4/#c4c4c4, link #1d4ed8, primary button blue #2563eb, focus #3b82f6, shadow #c4c4c4,
+   card states new #3b82f6, learn #dc2626, review #16a34a. Two small changes for contrast: quiet text uses Anki's #636363 (not #737373) and control borders #858585 (Anki's strong border). ---- */
+html[data-theme=cday]{color-scheme:light;--bg:#f5f5f5;--card:#ffffff;--card2:#eeeeee;--well:#ffffff;--ink:#020202;--mute:#636363;--line:#e4e4e4;--line2:#858585;
+  --acc:#2563eb;--on:#ffffff;--acc2:#1d4ed8;--on2:#ffffff;--soft2:#dbeafe;--acc2txt:#1d4ed8;--jp:#1d4ed8;--shadow:#c4c4c4;--track:#e4e4e4;--link:#1d4ed8;
+  --dotL:#2563eb;--dotS:#16a34a;--s1:#3b82f6;--s2:#dc2626;--s3:#16a34a;--pur:#1d4ed8;--pur2:#1e40af;--ind2:#1d4ed8;--ver:#2563eb;--grn:#15803d;--red:#dc2626;--srs:#d97706;--amb:#b45309}
+html[data-theme=cday] body{background:var(--bg)!important;color:var(--ink)}
+html[data-theme=cday] .card{box-shadow:0 1px 3px rgba(0,0,0,.08);border-color:#c4c4c4!important}
+html[data-theme=cday] :is(.card,.lsheet,.banner,.undobar,.toast,.seg,.lseg,.fig1,pre#sharePrev,.pace){border-radius:10px!important}
+html[data-theme=cday] :is(button,input,select,textarea,.chips button,.lchips button,.streak,.sync,.gear,.week span,.lni){border-radius:8px!important}
+html[data-theme=cday] .seg button{border-radius:7px!important}
+html[data-theme=cday] :is(.banner,.undobar,.toast,.lsheet){box-shadow:0 4px 16px rgba(0,0,0,.14)!important}
+html[data-theme=cday] .seg button[aria-pressed=true]{box-shadow:0 1px 2px rgba(0,0,0,.12),inset 0 -2px 0 var(--acc)!important}
+html[data-theme=cday] #p-charts .fig,html[data-theme=cday] #heat,html[data-theme=cday] .lch{background:#2c2c2c}
+html[data-theme=cday] .top{background:#ffffff!important;border-bottom:1px solid #c4c4c4}
+html[data-theme=cday] .top .nav{border-top:0}
+html[data-theme=cday] .brand h1{color:var(--ink)}
+html[data-theme=cday] .brand small,html[data-theme=cday] .brand .bk{color:var(--mute)!important}
+html[data-theme=cday] .streak,html[data-theme=cday] .sync,html[data-theme=cday] .gear{background:#fcfcfc!important;border:1px solid #c4c4c4!important;color:var(--ink)!important}
+html[data-theme=cday] .streak span{color:var(--ink)!important}html[data-theme=cday] .streak small{color:var(--mute)!important}
+html[data-theme=cday] .gear svg{color:var(--ink)}
+html[data-theme=cday] .nav button{color:var(--mute)!important}
+html[data-theme=cday] .nav button[aria-selected=true]{background:transparent!important;color:var(--ink)!important;box-shadow:inset 0 -3px 0 var(--acc)}
+/* Phones: the tabs stay at the bottom, as in Classic night */
+@media(max-width:759px){html[data-theme=cday] .top .nav{position:fixed}html[data-theme=cday] .nav{background:#ffffff!important;border-top:1px solid #c4c4c4!important}
+  html[data-theme=cday] .nav button[aria-selected=true]{box-shadow:none;color:var(--acc)!important}html[data-theme=cday] .nav button[aria-selected=true] b{color:var(--acc)!important}}
+html[data-theme=cday] .lscrim,html[data-theme=cday] .welcome{background:rgba(0,0,0,.4)!important}
+/* Review cards sit on white, like Anki's default card style (.card background-color: white) */
+html[data-theme=cday] .srv{background:#ffffff}

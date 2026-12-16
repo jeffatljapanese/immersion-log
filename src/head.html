@@ -17,7 +17,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Mr+Dafoe&text=Tsumiage&display=swap" rel="stylesheet">
 <script>
 // Theme: saved choice (day, night) or automatic from the device's light/dark setting. Set before the page draws so it doesn't flash.
-(function(){var k='tsumiage-v1-theme';function isDay(){var h=new Date().getHours();return h>=6&&h<18}function ap(){var c='auto';try{c=localStorage.getItem(k)||'auto'}catch(e){}var d=isDay();document.documentElement.dataset.theme=c==='auto'?(d?'day':'night'):c==='autopaper'?(d?'paper':'pnight'):c;var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content={day:'#0a5fa8',night:'#1d145e',paper:'#f4efe4',pnight:'#100e0c',classic:'#1b2149'}[document.documentElement.dataset.theme]||'#1d145e'}ap();setInterval(ap,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ap()});window.__theme=ap})();
+(function(){var k='tsumiage-v1-theme';function isDay(){var h=new Date().getHours();return h>=6&&h<18}function ap(){var c='auto';try{c=localStorage.getItem(k)||'auto'}catch(e){}var d=isDay();document.documentElement.dataset.theme=c==='auto'?(d?'day':'night'):c==='autopaper'?(d?'paper':'pnight'):c==='autoclassic'?(d?'cday':'classic'):c;var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content={day:'#0a5fa8',night:'#1d145e',paper:'#f4efe4',pnight:'#100e0c',classic:'#1b2149',cday:'#ffffff'}[document.documentElement.dataset.theme]||'#1d145e'}ap();setInterval(ap,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)ap()});window.__theme=ap})();
 </script>
 <style>
 :root{color-scheme:dark;--bg:#000;--card:#161616;--card2:#1f1f1f;--ink:#f7f5f0;--mute:#a3a3a3;--line:#2a2a2a;--line2:#404040;
@@ -461,7 +461,7 @@ details.recfold{margin:14px 0 0}details.recfold[hidden],#badgeCard[hidden]{displ
 /* Words: dictionary popup, reviews, Words page */
 ::highlight(tslook){background:rgba(157,178,255,.35);color:inherit}
 #rdr .twc[data-k=nc]{color:#c8a2ff}#rdr .twc[data-k=new]{color:#7fb6ff}#rdr .twc[data-k=lrn]{color:#f6b24f}#rdr .twc[data-k=due]{color:#ff8a80}
-:is(html[data-theme=day],html[data-theme=paper]) #rdr:not(.rdark) .twc[data-k=nc],#rdr.rlight .twc[data-k=nc]{color:#7a3dc8}:is(html[data-theme=day],html[data-theme=paper]) #rdr:not(.rdark) .twc[data-k=new],#rdr.rlight .twc[data-k=new]{color:#1c64c8}:is(html[data-theme=day],html[data-theme=paper]) #rdr:not(.rdark) .twc[data-k=lrn],#rdr.rlight .twc[data-k=lrn]{color:#a85d00}:is(html[data-theme=day],html[data-theme=paper]) #rdr:not(.rdark) .twc[data-k=due],#rdr.rlight .twc[data-k=due]{color:#c62828}
+:is(html[data-theme=day],html[data-theme=paper],html[data-theme=cday]) #rdr:not(.rdark) .twc[data-k=nc],#rdr.rlight .twc[data-k=nc]{color:#7a3dc8}:is(html[data-theme=day],html[data-theme=paper],html[data-theme=cday]) #rdr:not(.rdark) .twc[data-k=new],#rdr.rlight .twc[data-k=new]{color:#1c64c8}:is(html[data-theme=day],html[data-theme=paper],html[data-theme=cday]) #rdr:not(.rdark) .twc[data-k=lrn],#rdr.rlight .twc[data-k=lrn]{color:#a85d00}:is(html[data-theme=day],html[data-theme=paper],html[data-theme=cday]) #rdr:not(.rdark) .twc[data-k=due],#rdr.rlight .twc[data-k=due]{color:#c62828}
 #rdr .twc.mn{text-decoration:underline dotted 2px #fbbf24;text-underline-offset:4px;background:rgba(251,191,36,.12)}
 ::highlight(tsmine){text-decoration:underline dotted 2px #fbbf24;text-underline-offset:4px;background:rgba(251,191,36,.12)}
 .dlmn{font-size:13px;color:var(--mute);margin-top:4px}.dlmn:empty{display:none}.dlmn.good{color:var(--grn)}
@@ -511,10 +511,10 @@ details.recfold{margin:14px 0 0}details.recfold[hidden],#badgeCard[hidden]{displ
 ::highlight(tw-new){color:#7fb6ff;-webkit-text-fill-color:#7fb6ff}
 ::highlight(tw-lrn){color:#f6b24f;-webkit-text-fill-color:#f6b24f}
 ::highlight(tw-due){color:#ff8a80;-webkit-text-fill-color:#ff8a80}
-:is(html[data-theme=day],html[data-theme=paper]) *::highlight(tw-nc),:is(#rdr,#mgr).rlight *::highlight(tw-nc),#mgr #mView .mblk *::highlight(tw-nc),#mgr #mView .mblk::highlight(tw-nc){color:#7a3dc8;-webkit-text-fill-color:#7a3dc8}
-:is(html[data-theme=day],html[data-theme=paper]) *::highlight(tw-new),:is(#rdr,#mgr).rlight *::highlight(tw-new),#mgr #mView .mblk *::highlight(tw-new),#mgr #mView .mblk::highlight(tw-new){color:#1c64c8;-webkit-text-fill-color:#1c64c8}
-:is(html[data-theme=day],html[data-theme=paper]) *::highlight(tw-lrn),:is(#rdr,#mgr).rlight *::highlight(tw-lrn),#mgr #mView .mblk *::highlight(tw-lrn),#mgr #mView .mblk::highlight(tw-lrn){color:#a85d00;-webkit-text-fill-color:#a85d00}
-:is(html[data-theme=day],html[data-theme=paper]) *::highlight(tw-due),:is(#rdr,#mgr).rlight *::highlight(tw-due),#mgr #mView .mblk *::highlight(tw-due),#mgr #mView .mblk::highlight(tw-due){color:#c62828;-webkit-text-fill-color:#c62828}
+:is(html[data-theme=day],html[data-theme=paper],html[data-theme=cday]) *::highlight(tw-nc),:is(#rdr,#mgr).rlight *::highlight(tw-nc),#mgr #mView .mblk *::highlight(tw-nc),#mgr #mView .mblk::highlight(tw-nc){color:#7a3dc8;-webkit-text-fill-color:#7a3dc8}
+:is(html[data-theme=day],html[data-theme=paper],html[data-theme=cday]) *::highlight(tw-new),:is(#rdr,#mgr).rlight *::highlight(tw-new),#mgr #mView .mblk *::highlight(tw-new),#mgr #mView .mblk::highlight(tw-new){color:#1c64c8;-webkit-text-fill-color:#1c64c8}
+:is(html[data-theme=day],html[data-theme=paper],html[data-theme=cday]) *::highlight(tw-lrn),:is(#rdr,#mgr).rlight *::highlight(tw-lrn),#mgr #mView .mblk *::highlight(tw-lrn),#mgr #mView .mblk::highlight(tw-lrn){color:#a85d00;-webkit-text-fill-color:#a85d00}
+:is(html[data-theme=day],html[data-theme=paper],html[data-theme=cday]) *::highlight(tw-due),:is(#rdr,#mgr).rlight *::highlight(tw-due),#mgr #mView .mblk *::highlight(tw-due),#mgr #mView .mblk::highlight(tw-due){color:#c62828;-webkit-text-fill-color:#c62828}
 :is(#rdr,#mgr).rdark *::highlight(tw-nc){color:#c8a2ff;-webkit-text-fill-color:#c8a2ff}:is(#rdr,#mgr).rdark *::highlight(tw-new){color:#7fb6ff;-webkit-text-fill-color:#7fb6ff}:is(#rdr,#mgr).rdark *::highlight(tw-lrn){color:#f6b24f;-webkit-text-fill-color:#f6b24f}:is(#rdr,#mgr).rdark *::highlight(tw-due){color:#ff8a80;-webkit-text-fill-color:#ff8a80}
 #mgr #mView .mblk:not(:hover)::highlight(tw-nc),#mgr #mView .mblk:not(:hover) *::highlight(tw-nc),#mgr #mView .mblk:not(:hover)::highlight(tw-new),#mgr #mView .mblk:not(:hover) *::highlight(tw-new),#mgr #mView .mblk:not(:hover)::highlight(tw-lrn),#mgr #mView .mblk:not(:hover) *::highlight(tw-lrn),#mgr #mView .mblk:not(:hover)::highlight(tw-due),#mgr #mView .mblk:not(:hover) *::highlight(tw-due){color:transparent;-webkit-text-fill-color:transparent}
 /* Light or dark page in the readers. */
@@ -537,7 +537,7 @@ details.recfold{margin:14px 0 0}details.recfold[hidden],#badgeCard[hidden]{displ
 @media (pointer:coarse){.srvg .swh{display:block}}
 /* Grade colors, the same in every theme (like Anki): Again red, Hard orange, Good green, Easy blue. Darker shades on light themes. */
 :root{--gA:#f87171;--gH:#fb923c;--gG:#4ade80;--gE:#60a5fa}
-html[data-theme=day],html[data-theme=paper]{--gA:#dc2626;--gH:#c2410c;--gG:#15803d;--gE:#1d4ed8}
+html[data-theme=day],html[data-theme=paper],html[data-theme=cday]{--gA:#dc2626;--gH:#c2410c;--gG:#15803d;--gE:#1d4ed8}
 .srvg .g1,.dlg .g1{border-color:var(--gA);color:var(--gA)}.srvg .g2,.dlg .g2{border-color:var(--gH);color:var(--gH)}
 .srvg .g3,.dlg .g3{border-color:var(--gG);color:var(--gG)}.srvg .g4,.dlg .g4{border-color:var(--gE);color:var(--gE)}
 .srvg .g1 :is(.iv,b){color:var(--gA)}.srvg .g2 :is(.iv,b){color:var(--gH)}.srvg .g3 :is(.iv,b){color:var(--gG)}.srvg .g4 :is(.iv,b){color:var(--gE)}

@@ -66,8 +66,8 @@ function rMenuBind(wrap){const b=wrap.querySelector('.rmore'),m=wrap.querySelect
   wrap.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden){e.stopPropagation();set(false);b.focus()}},true)}
 // Phones, or any touch: a tap in the middle of the page shows or hides the reader's bars.
 const rTapBars=e=>e.pointerType==='touch'||matchMedia('(max-width:760px)').matches;
-function rTheme(wrap,btn,flip){let t=rThGet();if(flip){t=(t||(/^(day|paper)$/.test(document.documentElement.dataset.theme||'')?'l':'d'))==='l'?'d':'l';try{localStorage.setItem(STORE+'-rth',t)}catch(e){}}
-  wrap.classList.toggle('rlight',t==='l');wrap.classList.toggle('rdark',t==='d');const L=t?t==='l':/^(day|paper)$/.test(document.documentElement.dataset.theme||'');
+function rTheme(wrap,btn,flip){let t=rThGet();if(flip){t=(t||(/^(day|paper|cday)$/.test(document.documentElement.dataset.theme||'')?'l':'d'))==='l'?'d':'l';try{localStorage.setItem(STORE+'-rth',t)}catch(e){}}
+  wrap.classList.toggle('rlight',t==='l');wrap.classList.toggle('rdark',t==='d');const L=t?t==='l':/^(day|paper|cday)$/.test(document.documentElement.dataset.theme||'');
   btn.textContent=L?'☾ Dark page':'☀ Light page';btn.setAttribute('aria-label',L?'Dark page':'Light page');btn.title=L?'Dark page':'Light page'}
 const rPref=()=>{let p={};try{p=JSON.parse(localStorage.getItem(STORE+'-rdr')||'{}')}catch(e){}return{fs:p.fs||22,v:p.v!==false}},rPrefSet=p=>{try{localStorage.setItem(STORE+'-rdr',JSON.stringify(p))}catch(e){}};
 const rClock=s=>{s=Math.floor(s);return Math.floor(s/3600)?Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60):Math.floor(s/60)+':'+pad(s%60)};

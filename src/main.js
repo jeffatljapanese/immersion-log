@@ -169,11 +169,11 @@ $('gMin').onchange=()=>{const v=parseInt($('gMin').value,10);if(v>0&&v<=600){st.
 $('nWords').onchange=()=>{st.words=Math.max(0,parseInt($('nWords').value.replace(/,/g,''),10)||0);st.wH=snap(st.wH,st.words);refresh()};
 $('nKanji').onchange=()=>{st.kanji=Math.max(0,parseInt($('nKanji').value.replace(/,/g,''),10)||0);st.kH=snap(st.kH,st.kanji);refresh()};
 $('nKana').onchange=()=>{st.kana=$('nKana').checked;refresh()};
-// Look: a style (City pop, Paper, Classic) and, for the first two, a time (Automatic, Day, Night). Stored as one theme name, as before.
-{const TS=v=>v==='classic'?'classic':/paper|pnight/.test(v)?'paper':'pop',TT=v=>v==='auto'||v==='autopaper'?'auto':v==='night'||v==='pnight'?'night':'day',
-  NM=(s,t)=>s==='classic'?'classic':s==='paper'?{auto:'autopaper',day:'paper',night:'pnight'}[t]:t;
+// Look: a style (City pop, Paper, Classic) and a time (Automatic, Day, Night). Stored as one theme name, as before. Classic night keeps the old name 'classic'.
+{const TS=v=>/classic|cday/.test(v)?'classic':/paper|pnight/.test(v)?'paper':'pop',TT=v=>/^auto/.test(v)?'auto':/^(night|pnight|classic)$/.test(v)?'night':'day',
+  NM=(s,t)=>s==='classic'?{auto:'autoclassic',day:'cday',night:'classic'}[t]:s==='paper'?{auto:'autopaper',day:'paper',night:'pnight'}[t]:t;
   const cur=()=>{let c='auto';try{c=localStorage.getItem(STORE+'-theme')||'auto'}catch(e){}return c},
-    ui=()=>{const c=cur();document.querySelectorAll('#thStyle [data-ts]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.ts===TS(c)));document.querySelectorAll('#thTime [data-tt]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tt===TT(c)));$('thTimeRow').hidden=TS(c)==='classic'},
+    ui=()=>{const c=cur();document.querySelectorAll('#thStyle [data-ts]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.ts===TS(c)));document.querySelectorAll('#thTime [data-tt]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tt===TT(c)))},
     set=v=>{try{localStorage.setItem(STORE+'-theme',v)}catch(e){}window.__theme&&window.__theme();ui();typeof draw==='function'&&draw()};
   let lastT=TT(cur());ui();
   $('thStyle').onclick=e=>{const b=e.target.closest('[data-ts]');if(b)set(NM(b.dataset.ts,lastT))};
