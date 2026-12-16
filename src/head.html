@@ -60,7 +60,7 @@ input:focus{border-color:var(--pur)}
 .qsmain{grid-column:1/-1;min-height:64px;font-size:18px;font-weight:600}.qsmain small{font-size:13px;font-weight:400;opacity:.75}
 .qsb:last-child:nth-child(2){grid-column:1/-1}.qst{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(min-width:900px){.qs{grid-template-columns:2fr 1fr 1fr}.qsmain{grid-column:auto}.qsb:last-child:nth-child(2){grid-column:auto}.qs:has(.qsb:nth-child(2):last-child){grid-template-columns:2fr 1fr}.qs:has(.qsb:only-child){grid-template-columns:1fr}}
-@media(min-width:900px){.todayg{grid-template-areas:"qs qs" "hero hero" "timer man" "timer share";align-items:start}.a-qs{grid-area:qs}.a-hero{grid-area:hero}.a-timer{grid-area:timer}.a-man{grid-area:man}.a-share{grid-area:share}}
+@media(min-width:900px){.todayg{grid-template-areas:"qs qs" "hero hero" "timer man";align-items:start}.a-qs{grid-area:qs}.a-hero{grid-area:hero}.a-timer{grid-area:timer}.a-man{grid-area:man}}
 .cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols .wide{grid-column:1/-1}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.6vw,24px)}
@@ -213,7 +213,7 @@ body.ja .jp,body.ja .nav button span{display:none}
 .subnav{margin:14px 0 16px}#p-kana>.ltop,#p-grammar>.ltop{display:none}@media(min-width:760px){.subnav{max-width:460px}}.subnav[hidden],.subnav button[hidden]{display:none!important}.subnav button{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px}.subnav button b{font-weight:700}.subnav .nbadge{top:-7px;left:auto;right:-4px}body.ja .subnav button span{display:none}
 @media(max-width:600px){.subnav button{flex-direction:column;gap:0;font-size:13px;min-height:48px}.subnav button b{font-size:14px}}
 #p-read h3{margin:0}.imh{margin:22px 0 4px!important;font-size:17px}#im-read>.ltop{margin-top:6px}
-.runbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;margin-bottom:16px;font-variant-numeric:tabular-nums}.runbar[hidden]{display:none}#runTxt{flex:1 1 8em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#runPop{min-height:40px;padding:0 14px}.runbar .rsess button.prim{min-height:38px;padding:0 14px}
+.runbar{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding:5px 8px;margin-bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:14px;font-variant-numeric:tabular-nums}.runbar[hidden]{display:none}#runTxt{flex:1 1 8em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#runPop{min-height:34px;min-width:38px;padding:0 8px;font-size:17px;line-height:1}.runbar .rsess{flex-wrap:nowrap}.runbar .rsess button.prim,.runbar .rrec{min-height:34px!important;padding:0 12px}
 details.imlvl{border:1px solid var(--line);border-radius:12px;padding:0 14px;margin:10px 0;background:var(--card)}
 details.imlvl>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:10px;list-style:none}details.imlvl>summary::-webkit-details-marker{display:none}
 details.imlvl>summary::after{content:'›';margin-left:auto;color:var(--mute);transition:transform .15s}details.imlvl[open]>summary::after{transform:rotate(90deg)}
@@ -427,6 +427,21 @@ html[data-theme=night] .brand .wm{text-shadow:2px 2px 0 #c0397a}
 #mgr.focus .rbar,#mgr.focus .rst{position:absolute;left:0;right:0;z-index:5;opacity:0;pointer-events:none;transition:opacity .25s}#mgr.focus .rbar{top:0}#mgr.focus .rst{bottom:0}#mgr.focus.peek .rbar,#mgr.focus.peek .rst,#mgr.focus .rbar:focus-within{opacity:1;pointer-events:auto}
 #mgr.focus .mview{background:#000}#mgr.focus .mpg img{max-height:100vh}
 @media (prefers-reduced-motion:reduce){#mgr.focus .rbar,#mgr.focus .rst{transition:none}}
+
+/* Reader bars: one row. The timer and Save on the left, the title, then the tools and a ⋯ menu for the rest. */
+#mgr .rbar,#rdr .rbar{flex-wrap:nowrap}#mgr .rtools,#rdr .rtools{position:relative;display:flex;gap:6px;flex:none;margin-left:auto;flex-wrap:nowrap}
+.rmore{min-width:40px;font-size:20px;line-height:1;padding:0 8px!important}
+.rmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;gap:6px;min-width:230px;padding:10px;background:var(--card);border:1px solid var(--line2,var(--line));border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.rmenu[hidden]{display:none}.rmenu button{width:100%;text-align:left;justify-content:flex-start}.rmenu button[hidden]{display:none}.rmenu button[aria-pressed=true]{border-color:var(--pur);background:var(--ind)}
+.rmenu .rmlink{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);margin-bottom:4px}.rmenu .rmlink select{width:100%;max-width:none;min-height:36px}
+#mgr.hb .rbar,#mgr.hb .rst{display:none}
+@media (max-width:640px){#mgr .rttl,#rdr .rttl{display:none}#mgr .rbar,#rdr .rbar{gap:8px}}
+.chsel select{width:auto;max-width:100%;min-height:40px}.chsel #chSel{font-weight:600}
+.lyrwrap>h2,.lstwrap>h2{margin:22px 0 10px}
+.lstep button.lplus{width:auto;padding:0 14px;font-size:14px}.lstep:empty{display:none}
+#lm-now .lni{background:var(--card);border:1px solid var(--line)}
+.throw{display:flex;align-items:center;gap:10px;margin:0 0 8px}.throw>span{width:3.6em;flex:none}.throw .thseg{flex:1;grid-template-columns:1fr 1fr 1fr;max-width:360px}.throw[hidden]{display:none}
+#dataDet>summary{cursor:pointer}#dataDet>p:first-of-type{margin-top:10px!important}
 /*THEME*/
 .dpick{margin:10px 0}.dpick .lchips{margin:6px 0}.dpin{display:flex;gap:8px;flex-wrap:wrap}.dpin [hidden]{display:none}.dpnote{margin:4px 0 0}
 
@@ -767,7 +782,7 @@ details.how{margin:4px 0 0}details.how>summary{display:inline;margin:0;color:var
 #p-read>.ltop:first-child,#p-library>.ltop>h2{display:none}
 #p-library>.ltop{justify-content:flex-end}
 #p-library:has(#lm-now:not([hidden]) .lempty)>.ltop{display:none}
-body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
+body:not(.ja) .card h2 .jp,body:not(.ja) .lyrwrap>h2 .jp,body:not(.ja) .lstwrap>h2 .jp,body:not(.ja) .imwp b .jp{display:none}
 .a-man{scroll-margin-top:150px}
 @media(min-width:900px){.todayg{grid-template-rows:auto auto min-content 1fr}}
 

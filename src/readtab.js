@@ -45,12 +45,12 @@ function rdRow(it){const {e,m,k}=it,fp=(m&&m.fp)||(e&&e.f),P=fp&&(st.pos||{})[fp
 
 // Drive API helpers. The app only has drive.file access, so a folder lists the pages picked in it (or all of them, when Google grants the folder).
 async function drvApi(u){const r=await fetch(u,{headers:{Authorization:'Bearer '+tok.t}});if(r.status===401){tok=null;throw{auth:true}}
-  if(r.status===404||r.status===403)throw new Error("Google Drive won't share that with the app anymore. Pick it again with Add from Google Drive.");if(!r.ok)throw new Error('Google Drive said '+r.status+'. Try again in a moment.');return r}
+  if(r.status===404||r.status===403)throw new Error("Google Drive won't share that with the app anymore. Pick it again with the Google Drive button.");if(!r.ok)throw new Error('Google Drive said '+r.status+'. Try again in a moment.');return r}
 async function drvKids(id){let out=[],pt='';do{const j=await(await drvApi('https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent(`'${id}' in parents and trashed=false`)+'&fields=nextPageToken,files(id,name,mimeType,size)&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true'+(pt?'&pageToken='+encodeURIComponent(pt):''))).json();out=out.concat(j.files||[]);pt=j.nextPageToken}while(pt);return out}
 const drvBlob=async id=>(await drvApi('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(id)+'?alt=media&supportsAllDrives=true')).blob();
 // A folder of page images: download every page (four at a time), pack them into a CBZ like pages added by hand, and use a .mokuro file in the folder if there is one.
 async function drvFolder(e,say){const kids=await drvKids(e.i),ims=kids.filter(f=>MIMG.test(f.name)).sort((a,b)=>mNat(a.name,b.name)),mkf=kids.find(f=>/\.mokuro$/i.test(f.name));
-  if(!ims.length)throw new Error("The app can't see the pages in that folder. Tap Add from Google Drive, open the folder, select all the pages and add them.");
+  if(!ims.length)throw new Error("The app can't see the pages in that folder. Tap Google Drive, open the folder, select all the pages and add them.");
   const files=new Array(ims.length);let next=0,done=0;
   const work=async()=>{while(next<ims.length){const i=next++;files[i]=new File([await drvBlob(ims[i].id)],ims[i].name);done++;say(`Downloading page ${done} of ${ims.length}`)}};
   say(`Downloading page 1 of ${ims.length}`);await Promise.all([work(),work(),work(),work()]);
@@ -61,7 +61,7 @@ async function drvFetch(e,row){const st_=row&&row.querySelector('[data-rdst]');c
   if(e.g){const {buf,mk}=await drvFolder(e,say);say('Opening…');const id='drv:'+e.i,z=await rUnzip(buf),names=mNames(z);if(!names.length)throw new Error('No page images were found in that folder.');
     const m={id,name:e.n,title:(mk&&(mk.volume||mk.title))||e.n,page:0,pages:names.length,sec:0,ch:0,ocr:{},drv:e.i,opened:Date.now(),cov:await rdCover(z,names[0])||''};if(mk)m.mk=mk;await mFilePut({id,buf});await mMetaPut(m);return}
   say('Downloading…');const r=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(e.i)+'?alt=media',{headers:{Authorization:'Bearer '+tok.t}});
-  if(r.status===401){tok=null;throw{auth:true}}if(r.status===404||r.status===403)throw new Error("Google Drive won't share that file with the app anymore. Pick it again with Add from Google Drive.");
+  if(r.status===401){tok=null;throw{auth:true}}if(r.status===404||r.status===403)throw new Error("Google Drive won't share that file with the app anymore. Pick it again with the Google Drive button.");
   if(!r.ok)throw new Error('Google Drive said '+r.status+'. Try again in a moment.');
   const tot=+r.headers.get('content-length')||e.z||0;let buf;
   if(r.body&&r.body.getReader){const rd_=r.body.getReader(),parts=[];let n=0,lastT=0;for(;;){const {done,value}=await rd_.read();if(done)break;parts.push(value);n+=value.length;

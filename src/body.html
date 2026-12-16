@@ -20,7 +20,7 @@
 <div class="rebar" id="rebar" hidden><span id="rebarTxt">Your Google sign-in expired, so this device stopped saving to your sheet.</span><button type="button" id="rebarGo">Reconnect</button></div>
 <main class="wrap">
 <div class="banner" id="banner" role="status"></div>
-<div class="card runbar" id="runBar" hidden><span class="rsess"><button type="button" class="rrec" id="runRec"></button><button type="button" class="prim" id="runSave">Save</button></span><span id="runTxt"></span><button type="button" id="runPop" hidden title="Keep the timer on top of other tabs">Pop out</button></div>
+<div class="runbar" id="runBar" hidden><span class="rsess"><button type="button" class="rrec" id="runRec"></button><button type="button" class="prim" id="runSave">Save</button></span><span id="runTxt"></span><button type="button" id="runPop" hidden title="Pop out: keep the timer on top of other tabs" aria-label="Pop out">⧉</button></div>
 <div class="lseg subnav" id="subnav" role="tablist" hidden>
   <button type="button" role="tab" data-sub="kana" aria-selected="false"><b lang="ja">かな</b><span>Kana</span></button>
   <button type="button" role="tab" data-sub="words" aria-selected="false"><b lang="ja">単語</b><span>Words</span><i class="nbadge srsb" hidden></i></button>
@@ -29,8 +29,6 @@
   <button type="button" role="tab" data-sub="progress" aria-selected="false"><b lang="ja">成長</b><span>Progress</span></button>
   <button type="button" role="tab" data-sub="charts" aria-selected="false"><b lang="ja">グラフ</b><span>Charts</span></button>
   <button type="button" role="tab" data-sub="hist" aria-selected="false"><b lang="ja">履歴</b><span>History</span></button>
-  <button type="button" role="tab" data-sub="tstats" aria-selected="false"><b lang="ja">作品</b><span>Titles</span></button>
-  <button type="button" role="tab" data-sub="year" aria-selected="false"><b lang="ja">年間</b><span>Year</span></button>
 </div>
 
 <section class="panel" id="p-today">
@@ -76,12 +74,6 @@
         <div class="save"><button class="go" id="go" type="submit">Save day</button><span id="status" class="mute"></span></div>
       </form>
       </details>
-    </section>
-    <section class="card a-share">
-      <h2>Share your week <span class="jp">共有</span></h2>
-      <details class="shpv"><summary>Preview</summary><pre id="sharePrev" aria-label="What gets shared"></pre></details>
-      <div class="share2"><button type="button" id="shareBtn">Copy my week</button><button type="button" id="rpOpen2">Picture</button><button type="button" id="dcBtn" hidden>Post to Discord</button><span id="shareMsg" class="mute small"></span></div>
-      <p class="mute small" id="dcHint" hidden></p>
     </section>
 
 
@@ -165,6 +157,12 @@
         </details>
       </section>
       <section class="card">
+        <h2>Share your week <span class="jp">共有</span></h2>
+        <details class="shpv"><summary>Preview</summary><pre id="sharePrev" aria-label="What gets shared"></pre></details>
+        <div class="share2"><button type="button" id="shareBtn">Copy my week</button><button type="button" id="rpOpen2">Picture</button><button type="button" id="dcBtn" hidden>Post to Discord</button><span id="shareMsg" class="mute small"></span></div>
+        <p class="mute small" id="dcHint" hidden></p>
+      </section>
+      <section class="card">
         <h2>Last month <span class="jp">先月</span></h2>
         <div id="recap"></div>
         <button type="button" id="rpOpen" class="rpopen">Make a picture</button>
@@ -174,6 +172,7 @@
       <div id="badges"></div>
     </section>
     </div>
+    <section class="wide lyrwrap"><h2>Your year <span class="jp">年間</span></h2><div id="lv-year"></div></section>
 
   </div>
 </section>
@@ -181,23 +180,22 @@
 <section class="panel" id="p-library" hidden>
   <div class="ltop"><h2>Titles <span class="jp">作品</span></h2><span class="ltopb"><button type="button" id="flAdd" hidden>Add a list</button><button type="button" class="prim" id="libAdd">+ Add a title</button></span></div>
   <div class="lseg lmode" id="lmode" role="tablist" aria-label="Which titles"><button type="button" role="tab" data-mode="now" aria-selected="true">Now <span class="jp">途中</span></button><button type="button" role="tab" data-mode="fin" aria-selected="false">Finished <span class="jp">完了</span></button></div>
-  <div id="lm-now"><section class="card"><div id="lnow" class="lnow"></div></section></div>
+  <div id="lm-now"><div id="lnow" class="lnow"></div></div>
   <div id="lm-fin" hidden>
   <section id="lv-shelf"></section>
+  <section class="lstwrap"><h2>Stats <span class="jp">統計</span></h2><div id="lv-stats"></div></section>
   </div>
 </section>
-<section class="panel" id="p-tstats" hidden><section id="lv-stats"></section></section>
-<section class="panel" id="p-year" hidden><section id="lv-year"></section></section>
 <section class="panel" id="p-read" hidden>
   <div class="ltop"><h2>Immersion <span class="jp">多読多聴</span></h2></div>
-  <div class="lseg" id="imSeg" role="tablist" aria-label="Immersion sections"><button type="button" role="tab" data-s="read" aria-selected="true">Read 読む</button><button type="button" role="tab" data-s="watch" aria-selected="false">Watch &amp; listen 見る・聴く</button><button type="button" role="tab" data-s="listen" aria-selected="false" hidden>Listen 聴く</button></div>
+  <div class="lseg" id="imSeg" role="tablist" aria-label="Immersion sections"><button type="button" role="tab" data-s="read" aria-selected="true">Read 読む</button><button type="button" role="tab" data-s="watch" aria-selected="false">Watch &amp; listen 視聴</button><button type="button" role="tab" data-s="listen" aria-selected="false" hidden>Listen 聴く</button></div>
   <div id="im-read">
-    <div class="ltop"><h3>My books and manga</h3><span class="ltopb"><button type="button" class="prim" id="rdDrive">Add from Google Drive</button><button type="button" id="rdUp">Upload a file</button></span></div>
-    <div class="mute small" id="rdEmpty"><p>Add books (EPUB) and manga (CBZ, ZIP or images).</p><details class="how"><summary>How it works</summary><p>Add from Google Drive or this device. Your Drive files show on all your devices. Each device keeps a copy the first time you open a volume, so it opens quickly after that. If the same file is on two devices, your bookmarked page carries over.</p></details></div>
+    <div class="ltop"><h3>My books and manga</h3><span class="ltopb"><button type="button" class="prim" id="rdDrive">Google Drive</button><button type="button" id="rdUp">This device</button></span></div>
+    <div class="mute small" id="rdEmpty"><details class="how"><summary>How it works</summary><p>Add books (EPUB) and manga (CBZ, ZIP or images) from Google Drive or this device. Your Drive files show on all your devices. Each device keeps a copy the first time you open a volume, so it opens quickly after that. If the same file is on two devices, your bookmarked page carries over.</p></details></div>
     <div id="rdList"></div>
     <p class="mute small cvline">See how many of the words you know in a book or show before you start. <label class="btnl">Check a file<input type="file" id="cvF" accept=".epub,.srt,.vtt,.ass,.ssa,.mokuro,.txt" hidden></label></p>
     <h3 class="imh">Free to read, by level</h3>
-    <p class="mute small">Aozora Bunko stories and Wikipedia articles open here. Tadoku books open on Tadoku's site with the timer. Time counts toward Reading.</p>
+    <p class="mute small imkey">★ marks Jeff-sensei's picks. Time counts toward Reading.</p>
     <div id="im-read-lv"></div>
   </div>
   <div id="im-watch" hidden>
@@ -206,7 +204,7 @@
     <div class="card imwp"><b>Video player <span class="jp">動画</span></b><div class="mute small">Play a video file from this device. Tap a word in its Japanese subtitles to look it up.</div><details class="how mute small"><summary>Scene loop</summary><p>An optional mode in the player. Work through one 2-minute scene: no subtitles, then Japanese subtitles, then line by line, then no subtitles again. Tap Scene loop under the video to start.</p></details>
       <div class="imwpf"><label class="btnl out">Video file<input type="file" id="scF" accept="video/*,.mkv,.mp4,.m4v,.webm,.mov" hidden></label></div></div>
     <h3 class="imh">By level</h3>
-    <p class="mute small">Tap a channel or show to see its videos or episodes, oldest first. Time counts toward Listening.</p>
+    <p class="mute small imkey">★ marks Jeff-sensei's picks. Time counts toward Listening.</p>
     <div id="im-watch-lv"></div>
   </div>
   <div id="im-listen" hidden>
@@ -332,7 +330,7 @@
       <p class="mute small" id="heatCap" style="margin:8px 0 0"></p>
     </section>
     <section class="card">
-      <div class="tabs"><button data-c="recent" aria-pressed="true">Last 90 days</button><button data-c="hours" aria-pressed="false">Hours by month</button><button data-c="days" aria-pressed="false">Days by month</button><button data-c="weekday" aria-pressed="false">By weekday</button><button data-c="mix" aria-pressed="false">Mix by month</button><button data-c="words" aria-pressed="false">Words by month</button><button data-c="year" aria-pressed="false">By year</button><button data-c="speed" aria-pressed="false">Reading speed</button><button data-c="chars" aria-pressed="false">Characters by month</button><select id="yr" aria-label="Year" hidden style="width:auto;margin-left:auto"></select><select id="rsSel" aria-label="Which reading" hidden style="width:auto;margin-left:auto;max-width:14em"></select></div>
+      <div class="tabs chsel"><select id="chSel" aria-label="Chart"><option value="recent">Last 90 days</option><option value="hours">Hours by month</option><option value="days">Days by month</option><option value="weekday">By weekday</option><option value="mix">Mix by month</option><option value="words">Words by month</option><option value="year">By year</option><option value="speed">Reading speed</option><option value="chars">Characters by month</option></select><select id="yr" aria-label="Year" hidden style="width:auto;margin-left:auto"></select><select id="rsSel" aria-label="Which reading" hidden style="width:auto;margin-left:auto;max-width:14em"></select></div>
       <div class="fig"><svg id="svg" role="img" aria-label="Chart"></svg></div>
       <div class="key" id="key"></div>
       <p class="mute small" id="cap" style="margin:8px 0 0"></p>
@@ -379,17 +377,25 @@
         <a id="aSheet" class="btnlink" target="_blank" rel="noopener" hidden>Open my sheet</a>
       </div>
     </section>
-    <section class="sset" id="dataSet">
-      <h3>Your data</h3>
-      <p class="mute small" style="margin:0 0 10px">Download your whole log anytime. Keep a backup, move it to another app, or open it in a spreadsheet. If you don't sign in, your log lives only in this browser, so download a backup now and then.</p>
-      <div class="acctbtns"><button type="button" id="exJson">Download a backup</button><button type="button" id="exDays">Days as CSV</button><button type="button" id="exLib">Titles as CSV</button><button type="button" id="exSess">Sessions as CSV</button></div>
-      <label class="btnlink" style="display:inline-flex;align-items:center;margin-top:10px;cursor:pointer">Restore a backup<input type="file" id="imJson" accept=".json,application/json" hidden></label>
-      <p id="exSt" class="mute small" style="margin:6px 0 0"></p>
-    </section>
     <section class="sset">
       <h3>Look</h3>
-      <div class="lopt" id="thSet" style="flex-direction:row;flex-wrap:wrap;margin:0"><button data-th="auto">City pop, automatic</button><button data-th="day">City pop day</button><button data-th="night">City pop night</button><button data-th="autopaper">Paper, automatic</button><button data-th="paper">Paper day</button><button data-th="pnight">Paper night</button><button data-th="classic">Classic</button></div>
-      <p class="mute small" style="margin:6px 0 0">Automatic uses the day version from 6 am to 6 pm and the night version the rest of the time.</p>
+      <div class="throw"><span class="small mute">Style</span><div class="seg thseg" id="thStyle"><button type="button" data-ts="pop">City pop</button><button type="button" data-ts="paper">Paper</button><button type="button" data-ts="classic">Classic</button></div></div>
+      <div class="throw" id="thTimeRow"><span class="small mute">Time</span><div class="seg thseg" id="thTime"><button type="button" data-tt="auto">Automatic</button><button type="button" data-tt="day">Day</button><button type="button" data-tt="night">Night</button></div></div>
+      <p class="mute small" style="margin:6px 0 0">Automatic uses day from 6 am to 6 pm and night the rest of the time.</p>
+    </section>
+    <section class="sset">
+      <h3>Language</h3>
+      <label class="chkrow"><input type="checkbox" id="jaSet"><span>Show labels in Japanese (日本語表示)</span></label>
+      <p class="mute small" style="margin:6px 0 0">Good practice from Stage II on. Settings and import steps stay in English.</p>
+    </section>
+    <section class="sset">
+      <h3>Learning path</h3>
+      <label class="chkrow"><input type="checkbox" id="pathSet"><span>Show the ATLJapanese learning path (stages 0 to VI)</span></label>
+      <p class="mute small" style="margin:6px 0 0">The stages your teacher uses, with tips for each one. Turn it off to just track your known words and kanji.</p>
+      <label class="chkrow" style="margin-top:10px"><input type="checkbox" id="kanaTabSet"><span>Keep Kana (かな) under Study after Stage 0</span></label>
+      <p class="mute small" style="margin:6px 0 0">Kana shows under Study until you mark that you can read hiragana and katakana. Turn this on to keep it for review.</p>
+      <div class="knvset"><label class="srsl">Japanese voice<select id="kanaVoiceSet" aria-label="Japanese voice for kana and word audio"></select></label><button type="button" id="kanaVoiceTry">▶ Test</button></div>
+      <p class="mute small" style="margin:6px 0 0">Kana and words play VOICEVOX recordings. This voice on your device reads anything without one. Microsoft Edge's Natural voices and Chrome's Google voice sound the most natural.</p>
     </section>
     <section class="sset">
       <h3>Help</h3>
@@ -408,20 +414,6 @@
         <li>Click Load unpacked and pick the folder with manifest.json in it.</li>
         <li>Reload this page.</li>
       </ol><p style="margin:6px 0 0">Keep the folder where it is. The browser runs the extension from it. To update, download again, replace the folder and click the reload arrow on the extension.</p></details>
-    </section>
-    <section class="sset">
-      <h3>Learning path</h3>
-      <label class="chkrow"><input type="checkbox" id="pathSet"><span>Show the ATLJapanese learning path (stages 0 to VI)</span></label>
-      <p class="mute small" style="margin:6px 0 0">The stages your teacher uses, with tips for each one. Turn it off to just track your known words and kanji.</p>
-      <label class="chkrow" style="margin-top:10px"><input type="checkbox" id="kanaTabSet"><span>Keep Kana (かな) under Study after Stage 0</span></label>
-      <p class="mute small" style="margin:6px 0 0">Kana shows under Study until you mark that you can read hiragana and katakana. Turn this on to keep it for review.</p>
-      <div class="knvset"><label class="srsl">Japanese voice<select id="kanaVoiceSet" aria-label="Japanese voice for kana and word audio"></select></label><button type="button" id="kanaVoiceTry">▶ Test</button></div>
-      <p class="mute small" style="margin:6px 0 0">Kana and words play VOICEVOX recordings. This voice on your device reads anything without one. Microsoft Edge's Natural voices and Chrome's Google voice sound the most natural.</p>
-    </section>
-    <section class="sset">
-      <h3>Language</h3>
-      <label class="chkrow"><input type="checkbox" id="jaSet"><span>Show labels in Japanese (日本語表示)</span></label>
-      <p class="mute small" style="margin:6px 0 0">Good practice from Stage II on. Settings and import steps stay in English.</p>
     </section>
     <section class="sset" id="pshSet">
       <h3>Share your progress</h3>
@@ -452,12 +444,20 @@
     </section>
     <section class="sset" id="dcSet">
       <h3>Post to Discord</h3>
-      <p class="mute small" style="margin:0 0 8px">Paste the posting link your teacher pinned in Discord. Then Share your week gets a Post to Discord button. The link stays on your account and is only used when you press the button.</p>
+      <p class="mute small" style="margin:0 0 8px">Paste the posting link your teacher pinned in Discord. Then Share your week, on Progress, gets a Post to Discord button. The link stays on your account and is only used when you press the button.</p>
       <label class="small mute" for="dcUrl">Posting link</label>
       <input id="dcUrl" type="url" inputmode="url" placeholder="https://discord.com/api/webhooks/..." autocomplete="off" spellcheck="false">
       <label class="small mute" for="dcName" style="display:block;margin-top:8px">Name to post as</label>
       <input id="dcName" autocomplete="off" placeholder="Your Discord name">
       <p id="dcSt" class="mute small" style="margin:6px 0 0"></p>
+    </section>
+    <section class="sset" id="dataSet">
+      <details id="dataDet"><summary><h3 style="display:inline">Your data</h3> <span class="mute small">backups and downloads</span></summary>
+      <p class="mute small" style="margin:0 0 10px">Download your whole log anytime. Keep a backup, move it to another app, or open it in a spreadsheet. If you don't sign in, your log lives only in this browser, so download a backup now and then.</p>
+      <div class="acctbtns"><button type="button" id="exJson">Download a backup</button><button type="button" id="exDays">Days as CSV</button><button type="button" id="exLib">Titles as CSV</button><button type="button" id="exSess">Sessions as CSV</button></div>
+      <label class="btnlink" style="display:inline-flex;align-items:center;margin-top:10px;cursor:pointer">Restore a backup<input type="file" id="imJson" accept=".json,application/json" hidden></label>
+      <p id="exSt" class="mute small" style="margin:6px 0 0"></p>
+      </details>
     </section>
         <section class="imp sset" id="impSec">
         <div class="obret" id="obRet" hidden><span class="small">Done here? Go back to finish setting up.</span><button type="button" id="obRetB" class="prim">Back to setup</button></div>

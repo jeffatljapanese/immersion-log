@@ -112,7 +112,7 @@ $('shareBtn').onclick=async()=>{const t=shareText();let ok=false;try{await navig
   $('shareMsg').textContent=ok?'Copied. Paste it in Discord.':'Could not copy. Open Preview and copy it from there.';if(ok)pop($('shareBtn'))};
 // ---------- timer ----------
 let tick=null,tcat='1';const tEl=()=>st.timer||{acc:0,start:0,cat:tcat};
-const segs=[...document.querySelectorAll('.seg button')];function setCat(c){tcat=String(c);segs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===tcat))}
+const segs=[...document.querySelectorAll('.seg button[data-cat]')];function setCat(c){tcat=String(c);segs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===tcat))}
 function tElapsed(){const t=tEl();return t.acc+(t.start?Date.now()-t.start:0)}
 function tShow(){const ms=tElapsed(),s=Math.floor(ms/1000),h=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;$('tClock').textContent=(h?h+':'+pad(mm):mm)+':'+pad(ss);
   const t=tEl();$('timer').classList.toggle('run',!!t.start);$('tGo').textContent=t.start?'Pause':ms?'Resume':'Start';$('tStop').disabled=!ms;setCat(t.cat);$('tHint').textContent=t.pod?(t.start?'Timing your podcast. It stops when the episode pauses.':'Podcast paused. Tap Save on the player to save its time.'):t.start?(t.t||t.n?'Timing '+(t.t||t.n)+'. ':'Running. ')+'It keeps counting if your screen locks.':ms?'Paused.':'Start it when your episode, chapter or reviews begin.'}
@@ -172,7 +172,15 @@ $('gMin').onchange=()=>{const v=parseInt($('gMin').value,10);if(v>0&&v<=600){st.
 $('nWords').onchange=()=>{st.words=Math.max(0,parseInt($('nWords').value.replace(/,/g,''),10)||0);st.wH=snap(st.wH,st.words);refresh()};
 $('nKanji').onchange=()=>{st.kanji=Math.max(0,parseInt($('nKanji').value.replace(/,/g,''),10)||0);st.kH=snap(st.kH,st.kanji);refresh()};
 $('nKana').onchange=()=>{st.kana=$('nKana').checked;refresh()};
-document.querySelectorAll('#thSet [data-th]').forEach(b=>{const cur=()=>{let c='auto';try{c=localStorage.getItem(STORE+'-theme')||'auto'}catch(e){}document.querySelectorAll('#thSet [data-th]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.th===c))};cur();b.onclick=()=>{try{localStorage.setItem(STORE+'-theme',b.dataset.th)}catch(e){}window.__theme&&window.__theme();cur();typeof draw==='function'&&draw()}});
+// Look: a style (City pop, Paper, Classic) and, for the first two, a time (Automatic, Day, Night). Stored as one theme name, as before.
+{const TS=v=>v==='classic'?'classic':/paper|pnight/.test(v)?'paper':'pop',TT=v=>v==='auto'||v==='autopaper'?'auto':v==='night'||v==='pnight'?'night':'day',
+  NM=(s,t)=>s==='classic'?'classic':s==='paper'?{auto:'autopaper',day:'paper',night:'pnight'}[t]:t;
+  const cur=()=>{let c='auto';try{c=localStorage.getItem(STORE+'-theme')||'auto'}catch(e){}return c},
+    ui=()=>{const c=cur();document.querySelectorAll('#thStyle [data-ts]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.ts===TS(c)));document.querySelectorAll('#thTime [data-tt]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tt===TT(c)));$('thTimeRow').hidden=TS(c)==='classic'},
+    set=v=>{try{localStorage.setItem(STORE+'-theme',v)}catch(e){}window.__theme&&window.__theme();ui();typeof draw==='function'&&draw()};
+  let lastT=TT(cur());ui();
+  $('thStyle').onclick=e=>{const b=e.target.closest('[data-ts]');if(b)set(NM(b.dataset.ts,lastT))};
+  $('thTime').onclick=e=>{const b=e.target.closest('[data-tt]');if(!b)return;lastT=b.dataset.tt;set(NM(TS(cur()),lastT))}}
 $('pathSet').onchange=()=>{st.noPath=!$('pathSet').checked;refresh()};
 function banner(t,bad){const b=$('banner');b.textContent=t||'';b.classList.toggle('on',!!t);b.classList.toggle('bad',!!bad)}
 /*CHARTS*/
@@ -232,21 +240,21 @@ $('form').onsubmit=e=>{e.preventDefault();const s=$('status'),v=[];s.classList.r
   refresh();if(tx&&tx.v&&tx.r>=tx.v)banner(`That's the end of ${tx.t}. Mark it finished with the Finished button in Library.`);s.textContent='Saved '+parse(d).toLocaleDateString('en-US',{month:'short',day:'numeric'})+' ✓';if(back.length)banner('Took '+back.map(([t,mm])=>hm(mm)+' back off '+t).join(' and ')+'.');
   const gb=$('go');pop(gb,'flash');if(now>was)floatAt(gb.getBoundingClientRect(),'+'+hm(now-was));pop($('streak').parentNode);
   if(d===key(today())){pop($('ring').closest('.ringwrap'));if(was<g&&now>=g){const rr=$('ring').getBoundingClientRect();setTimeout(()=>confetti(rr,90,1.4),150);banner('Daily goal met. 🎉')}else if(now>was)confetti(gb.getBoundingClientRect(),18,.7)}};
-document.querySelectorAll('.tabs button[data-c]').forEach(b=>b.onclick=()=>{chart=b.dataset.c;document.querySelectorAll('.tabs button[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('yr').hidden=chart!=='year';$('rsSel').hidden=chart!=='speed'&&chart!=='chars';draw()});
+$('chSel').onchange=()=>{chart=$('chSel').value;$('yr').hidden=chart!=='year';$('rsSel').hidden=chart!=='speed'&&chart!=='chars';draw()};
 $('yr').onchange=()=>draw();
 const tabs=[...document.querySelectorAll('.nav button')];
-// Study holds Kana, Words, Grammar and Shadowing; Stats holds Progress, Charts, Titles (finished-title stats) and Year (year in review). Each part keeps its own panel (p-kana, p-words…), so show('words') still works.
+// Study holds Kana, Words, Grammar and Shadowing; Stats holds Progress, Charts and History. Finished-title stats sit under Titles > Finished and the year in review on Progress (v199). Each part keeps its own panel (p-kana, p-words…), so show('words') still works.
 // A part marked data-off (Kana after Stage 0, Charts before 14 logged days) isn't offered. The switcher shows only when a group has two or more parts.
-const GRP={study:['kana','words','grammar','shadow'],stats:['progress','charts','hist','tstats','year']};
+const GRP={study:['kana','words','grammar','shadow'],stats:['progress','charts','hist']};
 const grpOf=t=>Object.keys(GRP).find(g=>GRP[g].includes(t));
 const subOn=t=>{const b=document.querySelector('#subnav [data-sub='+t+']');return !!b&&!b.dataset.off};
 function subPick(g){let last='';try{last=localStorage.getItem(STORE+'-sub-'+g)||''}catch(e){}return GRP[g].includes(last)&&subOn(last)?last:GRP[g].find(subOn)||GRP[g][0]}
 function subSync(t){const g=grpOf(t),sn=$('subnav');if(!sn)return;const on=g?GRP[g].filter(subOn):[];
   sn.querySelectorAll('button').forEach(b=>{b.hidden=!on.includes(b.dataset.sub);b.setAttribute('aria-selected',b.dataset.sub===t)});sn.hidden=on.length<2;
   sn.setAttribute('aria-label',g==='study'?'Study':'Stats')}
-function show(t){if(GRP[t])t=subPick(t);else{const g=grpOf(t);if(g&&!subOn(t))t=subPick(g)}
+function show(t){if(t==='tstats'){try{libMode='fin';libSave()}catch(e){}t='library'}if(t==='year')t='progress';if(GRP[t])t=subPick(t);else{const g=grpOf(t);if(g&&!subOn(t))t=subPick(g)}
   const g=grpOf(t);if(g)try{localStorage.setItem(STORE+'-sub-'+g,t)}catch(e){}
-  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===(g||t)));subSync(t);document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='today')try{qsDraw()}catch(e){}try{runBar()}catch(e){}try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{try{inDraw()}catch(e){}draw();drawAll();heatmap()});if(t==='hist')histDraw();if(t==='library')libDraw();if(t==='tstats')drawLStats();if(t==='year')drawLYear();if(t==='read')setTimeout(()=>imDraw(),0);if(t==='kana')setTimeout(()=>knDraw(),0);if(t==='grammar')setTimeout(()=>{try{grDraw()}catch(e){}},0);if(t==='progress')setTimeout(()=>{try{swDraw()}catch(e){}try{lbDraw()}catch(e){}},0);if(t==='shadow')setTimeout(()=>{try{shPanel()}catch(e){}},0);if(t==='words')setTimeout(()=>{try{srsDraw()}catch(e){}try{mnDraw()}catch(e){}},0);scrollTo(0,0)}
+  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===(g||t)));subSync(t);document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='today')try{qsDraw()}catch(e){}try{runBar()}catch(e){}try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{try{inDraw()}catch(e){}draw();drawAll();heatmap()});if(t==='hist')histDraw();if(t==='library')libDraw();if(t==='progress')try{drawLYear()}catch(e){}if(t==='read')setTimeout(()=>imDraw(),0);if(t==='kana')setTimeout(()=>knDraw(),0);if(t==='grammar')setTimeout(()=>{try{grDraw()}catch(e){}},0);if(t==='progress')setTimeout(()=>{try{swDraw()}catch(e){}try{lbDraw()}catch(e){}},0);if(t==='shadow')setTimeout(()=>{try{shPanel()}catch(e){}},0);if(t==='words')setTimeout(()=>{try{srsDraw()}catch(e){}try{mnDraw()}catch(e){}},0);scrollTo(0,0)}
 tabs.forEach(b=>b.onclick=()=>show(b.dataset.tab));
 $('subnav').onclick=e=>{const b=e.target.closest('[data-sub]');if(b)show(b.dataset.sub)};
 st=load();setDate(today());try{const t=localStorage.getItem(STORE+'-tab');if(t)show(t)}catch(e){}

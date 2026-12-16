@@ -16,7 +16,7 @@ function imPrefSet(o){try{localStorage.setItem(STORE+'-imm',JSON.stringify(Objec
 const imMine=()=>{const s=curStage();return s<=0?[6,5]:s===1?[5,4]:s===2?[3]:s===3?[2]:[1]};
 const onList=t=>st.bc.some(b=>b.t===t)||(st.finished||[]).some(f=>f[2]===t);
 function imAddTitle(t,y){if(onList(t)){banner(`${t} is already on your list.`);return}st.bc.unshift({t,y,v:0,r:0});refresh();banner(`Added ${t} to Reading now on the Titles tab.`);imDraw()}
-const imPick=x=>x.j?'<span class="impick">Jeff-sensei\'s pick</span> ':'';
+const imPick=x=>x.j?'<span class="impick" title="Jeff-sensei\'s pick" aria-label="Jeff-sensei\'s pick">★</span> ':'';
 // Finished marks: one per item, kept in this browser. A value of 0 means the student took the mark off, so it isn't set again by itself.
 const imKey=x=>x.id||'t:'+x.t;
 const imDoneAll=()=>{try{return JSON.parse(localStorage.getItem(STORE+'-done')||'{}')}catch(e){return{}}};
@@ -54,14 +54,16 @@ const imSec=s=>IM_AV&&s==='listen'?'watch':s||'read';
 // The level a title states, like N4, N5/N4 or N3-N4. A range sits at its harder level, before titles that state only that level.
 const imStated=x=>{const m=String(x.t||'').match(/N[0-6]/g);if(!m)return null;const v=m.map(z=>+z[1]);return{hi:Math.min(...v),lo:Math.max(...v)}};
 const imOrd=x=>{const s=imStated(x);return s?(s.lo>s.hi?0:1):2};
-async function imLevels(sec){const box=$('im-'+sec+'-lv');if(!box)return;const av=IM_AV&&sec==='watch',list=av?IMM.watch.concat(IMM.listen):IMM[sec],mine=imMine(),openSet=imPref()['open-'+sec];
+async function imLevels(sec){const box=$('im-'+sec+'-lv');if(!box)return;const av=IM_AV&&sec==='watch',list=av?IMM.watch.concat(IMM.listen):IMM[sec],mine=imMine(),openSet=imPref()['open1-'+sec];
   const saved=sec==='read'?new Map((await rMetaAll().catch(()=>[])).filter(m=>m.az).map(m=>[m.id,m])):new Map();
   const wq=$('wpQ')&&$('wpQ').value;
   const grp=imPref().grp||[],gOpen=g=>grp.includes(g)?' open':'';
   const cnt=pre=>`<span class="mute small imcnt" data-pre="${pre}">${pre}</span>`;
   // Listen also lists the Tadoku books that Tadoku reads aloud, as its videos with the pages turning. They count on the listening timer.
   const tdl=sec==='listen'||av?IMM.read.filter(x=>x.k==='tdk'&&(x.yv||!x.na&&x.au)).map(b=>({id:'tdka:'+b.id,k:'tdka',lv:b.lv,nl:b.nl,t:b.t,b0:b})):[];
-  box.innerHTML=[6,5,4,3,2,1,0].map(lv=>{const all=list.concat(tdl).filter(x=>x.lv===lv).sort((a,b)=>imOrd(a)-imOrd(b)||(b.j||0)-(a.j||0)||(a.nl??99)-(b.nl??99)),me=mine.includes(lv),open=openSet?openSet.includes(lv):me;
+  // One level open at a time: the student's first level by default, and opening another closes the one before.
+  const has=lv=>list.concat(tdl).some(x=>x.lv===lv)||(sec==='read'&&lv===1),first=[6,5,4,3,2,1,0].find(lv=>mine.includes(lv)&&has(lv));
+  box.innerHTML=[6,5,4,3,2,1,0].map(lv=>{const all=list.concat(tdl).filter(x=>x.lv===lv).sort((a,b)=>imOrd(a)-imOrd(b)||(b.j||0)-(a.j||0)||(a.nl??99)-(b.nl??99)),me=mine.includes(lv),open=openSet?openSet.includes(lv):lv===first;
     if(!all.length&&!(sec==='read'&&lv===1))return '';
     const isT=x=>x.k==='tdk'||x.k==='tdka',td=all.filter(isT),yj=all.filter(x=>x.g==='yomu'),pick=all.filter(x=>!isT(x)&&!x.g&&x.j),rest=all.filter(x=>!isT(x)&&!x.g&&!x.j);
     const nls=[...new Set(td.map(x=>x.nl))];
@@ -75,7 +77,7 @@ async function imLevels(sec){const box=$('im-'+sec+'-lv');if(!box)return;const a
   imCounts(box);
   box.querySelectorAll('details.imgrp').forEach(d=>d.ontoggle=()=>{const g=new Set(imPref().grp||[]);d.open?g.add(d.dataset.g):g.delete(d.dataset.g);imPrefSet({grp:[...g]})});
   if($('wpQ')){if(wq)$('wpQ').value=wq;$('wpGo').onclick=()=>wpSearch($('wpQ').value);$('wpQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();wpSearch($('wpQ').value)}};$('wpRand').onclick=wpRandom}
-  box.querySelectorAll('details.imlvl').forEach(d=>d.ontoggle=()=>{const o=[...box.querySelectorAll('details.imlvl')].filter(z=>z.open).map(z=>+z.dataset.lv);imPrefSet({['open-'+sec]:o})});
+  box.querySelectorAll('details.imlvl').forEach(d=>d.ontoggle=()=>{if(d.open)box.querySelectorAll('details.imlvl[open]').forEach(z=>{if(z!==d)z.open=false});const o=[...box.querySelectorAll('details.imlvl')].filter(z=>z.open).map(z=>+z.dataset.lv);imPrefSet({['open1-'+sec]:o})});
   const pod=imPref().pod;if(sec!=='read'&&pod&&$('pe-'+pod))podEps(pod);
   const yc=imPref().ytch;if(sec!=='read'&&yc&&$('yv-'+yc))ytVids(yc);}
 
@@ -89,7 +91,7 @@ function imDoneUi(k,on){
 // ---- Drawing ----
 function imDraw(){if(!$('p-read')||$('p-read').hidden)return;const sec=imSec(imPref().sec);
   document.querySelectorAll('#imSeg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===sec));
-  const sl=document.querySelector('#imSeg [data-s="listen"]'),sw=document.querySelector('#imSeg [data-s="watch"]');if(sl&&sw){sl.hidden=IM_AV;sw.textContent=IM_AV?'Watch & listen 見る・聴く':'Watch 見る'}
+  const sl=document.querySelector('#imSeg [data-s="listen"]'),sw=document.querySelector('#imSeg [data-s="watch"]');if(sl&&sw){sl.hidden=IM_AV;sw.textContent=IM_AV?'Watch & listen 視聴':'Watch 見る'}
   ['read','watch','listen'].forEach(s=>{const el=$('im-'+s);if(el)el.hidden=s!==sec});
   if(sec==='read')readDraw();imLevels(sec)}
 const imDrawListen=()=>imLevels(imSec('listen'));

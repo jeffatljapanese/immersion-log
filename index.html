@@ -60,7 +60,7 @@ input:focus{border-color:var(--pur)}
 .qsmain{grid-column:1/-1;min-height:64px;font-size:18px;font-weight:600}.qsmain small{font-size:13px;font-weight:400;opacity:.75}
 .qsb:last-child:nth-child(2){grid-column:1/-1}.qst{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(min-width:900px){.qs{grid-template-columns:2fr 1fr 1fr}.qsmain{grid-column:auto}.qsb:last-child:nth-child(2){grid-column:auto}.qs:has(.qsb:nth-child(2):last-child){grid-template-columns:2fr 1fr}.qs:has(.qsb:only-child){grid-template-columns:1fr}}
-@media(min-width:900px){.todayg{grid-template-areas:"qs qs" "hero hero" "timer man" "timer share";align-items:start}.a-qs{grid-area:qs}.a-hero{grid-area:hero}.a-timer{grid-area:timer}.a-man{grid-area:man}.a-share{grid-area:share}}
+@media(min-width:900px){.todayg{grid-template-areas:"qs qs" "hero hero" "timer man";align-items:start}.a-qs{grid-area:qs}.a-hero{grid-area:hero}.a-timer{grid-area:timer}.a-man{grid-area:man}}
 .cols{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cols .wide{grid-column:1/-1}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.6vw,24px)}
@@ -213,7 +213,7 @@ body.ja .jp,body.ja .nav button span{display:none}
 .subnav{margin:14px 0 16px}#p-kana>.ltop,#p-grammar>.ltop{display:none}@media(min-width:760px){.subnav{max-width:460px}}.subnav[hidden],.subnav button[hidden]{display:none!important}.subnav button{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px}.subnav button b{font-weight:700}.subnav .nbadge{top:-7px;left:auto;right:-4px}body.ja .subnav button span{display:none}
 @media(max-width:600px){.subnav button{flex-direction:column;gap:0;font-size:13px;min-height:48px}.subnav button b{font-size:14px}}
 #p-read h3{margin:0}.imh{margin:22px 0 4px!important;font-size:17px}#im-read>.ltop{margin-top:6px}
-.runbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;margin-bottom:16px;font-variant-numeric:tabular-nums}.runbar[hidden]{display:none}#runTxt{flex:1 1 8em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#runPop{min-height:40px;padding:0 14px}.runbar .rsess button.prim{min-height:38px;padding:0 14px}
+.runbar{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;padding:5px 8px;margin-bottom:12px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:14px;font-variant-numeric:tabular-nums}.runbar[hidden]{display:none}#runTxt{flex:1 1 8em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#runPop{min-height:34px;min-width:38px;padding:0 8px;font-size:17px;line-height:1}.runbar .rsess{flex-wrap:nowrap}.runbar .rsess button.prim,.runbar .rrec{min-height:34px!important;padding:0 12px}
 details.imlvl{border:1px solid var(--line);border-radius:12px;padding:0 14px;margin:10px 0;background:var(--card)}
 details.imlvl>summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:10px;list-style:none}details.imlvl>summary::-webkit-details-marker{display:none}
 details.imlvl>summary::after{content:'›';margin-left:auto;color:var(--mute);transition:transform .15s}details.imlvl[open]>summary::after{transform:rotate(90deg)}
@@ -427,6 +427,21 @@ html[data-theme=night] .brand .wm{text-shadow:2px 2px 0 #c0397a}
 #mgr.focus .rbar,#mgr.focus .rst{position:absolute;left:0;right:0;z-index:5;opacity:0;pointer-events:none;transition:opacity .25s}#mgr.focus .rbar{top:0}#mgr.focus .rst{bottom:0}#mgr.focus.peek .rbar,#mgr.focus.peek .rst,#mgr.focus .rbar:focus-within{opacity:1;pointer-events:auto}
 #mgr.focus .mview{background:#000}#mgr.focus .mpg img{max-height:100vh}
 @media (prefers-reduced-motion:reduce){#mgr.focus .rbar,#mgr.focus .rst{transition:none}}
+
+/* Reader bars: one row. The timer and Save on the left, the title, then the tools and a ⋯ menu for the rest. */
+#mgr .rbar,#rdr .rbar{flex-wrap:nowrap}#mgr .rtools,#rdr .rtools{position:relative;display:flex;gap:6px;flex:none;margin-left:auto;flex-wrap:nowrap}
+.rmore{min-width:40px;font-size:20px;line-height:1;padding:0 8px!important}
+.rmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;display:flex;flex-direction:column;gap:6px;min-width:230px;padding:10px;background:var(--card);border:1px solid var(--line2,var(--line));border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.rmenu[hidden]{display:none}.rmenu button{width:100%;text-align:left;justify-content:flex-start}.rmenu button[hidden]{display:none}.rmenu button[aria-pressed=true]{border-color:var(--pur);background:var(--ind)}
+.rmenu .rmlink{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);margin-bottom:4px}.rmenu .rmlink select{width:100%;max-width:none;min-height:36px}
+#mgr.hb .rbar,#mgr.hb .rst{display:none}
+@media (max-width:640px){#mgr .rttl,#rdr .rttl{display:none}#mgr .rbar,#rdr .rbar{gap:8px}}
+.chsel select{width:auto;max-width:100%;min-height:40px}.chsel #chSel{font-weight:600}
+.lyrwrap>h2,.lstwrap>h2{margin:22px 0 10px}
+.lstep button.lplus{width:auto;padding:0 14px;font-size:14px}.lstep:empty{display:none}
+#lm-now .lni{background:var(--card);border:1px solid var(--line)}
+.throw{display:flex;align-items:center;gap:10px;margin:0 0 8px}.throw>span{width:3.6em;flex:none}.throw .thseg{flex:1;grid-template-columns:1fr 1fr 1fr;max-width:360px}.throw[hidden]{display:none}
+#dataDet>summary{cursor:pointer}#dataDet>p:first-of-type{margin-top:10px!important}
 :is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .top{position:sticky;overflow:hidden}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .sky{display:block;position:absolute;left:0;right:0;top:0;height:64px;pointer-events:none;z-index:0}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .sky-art{position:absolute;left:0;bottom:0;width:100%;height:100%;display:none}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .topin,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .top .nav{position:relative;z-index:1}html[data-theme=day] .sky-day,html[data-theme=night] .sky-night{display:block}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .streak svg{display:none}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .streak::before{content:"";width:14px;height:17px;flex:none;background:linear-gradient(var(--s1) 0 4px,transparent 4px 6.5px,var(--s2) 6.5px 10.5px,transparent 10.5px 13px,var(--s3) 13px 17px)}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) button,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) input,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) select,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) textarea,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .fig1,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .week span,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .seg,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .seg button,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .chips button,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .card,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .lseg,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .lchips button,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .streak,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .sync,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .gear,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) pre#sharePrev,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .pace,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .undobar,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .toast,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .banner{border-radius:3px!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .gear{border-radius:3px!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .trk,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .trk .fill{border-radius:0!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .card{box-shadow:6px 6px 0 var(--shadow);border-color:var(--line)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .hero{background:var(--card)!important;border-color:var(--line)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) #ring{stroke:var(--acc)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .ringwrap svg circle:first-child{stroke:var(--track)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .week span{background:var(--card2)!important;color:var(--mute)}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .week span.on{background:var(--acc2)!important;color:var(--on2)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .week span.some{background:var(--soft2)!important;color:var(--acc2txt)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .week span.today{outline-color:var(--ink)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .trk{background:var(--card2)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .trk .fill{background:var(--acc2)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) #tGo,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .go,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .prim{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--on)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .timer.run .clock{color:var(--acc)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .card h2 .jp,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .jp{color:var(--jp)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .seg,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .lseg{background:var(--well)!important;border-color:var(--line2)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .seg button{color:var(--mute)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .seg button[aria-pressed=true]{background:var(--card)!important;color:var(--ink)!important;box-shadow:inset 0 -3px 0 var(--acc)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) input,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) select,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) textarea{background:var(--well)!important;border-color:var(--line2)!important;color:var(--ink)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .chips button{border-color:var(--line2)!important;color:var(--ink)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .lchips button[aria-pressed=true]{background:var(--acc2)!important;border-color:var(--acc2)!important;color:var(--on2)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .fig1{background:var(--card2)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) pre#sharePrev,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .pace{background:var(--well)!important;border-color:var(--line)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .lbar{background:var(--card2)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .lbar i{background:var(--acc2)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .ladder span.on{background:var(--acc2)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .ladder span.cur{background:var(--acc)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .nav button[aria-selected=true] b{color:var(--acc)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .banner{background:var(--card)!important;color:var(--ink)!important;border-color:var(--acc2)!important;box-shadow:4px 4px 0 var(--shadow)}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .undobar{background:var(--card)!important;color:var(--ink)!important;border-color:var(--acc)!important;box-shadow:5px 5px 0 var(--shadow)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .undobar button{color:var(--acc)!important;border-color:var(--acc)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .field label i[style*="--pur"]{background:var(--dotL)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .field label i[style*="--srs"]{background:var(--dotS)!important}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) a{color:var(--link)}:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) #p-charts .fig,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) #heat,:is(html[data-theme=day],html[data-theme=night],html[data-theme=paper],html[data-theme=pnight]) .lch{background:#141b3f;border-radius:3px;padding:8px}html[data-theme=paper] #p-charts .fig,html[data-theme=paper] #heat,html[data-theme=paper] .lch{background:#24221e}html[data-theme=day]{color-scheme:light;--bg:#eef5f6;--card:#ffffff;--card2:#f1f7f8;--well:#f8fbfc;--ink:#17324a;--mute:#4c6676;--line:#d3e3e7;--line2:#6f8d99;
   --acc:#b83a63;--on:#ffffff;--acc2:#127684;--on2:#ffffff;--soft2:#d9eef1;--acc2txt:#0d5f6b;--jp:#b83a63;--shadow:#d6e7eb;--track:#dbe9ec;--link:#0d6c79;
   --dotL:#127684;--dotS:#b8740f;--s1:#b83a63;--s2:#127684;--s3:#b8740f;--pur:#0d6c79;--ver:#b83a63;--grn:#127684;--red:#b3261e}html[data-theme=day] body{background:var(--bg)!important;color:var(--ink)}html[data-theme=day] .top{background:linear-gradient(180deg,#0b46a0 0,#1a5fbb 30px,#2b74c8 50px,#7db8e6 58px,#b9def3 64px,#0f5f86 64px,#0f5f86 100%)!important;box-shadow:0 3px 0 #e8a3b6}html[data-theme=day] .brand small,html[data-theme=day] .brand .bk{color:#e6f6ff!important}html[data-theme=day] .brand h1{color:#fff}html[data-theme=day] .streak,html[data-theme=day] .sync,html[data-theme=day] .gear{background:rgba(255,255,255,.9)!important;color:#10304a!important;border:0!important}html[data-theme=day] .streak span{color:#10304a!important}html[data-theme=day] .streak small{color:#4f6f82!important}html[data-theme=day] .gear svg{color:#10304a}html[data-theme=day] .nav button{color:#e6f6ff!important}html[data-theme=day] .nav button[aria-selected=true]{background:var(--bg)!important;color:var(--ink)!important}html[data-theme=day] main.wrap{padding-top:18px}
@@ -785,7 +800,7 @@ details.how{margin:4px 0 0}details.how>summary{display:inline;margin:0;color:var
 #p-read>.ltop:first-child,#p-library>.ltop>h2{display:none}
 #p-library>.ltop{justify-content:flex-end}
 #p-library:has(#lm-now:not([hidden]) .lempty)>.ltop{display:none}
-body:not(.ja) .card h2 .jp,body:not(.ja) .imwp b .jp{display:none}
+body:not(.ja) .card h2 .jp,body:not(.ja) .lyrwrap>h2 .jp,body:not(.ja) .lstwrap>h2 .jp,body:not(.ja) .imwp b .jp{display:none}
 .a-man{scroll-margin-top:150px}
 @media(min-width:900px){.todayg{grid-template-rows:auto auto min-content 1fr}}
 
@@ -876,7 +891,7 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
 <div class="rebar" id="rebar" hidden><span id="rebarTxt">Your Google sign-in expired, so this device stopped saving to your sheet.</span><button type="button" id="rebarGo">Reconnect</button></div>
 <main class="wrap">
 <div class="banner" id="banner" role="status"></div>
-<div class="card runbar" id="runBar" hidden><span class="rsess"><button type="button" class="rrec" id="runRec"></button><button type="button" class="prim" id="runSave">Save</button></span><span id="runTxt"></span><button type="button" id="runPop" hidden title="Keep the timer on top of other tabs">Pop out</button></div>
+<div class="runbar" id="runBar" hidden><span class="rsess"><button type="button" class="rrec" id="runRec"></button><button type="button" class="prim" id="runSave">Save</button></span><span id="runTxt"></span><button type="button" id="runPop" hidden title="Pop out: keep the timer on top of other tabs" aria-label="Pop out">⧉</button></div>
 <div class="lseg subnav" id="subnav" role="tablist" hidden>
   <button type="button" role="tab" data-sub="kana" aria-selected="false"><b lang="ja">かな</b><span>Kana</span></button>
   <button type="button" role="tab" data-sub="words" aria-selected="false"><b lang="ja">単語</b><span>Words</span><i class="nbadge srsb" hidden></i></button>
@@ -885,8 +900,6 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
   <button type="button" role="tab" data-sub="progress" aria-selected="false"><b lang="ja">成長</b><span>Progress</span></button>
   <button type="button" role="tab" data-sub="charts" aria-selected="false"><b lang="ja">グラフ</b><span>Charts</span></button>
   <button type="button" role="tab" data-sub="hist" aria-selected="false"><b lang="ja">履歴</b><span>History</span></button>
-  <button type="button" role="tab" data-sub="tstats" aria-selected="false"><b lang="ja">作品</b><span>Titles</span></button>
-  <button type="button" role="tab" data-sub="year" aria-selected="false"><b lang="ja">年間</b><span>Year</span></button>
 </div>
 
 <section class="panel" id="p-today">
@@ -932,12 +945,6 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
         <div class="save"><button class="go" id="go" type="submit">Save day</button><span id="status" class="mute"></span></div>
       </form>
       </details>
-    </section>
-    <section class="card a-share">
-      <h2>Share your week <span class="jp">共有</span></h2>
-      <details class="shpv"><summary>Preview</summary><pre id="sharePrev" aria-label="What gets shared"></pre></details>
-      <div class="share2"><button type="button" id="shareBtn">Copy my week</button><button type="button" id="rpOpen2">Picture</button><button type="button" id="dcBtn" hidden>Post to Discord</button><span id="shareMsg" class="mute small"></span></div>
-      <p class="mute small" id="dcHint" hidden></p>
     </section>
 
 
@@ -1021,6 +1028,12 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
         </details>
       </section>
       <section class="card">
+        <h2>Share your week <span class="jp">共有</span></h2>
+        <details class="shpv"><summary>Preview</summary><pre id="sharePrev" aria-label="What gets shared"></pre></details>
+        <div class="share2"><button type="button" id="shareBtn">Copy my week</button><button type="button" id="rpOpen2">Picture</button><button type="button" id="dcBtn" hidden>Post to Discord</button><span id="shareMsg" class="mute small"></span></div>
+        <p class="mute small" id="dcHint" hidden></p>
+      </section>
+      <section class="card">
         <h2>Last month <span class="jp">先月</span></h2>
         <div id="recap"></div>
         <button type="button" id="rpOpen" class="rpopen">Make a picture</button>
@@ -1030,6 +1043,7 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
       <div id="badges"></div>
     </section>
     </div>
+    <section class="wide lyrwrap"><h2>Your year <span class="jp">年間</span></h2><div id="lv-year"></div></section>
 
   </div>
 </section>
@@ -1037,23 +1051,22 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
 <section class="panel" id="p-library" hidden>
   <div class="ltop"><h2>Titles <span class="jp">作品</span></h2><span class="ltopb"><button type="button" id="flAdd" hidden>Add a list</button><button type="button" class="prim" id="libAdd">+ Add a title</button></span></div>
   <div class="lseg lmode" id="lmode" role="tablist" aria-label="Which titles"><button type="button" role="tab" data-mode="now" aria-selected="true">Now <span class="jp">途中</span></button><button type="button" role="tab" data-mode="fin" aria-selected="false">Finished <span class="jp">完了</span></button></div>
-  <div id="lm-now"><section class="card"><div id="lnow" class="lnow"></div></section></div>
+  <div id="lm-now"><div id="lnow" class="lnow"></div></div>
   <div id="lm-fin" hidden>
   <section id="lv-shelf"></section>
+  <section class="lstwrap"><h2>Stats <span class="jp">統計</span></h2><div id="lv-stats"></div></section>
   </div>
 </section>
-<section class="panel" id="p-tstats" hidden><section id="lv-stats"></section></section>
-<section class="panel" id="p-year" hidden><section id="lv-year"></section></section>
 <section class="panel" id="p-read" hidden>
   <div class="ltop"><h2>Immersion <span class="jp">多読多聴</span></h2></div>
-  <div class="lseg" id="imSeg" role="tablist" aria-label="Immersion sections"><button type="button" role="tab" data-s="read" aria-selected="true">Read 読む</button><button type="button" role="tab" data-s="watch" aria-selected="false">Watch &amp; listen 見る・聴く</button><button type="button" role="tab" data-s="listen" aria-selected="false" hidden>Listen 聴く</button></div>
+  <div class="lseg" id="imSeg" role="tablist" aria-label="Immersion sections"><button type="button" role="tab" data-s="read" aria-selected="true">Read 読む</button><button type="button" role="tab" data-s="watch" aria-selected="false">Watch &amp; listen 視聴</button><button type="button" role="tab" data-s="listen" aria-selected="false" hidden>Listen 聴く</button></div>
   <div id="im-read">
-    <div class="ltop"><h3>My books and manga</h3><span class="ltopb"><button type="button" class="prim" id="rdDrive">Add from Google Drive</button><button type="button" id="rdUp">Upload a file</button></span></div>
-    <div class="mute small" id="rdEmpty"><p>Add books (EPUB) and manga (CBZ, ZIP or images).</p><details class="how"><summary>How it works</summary><p>Add from Google Drive or this device. Your Drive files show on all your devices. Each device keeps a copy the first time you open a volume, so it opens quickly after that. If the same file is on two devices, your bookmarked page carries over.</p></details></div>
+    <div class="ltop"><h3>My books and manga</h3><span class="ltopb"><button type="button" class="prim" id="rdDrive">Google Drive</button><button type="button" id="rdUp">This device</button></span></div>
+    <div class="mute small" id="rdEmpty"><details class="how"><summary>How it works</summary><p>Add books (EPUB) and manga (CBZ, ZIP or images) from Google Drive or this device. Your Drive files show on all your devices. Each device keeps a copy the first time you open a volume, so it opens quickly after that. If the same file is on two devices, your bookmarked page carries over.</p></details></div>
     <div id="rdList"></div>
     <p class="mute small cvline">See how many of the words you know in a book or show before you start. <label class="btnl">Check a file<input type="file" id="cvF" accept=".epub,.srt,.vtt,.ass,.ssa,.mokuro,.txt" hidden></label></p>
     <h3 class="imh">Free to read, by level</h3>
-    <p class="mute small">Aozora Bunko stories and Wikipedia articles open here. Tadoku books open on Tadoku's site with the timer. Time counts toward Reading.</p>
+    <p class="mute small imkey">★ marks Jeff-sensei's picks. Time counts toward Reading.</p>
     <div id="im-read-lv"></div>
   </div>
   <div id="im-watch" hidden>
@@ -1062,7 +1075,7 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
     <div class="card imwp"><b>Video player <span class="jp">動画</span></b><div class="mute small">Play a video file from this device. Tap a word in its Japanese subtitles to look it up.</div><details class="how mute small"><summary>Scene loop</summary><p>An optional mode in the player. Work through one 2-minute scene: no subtitles, then Japanese subtitles, then line by line, then no subtitles again. Tap Scene loop under the video to start.</p></details>
       <div class="imwpf"><label class="btnl out">Video file<input type="file" id="scF" accept="video/*,.mkv,.mp4,.m4v,.webm,.mov" hidden></label></div></div>
     <h3 class="imh">By level</h3>
-    <p class="mute small">Tap a channel or show to see its videos or episodes, oldest first. Time counts toward Listening.</p>
+    <p class="mute small imkey">★ marks Jeff-sensei's picks. Time counts toward Listening.</p>
     <div id="im-watch-lv"></div>
   </div>
   <div id="im-listen" hidden>
@@ -1188,7 +1201,7 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
       <p class="mute small" id="heatCap" style="margin:8px 0 0"></p>
     </section>
     <section class="card">
-      <div class="tabs"><button data-c="recent" aria-pressed="true">Last 90 days</button><button data-c="hours" aria-pressed="false">Hours by month</button><button data-c="days" aria-pressed="false">Days by month</button><button data-c="weekday" aria-pressed="false">By weekday</button><button data-c="mix" aria-pressed="false">Mix by month</button><button data-c="words" aria-pressed="false">Words by month</button><button data-c="year" aria-pressed="false">By year</button><button data-c="speed" aria-pressed="false">Reading speed</button><button data-c="chars" aria-pressed="false">Characters by month</button><select id="yr" aria-label="Year" hidden style="width:auto;margin-left:auto"></select><select id="rsSel" aria-label="Which reading" hidden style="width:auto;margin-left:auto;max-width:14em"></select></div>
+      <div class="tabs chsel"><select id="chSel" aria-label="Chart"><option value="recent">Last 90 days</option><option value="hours">Hours by month</option><option value="days">Days by month</option><option value="weekday">By weekday</option><option value="mix">Mix by month</option><option value="words">Words by month</option><option value="year">By year</option><option value="speed">Reading speed</option><option value="chars">Characters by month</option></select><select id="yr" aria-label="Year" hidden style="width:auto;margin-left:auto"></select><select id="rsSel" aria-label="Which reading" hidden style="width:auto;margin-left:auto;max-width:14em"></select></div>
       <div class="fig"><svg id="svg" role="img" aria-label="Chart"></svg></div>
       <div class="key" id="key"></div>
       <p class="mute small" id="cap" style="margin:8px 0 0"></p>
@@ -1235,17 +1248,25 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
         <a id="aSheet" class="btnlink" target="_blank" rel="noopener" hidden>Open my sheet</a>
       </div>
     </section>
-    <section class="sset" id="dataSet">
-      <h3>Your data</h3>
-      <p class="mute small" style="margin:0 0 10px">Download your whole log anytime. Keep a backup, move it to another app, or open it in a spreadsheet. If you don't sign in, your log lives only in this browser, so download a backup now and then.</p>
-      <div class="acctbtns"><button type="button" id="exJson">Download a backup</button><button type="button" id="exDays">Days as CSV</button><button type="button" id="exLib">Titles as CSV</button><button type="button" id="exSess">Sessions as CSV</button></div>
-      <label class="btnlink" style="display:inline-flex;align-items:center;margin-top:10px;cursor:pointer">Restore a backup<input type="file" id="imJson" accept=".json,application/json" hidden></label>
-      <p id="exSt" class="mute small" style="margin:6px 0 0"></p>
-    </section>
     <section class="sset">
       <h3>Look</h3>
-      <div class="lopt" id="thSet" style="flex-direction:row;flex-wrap:wrap;margin:0"><button data-th="auto">City pop, automatic</button><button data-th="day">City pop day</button><button data-th="night">City pop night</button><button data-th="autopaper">Paper, automatic</button><button data-th="paper">Paper day</button><button data-th="pnight">Paper night</button><button data-th="classic">Classic</button></div>
-      <p class="mute small" style="margin:6px 0 0">Automatic uses the day version from 6 am to 6 pm and the night version the rest of the time.</p>
+      <div class="throw"><span class="small mute">Style</span><div class="seg thseg" id="thStyle"><button type="button" data-ts="pop">City pop</button><button type="button" data-ts="paper">Paper</button><button type="button" data-ts="classic">Classic</button></div></div>
+      <div class="throw" id="thTimeRow"><span class="small mute">Time</span><div class="seg thseg" id="thTime"><button type="button" data-tt="auto">Automatic</button><button type="button" data-tt="day">Day</button><button type="button" data-tt="night">Night</button></div></div>
+      <p class="mute small" style="margin:6px 0 0">Automatic uses day from 6 am to 6 pm and night the rest of the time.</p>
+    </section>
+    <section class="sset">
+      <h3>Language</h3>
+      <label class="chkrow"><input type="checkbox" id="jaSet"><span>Show labels in Japanese (日本語表示)</span></label>
+      <p class="mute small" style="margin:6px 0 0">Good practice from Stage II on. Settings and import steps stay in English.</p>
+    </section>
+    <section class="sset">
+      <h3>Learning path</h3>
+      <label class="chkrow"><input type="checkbox" id="pathSet"><span>Show the ATLJapanese learning path (stages 0 to VI)</span></label>
+      <p class="mute small" style="margin:6px 0 0">The stages your teacher uses, with tips for each one. Turn it off to just track your known words and kanji.</p>
+      <label class="chkrow" style="margin-top:10px"><input type="checkbox" id="kanaTabSet"><span>Keep Kana (かな) under Study after Stage 0</span></label>
+      <p class="mute small" style="margin:6px 0 0">Kana shows under Study until you mark that you can read hiragana and katakana. Turn this on to keep it for review.</p>
+      <div class="knvset"><label class="srsl">Japanese voice<select id="kanaVoiceSet" aria-label="Japanese voice for kana and word audio"></select></label><button type="button" id="kanaVoiceTry">▶ Test</button></div>
+      <p class="mute small" style="margin:6px 0 0">Kana and words play VOICEVOX recordings. This voice on your device reads anything without one. Microsoft Edge's Natural voices and Chrome's Google voice sound the most natural.</p>
     </section>
     <section class="sset">
       <h3>Help</h3>
@@ -1264,20 +1285,6 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
         <li>Click Load unpacked and pick the folder with manifest.json in it.</li>
         <li>Reload this page.</li>
       </ol><p style="margin:6px 0 0">Keep the folder where it is. The browser runs the extension from it. To update, download again, replace the folder and click the reload arrow on the extension.</p></details>
-    </section>
-    <section class="sset">
-      <h3>Learning path</h3>
-      <label class="chkrow"><input type="checkbox" id="pathSet"><span>Show the ATLJapanese learning path (stages 0 to VI)</span></label>
-      <p class="mute small" style="margin:6px 0 0">The stages your teacher uses, with tips for each one. Turn it off to just track your known words and kanji.</p>
-      <label class="chkrow" style="margin-top:10px"><input type="checkbox" id="kanaTabSet"><span>Keep Kana (かな) under Study after Stage 0</span></label>
-      <p class="mute small" style="margin:6px 0 0">Kana shows under Study until you mark that you can read hiragana and katakana. Turn this on to keep it for review.</p>
-      <div class="knvset"><label class="srsl">Japanese voice<select id="kanaVoiceSet" aria-label="Japanese voice for kana and word audio"></select></label><button type="button" id="kanaVoiceTry">▶ Test</button></div>
-      <p class="mute small" style="margin:6px 0 0">Kana and words play VOICEVOX recordings. This voice on your device reads anything without one. Microsoft Edge's Natural voices and Chrome's Google voice sound the most natural.</p>
-    </section>
-    <section class="sset">
-      <h3>Language</h3>
-      <label class="chkrow"><input type="checkbox" id="jaSet"><span>Show labels in Japanese (日本語表示)</span></label>
-      <p class="mute small" style="margin:6px 0 0">Good practice from Stage II on. Settings and import steps stay in English.</p>
     </section>
     <section class="sset" id="pshSet">
       <h3>Share your progress</h3>
@@ -1308,12 +1315,20 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
     </section>
     <section class="sset" id="dcSet">
       <h3>Post to Discord</h3>
-      <p class="mute small" style="margin:0 0 8px">Paste the posting link your teacher pinned in Discord. Then Share your week gets a Post to Discord button. The link stays on your account and is only used when you press the button.</p>
+      <p class="mute small" style="margin:0 0 8px">Paste the posting link your teacher pinned in Discord. Then Share your week, on Progress, gets a Post to Discord button. The link stays on your account and is only used when you press the button.</p>
       <label class="small mute" for="dcUrl">Posting link</label>
       <input id="dcUrl" type="url" inputmode="url" placeholder="https://discord.com/api/webhooks/..." autocomplete="off" spellcheck="false">
       <label class="small mute" for="dcName" style="display:block;margin-top:8px">Name to post as</label>
       <input id="dcName" autocomplete="off" placeholder="Your Discord name">
       <p id="dcSt" class="mute small" style="margin:6px 0 0"></p>
+    </section>
+    <section class="sset" id="dataSet">
+      <details id="dataDet"><summary><h3 style="display:inline">Your data</h3> <span class="mute small">backups and downloads</span></summary>
+      <p class="mute small" style="margin:0 0 10px">Download your whole log anytime. Keep a backup, move it to another app, or open it in a spreadsheet. If you don't sign in, your log lives only in this browser, so download a backup now and then.</p>
+      <div class="acctbtns"><button type="button" id="exJson">Download a backup</button><button type="button" id="exDays">Days as CSV</button><button type="button" id="exLib">Titles as CSV</button><button type="button" id="exSess">Sessions as CSV</button></div>
+      <label class="btnlink" style="display:inline-flex;align-items:center;margin-top:10px;cursor:pointer">Restore a backup<input type="file" id="imJson" accept=".json,application/json" hidden></label>
+      <p id="exSt" class="mute small" style="margin:6px 0 0"></p>
+      </details>
     </section>
         <section class="imp sset" id="impSec">
         <div class="obret" id="obRet" hidden><span class="small">Done here? Go back to finish setting up.</span><button type="button" id="obRetB" class="prim">Back to setup</button></div>
@@ -1373,7 +1388,7 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 198</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 199</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -1577,7 +1592,7 @@ $('shareBtn').onclick=async()=>{const t=shareText();let ok=false;try{await navig
   $('shareMsg').textContent=ok?'Copied. Paste it in Discord.':'Could not copy. Open Preview and copy it from there.';if(ok)pop($('shareBtn'))};
 // ---------- timer ----------
 let tick=null,tcat='1';const tEl=()=>st.timer||{acc:0,start:0,cat:tcat};
-const segs=[...document.querySelectorAll('.seg button')];function setCat(c){tcat=String(c);segs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===tcat))}
+const segs=[...document.querySelectorAll('.seg button[data-cat]')];function setCat(c){tcat=String(c);segs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===tcat))}
 function tElapsed(){const t=tEl();return t.acc+(t.start?Date.now()-t.start:0)}
 function tShow(){const ms=tElapsed(),s=Math.floor(ms/1000),h=Math.floor(s/3600),mm=Math.floor(s%3600/60),ss=s%60;$('tClock').textContent=(h?h+':'+pad(mm):mm)+':'+pad(ss);
   const t=tEl();$('timer').classList.toggle('run',!!t.start);$('tGo').textContent=t.start?'Pause':ms?'Resume':'Start';$('tStop').disabled=!ms;setCat(t.cat);$('tHint').textContent=t.pod?(t.start?'Timing your podcast. It stops when the episode pauses.':'Podcast paused. Tap Save on the player to save its time.'):t.start?(t.t||t.n?'Timing '+(t.t||t.n)+'. ':'Running. ')+'It keeps counting if your screen locks.':ms?'Paused.':'Start it when your episode, chapter or reviews begin.'}
@@ -1758,7 +1773,7 @@ $('fT').onchange=()=>{$('fTr').value='';ttlShow()};['f0','f1','f2','date'].forEa
 function bookclub(){ttlFill();const now=st.bc.map((b,i)=>[b,i]).filter(([b])=>!b.st),paused=st.bc.map((b,i)=>[b,i]).filter(([b])=>b.st);
   $('lnow').innerHTML=(now.length?now.map(([x,i])=>{const u=uOf(x);return `<div class="lni" data-li="${i}">${coverHTML(x.t,x.c,x.lv)}<div class="lnb"><div class="lnh"><b>${esc(tagless(x.t))}</b><button class="x" data-m="${i}" aria-label="More options for ${esc(x.t)}">⋯</button></div>
     <div class="mute small">${esc(tyl(x.y))}${u==='none'?(x.min?` · ${hm(x.min)} logged`:' · log time to it on the Today tab'):` · ${x.v?`${x.r} of ${x.v} ${W[u]}`:`${x.r} ${x.r===1?W1[u]:W[u]} so far`}${x.min?` · ${hm(x.min)} logged`:''}`}</div>${u!=='none'&&x.v?`<div class="lbar"><i style="width:${Math.min(100,x.r/x.v*100)}%"></i></div>`:'<div style="height:12px"></div>'}
-    ${u==='none'?`<div class="lstep"><button class="ldone" data-d="${i}">Mark finished</button></div>`:`<div class="lstep"><button data-a="-1" data-i="${i}" aria-label="One ${W1[u]} back">−</button>${u==='pages'?`<input inputmode="numeric" value="${x.r}" data-pg="${i}" aria-label="Current page of ${esc(x.t)}">`:`<b>${x.v?`${x.r} / ${x.v}`:x.r}</b>`}<button data-a="1" data-i="${i}" aria-label="One more ${W1[u]}">+</button><button class="ldone" data-d="${i}">Mark finished</button></div>`}</div></div>`}).join(''):'<div class="pempty lempty"><b>What are you reading or watching?</b><span>Add a show, book, manga or game to track it here.</span><button type="button" class="prim" data-libadd>+ Add a title</button></div>')
+    <div class="lstep">${u==='none'||u==='pages'?'':`<button class="lplus" data-a="1" data-i="${i}" aria-label="One more ${W1[u]} of ${esc(x.t)}">+1 ${W1[u]}</button>`}</div></div></div>`}).join(''):'<div class="pempty lempty"><b>What are you reading or watching?</b><span>Add a show, book, manga or game to track it here.</span><button type="button" class="prim" data-libadd>+ Add a title</button></div>')
   +(paused.length?`<details class="lpaused"><summary class="small mute">On hold and dropped (${paused.length})</summary>${paused.map(([x,i])=>`<div class="lprow"><span>${esc(tagless(x.t))} <span class="small mute">· ${x.st==='hold'?'on hold':'dropped'}${uOf(x)==='none'?'':` at ${x.r} of ${x.v} ${W[uOf(x)]}`}</span></span><button data-res="${i}">Pick back up</button><button class="x" data-rm="${i}" aria-label="Remove ${esc(x.t)}">×</button></div>`).join('')}</details>`:'');
   {const ea=$('lnow').querySelector('[data-libadd]');if(ea)ea.onclick=()=>$('libAdd').onclick()}
   libDraw();lnowRead()}
@@ -1962,9 +1977,9 @@ function drawLYear(){const ys=anyYears();if(!ys.length){$('lv-year').innerHTML='
    ${top&&top[1].length>1?`<div class="lhl">${coverHTML(top[0],(top[1].find(x=>meta(x).c)||[])[3]&&meta(top[1].find(x=>meta(x).c)).c)}<div><div class="small mute">Most read series</div><b>${esc(top[0])}</b><div class="small mute">${top[1].length} volumes</div></div></div>`:''}</div>`;
   }
   const txt=[`My ${libYear} in Japanese`,T?`⏱️ ${H(T).toLocaleString()} hours${vs}: listening ${H(L)}, reading ${H(R)}, SRS and grammar ${H(S)}`:'',T?`📅 ${dn} ${dn===1?'day':'days'} with study, longest streak ${sk} ${sk===1?'day':'days'}`:'',f.length?`📚 ${f.length} ${f.length===1?'title':'titles'} finished (${ktxt})`:'',top&&top[1].length>1?`Most read: ${top[0]}, ${top[1].length} volumes`:''].filter(Boolean).join('\n');
-  $('lv-year').innerHTML=chips+(T||f.length?timeCard+titles+`<button class="prim" id="lyshare" style="margin-top:8px">Copy for Discord</button><pre class="small mute" style="white-space:pre-wrap;margin:12px 0 0;font-family:inherit">${esc(txt)}</pre>`:'<p class="mute small">Nothing logged this year yet.</p>');
+  $('lv-year').innerHTML=chips+(T||f.length?timeCard+titles+`<button id="lyshare" style="margin-top:8px">Copy for Discord</button><pre class="small mute" style="white-space:pre-wrap;margin:12px 0 0;font-family:inherit">${esc(txt)}</pre>`:'<p class="mute small">Nothing logged this year yet.</p>');
   const sb=$('lyshare');if(sb)sb.onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>banner('Copied. Paste it in Discord.'),()=>banner('Copy the text below the button.',true))}}
-function libDraw(){$('lm-now').hidden=libMode!=='now';if($('flAdd'))$('flAdd').hidden=libMode!=='fin';$('lm-fin').hidden=libMode!=='fin';document.querySelectorAll('#lmode button').forEach(b=>b.setAttribute('aria-selected',b.dataset.mode===libMode));drawShelf()}
+function libDraw(){$('lm-now').hidden=libMode!=='now';if($('flAdd'))$('flAdd').hidden=libMode!=='fin';$('lm-fin').hidden=libMode!=='fin';document.querySelectorAll('#lmode button').forEach(b=>b.setAttribute('aria-selected',b.dataset.mode===libMode));drawShelf();if(libMode==='fin')try{drawLStats()}catch(e){}}
 document.querySelectorAll('#lmode button').forEach(b=>b.onclick=()=>{libMode=b.dataset.mode;libSave();libDraw()});
 $('lv-stats').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){libYear=b.dataset.y;drawLStats()}});$('lv-year').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){libYear=b.dataset.y;drawLYear()}});
 // ---------- search ----------
@@ -2077,7 +2092,7 @@ function dcShow(){const c=st.dc||{},ok=DC_RE.test(c.u||'');if($('dcBtn'))$('dcBt
   if($('dcUrl')&&document.activeElement!==$('dcUrl'))$('dcUrl').value=c.u||'';if($('dcName')&&document.activeElement!==$('dcName'))$('dcName').value=c.n||''}
 if($('dcUrl')){const upd=()=>{const u=$('dcUrl').value.trim(),n=$('dcName').value.trim();
     if(u&&!DC_RE.test(u)){$('dcSt').textContent="That doesn't look like a Discord posting link. It starts with https://discord.com/api/webhooks/";return}
-    st.dc=u?{u,n}:null;$('dcSt').textContent=u?'Saved. Share your week now has a Post to Discord button.':'';save();dcShow()};
+    st.dc=u?{u,n}:null;$('dcSt').textContent=u?'Saved. Share your week, on Progress, now has a Post to Discord button.':'';save();dcShow()};
   $('dcUrl').onchange=upd;$('dcName').onchange=upd}
 if($('dcBtn'))$('dcBtn').onclick=async()=>{const c=st.dc||{},b=$('dcBtn'),m=$('shareMsg');if(!DC_RE.test(c.u||''))return;b.disabled=true;m.textContent='Posting…';
   try{const r=await fetch(c.u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:shareText().slice(0,1990),username:(c.n||'Tsumiage').slice(0,80),allowed_mentions:{parse:[]}})});
@@ -2144,9 +2159,16 @@ function rCount(el){let n=0;const w=document.createTreeWalker(el,NodeFilter.SHOW
 let rd=null;
 // Light or dark page for the book and manga readers. Until you pick one, the readers follow the app's own look.
 const rThGet=()=>{try{return localStorage.getItem(STORE+'-rth')||''}catch(e){return ''}};
+// The reader's ⋯ menu: where the time counts, page layout, page color and full screen. Closes on a pick, a tap outside it or Escape.
+function rMenuBind(wrap){const b=wrap.querySelector('.rmore'),m=wrap.querySelector('.rmenu');if(!b||!m)return;const set=on=>{m.hidden=!on;b.setAttribute('aria-expanded',on)};
+  b.onclick=()=>set(m.hidden);
+  wrap.addEventListener('click',e=>{if(m.hidden||e.target.closest('.rmore'))return;if(!m.contains(e.target)){set(false);if(!e.target.closest('.rbar')){e.stopPropagation();e.preventDefault()}}else if(e.target.closest('button'))setTimeout(()=>set(false),0)},true);
+  wrap.addEventListener('keydown',e=>{if(e.key==='Escape'&&!m.hidden){e.stopPropagation();set(false);b.focus()}},true)}
+// Phones, or any touch: a tap in the middle of the page shows or hides the reader's bars.
+const rTapBars=e=>e.pointerType==='touch'||matchMedia('(max-width:760px)').matches;
 function rTheme(wrap,btn,flip){let t=rThGet();if(flip){t=(t||(/^(day|paper)$/.test(document.documentElement.dataset.theme||'')?'l':'d'))==='l'?'d':'l';try{localStorage.setItem(STORE+'-rth',t)}catch(e){}}
   wrap.classList.toggle('rlight',t==='l');wrap.classList.toggle('rdark',t==='d');const L=t?t==='l':/^(day|paper)$/.test(document.documentElement.dataset.theme||'');
-  btn.textContent=L?'☾':'☀';btn.setAttribute('aria-label',L?'Dark page':'Light page');btn.title=L?'Dark page':'Light page'}
+  btn.textContent=L?'☾ Dark page':'☀ Light page';btn.setAttribute('aria-label',L?'Dark page':'Light page');btn.title=L?'Dark page':'Light page'}
 const rPref=()=>{let p={};try{p=JSON.parse(localStorage.getItem(STORE+'-rdr')||'{}')}catch(e){}return{fs:p.fs||22,v:p.v!==false}},rPrefSet=p=>{try{localStorage.setItem(STORE+'-rdr',JSON.stringify(p))}catch(e){}};
 const rClock=s=>{s=Math.floor(s);return Math.floor(s/3600)?Math.floor(s/3600)+':'+pad(Math.floor(s/60)%60)+':'+pad(s%60):Math.floor(s/60)+':'+pad(s%60)};
 // Reading time goes to today's Reading total and, if linked, to the title. Whole minutes are added as they build up; leftovers of 30 seconds or more round up when you close.
@@ -2201,8 +2223,9 @@ function rLinkOpts(m,none){const now=st.bc.filter(b=>!b.st);const has=now.some(b
 async function rOpen(id){await posFresh();const m=(await rMetaAll()).find(x=>x.id===id),f=await rFileGet(id);if(!m||!f){banner('That book is no longer saved in this browser. Open the file again.');return}
   const pref=rPref(),wrap=document.createElement('div');wrap.id='rdr';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Book reader');
   // Top: the timer, Save and where the time counts (the same group in every reader and player), then the book and how the page looks. Bottom: progress.
-  wrap.innerHTML=`<div class="rbar"><span class="rsess"><button type="button" class="rrec" id="rRec"></button><button type="button" class="prim" id="rX" aria-label="Save your reading time and close the book">Save</button><select id="rLink" aria-label="Count reading time toward">${rLinkOpts(m,'Reading only')}</select></span><b class="rttl" lang="ja">${esc(tagless(m.title||m.name))}</b>
-    <span class="rtools"><button type="button" id="rSm" aria-label="Smaller text" title="Smaller text">A−</button><button type="button" id="rLg" aria-label="Larger text" title="Larger text">A+</button><button type="button" id="rDir" title="${pref.v?'Switch to horizontal text':'Switch to vertical text'}">${pref.v?'横書き':'縦書き'}</button><button type="button" id="rTh"></button><button type="button" id="rFs" aria-pressed="false" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5"/></svg></button></span></div>
+  wrap.innerHTML=`<div class="rbar"><span class="rsess"><button type="button" class="rrec" id="rRec"></button><button type="button" class="prim" id="rX" aria-label="Save your reading time and close the book">Save</button></span><b class="rttl" lang="ja">${esc(tagless(m.title||m.name))}</b>
+    <span class="rtools"><button type="button" id="rSm" aria-label="Smaller text" title="Smaller text">A−</button><button type="button" id="rLg" aria-label="Larger text" title="Larger text">A+</button><button type="button" class="rmore" aria-label="More reader options" aria-haspopup="true" aria-expanded="false">⋯</button>
+    <div class="rmenu" hidden><label class="rmlink">Counts toward<select id="rLink" aria-label="Count reading time toward">${rLinkOpts(m,'Reading only')}</select></label><button type="button" id="rDir" title="${pref.v?'Switch to horizontal text':'Switch to vertical text'}">${pref.v?'横書き':'縦書き'}</button><button type="button" id="rTh"></button><button type="button" id="rFs" aria-pressed="false" title="Full screen (F)">Full screen</button></div></span></div>
     <div class="rscr${pref.v?' v':''}" id="rScr" tabindex="0"><div class="rtxt" id="rTxt" style="--rf:${pref.fs}px"><p class="mute">Opening…</p></div></div>
     <div class="rst" id="rSt"><i class="rpg" aria-hidden="true"><i id="rPg"></i></i><span id="rStx" role="status"></span></div><button type="button" class="posjump" id="rJump" hidden></button>`;
   document.body.append(wrap);rd={meta:m,pref,urls:[],leaves:[],sec:0,done:0,pos:m.pos||0,p0:m.pos||0,idle:false,held:false,last:Date.now(),sid:'b'+Date.now(),d0:key(today()),chs:0,hi:m.pos||0,pgA:0,dHi:null};
@@ -2225,7 +2248,7 @@ async function rOpen(id){await posFresh();const m=(await rMetaAll()).find(x=>x.i
   ['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,rd.act,{passive:ev!=='keydown'}));
   rd.tick=setInterval(()=>{if(!rd)return;const live=document.visibilityState==='visible'&&!rd.held;if(live&&Date.now()-rd.last>RIDLE*1000){if(!rd.idle){rd.idle=true;rd.sec=Math.max(rd.done,rd.sec-RHOLD);rStatus()}return}
     if(live){rd.sec++;if(rd.sec-rd.done>=60+RHOLD)rCommit(false);rStatus()}},1000);
-  $('rX').onclick=rClose;$('rFs').onclick=()=>rFocus();document.addEventListener('fullscreenchange',()=>{if(rd&&!document.fullscreenElement&&wrap.classList.contains('focus')&&rd.fsOn)rFocus(false)});rTheme(wrap,$('rTh'));$('rTh').onclick=()=>rTheme(wrap,$('rTh'),true);$('rRec').onclick=()=>{if(rd.idle){rd.idle=false;rd.last=Date.now()}else rd.held=!rd.held;rStatus()};
+  $('rX').onclick=rClose;rMenuBind(wrap);$('rFs').onclick=()=>rFocus();document.addEventListener('fullscreenchange',()=>{if(rd&&!document.fullscreenElement&&wrap.classList.contains('focus')&&rd.fsOn)rFocus(false)});rTheme(wrap,$('rTh'));$('rTh').onclick=()=>rTheme(wrap,$('rTh'),true);$('rRec').onclick=()=>{if(rd.idle){rd.idle=false;rd.last=Date.now()}else rd.held=!rd.held;rStatus()};
   const fs=d=>{rd.pref.fs=Math.max(14,Math.min(40,rd.pref.fs+d));rd.reb=true;$('rTxt').style.setProperty('--rf',rd.pref.fs+'px');rPrefSet(rd.pref)};$('rSm').onclick=()=>fs(-2);$('rLg').onclick=()=>fs(2);
   $('rDir').onclick=()=>{const at=rd.leaves.find(el=>+el.dataset.c>=rd.pos);rd.pref.v=!rd.pref.v;rd.reb=true;rPrefSet(rd.pref);sc.classList.toggle('v',rd.pref.v);$('rDir').textContent=rd.pref.v?'横書き':'縦書き';$('rDir').title=rd.pref.v?'Switch to horizontal text':'Switch to vertical text';if(at)at.scrollIntoView({block:'start',inline:'start'})};
   $('rLink').onchange=e=>{let v=e.target.value;if(v==='+add'){const t=tagless(m.title);st.bc.unshift({t,y:'Novel',v:0,r:0});v=t;refresh();banner(`Added ${t} to Reading now.`)}m.link=v||null;m.nolink=!v;rMetaPut(m).catch(()=>{});$('rLink').innerHTML=rLinkOpts(m,'Reading only')};
@@ -2537,8 +2560,9 @@ async function mOcr(w,r){const i=+w.dataset.i,im=w.querySelector('img'),nm=mg.na
   catch(e){if(mg)mg.ocrMsg="Couldn't load the text reader. It needs an internet connection the first time.";}mStatus()}
 async function mOpen(id){await posFresh();const m=(await mMetaAll()).find(x=>x.id===id),f=await mFileGet(id);if(!m||!f){banner('That manga is no longer saved in this browser. Open the file again.');return}
   const pref=mPref(),wrap=document.createElement('div');wrap.id='mgr';wrap.className='rdrlike';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-label','Manga reader');
-  wrap.innerHTML=`<div class="rbar"><span class="rsess"><button type="button" class="rrec" id="mRec"></button><button type="button" class="prim" id="mX" aria-label="Save your reading time and close the manga">Save</button><select id="mLink" aria-label="Count reading time toward">${rLinkOpts(m)}</select></span><b class="rttl">${esc(tagless(m.title||m.name))}</b>
-    <span class="rtools"><button type="button" id="mAuto" aria-pressed="${pref.auto?'true':'false'}" title="Find and read every speech bubble on each page">Scan all pages</button><button type="button" id="mOcrB" aria-pressed="false" title="Drag a box around a speech bubble to read its text">Scan a box</button><button type="button" id="mScr" title="Switch between turning pages and scrolling sideways through them">${pref.scroll?'Page flip':'Scroll'}</button><button type="button" id="mTwo"${pref.scroll?' hidden':''}>${pref.two?'One page':'Two pages'}</button><button type="button" id="mDir">${pref.rtl?'Left to right':'Right to left'}</button><button type="button" id="mFull" aria-pressed="false" title="Fill the screen and hide the bars. Move the mouse to the top or bottom edge to see them again (F)">Full screen</button><button type="button" id="mTh"></button></span></div>
+  wrap.innerHTML=`<div class="rbar"><span class="rsess"><button type="button" class="rrec" id="mRec"></button><button type="button" class="prim" id="mX" aria-label="Save your reading time and close the manga">Save</button></span><b class="rttl">${esc(tagless(m.title||m.name))}</b>
+    <span class="rtools"><button type="button" id="mOcrB" aria-pressed="false" title="Drag a box around a speech bubble to read its text">Scan a box</button><button type="button" class="rmore" aria-label="More reader options" aria-haspopup="true" aria-expanded="false">⋯</button>
+    <div class="rmenu" hidden><label class="rmlink">Counts toward<select id="mLink" aria-label="Count reading time toward">${rLinkOpts(m)}</select></label><button type="button" id="mAuto" aria-pressed="${pref.auto?'true':'false'}" title="Find and read every speech bubble on each page">Scan all pages</button><button type="button" id="mScr" title="Switch between turning pages and scrolling sideways through them">${pref.scroll?'Page flip':'Scroll'}</button><button type="button" id="mTwo"${pref.scroll?' hidden':''}>${pref.two?'One page':'Two pages'}</button><button type="button" id="mDir">${pref.rtl?'Left to right':'Right to left'}</button><button type="button" id="mFull" aria-pressed="false" title="Fill the screen and hide the bars. Move the mouse to the top or bottom edge to see them again (F)">Full screen</button><button type="button" id="mTh"></button></div></span></div>
     <div class="mview" id="mView" tabindex="0"></div><div class="rst" id="mSt" role="status"></div><button type="button" class="posjump" id="mJump" hidden></button>`;
   document.body.append(wrap);const z=await rUnzip(f.buf);mg={meta:m,pref,z,names:mNames(z),urls:[],seen:new Set(),sec:0,done:0,ch:0,idle:false,held:false,last:Date.now(),seq:0,ocrMode:false,viewed:new Set(),counted:new Map(),q:[],qRun:false,sid:'m'+Date.now(),d0:key(today()),tp:0};
   if(rNowLink(m,'Manga'))$('mLink').innerHTML=rLinkOpts(m);
@@ -2551,7 +2575,9 @@ async function mOpen(id){await posFresh();const m=(await mMetaAll()).find(x=>x.i
   v.addEventListener('pointermove',e=>{if(!drag)return;const x=Math.max(0,Math.min(drag.R.width,e.clientX-drag.R.left)),y=Math.max(0,Math.min(drag.R.height,e.clientY-drag.R.top));
     Object.assign(box.style,{left:Math.min(x,drag.x)+'px',top:Math.min(y,drag.y)+'px',width:Math.abs(x-drag.x)+'px',height:Math.abs(y-drag.y)+'px'});drag.r={x:Math.min(x,drag.x),y:Math.min(y,drag.y),w:Math.abs(x-drag.x),h:Math.abs(y-drag.y)}});
   v.addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;box.remove();if(d.r&&d.r.w>8&&d.r.h>8)mOcr(d.w,d.r)});
-  v.addEventListener('click',e=>{if(mg.pref.scroll||mg.ocrMode||e.target.closest('.mblk')||getSelection().toString())return;const R=v.getBoundingClientRect(),left=e.clientX<R.left+R.width/2;mGo((left===mg.pref.rtl)?1:-1)});
+  v.addEventListener('click',e=>{if(mg.ocrMode||e.target.closest('.mblk')||getSelection().toString())return;const R=v.getBoundingClientRect(),fx=(e.clientX-R.left)/R.width;
+    // On a phone, a tap in the middle third of the page hides the bars above and below it, and the next one brings them back.
+    if(rTapBars(e)&&fx>1/3&&fx<2/3){wrap.classList.toggle('hb');return}if(mg.pref.scroll)return;const left=fx<.5;mGo((left===mg.pref.rtl)?1:-1)});
   v.addEventListener('wheel',e=>{if(mg.pref.scroll){if(e.ctrlKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;e.preventDefault();const k=e.deltaMode===1?40:e.deltaMode===2?v.clientWidth:1;v.scrollBy({left:(mg.pref.rtl?-1:1)*e.deltaY*k});return}if(e.target.closest('.mblk'))return;e.preventDefault();if(Math.abs(e.deltaY)<20)return;clearTimeout(mg.wh);mg.wh=setTimeout(()=>mGo(e.deltaY>0?1:-1),60)},{passive:false});
   mg.act=e=>{if(!mg)return;if(e.type==='keydown'&&$('mgr').contains(e.target)&&e.target.tagName!=='SELECT'){const fw=mg.pref.rtl?'ArrowLeft':'ArrowRight',bk=mg.pref.rtl?'ArrowRight':'ArrowLeft';
       if(e.key===fw||e.key==='PageDown'||e.key===' '){e.preventDefault();mGo(1)}else if(e.key===bk||e.key==='PageUp'){e.preventDefault();mGo(-1)}else if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey)mFocus();else if(e.key==='Escape'){if(wrap.classList.contains('focus'))mFocus(false);else mClose()}}
@@ -2560,7 +2586,7 @@ async function mOpen(id){await posFresh();const m=(await mMetaAll()).find(x=>x.i
   ['mousemove','keydown','wheel','touchstart'].forEach(ev=>document.addEventListener(ev,mg.act,{passive:ev!=='keydown'}));
   mg.tick=setInterval(()=>{if(!mg)return;const live=document.visibilityState==='visible'&&!mg.held;if(live&&Date.now()-mg.last>RIDLE*1000){if(!mg.idle){mg.idle=true;mg.sec=Math.max(mg.done,mg.sec-RHOLD);mStatus()}return}
     if(live){mg.sec++;if(mg.sec-mg.done>=60+RHOLD)mCommit(false);rRecPill(mg,$('mRec'))}},1000);
-  $('mX').onclick=mClose;rTheme(wrap,$('mTh'));$('mTh').onclick=()=>rTheme(wrap,$('mTh'),true);$('mRec').onclick=()=>{if(mg.idle){mg.idle=false;mg.last=Date.now()}else mg.held=!mg.held;mStatus()};
+  $('mX').onclick=mClose;rMenuBind(wrap);rTheme(wrap,$('mTh'));$('mTh').onclick=()=>rTheme(wrap,$('mTh'),true);$('mRec').onclick=()=>{if(mg.idle){mg.idle=false;mg.last=Date.now()}else mg.held=!mg.held;mStatus()};
   $('mOcrB').onclick=()=>{mg.ocrMode=!mg.ocrMode;$('mOcrB').setAttribute('aria-pressed',mg.ocrMode);wrap.classList.toggle('ocr',mg.ocrMode);mg.ocrMsg=mg.ocrMode?'Drag a box around a speech bubble.':'';mStatus()};
   $('mAuto').onclick=()=>{mg.pref.auto=!mg.pref.auto;mPrefSet(mg.pref);$('mAuto').setAttribute('aria-pressed',mg.pref.auto);if(mg.pref.auto){mg.ocrMsg=mDetP?'':'Getting ready to read pages. The first time this downloads about 130 MB, then it is saved in this browser.';mShow()}else{mg.q=[];mg.ocrMsg='';mStatus()}};
   $('mScr').onclick=()=>{mg.pref.scroll=!mg.pref.scroll;mPrefSet(mg.pref);$('mScr').textContent=mg.pref.scroll?'Page flip':'Scroll';$('mTwo').hidden=mg.pref.scroll;mShow();v.focus()};
@@ -2693,12 +2719,12 @@ function rdRow(it){const {e,m,k}=it,fp=(m&&m.fp)||(e&&e.f),P=fp&&(st.pos||{})[fp
 
 // Drive API helpers. The app only has drive.file access, so a folder lists the pages picked in it (or all of them, when Google grants the folder).
 async function drvApi(u){const r=await fetch(u,{headers:{Authorization:'Bearer '+tok.t}});if(r.status===401){tok=null;throw{auth:true}}
-  if(r.status===404||r.status===403)throw new Error("Google Drive won't share that with the app anymore. Pick it again with Add from Google Drive.");if(!r.ok)throw new Error('Google Drive said '+r.status+'. Try again in a moment.');return r}
+  if(r.status===404||r.status===403)throw new Error("Google Drive won't share that with the app anymore. Pick it again with the Google Drive button.");if(!r.ok)throw new Error('Google Drive said '+r.status+'. Try again in a moment.');return r}
 async function drvKids(id){let out=[],pt='';do{const j=await(await drvApi('https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent(`'${id}' in parents and trashed=false`)+'&fields=nextPageToken,files(id,name,mimeType,size)&pageSize=1000&supportsAllDrives=true&includeItemsFromAllDrives=true'+(pt?'&pageToken='+encodeURIComponent(pt):''))).json();out=out.concat(j.files||[]);pt=j.nextPageToken}while(pt);return out}
 const drvBlob=async id=>(await drvApi('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(id)+'?alt=media&supportsAllDrives=true')).blob();
 // A folder of page images: download every page (four at a time), pack them into a CBZ like pages added by hand, and use a .mokuro file in the folder if there is one.
 async function drvFolder(e,say){const kids=await drvKids(e.i),ims=kids.filter(f=>MIMG.test(f.name)).sort((a,b)=>mNat(a.name,b.name)),mkf=kids.find(f=>/\.mokuro$/i.test(f.name));
-  if(!ims.length)throw new Error("The app can't see the pages in that folder. Tap Add from Google Drive, open the folder, select all the pages and add them.");
+  if(!ims.length)throw new Error("The app can't see the pages in that folder. Tap Google Drive, open the folder, select all the pages and add them.");
   const files=new Array(ims.length);let next=0,done=0;
   const work=async()=>{while(next<ims.length){const i=next++;files[i]=new File([await drvBlob(ims[i].id)],ims[i].name);done++;say(`Downloading page ${done} of ${ims.length}`)}};
   say(`Downloading page 1 of ${ims.length}`);await Promise.all([work(),work(),work(),work()]);
@@ -2709,7 +2735,7 @@ async function drvFetch(e,row){const st_=row&&row.querySelector('[data-rdst]');c
   if(e.g){const {buf,mk}=await drvFolder(e,say);say('Opening…');const id='drv:'+e.i,z=await rUnzip(buf),names=mNames(z);if(!names.length)throw new Error('No page images were found in that folder.');
     const m={id,name:e.n,title:(mk&&(mk.volume||mk.title))||e.n,page:0,pages:names.length,sec:0,ch:0,ocr:{},drv:e.i,opened:Date.now(),cov:await rdCover(z,names[0])||''};if(mk)m.mk=mk;await mFilePut({id,buf});await mMetaPut(m);return}
   say('Downloading…');const r=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(e.i)+'?alt=media',{headers:{Authorization:'Bearer '+tok.t}});
-  if(r.status===401){tok=null;throw{auth:true}}if(r.status===404||r.status===403)throw new Error("Google Drive won't share that file with the app anymore. Pick it again with Add from Google Drive.");
+  if(r.status===401){tok=null;throw{auth:true}}if(r.status===404||r.status===403)throw new Error("Google Drive won't share that file with the app anymore. Pick it again with the Google Drive button.");
   if(!r.ok)throw new Error('Google Drive said '+r.status+'. Try again in a moment.');
   const tot=+r.headers.get('content-length')||e.z||0;let buf;
   if(r.body&&r.body.getReader){const rd_=r.body.getReader(),parts=[];let n=0,lastT=0;for(;;){const {done,value}=await rd_.read();if(done)break;parts.push(value);n+=value.length;
@@ -2785,7 +2811,7 @@ function imPrefSet(o){try{localStorage.setItem(STORE+'-imm',JSON.stringify(Objec
 const imMine=()=>{const s=curStage();return s<=0?[6,5]:s===1?[5,4]:s===2?[3]:s===3?[2]:[1]};
 const onList=t=>st.bc.some(b=>b.t===t)||(st.finished||[]).some(f=>f[2]===t);
 function imAddTitle(t,y){if(onList(t)){banner(`${t} is already on your list.`);return}st.bc.unshift({t,y,v:0,r:0});refresh();banner(`Added ${t} to Reading now on the Titles tab.`);imDraw()}
-const imPick=x=>x.j?'<span class="impick">Jeff-sensei\'s pick</span> ':'';
+const imPick=x=>x.j?'<span class="impick" title="Jeff-sensei\'s pick" aria-label="Jeff-sensei\'s pick">★</span> ':'';
 // Finished marks: one per item, kept in this browser. A value of 0 means the student took the mark off, so it isn't set again by itself.
 const imKey=x=>x.id||'t:'+x.t;
 const imDoneAll=()=>{try{return JSON.parse(localStorage.getItem(STORE+'-done')||'{}')}catch(e){return{}}};
@@ -2823,14 +2849,16 @@ const imSec=s=>IM_AV&&s==='listen'?'watch':s||'read';
 // The level a title states, like N4, N5/N4 or N3-N4. A range sits at its harder level, before titles that state only that level.
 const imStated=x=>{const m=String(x.t||'').match(/N[0-6]/g);if(!m)return null;const v=m.map(z=>+z[1]);return{hi:Math.min(...v),lo:Math.max(...v)}};
 const imOrd=x=>{const s=imStated(x);return s?(s.lo>s.hi?0:1):2};
-async function imLevels(sec){const box=$('im-'+sec+'-lv');if(!box)return;const av=IM_AV&&sec==='watch',list=av?IMM.watch.concat(IMM.listen):IMM[sec],mine=imMine(),openSet=imPref()['open-'+sec];
+async function imLevels(sec){const box=$('im-'+sec+'-lv');if(!box)return;const av=IM_AV&&sec==='watch',list=av?IMM.watch.concat(IMM.listen):IMM[sec],mine=imMine(),openSet=imPref()['open1-'+sec];
   const saved=sec==='read'?new Map((await rMetaAll().catch(()=>[])).filter(m=>m.az).map(m=>[m.id,m])):new Map();
   const wq=$('wpQ')&&$('wpQ').value;
   const grp=imPref().grp||[],gOpen=g=>grp.includes(g)?' open':'';
   const cnt=pre=>`<span class="mute small imcnt" data-pre="${pre}">${pre}</span>`;
   // Listen also lists the Tadoku books that Tadoku reads aloud, as its videos with the pages turning. They count on the listening timer.
   const tdl=sec==='listen'||av?IMM.read.filter(x=>x.k==='tdk'&&(x.yv||!x.na&&x.au)).map(b=>({id:'tdka:'+b.id,k:'tdka',lv:b.lv,nl:b.nl,t:b.t,b0:b})):[];
-  box.innerHTML=[6,5,4,3,2,1,0].map(lv=>{const all=list.concat(tdl).filter(x=>x.lv===lv).sort((a,b)=>imOrd(a)-imOrd(b)||(b.j||0)-(a.j||0)||(a.nl??99)-(b.nl??99)),me=mine.includes(lv),open=openSet?openSet.includes(lv):me;
+  // One level open at a time: the student's first level by default, and opening another closes the one before.
+  const has=lv=>list.concat(tdl).some(x=>x.lv===lv)||(sec==='read'&&lv===1),first=[6,5,4,3,2,1,0].find(lv=>mine.includes(lv)&&has(lv));
+  box.innerHTML=[6,5,4,3,2,1,0].map(lv=>{const all=list.concat(tdl).filter(x=>x.lv===lv).sort((a,b)=>imOrd(a)-imOrd(b)||(b.j||0)-(a.j||0)||(a.nl??99)-(b.nl??99)),me=mine.includes(lv),open=openSet?openSet.includes(lv):lv===first;
     if(!all.length&&!(sec==='read'&&lv===1))return '';
     const isT=x=>x.k==='tdk'||x.k==='tdka',td=all.filter(isT),yj=all.filter(x=>x.g==='yomu'),pick=all.filter(x=>!isT(x)&&!x.g&&x.j),rest=all.filter(x=>!isT(x)&&!x.g&&!x.j);
     const nls=[...new Set(td.map(x=>x.nl))];
@@ -2844,7 +2872,7 @@ async function imLevels(sec){const box=$('im-'+sec+'-lv');if(!box)return;const a
   imCounts(box);
   box.querySelectorAll('details.imgrp').forEach(d=>d.ontoggle=()=>{const g=new Set(imPref().grp||[]);d.open?g.add(d.dataset.g):g.delete(d.dataset.g);imPrefSet({grp:[...g]})});
   if($('wpQ')){if(wq)$('wpQ').value=wq;$('wpGo').onclick=()=>wpSearch($('wpQ').value);$('wpQ').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();wpSearch($('wpQ').value)}};$('wpRand').onclick=wpRandom}
-  box.querySelectorAll('details.imlvl').forEach(d=>d.ontoggle=()=>{const o=[...box.querySelectorAll('details.imlvl')].filter(z=>z.open).map(z=>+z.dataset.lv);imPrefSet({['open-'+sec]:o})});
+  box.querySelectorAll('details.imlvl').forEach(d=>d.ontoggle=()=>{if(d.open)box.querySelectorAll('details.imlvl[open]').forEach(z=>{if(z!==d)z.open=false});const o=[...box.querySelectorAll('details.imlvl')].filter(z=>z.open).map(z=>+z.dataset.lv);imPrefSet({['open1-'+sec]:o})});
   const pod=imPref().pod;if(sec!=='read'&&pod&&$('pe-'+pod))podEps(pod);
   const yc=imPref().ytch;if(sec!=='read'&&yc&&$('yv-'+yc))ytVids(yc);}
 
@@ -2858,7 +2886,7 @@ function imDoneUi(k,on){
 // ---- Drawing ----
 function imDraw(){if(!$('p-read')||$('p-read').hidden)return;const sec=imSec(imPref().sec);
   document.querySelectorAll('#imSeg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===sec));
-  const sl=document.querySelector('#imSeg [data-s="listen"]'),sw=document.querySelector('#imSeg [data-s="watch"]');if(sl&&sw){sl.hidden=IM_AV;sw.textContent=IM_AV?'Watch & listen 見る・聴く':'Watch 見る'}
+  const sl=document.querySelector('#imSeg [data-s="listen"]'),sw=document.querySelector('#imSeg [data-s="watch"]');if(sl&&sw){sl.hidden=IM_AV;sw.textContent=IM_AV?'Watch & listen 視聴':'Watch 見る'}
   ['read','watch','listen'].forEach(s=>{const el=$('im-'+s);if(el)el.hidden=s!==sec});
   if(sec==='read')readDraw();imLevels(sec)}
 const imDrawListen=()=>imLevels(imSec('listen'));
@@ -6100,11 +6128,11 @@ function gHome(){const c=gCf(),fs=gForms(),np=gNextPoint(),L=GL(),done=GDRILLS.f
   return gkHero()+`<section class="card grhero"><h2>Conjugation <span class="jp">活用</span></h2>
    <p class="mute small">Type the form of a verb or adjective. Missed forms come back sooner.</p>
    <p class="small">${esc(upTxt)}</p>
-   <button type="button" class="prim knwide" data-gg="conj">Start</button>
+   <button type="button" class="out knwide" data-gg="conj">Start</button>
    <button type="button" class="knlink" data-gg="forms">Change lesson</button></section>
   <section class="card"><h2>Grammar drills <span class="jp">文型</span></h2>
    <p class="mute small">Fill in the blank, one grammar point at a time, in Genki order.</p>
-   ${P?`<div class="knnext"><div><p class="mute small">Next · Lesson ${P.l}</p><h3>${gRuby(P.t)}</h3></div><button type="button" class="prim" data-gp="${np}">Start</button></div>`
+   ${P?`<div class="knnext"><div><p class="mute small">Next · Lesson ${P.l}</p><h3>${gRuby(P.t)}</h3></div><button type="button" class="out" data-gp="${np}">Start</button></div>`
       :`<p class="small">You've done all ${GDRILLS.length}. Pick any to review.</p>`}
    <p class="mute small">${done} of ${GDRILLS.length} done</p>
    <button type="button" class="knlink" data-gg="lessons">All lessons</button></section>
@@ -6610,7 +6638,7 @@ function myDraw(){const t=today(),box=$('myBars');if(!box)return;$('mGoal').valu
   // Pace counts the days before today, from the first day logged if that came later in the month or year, so starting mid-year doesn't read as far behind.
   const first=s.find(x=>tot(x)>0),f0=first?new Date(first.d.getFullYear(),first.d.getMonth(),first.d.getDate()):t,
     frac=(a,b)=>{const st0=f0>a?f0:a,span=(b-st0)/864e5,done=(t-st0)/864e5;return span>0?Math.max(0,done)/span:1};
-  const bar=(lab,m,g,frac)=>{const gm=g*60,on=m/gm,pace=on>=1?'Done':on>=frac?'On pace':`${dur(Math.max(0,gm*frac-m))} behind`;return `<div class="lab"><span>${lab} · ${pace}</span><span>${dur(m)} of ${dur(gm)}</span></div><div class="trk"><div class="fill" style="width:${Math.min(100,on*100).toFixed(1)}%;background:#4ade80"></div></div>`};
+  const bar=(lab,m,g,frac)=>{const gm=g*60,on=m/gm,pace=on>=1?' · Done':on>=frac?' · On pace':'';return `<div class="lab"><span>${lab}${pace}</span><span>${dur(m)} of ${dur(gm)}</span></div><div class="trk"><div class="fill" style="width:${Math.min(100,on*100).toFixed(1)}%;background:#4ade80"></div></div>`};
   box.innerHTML=(st.mgoal?bar(t.toLocaleDateString('en-US',{month:'long'}),sum(mk),st.mgoal,frac(new Date(t.getFullYear(),t.getMonth(),1),new Date(t.getFullYear(),t.getMonth()+1,1))):'')+(st.ygoal?bar(String(t.getFullYear()),sum(yk),st.ygoal,frac(new Date(t.getFullYear(),0,1),new Date(t.getFullYear()+1,0,1))):'');box.hidden=!box.innerHTML}
 function goalIn(id,k,max){$(id).onchange=()=>{const raw=$(id).value.trim(),v=parseFloat(raw);if(!raw||v===0){st[k]=null;refresh()}else if(v>0&&v<=max){st[k]=Math.round(v*4)/4;refresh()}else $(id).value=st[k]||''}}
 goalIn('mGoal','mgoal',744);goalIn('yGoal','ygoal',8784);
@@ -6895,7 +6923,15 @@ $('gMin').onchange=()=>{const v=parseInt($('gMin').value,10);if(v>0&&v<=600){st.
 $('nWords').onchange=()=>{st.words=Math.max(0,parseInt($('nWords').value.replace(/,/g,''),10)||0);st.wH=snap(st.wH,st.words);refresh()};
 $('nKanji').onchange=()=>{st.kanji=Math.max(0,parseInt($('nKanji').value.replace(/,/g,''),10)||0);st.kH=snap(st.kH,st.kanji);refresh()};
 $('nKana').onchange=()=>{st.kana=$('nKana').checked;refresh()};
-document.querySelectorAll('#thSet [data-th]').forEach(b=>{const cur=()=>{let c='auto';try{c=localStorage.getItem(STORE+'-theme')||'auto'}catch(e){}document.querySelectorAll('#thSet [data-th]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.th===c))};cur();b.onclick=()=>{try{localStorage.setItem(STORE+'-theme',b.dataset.th)}catch(e){}window.__theme&&window.__theme();cur();typeof draw==='function'&&draw()}});
+// Look: a style (City pop, Paper, Classic) and, for the first two, a time (Automatic, Day, Night). Stored as one theme name, as before.
+{const TS=v=>v==='classic'?'classic':/paper|pnight/.test(v)?'paper':'pop',TT=v=>v==='auto'||v==='autopaper'?'auto':v==='night'||v==='pnight'?'night':'day',
+  NM=(s,t)=>s==='classic'?'classic':s==='paper'?{auto:'autopaper',day:'paper',night:'pnight'}[t]:t;
+  const cur=()=>{let c='auto';try{c=localStorage.getItem(STORE+'-theme')||'auto'}catch(e){}return c},
+    ui=()=>{const c=cur();document.querySelectorAll('#thStyle [data-ts]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.ts===TS(c)));document.querySelectorAll('#thTime [data-tt]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tt===TT(c)));$('thTimeRow').hidden=TS(c)==='classic'},
+    set=v=>{try{localStorage.setItem(STORE+'-theme',v)}catch(e){}window.__theme&&window.__theme();ui();typeof draw==='function'&&draw()};
+  let lastT=TT(cur());ui();
+  $('thStyle').onclick=e=>{const b=e.target.closest('[data-ts]');if(b)set(NM(b.dataset.ts,lastT))};
+  $('thTime').onclick=e=>{const b=e.target.closest('[data-tt]');if(!b)return;lastT=b.dataset.tt;set(NM(TS(cur()),lastT))}}
 $('pathSet').onchange=()=>{st.noPath=!$('pathSet').checked;refresh()};
 function banner(t,bad){const b=$('banner');b.textContent=t||'';b.classList.toggle('on',!!t);b.classList.toggle('bad',!!bad)}
 function months(){const s=series(),out=[];const by=new Map();
@@ -7067,7 +7103,7 @@ setTimeout(rsBackfill,2000);
 // ---------- Japanese labels (optional, per device) ----------
 // Swaps exact English labels for Japanese. Settings and import instructions stay in English so setup steps stay clear.
 // To change a word, edit JAL below. Keys are the English text exactly as shown.
-const JAL={'day streak':'日連続','Not signed in':'未ログイン','Reconnect':'再接続','Saved':'保存済み','Saving…':'保存中…','Tap to reconnect':'タップして再接続','Offline':'オフライン',
+const JAL={'Your year':'1年のまとめ','Google Drive':'Googleドライブ','This device':'この端末',"★ marks Jeff-sensei's picks. Time counts toward Reading.":'★はJeff先生のおすすめ。時間は読書に記録されます。',"★ marks Jeff-sensei's picks. Time counts toward Listening.":'★はJeff先生のおすすめ。時間は聴解に記録されます。','day streak':'日連続','Not signed in':'未ログイン','Reconnect':'再接続','Saved':'保存済み','Saving…':'保存中…','Tap to reconnect':'タップして再接続','Offline':'オフライン',
  'Today':'今日','Progress':'成長','Library':'作品','Charts':'グラフ',
  'Daily goal':'1日の目標','Daily goal met':'今日の目標達成','Nothing logged yet today':'今日はまだ記録なし','Clear':'クリア','min':'分','Weekly goal':'週の目標','hours':'時間',
  'Timer':'タイマー','Listening':'リスニング','Reading':'リーディング','SRS & Grammar':'SRS・文法','SRS and Grammar':'SRS・文法',
@@ -7748,21 +7784,21 @@ $('form').onsubmit=e=>{e.preventDefault();const s=$('status'),v=[];s.classList.r
   refresh();if(tx&&tx.v&&tx.r>=tx.v)banner(`That's the end of ${tx.t}. Mark it finished with the Finished button in Library.`);s.textContent='Saved '+parse(d).toLocaleDateString('en-US',{month:'short',day:'numeric'})+' ✓';if(back.length)banner('Took '+back.map(([t,mm])=>hm(mm)+' back off '+t).join(' and ')+'.');
   const gb=$('go');pop(gb,'flash');if(now>was)floatAt(gb.getBoundingClientRect(),'+'+hm(now-was));pop($('streak').parentNode);
   if(d===key(today())){pop($('ring').closest('.ringwrap'));if(was<g&&now>=g){const rr=$('ring').getBoundingClientRect();setTimeout(()=>confetti(rr,90,1.4),150);banner('Daily goal met. 🎉')}else if(now>was)confetti(gb.getBoundingClientRect(),18,.7)}};
-document.querySelectorAll('.tabs button[data-c]').forEach(b=>b.onclick=()=>{chart=b.dataset.c;document.querySelectorAll('.tabs button[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('yr').hidden=chart!=='year';$('rsSel').hidden=chart!=='speed'&&chart!=='chars';draw()});
+$('chSel').onchange=()=>{chart=$('chSel').value;$('yr').hidden=chart!=='year';$('rsSel').hidden=chart!=='speed'&&chart!=='chars';draw()};
 $('yr').onchange=()=>draw();
 const tabs=[...document.querySelectorAll('.nav button')];
-// Study holds Kana, Words, Grammar and Shadowing; Stats holds Progress, Charts, Titles (finished-title stats) and Year (year in review). Each part keeps its own panel (p-kana, p-words…), so show('words') still works.
+// Study holds Kana, Words, Grammar and Shadowing; Stats holds Progress, Charts and History. Finished-title stats sit under Titles > Finished and the year in review on Progress (v199). Each part keeps its own panel (p-kana, p-words…), so show('words') still works.
 // A part marked data-off (Kana after Stage 0, Charts before 14 logged days) isn't offered. The switcher shows only when a group has two or more parts.
-const GRP={study:['kana','words','grammar','shadow'],stats:['progress','charts','hist','tstats','year']};
+const GRP={study:['kana','words','grammar','shadow'],stats:['progress','charts','hist']};
 const grpOf=t=>Object.keys(GRP).find(g=>GRP[g].includes(t));
 const subOn=t=>{const b=document.querySelector('#subnav [data-sub='+t+']');return !!b&&!b.dataset.off};
 function subPick(g){let last='';try{last=localStorage.getItem(STORE+'-sub-'+g)||''}catch(e){}return GRP[g].includes(last)&&subOn(last)?last:GRP[g].find(subOn)||GRP[g][0]}
 function subSync(t){const g=grpOf(t),sn=$('subnav');if(!sn)return;const on=g?GRP[g].filter(subOn):[];
   sn.querySelectorAll('button').forEach(b=>{b.hidden=!on.includes(b.dataset.sub);b.setAttribute('aria-selected',b.dataset.sub===t)});sn.hidden=on.length<2;
   sn.setAttribute('aria-label',g==='study'?'Study':'Stats')}
-function show(t){if(GRP[t])t=subPick(t);else{const g=grpOf(t);if(g&&!subOn(t))t=subPick(g)}
+function show(t){if(t==='tstats'){try{libMode='fin';libSave()}catch(e){}t='library'}if(t==='year')t='progress';if(GRP[t])t=subPick(t);else{const g=grpOf(t);if(g&&!subOn(t))t=subPick(g)}
   const g=grpOf(t);if(g)try{localStorage.setItem(STORE+'-sub-'+g,t)}catch(e){}
-  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===(g||t)));subSync(t);document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='today')try{qsDraw()}catch(e){}try{runBar()}catch(e){}try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{try{inDraw()}catch(e){}draw();drawAll();heatmap()});if(t==='hist')histDraw();if(t==='library')libDraw();if(t==='tstats')drawLStats();if(t==='year')drawLYear();if(t==='read')setTimeout(()=>imDraw(),0);if(t==='kana')setTimeout(()=>knDraw(),0);if(t==='grammar')setTimeout(()=>{try{grDraw()}catch(e){}},0);if(t==='progress')setTimeout(()=>{try{swDraw()}catch(e){}try{lbDraw()}catch(e){}},0);if(t==='shadow')setTimeout(()=>{try{shPanel()}catch(e){}},0);if(t==='words')setTimeout(()=>{try{srsDraw()}catch(e){}try{mnDraw()}catch(e){}},0);scrollTo(0,0)}
+  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===(g||t)));subSync(t);document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='today')try{qsDraw()}catch(e){}try{runBar()}catch(e){}try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{try{inDraw()}catch(e){}draw();drawAll();heatmap()});if(t==='hist')histDraw();if(t==='library')libDraw();if(t==='progress')try{drawLYear()}catch(e){}if(t==='read')setTimeout(()=>imDraw(),0);if(t==='kana')setTimeout(()=>knDraw(),0);if(t==='grammar')setTimeout(()=>{try{grDraw()}catch(e){}},0);if(t==='progress')setTimeout(()=>{try{swDraw()}catch(e){}try{lbDraw()}catch(e){}},0);if(t==='shadow')setTimeout(()=>{try{shPanel()}catch(e){}},0);if(t==='words')setTimeout(()=>{try{srsDraw()}catch(e){}try{mnDraw()}catch(e){}},0);scrollTo(0,0)}
 tabs.forEach(b=>b.onclick=()=>show(b.dataset.tab));
 $('subnav').onclick=e=>{const b=e.target.closest('[data-sub]');if(b)show(b.dataset.sub)};
 st=load();setDate(today());try{const t=localStorage.getItem(STORE+'-tab');if(t)show(t)}catch(e){}
