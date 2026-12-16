@@ -3,7 +3,7 @@
 <button id=a>A: pip then open</button> <button id=b>B: open then pip</button>
 <a id=c href="https://example.com/" target="_blank" rel="noopener">C: link + pip in handler</a>
 <button id=d>D: pip, then open from pip doc</button>
-<pre id=o></pre>
+<button id=e>E: pip with button (pip window opens)</button> <button id=f>F: pip with button (main window opens)</button><pre id=o></pre>
 <script>
 const L=m=>o.textContent+=m+'\n';h.textContent='documentPictureInPicture' in window;
 const act=()=>navigator.userActivation?JSON.stringify({a:navigator.userActivation.isActive,b:navigator.userActivation.hasBeenActive}):'n/a';
@@ -13,4 +13,6 @@ a.onclick=()=>{const p=pip('A');open1('A')};
 b.onclick=()=>{open1('B');pip('B')};
 c.onclick=()=>{pip('C')};
 d.onclick=async()=>{const w=await pip('D');if(w){try{const x=w.open('https://example.com/','_blank');L('D open from pip '+(x?'ok':'blocked'))}catch(e){L('D err '+e)}}};
+e.onclick=async()=>{const w=await pip('E');if(!w)return;const bt=w.document.createElement('button');bt.id='go';bt.textContent='Open site';w.document.body.append(bt);bt.onclick=()=>{const x=w.open('https://example.com/','_blank');L('E open from pip click '+(x?'ok':'blocked'))}};
+f.onclick=async()=>{const w=await pip('F');if(!w)return;const bt=w.document.createElement('button');bt.id='go';bt.textContent='Open site';w.document.body.append(bt);bt.onclick=()=>{L('F act main '+act());const x=window.open('https://example.com/','_blank');L('F open main '+(x?'ok':'blocked'))}};
 </script>
