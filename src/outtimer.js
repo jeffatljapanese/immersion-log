@@ -71,3 +71,16 @@ window.addEventListener('message',e=>{if(e.source===window&&e.data&&e.data.from=
 // Links marked data-out (a podcast's own page) go through outOpen too.
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-out]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;
   e.preventDefault();outOpen(a.href,a.dataset.out,a.dataset.on||a.textContent.trim())});
+
+// ---------- Popups don't scroll the page behind them ----------
+// A wheel or swipe over anything fixed on screen (Settings, sheets, the dictionary, menus, readers, the review screen) scrolls only what's inside it.
+// When there's nothing left to scroll in that direction, the page behind stays put instead of scrolling. The nav bar, toasts and the timer bar are left alone.
+const NOBLEED_SKIP='.nav,.top,.toast,.banner,.undobar,#fx,#podbar,.posjump,.svnote,.shnote,.floater,.ptimer,.otbar';
+function nbHost(el){for(;el&&el.nodeType===1&&el!==document.body;el=el.parentElement){if(getComputedStyle(el).position==='fixed')return el.matches(NOBLEED_SKIP)?null:el}return null}
+function nbCanScroll(el,host,dy){for(;el&&el.nodeType===1;el=el.parentElement){const s=getComputedStyle(el);
+    if(/(auto|scroll|overlay)/.test(s.overflowY)&&el.scrollHeight>el.clientHeight+1){if(dy<0&&el.scrollTop>0)return true;if(dy>0&&Math.ceil(el.scrollTop+el.clientHeight)<el.scrollHeight)return true}
+    if(el===host)break}return false}
+document.addEventListener('wheel',e=>{if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const h=nbHost(e.target);if(h&&!nbCanScroll(e.target,h,e.deltaY))e.preventDefault()},{passive:false,capture:true});
+{let ty=0,tx=0;document.addEventListener('touchstart',e=>{if(e.touches.length===1){ty=e.touches[0].clientY;tx=e.touches[0].clientX}},{passive:true,capture:true});
+ document.addEventListener('touchmove',e=>{if(e.touches.length!==1||!e.cancelable)return;const t=e.touches[0],dy=ty-t.clientY,dx=tx-t.clientX;ty=t.clientY;tx=t.clientX;if(Math.abs(dx)>Math.abs(dy)||!dy)return;
+   const h=nbHost(e.target);if(h&&!nbCanScroll(e.target,h,dy))e.preventDefault()},{passive:false,capture:true})}

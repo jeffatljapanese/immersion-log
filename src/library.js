@@ -93,7 +93,7 @@ function maybeSetup(){try{if(localStorage.getItem(STORE+'-setup'))return}catch(e
   function got(){const p=[],d=st.days.length-start.d,t=st.bc.length+st.finished.length-start.t;
     if(st.words)p.push(st.words.toLocaleString()+' words');if(st.kanji)p.push(st.kanji.toLocaleString()+' kanji');if(d>0)p.push(d+(d===1?' day':' days')+' of study time');if(t>0)p.push(t+(t===1?' title':' titles'));if(st.pre)p.push(st.pre.toLocaleString()+' hours from before');return p}
   function draw(){const el=sh.el.querySelector('#ob'),hd=t=>`<h3>${t}<button class="x" data-close aria-label="Close">×</button></h3><p class="mute small" style="margin:-6px 0 10px">Step ${step} of 4</p>`,
-      nav=(lbl)=>`<div class="obnav">${step>1?'<button id="obBack">Back</button>':''}<button class="prim" id="obNext">${lbl}</button></div>`;
+      nav=(lbl)=>`<div class="obnav">${step>1?'<button id="obBack">Back</button>':''}<button class="${/^Skip/.test(lbl)?'obskip':'prim'}" id="obNext">${lbl}</button></div>`;
     if(step===1){const g=got();el.innerHTML=hd('Already tracking somewhere?')+`<p class="mute small" style="margin:0 0 4px">Bring in what you logged in other apps. You can skip this and do it later in Settings → Import.</p>
       <div class="lopt"><button data-imp="jiten">Jiten<small>Known words and kanji, plus past review time</small></button><button data-imp="csv">Spreadsheet<small>An old study log from Google Sheets or Excel</small></button>
       <button data-ob="hrs" aria-expanded="${hrs}">Rough total<small>Just the hours you've studied so far</small></button>${hrs?`<label class="obh">Hours so far<input id="obH" inputmode="numeric" placeholder="0" value="${st.pre||''}"></label><p class="mute small" style="margin:-2px 0 4px">A guess is fine. It counts toward all-time hours and Hours badges.</p>`:''}
@@ -102,17 +102,17 @@ function maybeSetup(){try{if(localStorage.getItem(STORE+'-setup'))return}catch(e
       ${g.length?`<p class="small" style="margin:6px 0 0">Brought in: ${esc(g.join(', '))}.</p>`:''}`+nav(g.length||st.pre?'Next':'Skip')}
     if(step===2){const n=st.finished.length;el.innerHTML=hd('Anything you\'ve already finished?')+`<p class="mute small" style="margin:0 0 10px">Manga, books, shows, movies or games you've finished in Japanese. Pick a type, then paste your list. You can skip this and add more later on the Titles tab.</p>
       ${n?`<p class="small" style="margin:0 0 10px">Already on your shelf: ${n} ${n===1?'title':'titles'}.</p>`:''}<div id="flBox"></div>`+nav('Skip');
-      const nx=()=>el.querySelector('#obNext');flBox(el.querySelector('#flBox'),Object.assign(fo,{onDraw:k=>{const b=nx();if(b)b.textContent=k?`Add ${k}`:'Skip'}}))}
+      const nx=()=>el.querySelector('#obNext');flBox(el.querySelector('#flBox'),Object.assign(fo,{onDraw:k=>{const b=nx();if(b){b.textContent=k?`Add ${k}`:'Skip';b.className=k?'prim':'obskip'}}}))}
     if(step===3){const askK=ask.k,askW=ask.w;el.innerHTML=hd('A few quick questions')+`<p class="mute small" style="margin:0 0 12px">These set your stage and daily goal. You can change them later in Settings and under Goals on Today.</p>
       ${askK?`<b>Can you read hiragana and katakana?</b><div class="lopt" id="suK" style="margin:6px 0 14px"><button data-kana="1" aria-pressed="${kana===true}">Yes</button><button data-kana="0" aria-pressed="${kana===false}">Not yet</button></div>`:''}
       ${askW?`<b>About how many words and kanji do you know?</b><p class="mute small" style="margin:2px 0 6px">Your Jiten profile shows both. Not sure? Leave them blank.</p>
       <div class="lform2" style="margin-bottom:14px"><label>Known words<input id="suW" inputmode="numeric" placeholder="0" value="${st.words||''}"></label><label>Known kanji<input id="suJ" inputmode="numeric" placeholder="0" value="${st.kanji||''}"></label></div>`:''}
-      <b style="display:block">Daily goal</b><p class="mute small" style="margin:2px 0 6px">20 to 30 minutes a day is a good start.</p>
-      <div class="lopt" id="suG">${[15,20,30,45,60].map(n=>`<button data-g="${n}" aria-pressed="${n===goal}">${n} min</button>`).join('')}</div>`+nav('Next')}
+      <b style="display:block" id="suGh">Daily goal, in minutes</b><p class="mute small" style="margin:2px 0 6px">20 to 30 minutes a day is a good start.</p>
+      <div class="lopt" id="suG" role="group" aria-labelledby="suGh">${[15,20,30,45,60].map(n=>`<button data-g="${n}" aria-pressed="${n===goal}" aria-label="${n} minutes">${n}</button>`).join('')}</div>`+nav('Next')}
     if(step===4){const now=st.bc.filter(x=>!x.st);el.innerHTML=hd('What are you reading or watching now?')+`<p class="mute small" style="margin:0 0 10px">Add one to three titles so you can log time to them.</p>
       ${now.length?`<ul class="oblist">${now.slice(0,8).map(x=>`<li>${esc(x.t)} <span class="mute small">· ${esc(tyl(x.y))}</span></li>`).join('')}${now.length>8?`<li class="mute small">and ${now.length-8} more</li>`:''}</ul>`:''}
       <button id="obAdd" style="width:100%">${now.length?'Add another':'Add a title'}</button>`+nav(now.length?'Done':'Skip for now')}
-    const h=el.querySelector('#obH');if(h)h.oninput=()=>{st.pre=num('#obH');el.querySelector('#obNext').textContent=h.value.trim()||got().length?'Next':'Skip'}}
+    const h=el.querySelector('#obH');if(h)h.oninput=()=>{st.pre=num('#obH');const b=el.querySelector('#obNext'),go=h.value.trim()||got().length;b.textContent=go?'Next':'Skip';b.className=go?'prim':'obskip'}}
   // Import: hide this sheet, open Settings on that app's tab, and come back here when Settings closes.
   function obImp(src){keep();const t=document.querySelector(`.srcs button[data-src="${src}"]`);if(t)t.click();$('impDet').open=true;$('obRet').hidden=false;sh.el.hidden=true;inSet=true;openSettings();
     setTimeout(()=>$('impSec').scrollIntoView({block:'start'}),60)}

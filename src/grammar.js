@@ -175,17 +175,15 @@ function grDraw(){const p=$('p-grammar');if(!p||p.hidden)return;const v=gV.v;let
 const gPid=i=>'g'+i;
 function gNextPoint(){const L=GL();return GDRILLS.findIndex((d,i)=>!L.g[gPid(i)])}
 function gHome(){const c=gCf(),fs=gForms(),np=gNextPoint(),L=GL(),done=GDRILLS.filter((d,i)=>L.g[gPid(i)]).length;
-  const upTxt=c.forms?`${fs.length} forms you picked`:`Words and forms up to Genki lesson ${c.up}`;
   const P=np>=0?GDRILLS[np]:null;
   return gkHero()+`<section class="card grhero"><h2>Conjugation <span class="jp">活用</span></h2>
-   <p class="small">${esc(upTxt)}</p>
-   <button type="button" class="out knwide" data-gg="conj">Start</button>
-   <button type="button" class="knlink" data-gg="forms">Change lesson</button></section>
+   <div class="knnext"><div><p class="mute small">Words and forms</p><h3>${c.forms?esc(fs.length+' forms you picked'):'Up to lesson '+c.up}</h3></div><button type="button" class="out" data-gg="conj">Start</button></div>
+   <button type="button" class="knmore" data-gg="forms">Change lesson</button></section>
   <section class="card"><h2>Grammar drills <span class="jp">文型</span></h2>
    ${P?`<div class="knnext"><div><p class="mute small">Next · Lesson ${P.l}</p><h3>${gRuby(P.t)}</h3></div><button type="button" class="out" data-gp="${np}">Start</button></div>`
       :`<p class="small">You've done all ${GDRILLS.length}. Pick any to review.</p>`}
    <p class="mute small">${done} of ${GDRILLS.length} done</p>
-   <button type="button" class="knlink" data-gg="lessons">All lessons</button></section>
+   <button type="button" class="knmore" data-gg="lessons">All lessons</button></section>
   <p class="mute small grcredit">Practice time here counts toward SRS and Grammar.</p>`}
 function gConjView(){const S=gS,w=GW[S.wi],F=GFORM[S.f],ans=S.ans,ty={ru:'ru-verb',u:'u-verb',iku:'u-verb',aru:'u-verb',suru:'irregular verb',kuru:'irregular verb',i:'い-adjective',ii:'い-adjective',na:'な-adjective'}[w.t];
   const res=S.done?`<div class="grres ${S.ok?'ok':'bad'}" aria-live="polite"><b>${S.ok?'Correct':'Not quite'}</b>

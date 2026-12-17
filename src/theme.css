@@ -36,9 +36,19 @@ pre#sharePrev{background:var(--well)!important;border-color:var(--line)!importan
 .undobar button{color:var(--acc)!important;border-color:var(--acc)!important}
 .field label i[style*="--pur"]{background:var(--dotL)!important}.field label i[style*="--srs"]{background:var(--dotS)!important}
 a{color:var(--link)}
-/* Charts keep their own dark panel, like a little screen. */
-#p-charts .fig,#heat,.lch{background:#141b3f;border-radius:3px;padding:8px}
-html[data-theme=paper] #p-charts .fig,html[data-theme=paper] #heat,html[data-theme=paper] .lch{background:#24221e}
+/* Dictionary and review tags on light pages: the same hues, dark enough to read (v206). */
+html[data-theme=day] .dlr,html[data-theme=paper] .dlr,html[data-theme=cday] .dlr{color:var(--mute)!important}
+html[data-theme=day] .dltag,html[data-theme=paper] .dltag,html[data-theme=cday] .dltag{color:var(--ink)!important;border-color:var(--line2)!important}
+html[data-theme=day] .dltag.t-new,html[data-theme=paper] .dltag.t-new,html[data-theme=cday] .dltag.t-new{color:#1f56b0!important;border-color:#1f56b0!important}
+html[data-theme=day] .dltag.t-lrn,html[data-theme=paper] .dltag.t-lrn,html[data-theme=cday] .dltag.t-lrn{color:#8a4b00!important;border-color:#b36b00!important}
+html[data-theme=day] .dltag.t-due,html[data-theme=paper] .dltag.t-due,html[data-theme=cday] .dltag.t-due{color:#a3221b!important;border-color:#a3221b!important}
+html[data-theme=day] .dltag.t-acq,html[data-theme=paper] .dltag.t-acq,html[data-theme=cday] .dltag.t-acq,html[data-theme=day] .dltag.t-kn,html[data-theme=paper] .dltag.t-kn,html[data-theme=cday] .dltag.t-kn{color:#17672f!important;border-color:#17672f!important}
+html[data-theme=day] .srsk,html[data-theme=paper] .srsk,html[data-theme=cday] .srsk{color:#8a5a00!important}
+
+/* Charts follow the style: a dark panel at night, the page's own colors by day (v206). */
+#p-charts .fig,#heat{background:#141b3f;border-radius:3px;padding:8px}
+html[data-theme=day],html[data-theme=paper],html[data-theme=cday]{--chgrid:var(--line);--chlab:var(--mute);--chavg:var(--ink);--chval:var(--ink);--hnow:var(--ink);--chimm:#5b78d8;--chread:#9fb1ea;--chsrs:#d99a1e;--h0:var(--card2);--h1:#d3dcf7;--h2:#a6b7ee;--h3:#6f8ce0;--h4:#3e5cc2}
+html[data-theme=day] #p-charts .fig,html[data-theme=day] #heat,html[data-theme=paper] #p-charts .fig,html[data-theme=paper] #heat,html[data-theme=cday] #p-charts .fig,html[data-theme=cday] #heat{background:var(--well);border:1px solid var(--line)}
 /* ---- Day: poolside ---- */
 html[data-theme=day]{color-scheme:light;--bg:#eef5f6;--card:#ffffff;--card2:#f1f7f8;--well:#f8fbfc;--ink:#17324a;--mute:#4c6676;--line:#d3e3e7;--line2:#6f8d99;
   --acc:#b83a63;--on:#ffffff;--acc2:#127684;--on2:#ffffff;--soft2:#d9eef1;--acc2txt:#0d5f6b;--jp:#b83a63;--shadow:#d6e7eb;--track:#dbe9ec;--link:#0d6c79;
@@ -75,6 +85,8 @@ html[data-theme=day] .lscrim,html[data-theme=day] .welcome{background:rgba(10,40
 /* Accessibility: text meets WCAG AA (4.5:1) and controls 3:1 in both themes; strong color is kept to small accents. Motion is cut for people who ask for less. */
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 :focus-visible{outline:2px solid var(--acc2)!important;outline-offset:2px}
+/* Computer tabs on the colored City pop bar: a white ring, or a dark one on the selected tab, so focus shows (v206). */
+@media(min-width:760px){html[data-theme=day] .nav button:focus-visible,html[data-theme=night] .nav button:focus-visible{outline:2px solid #fff!important;outline-offset:-4px!important}html[data-theme=day] .nav button[aria-selected=true]:focus-visible,html[data-theme=night] .nav button[aria-selected=true]:focus-visible{outline-color:var(--ink)!important}}
 /* Header: a city pop sky over the brand row, and a band of pool water under it for the tabs. Text sits only on the darker parts (white text 5:1 or more). */
 .top .nav{border-top:1px solid rgba(255,255,255,.35)}
 html[data-theme=paper] .top .nav{border-top:0}
@@ -119,7 +131,7 @@ html[data-theme=pnight] .streak small{color:var(--mute)!important}
 html[data-theme=pnight] .nav button{color:var(--mute)!important}
 html[data-theme=pnight] .nav button[aria-selected=true]{background:transparent!important;color:var(--ink)!important;box-shadow:inset 0 -3px 0 var(--acc)}
 html[data-theme=pnight] .top .nav{border-top:0}
-html[data-theme=pnight] #p-charts .fig,html[data-theme=pnight] #heat,html[data-theme=pnight] .lch{background:#0f0e0c}
+html[data-theme=pnight] #p-charts .fig,html[data-theme=pnight] #heat{background:#0f0e0c}
 @media(max-width:759px){html[data-theme=pnight] .nav{background:#100e0c!important;border-top:1px solid var(--line2)!important}}
 html[data-theme=pnight] .lscrim,html[data-theme=pnight] .welcome{background:rgba(0,0,0,.6)!important}
 /* ---- Classic day: Anki's default light colors. Taken from Anki's own source (github.com/ankitects/anki, ts/lib/sass/_vars.scss light values and _color-palette.scss):
@@ -135,7 +147,6 @@ html[data-theme=cday] :is(button,input,select,textarea,.chips button,.lchips but
 html[data-theme=cday] .seg button{border-radius:7px!important}
 html[data-theme=cday] :is(.banner,.undobar,.toast,.lsheet){box-shadow:0 4px 16px rgba(0,0,0,.14)!important}
 html[data-theme=cday] .seg button[aria-pressed=true]{box-shadow:0 1px 2px rgba(0,0,0,.12),inset 0 -2px 0 var(--acc)!important}
-html[data-theme=cday] #p-charts .fig,html[data-theme=cday] #heat,html[data-theme=cday] .lch{background:#2c2c2c}
 html[data-theme=cday] .top{background:#ffffff!important;border-bottom:1px solid #c4c4c4}
 html[data-theme=cday] .top .nav{border-top:0}
 html[data-theme=cday] .brand h1{color:var(--ink)}

@@ -54,11 +54,11 @@ const gkBook=l=>l<=12?'Genki I':'Genki II';
 function gkHero(){const c=gkCur();
   if(c.m){const M=GKM[c.m];return`<section class="card gkhero"><h2>Genki chapters <span class="jp">元気</span></h2>
    <div class="knnext"><div><p class="mute small">${M.book} done</p><h3>Mock JLPT ${M.lv}</h3></div><button type="button" class="prim" data-gk="m${c.m}">Open</button></div>
-   <button type="button" class="knlink" data-gg="genki">All lessons</button></section>`}
+   <button type="button" class="knmore" data-gg="genki">All lessons</button></section>`}
   const l=c.l,n=gkCount(l),T=GKT[l-1];
   return`<section class="card gkhero"><h2>Genki chapters <span class="jp">元気</span></h2>
    <div class="knnext"><div><p class="mute small">${c.next?'Next · ':''}Lesson ${l} · ${n} of ${gkN(l)} done</p><h3 lang="ja">${gRuby(T[0])}</h3></div><button type="button" class="prim" data-gk="l${l}">Open</button></div>
-   <button type="button" class="knlink" data-gg="genki">All lessons</button></section>`}
+   <button type="button" class="knmore" data-gg="genki">All lessons</button></section>`}
 function gkListView(){const row=l=>{const n=gkCount(l),N=gkN(l);return`<button type="button" class="grpt gkrow" data-gk="l${l}"><span><b>${l}</b> <span lang="ja">${gRuby(GKT[l-1][0])}</span></span><em class="${n>=N?'':'mute'}">${n>=N?'✓':n?n+'/'+N:''}</em></button>`};
   const ms=l=>{const M=GKM[l],r=gkMock(M.lv);return`<button type="button" class="grpt gkrow gkms" data-gk="m${l}"><span>Mock JLPT ${M.lv}</span><em>${r?'✓':''}</em></button>`};
   const book=(a,b,t)=>`<section class="card grles"><h3 class="grh">${t}</h3>${Array.from({length:b-a+1},(_,i)=>row(a+i)).join('')}${ms(b)}</section>`;

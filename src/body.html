@@ -39,7 +39,7 @@
     <section class="card hero a-hero">
       <div class="ringwrap">
         <svg viewBox="0 0 176 176" aria-hidden="true"><circle cx="88" cy="88" r="76" fill="none" stroke="#262626" stroke-width="14"/><circle id="ring" cx="88" cy="88" r="76" fill="none" stroke="#4ade80" stroke-width="14" stroke-linecap="round" stroke-dasharray="477.5" stroke-dashoffset="477.5" transform="rotate(-90 88 88)" style="transition:stroke-dashoffset .7s"/></svg>
-        <div class="ringtxt"><b id="gNow">0:00</b><span id="gOf">of 0:30 today</span></div>
+        <div class="ringtxt"><b id="gNow">0:00</b><span id="gOf">today</span></div>
       </div>
       <div>
         <h3 id="gSub">Daily goal</h3>
@@ -66,7 +66,7 @@
 
 
     <section class="card a-man">
-      <details class="fold" id="manFold"><summary><span>Log time manually</span></summary>
+      <details class="fold" id="manFold"><summary><span>Log time</span></summary>
       <p class="mute small" style="margin:4px 0 12px">Type minutes or hours: 45, 1:30 or 1.5h.</p>
       <div class="datebar"><button id="prev" aria-label="Previous day">‹</button><input type="date" id="date" aria-label="Date"><button id="next" aria-label="Next day">›</button></div>
       <form id="form" autocomplete="off">
@@ -340,8 +340,9 @@
       </div>
     </section>
     <section class="sset" id="cardSet">
-      <details id="srsFold"><summary><h3 style="display:inline">Word cards</h3> <span class="mute small">daily limits, leeches</span></summary>
-      <h3 class="foldh">Reviews</h3>
+      <h3>Reviews</h3>
+      <details id="srsFold"><summary><h3 style="display:inline">Your cards</h3> <span class="mute small">daily limits, leeches</span></summary>
+      <h3 class="foldh">Daily limits</h3>
       <label class="srsl">New cards a day<input id="srsNw" type="number" min="0" max="200" inputmode="numeric"></label>
       <label class="srsl">Most reviews a day (0 for no limit; the rest wait until the next day)<input id="srsMx" type="number" min="0" max="9999" inputmode="numeric"></label>
       <label class="srsl">Leech limit: suspend a card after you forget it this many times (0 turns it off)<input id="srsLc" type="number" min="0" max="99" inputmode="numeric"></label>

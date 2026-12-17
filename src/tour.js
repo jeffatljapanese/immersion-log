@@ -2,15 +2,12 @@
 // Starts after first-run setup, and from Settings > Help. Skip or × ends it anytime; Esc too, and the arrow keys move between stops.
 // Each stop opens its tab, then lights up one thing there. A stop whose thing isn't on screen (hidden for this student) points at its tab button instead.
 const TOUR=[
-  {tab:'today',sel:'#p-today .hero',h:'Today 今日',x:'Your daily goal and how this week is going. Tap Change goal to set a new one.'},
-  {tab:'today',sel:'#p-today .a-timer',h:'Timer',x:'The button at the top times the title you are on. Open Timer to time anything else, or Log time manually to add time afterwards.'},
+  {tab:'today',sel:'#p-today .hero',h:'Today 今日',x:'Your daily goal and how this week is going. Tap Goals to change it. Timer and Log time are just below.'},
   {tab:'study',sel:'#subnav',h:'Study 勉強',x:'Words is your flashcard review. Grammar has drills for each Genki lesson. Shadowing has you say lines back after the audio. Kana shows here until you can read it.'},
   {tab:'read',sel:'#imSeg',h:'Immersion 多読多聴',x:'Read books and manga, watch YouTube and play podcasts in the app, with free material sorted by level. Time here counts on its own.'},
   {tab:'library',sel:'#lmode',h:'Titles 作品',x:'What you\'re reading or watching now, and a shelf of everything you\'ve finished. Use + Add a title to start one.'},
-  {tab:'stats',sel:'#stageCard',h:'Stats 記録',x:'Progress has your stage, cards and badges. Time has averages and charts, which show up after 14 days of logging. Recap has your year and ways to share it.'},
-  {sel:'#dictBtn',h:'Dictionary',x:'Look up any word from anywhere in the app.'},
-  {sel:'#sync',h:'Sync',x:()=>{let s=false;try{s=everSigned()&&!!ls.get(K.sid)}catch(e){}return s?'Shows whether your log is saved to your Google sheet. Tap it to sync now.':'Your log is saved in this browser. Sign in from Settings to keep it in your Google Drive and use it on other devices.'}},
-  {sel:'#gear',h:'Settings 設定',x:'Themes, backups, imports from other apps, and this tour again under Help.'}];
+  {tab:'stats',sel:'#stageCard',h:'Stats 記録',x:'Your stage, cards, badges, averages and charts. Charts show up after 14 days of logging.',
+   x2:()=>{let s=false;try{s=everSigned()&&!!ls.get(K.sid)}catch(e){}return 'At the top, the book button looks up any word, and the gear opens Settings: themes, backups, imports, and this tour under Help. '+(s?'The sync button saves your log to your Google sheet.':'Sign in from Settings to keep your log in your Google Drive.')}}];
 let tourOn=null;
 function tourStart(){if(tourOn)return;let i=0;const back=document.querySelector('.panel:not([hidden])'),was=back?back.id.slice(2):'today';
   try{if(!$('settings').hidden)closeSettings()}catch(e){}
@@ -21,7 +18,7 @@ function tourStart(){if(tourOn)return;let i=0;const back=document.querySelector(
     if(!vis)t=s.tab?document.querySelector(`.nav [data-tab="${s.tab}"]`):null;return t}
   function go(n){i=n;const s=TOUR[i];tgt=target(s);const last=i===TOUR.length-1;
     card.innerHTML=`<div class="thd"><span class="mute small">${i+1} of ${TOUR.length}</span><button type="button" class="x" data-t="x" aria-label="Close the tour">×</button></div>
-      <h3 id="tH">${esc(s.h)}</h3><p id="tX">${esc(typeof s.x==='function'?s.x():s.x)}</p>
+      <h3 id="tH">${esc(s.h)}</h3><p id="tX">${esc(typeof s.x==='function'?s.x():s.x)}</p>${s.x2?`<p class="mute small" style="margin-top:8px">${esc(s.x2())}</p>`:''}
       <div class="tnav">${last?'':'<button type="button" class="tskip" data-t="x">Skip tour</button>'}<span></span>${i?'<button type="button" data-t="b">Back</button>':''}<button type="button" class="prim" data-t="n">${last?'Done':'Next'}</button></div>`;
     // A tall card (like Stage) starts just under the sticky header, so its heading stays in view and the tour card sits over its lower part.
     if(tgt&&tgt.closest('.top')==null){if(tgt.getBoundingClientRect().height>innerHeight*.45){tgt.scrollIntoView({block:'start'});scrollBy(0,-(headB()+10))}else tgt.scrollIntoView({block:'center'})}else scrollTo(0,0);
