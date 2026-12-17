@@ -1859,17 +1859,6 @@
    "n": "Graded stories with audio, starting at about N4. Free sign-up."
   },
   {
-   "id": "satori",
-   "k": "link",
-   "t": "Satori Reader free stories",
-   "a": "Satori Reader",
-   "lv": 4,
-   "c": 2,
-   "j": 1,
-   "u": "https://www.satorireader.com/",
-   "n": "Some series are free to read without a paid account."
-  },
-  {
    "id": "note",
    "k": "link",
    "t": "note",
@@ -1879,78 +1868,6 @@
    "j": 1,
    "u": "https://note.com/",
    "n": "Blogs and essays by everyday Japanese writers. Pick topics you like."
-  },
-  {
-   "id": "nishinippon",
-   "k": "link",
-   "t": "西日本新聞",
-   "a": "Nishi-Nippon Shimbun",
-   "lv": 1,
-   "c": 2,
-   "j": 1,
-   "u": "https://www.nishinippon.co.jp/",
-   "n": "A regional newspaper. Some articles need a paid account."
-  },
-  {
-   "id": "chunichi",
-   "k": "link",
-   "t": "中日新聞",
-   "a": "Chunichi Shimbun",
-   "lv": 1,
-   "c": 2,
-   "j": 1,
-   "u": "https://www.chunichi.co.jp/",
-   "n": "A regional newspaper. Some articles need a paid account."
-  },
-  {
-   "id": "jumpplus",
-   "k": "link",
-   "t": "少年ジャンプ+",
-   "a": "Shueisha",
-   "lv": 3,
-   "c": 2,
-   "u": "https://shonenjumpplus.com/",
-   "n": "Official manga site. The first chapters of many series are free."
-  },
-  {
-   "t": "くまクマ熊ベアー",
-   "y": "Novel",
-   "n": "Light novel. The web version is free on Narou.",
-   "src": "Jeff",
-   "k": "title",
-   "lv": 3,
-   "j": 1,
-   "nl": 20
-  },
-  {
-   "t": "また、同じ夢を見ていた",
-   "y": "Novel",
-   "n": "Short novel by 住野よる.",
-   "src": "Jeff",
-   "k": "title",
-   "lv": 3,
-   "j": 1,
-   "nl": 24
-  },
-  {
-   "t": "ベルセルク",
-   "y": "Manga",
-   "n": "Dark fantasy manga.",
-   "src": "Jeff",
-   "k": "title",
-   "lv": 2,
-   "j": 1,
-   "nl": 33
-  },
-  {
-   "t": "バガボンド",
-   "y": "Manga",
-   "n": "Samurai manga about Miyamoto Musashi.",
-   "src": "Jeff",
-   "k": "title",
-   "lv": 2,
-   "j": 1,
-   "nl": 31
   },
   {
    "id": "tat5",
@@ -4810,24 +4727,6 @@
  ],
  "watch": [
   {
-   "t": "しろくまカフェ",
-   "y": "Anime",
-   "n": "Slice-of-life anime. Watch with Japanese subtitles.",
-   "src": "Jeff",
-   "k": "title",
-   "lv": 2,
-   "j": 1
-  },
-  {
-   "t": "ふらいんぐうぃっち",
-   "y": "Anime",
-   "n": "Slice-of-life anime. Watch with Japanese subtitles.",
-   "src": "Jeff",
-   "k": "title",
-   "lv": 2,
-   "j": 1
-  },
-  {
    "id": "cij5",
    "k": "yt",
    "t": "Natural Japanese: Complete Beginner",
@@ -4989,28 +4888,6 @@
    ],
    "u": "https://www.youtube.com/playlist?list=PLES8uqUGlnvZpmr-URklGkY-Kezs9PxSy",
    "n": "The playlists marked Intermediate and Intermediate/Advanced."
-  },
-  {
-   "id": "supernative",
-   "k": "link",
-   "t": "SuperNative",
-   "a": "supernative.tv",
-   "lv": 4,
-   "c": 1,
-   "j": 1,
-   "u": "https://supernative.tv/ja/",
-   "n": "Short clips from TV dramas that slowly get harder. Ear training."
-  },
-  {
-   "id": "delvin",
-   "k": "link",
-   "t": "Delvin",
-   "a": "delvinlanguage.com",
-   "lv": 4,
-   "c": 1,
-   "j": 1,
-   "u": "https://delvinlanguage.com/",
-   "n": "Like SuperNative, built around JLPT vocabulary."
   },
   {
    "id": "cij3",
@@ -5256,16 +5133,6 @@
    "u": "https://www.youtube.com/playlist?list=PLCLBHbUvkRGpEuX7DyMmJaIwcFmrZ1wfD",
    "n": "Grammar explained in Japanese.",
    "src": "ciciswann list"
-  },
-  {
-   "id": "maruko",
-   "t": "ちびまる子ちゃんねる",
-   "u": "https://www.youtube.com/channel/UCBqA04GYbwNh_oP6tJEvYuw",
-   "n": "Official Chibi Maruko-chan clips. Kids' anime, everyday speech.",
-   "src": "ciciswann list",
-   "k": "yt",
-   "lv": 4,
-   "ch": "UCBqA04GYbwNh_oP6tJEvYuw"
   },
   {
    "id": "mikuyt",
