@@ -22,7 +22,7 @@ function speedCard(){const c=$('rsCard');if(!c)return;const all=st.rs||[];c.hidd
     .map(([b,s])=>`<div class="fig1"><b>${b}</b><span>${s}</span></div>`).join('');
   const by=new Map();all.forEach(r=>{const t=r[2]||'Untitled';if(!by.has(t))by.set(t,[]);by.get(t).push(r)});
   const srt=[...by.entries()].sort((a,b)=>{const la=a[1].reduce((p,r)=>r[1]>p?r[1]:p,''),lb=b[1].reduce((p,r)=>r[1]>p?r[1]:p,'');return la<lb?1:la>lb?-1:0}),ts=srt.slice(0,8).concat(srt.slice(8).filter(([t])=>rsHid(t)));
-  rsSetDraw(srt);$('rsTitles').innerHTML=ts.map(([t,a])=>{const s=rsCpm(a.filter(rsOk)),pg=rsSum(a,6);
+  rsSetDraw(srt);$('rsTSum').textContent=`By title (${ts.length})`;$('rsTitles').innerHTML=ts.map(([t,a])=>{const s=rsCpm(a.filter(rsOk)),pg=rsSum(a,6);
     const h=rsHid(t);return `<div class="rsrow"><b>${esc(t)}</b><span class="mute small">${h?'Left out of speed · ':s?s.toLocaleString()+' per minute · ':''}${rsSum(a,5).toLocaleString()} characters${pg?' · '+pg.toLocaleString()+' pages':''} · ${hm(rsSum(a,4)/60)}</span></div>`}).join('')}
 // Leave a title out of reading speed, or count it again, from Settings > Reading speed or the title's ⋯ menu on the Titles tab. Synced with the sheet's Profile tab.
 function rsSetDraw(srt){const box=$('rsSetList'),sec=$('rsSet');if(!box)return;sec.hidden=!srt.length;
