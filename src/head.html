@@ -444,7 +444,7 @@ html[data-theme=night] .brand .wm{text-shadow:2px 2px 0 #c0397a}
 .lyrwrap>h2,.lstwrap>h2{margin:22px 0 10px}
 .lstep button.lplus{width:auto;padding:0 14px;font-size:14px}.lstep:empty{display:none}
 #lm-now .lni{background:var(--card);border:1px solid var(--line)}
-.throw{display:flex;align-items:center;gap:10px;margin:0 0 8px}.throw>span{width:3.6em;flex:none}.throw .thseg{flex:1;grid-template-columns:1fr 1fr 1fr;max-width:360px}.throw[hidden]{display:none}
+.throw{display:flex;align-items:center;gap:10px;margin:0 0 8px}.throw>span{width:3.6em;flex:none}.throw .thseg{flex:1;grid-template-columns:1fr 1fr 1fr;max-width:360px}.throw[hidden]{display:none}@media(max-width:420px){.throw{flex-wrap:wrap;gap:4px 10px}.throw>span{width:100%}.throw .thseg{max-width:none}}
 #dataDet>summary{cursor:pointer}#dataDet>p:first-of-type{margin-top:10px!important}
 .inrng[hidden],.inrng button[hidden],#inNote[hidden]{display:none}
 details.pfold>summary{color:var(--ink);font-size:inherit;list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;margin:-4px 0}details.pfold>summary::-webkit-details-marker{display:none}
@@ -724,6 +724,10 @@ html[data-theme=day],html[data-theme=paper],html[data-theme=cday]{--gA:#dc2626;-
 .shchips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.shchip{display:inline-flex;align-items:center;gap:6px;padding:4px 4px 4px 12px;border:1px solid var(--line);border-radius:999px;font-size:17px}.shchip small{color:var(--mute);font-size:12px}
 .shchip button,.shsl button{min-height:32px;min-width:32px;padding:0;border:0;background:none;color:var(--mute);font-size:18px;line-height:1}.shsl{list-style:none;margin:10px 0 0;padding:0}.shsl li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
 .shstart button:disabled{opacity:.45;cursor:default}.subnav button b,.subnav button span{white-space:nowrap}@media(min-width:760px){.subnav{max-width:640px}}
+/* v207: tab labels never squeeze. The Japanese, English and badge keep their own width (the global min-width:0 let them overlap with wider fonts, as on Windows). Computer: tabs size to their labels and the bar grows to fit. Below 760px the labels stack. */
+.subnav button>*,.nav button>*{flex:none}.subnav button{min-width:max-content}
+@media(min-width:760px){.subnav{max-width:100%!important;width:fit-content;min-width:min(100%,640px);overflow-x:auto;scrollbar-width:none}.subnav button{flex:1 0 auto;padding:0 16px;gap:8px}.subnav .nbadge{margin-left:0}}
+@media(max-width:759px){.subnav{gap:2px}.subnav button{flex:1 1 auto;flex-direction:column;gap:0;font-size:13px;min-height:48px;padding:0 6px}.subnav button b{font-size:14px}.subnav .nbadge{position:absolute;top:-8px;left:calc(50% + 15px);right:auto;margin:0}}
 .shv{z-index:57}.shstart{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.shstart button{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:17px}.shstart span{font-size:12px;color:var(--mute)}
 .shbtns{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px}.shbtns button{min-height:56px;font-size:16px}.shbtns .shon{background:var(--red)!important;border-color:var(--red)!important;color:#fff!important}
 .shopts{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;font-size:14px;color:var(--mute)}.shopts label{display:flex;align-items:center;gap:6px}.shopts input{width:auto;margin:0}

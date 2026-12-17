@@ -29,7 +29,7 @@ function drawExtra(sv,W,H){const cc=CC(),narrow=W<520,L=narrow?34:44,R=8,T=10,B=
   sv.innerHTML=g;$('key').innerHTML=k.map(x=>`<span><i style="background:${x[0]}"></i>${x[1]}</span>`).join('');$('cap').textContent=cap}
 
 // ---------- calendar heatmap ----------
-function heatmap(){const box=$('heat');if(!box)return;const t=today(),g0=st.goal||30;const end=new Date(t);end.setDate(end.getDate()+(6-((t.getDay()+6)%7)));
+function heatmap(){const box=$('heat');if(!box)return;const t=today(),g0=dGoal()||30;const end=new Date(t);end.setDate(end.getDate()+(6-((t.getDay()+6)%7)));
   const start=new Date(end);start.setDate(start.getDate()-53*7+1);const cs=13,gap=3,top=18,left=22,cols=53;
   const cc=CC(),col=m=>cc.h[m<=0?0:m<g0*.5?1:m<g0?2:m<g0*2?3:4];
   let s=`<svg width="${left+cols*(cs+gap)}" height="${top+7*(cs+gap)}" role="img" aria-label="Calendar of the past year">`;let lastM=-1,days=0,total=0;
@@ -38,7 +38,7 @@ function heatmap(){const box=$('heat');if(!box)return;const t=today(),g0=st.goal
     s+=`<rect x="${left+c*(cs+gap)}" y="${top+r*(cs+gap)}" width="${cs}" height="${cs}" rx="3" fill="${col(m)}"${kk===key(t)?' stroke="${cc.now}" stroke-width="1.5"':''}><title>${d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}: ${m?hm(m):'nothing logged'}</title></rect>`}
   ['月','水','金'].forEach((j,i)=>s+=`<text x="0" y="${top+(i*2)*(cs+gap)+11}" font-size="10" fill="${cc.lab}">${j}</text>`);s+='</svg>';
   box.innerHTML=s;box.scrollLeft=box.scrollWidth;
-  $('heatCap').textContent=`${days} day${days===1?'':'s'} logged in the past year, ${Math.round(total/60)} hours. ${cc.light?'Paler squares are under your daily goal, deeper ones are over it.':'Darker squares are under your daily goal, lighter ones are over it.'}`;
+  $('heatCap').textContent=`${days} day${days===1?'':'s'} logged in the past year, ${Math.round(total/60)} hours. ${!dGoal()?'The shade of each square shows how much time you logged.':cc.light?'Paler squares are under your daily goal, deeper ones are over it.':'Darker squares are under your daily goal, lighter ones are over it.'}`;
   $('heatKey').innerHTML=['Less',...[0,g0*.25,g0*.75,g0*1.5,g0*3].map(v=>`<i style="background:${col(v)}"></i>`),'More'].join('')}
 
 // ---------- personal records ----------

@@ -444,7 +444,7 @@ html[data-theme=night] .brand .wm{text-shadow:2px 2px 0 #c0397a}
 .lyrwrap>h2,.lstwrap>h2{margin:22px 0 10px}
 .lstep button.lplus{width:auto;padding:0 14px;font-size:14px}.lstep:empty{display:none}
 #lm-now .lni{background:var(--card);border:1px solid var(--line)}
-.throw{display:flex;align-items:center;gap:10px;margin:0 0 8px}.throw>span{width:3.6em;flex:none}.throw .thseg{flex:1;grid-template-columns:1fr 1fr 1fr;max-width:360px}.throw[hidden]{display:none}
+.throw{display:flex;align-items:center;gap:10px;margin:0 0 8px}.throw>span{width:3.6em;flex:none}.throw .thseg{flex:1;grid-template-columns:1fr 1fr 1fr;max-width:360px}.throw[hidden]{display:none}@media(max-width:420px){.throw{flex-wrap:wrap;gap:4px 10px}.throw>span{width:100%}.throw .thseg{max-width:none}}
 #dataDet>summary{cursor:pointer}#dataDet>p:first-of-type{margin-top:10px!important}
 .inrng[hidden],.inrng button[hidden],#inNote[hidden]{display:none}
 details.pfold>summary{color:var(--ink);font-size:inherit;list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;margin:-4px 0}details.pfold>summary::-webkit-details-marker{display:none}
@@ -748,6 +748,10 @@ html[data-theme=day],html[data-theme=paper],html[data-theme=cday]{--gA:#dc2626;-
 .shchips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.shchip{display:inline-flex;align-items:center;gap:6px;padding:4px 4px 4px 12px;border:1px solid var(--line);border-radius:999px;font-size:17px}.shchip small{color:var(--mute);font-size:12px}
 .shchip button,.shsl button{min-height:32px;min-width:32px;padding:0;border:0;background:none;color:var(--mute);font-size:18px;line-height:1}.shsl{list-style:none;margin:10px 0 0;padding:0}.shsl li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
 .shstart button:disabled{opacity:.45;cursor:default}.subnav button b,.subnav button span{white-space:nowrap}@media(min-width:760px){.subnav{max-width:640px}}
+/* v207: tab labels never squeeze. The Japanese, English and badge keep their own width (the global min-width:0 let them overlap with wider fonts, as on Windows). Computer: tabs size to their labels and the bar grows to fit. Below 760px the labels stack. */
+.subnav button>*,.nav button>*{flex:none}.subnav button{min-width:max-content}
+@media(min-width:760px){.subnav{max-width:100%!important;width:fit-content;min-width:min(100%,640px);overflow-x:auto;scrollbar-width:none}.subnav button{flex:1 0 auto;padding:0 16px;gap:8px}.subnav .nbadge{margin-left:0}}
+@media(max-width:759px){.subnav{gap:2px}.subnav button{flex:1 1 auto;flex-direction:column;gap:0;font-size:13px;min-height:48px;padding:0 6px}.subnav button b{font-size:14px}.subnav .nbadge{position:absolute;top:-8px;left:calc(50% + 15px);right:auto;margin:0}}
 .shv{z-index:57}.shstart{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.shstart button{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:17px}.shstart span{font-size:12px;color:var(--mute)}
 .shbtns{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px}.shbtns button{min-height:56px;font-size:16px}.shbtns .shon{background:var(--red)!important;border-color:var(--red)!important;color:#fff!important}
 .shopts{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;font-size:14px;color:var(--mute)}.shopts label{display:flex;align-items:center;gap:6px}.shopts input{width:auto;margin:0}
@@ -967,7 +971,7 @@ ul.small li{margin:4px 0}}
         <div class="week" id="week" aria-label="Daily goal met, last 7 days"></div>
         <div class="bar" id="wkBar"></div>
         <button type="button" class="textbtn glink" id="gEdit" aria-expanded="false" aria-controls="gBox">Goals</button>
-        <div class="goals" id="gBox" hidden><label>Daily goal <input id="gMin" inputmode="numeric"> min</label><label>Weekly goal <input id="wGoal" inputmode="decimal"> hours</label><label>Monthly goal <input id="mGoal" inputmode="decimal" placeholder="Off"> hours</label><label>Yearly goal <input id="yGoal" inputmode="decimal" placeholder="Off"> hours</label></div>
+        <div class="goals" id="gBox" hidden><label>Daily goal <input id="gMin" inputmode="numeric" placeholder="Off"> min</label><label>Weekly goal <input id="wGoal" inputmode="decimal" placeholder="Off"> hours</label><label>Monthly goal <input id="mGoal" inputmode="decimal" placeholder="Off"> hours</label><label>Yearly goal <input id="yGoal" inputmode="decimal" placeholder="Off"> hours</label></div>
         <div id="myBars"></div>
       </div>
     </section>
@@ -1114,7 +1118,6 @@ ul.small li{margin:4px 0}}
         <ul class="small" style="margin:4px 0 0;padding-left:18px">
           <li><a href="https://www.jlpt.jp/e/samples/sampleindex.html" target="_blank" rel="noopener">JLPT official sample tests</a>, two full tests per level from the people who make the exam</li>
           <li><a href="https://nihonez.com/jlpt-test/" target="_blank" rel="noopener">Nihonez</a>, past tests, timed and graded online (unofficial site)</li>
-          <li><a href="https://unojapano.com/mock-tests-collection/" target="_blank" rel="noopener">Unojapano mock tests</a> (unofficial site)</li>
         </ul></details>
     </section>
   </div>
@@ -1646,15 +1649,18 @@ segs.forEach(b=>b.onclick=()=>{setCat(b.dataset.cat);if(st.timer){st.timer.cat=t
 $('tStop').onclick=()=>{if(st.timer&&st.timer.pod&&pod){pod.a.pause();podSave();$('status').textContent='Saved your listening time.';return}const mins=Math.round(tElapsed()/60000),cat=+tEl().cat,tt=tEl().t;ssNext={d:key(today()),start:Date.now()-tElapsed(),n:tEl().n,src:tEl().src};st.timer=null;tLoop();
   if(mins<1){ssNext=null;save();$('status').textContent='Less than a minute, so nothing was added.';return}
   setDate(today());const id=['f0','f1','f2'][cat],cur=toMin($(id).value);if(tt){const o=[...$('fT').options].find(o=>o.value&&(st.bc[+o.value]||{}).t===tt);if(o){$('fT').value=o.value;ttlShow()}}$(id).value=hm((isNaN(cur)?0:cur)+mins);$('form').requestSubmit?$('form').requestSubmit():$('form').dispatchEvent(new Event('submit',{cancelable:true}))};
-function goal(){const g=st.goal||30,s=series(),last=s[s.length-1]||{lis:0,read:0,srs:0},mn=tot(last);
-  $('gMin').value=g;$('gNow').textContent=hm(mn);$('gOf').textContent='today';
-  $('ring').style.strokeDashoffset=(477.5*(1-Math.min(1,mn/g))).toFixed(1);
-  
-  $('gSub').textContent=mn>=g?'Daily goal met':`${hm(g-mn)} to go today`;
-  const W=week(),wg=(st.wgoal||2.5)*60;$('wGoal').value=st.wgoal||2.5;
-  $('wkBar').innerHTML=`<div class="lab"><span>This week</span><span>${hm(W.mins)} of ${hm(wg)}</span></div><div class="trk"><div class="fill" data-w="${Math.min(100,W.mins/wg*100)}" style="background:#4ade80"></div></div>`;
+// A blank or 0 daily or weekly goal turns it off (stored as 0). Missing (older saves, older sheets) still means the default.
+const dGoal=()=>{const g=st.goal;return g==null?30:+g||0},wGoalH=()=>{const g=st.wgoal;return g==null?2.5:+g||0};
+function goal(){const g=dGoal(),s=series(),last=s[s.length-1]||{lis:0,read:0,srs:0},mn=tot(last);
+  $('gMin').value=g||'';$('gNow').textContent=hm(mn);$('gOf').textContent='today';
+  $('ring').style.strokeDashoffset=g?(477.5*(1-Math.min(1,mn/g))).toFixed(1):'477.5';
+  $('gSub').textContent=!g?'No daily goal':mn>=g?'Daily goal met':`${hm(g-mn)} to go today`;
+  const W=week(),wh=wGoalH(),wg=wh*60;$('wGoal').value=wh||'';
+  $('wkBar').hidden=!wg;$('wkBar').innerHTML=wg?`<div class="lab"><span>This week</span><span>${hm(W.mins)} of ${hm(wg)}</span></div><div class="trk"><div class="fill" data-w="${Math.min(100,W.mins/wg*100)}" style="background:#4ade80"></div></div>`:'';
+  $('week').setAttribute('aria-label',g?'Daily goal met, this week':'Days with time logged, this week');
+  // With no daily goal, any day with time logged shows as a full square.
   const m0=parse(monday(today())),tk=key(today());$('week').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=new Date(m0);d.setDate(d.getDate()+i);const k=key(d),v=map.get(k)||[0,0,0],t=(v[0]||0)+(v[1]||0)+(v[2]||0);
-    return `<span class="${t>=g?'on':t>0?'some':''}${k===tk?' today':''}${k>tk?' future':''}" title="${d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}${t?': '+hm(t):''}">${'月火水木金土日'[i]}</span>`}).join('')}
+    return `<span class="${t>0&&t>=g?'on':t>0?'some':''}${k===tk?' today':''}${k>tk?' future':''}" title="${d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}${t?': '+hm(t):''}">${'月火水木金土日'[i]}</span>`}).join('')}
 function curStage(){if(!st.kana)return 0;let i=1;for(let j=2;j<STAGES.length;j++){const s=STAGES[j];if(st.words>=s.w&&st.kanji>=s.k)i=j;else break}return i}
 function stage(){const np=!!st.noPath;$('stageCard').classList.toggle('nopath',np);$('stH').textContent=np?'Words and kanji':'Stage';$('pathSet').checked=!np;
   const i=curStage(),s=STAGES[i],nx=STAGES[i+1];
@@ -6990,11 +6996,11 @@ document.addEventListener('wheel',e=>{if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(
  document.addEventListener('touchmove',e=>{if(e.touches.length!==1||!e.cancelable)return;const t=e.touches[0],dy=ty-t.clientY,dx=tx-t.clientX;ty=t.clientY;tx=t.clientX;if(Math.abs(dx)>Math.abs(dy)||!dy)return;
    const h=nbHost(e.target);if(h&&!nbCanScroll(e.target,h,dy))e.preventDefault()},{passive:false,capture:true})}
 
-$('wGoal').onchange=()=>{const v=parseFloat($('wGoal').value);if(v>0&&v<=100){st.wgoal=Math.round(v*4)/4;refresh()}else $('wGoal').value=st.wgoal};
+$('wGoal').onchange=()=>{const raw=$('wGoal').value.trim(),v=parseFloat(raw);if(!raw||v===0){st.wgoal=0;refresh()}else if(v>0&&v<=100){st.wgoal=Math.round(v*4)/4;refresh()}else $('wGoal').value=wGoalH()||''};
 // Goals: month and year bars and the goal boxes stay folded until this is pressed.
 $('gEdit').onclick=()=>{const b=$('gBox'),o=b.hidden;b.hidden=!o;$('gEdit').setAttribute('aria-expanded',o);$('gEdit').textContent=o?'Done':'Goals';$('gEdit').closest('.hero').classList.toggle('gopen',o)};
 $('avGo').onclick=()=>show('today');
-$('gMin').onchange=()=>{const v=parseInt($('gMin').value,10);if(v>0&&v<=600){st.goal=v;refresh()}else $('gMin').value=st.goal};
+$('gMin').onchange=()=>{const raw=$('gMin').value.trim(),v=parseInt(raw,10);if(!raw||v===0){st.goal=0;refresh()}else if(v>0&&v<=600){st.goal=v;refresh()}else $('gMin').value=dGoal()||''};
 $('nWords').onchange=()=>{st.words=Math.max(0,parseInt($('nWords').value.replace(/,/g,''),10)||0);st.wH=snap(st.wH,st.words);refresh()};
 $('nKanji').onchange=()=>{st.kanji=Math.max(0,parseInt($('nKanji').value.replace(/,/g,''),10)||0);st.kH=snap(st.kH,st.kanji);refresh()};
 
@@ -7086,7 +7092,7 @@ function drawExtra(sv,W,H){const cc=CC(),narrow=W<520,L=narrow?34:44,R=8,T=10,B=
   sv.innerHTML=g;$('key').innerHTML=k.map(x=>`<span><i style="background:${x[0]}"></i>${x[1]}</span>`).join('');$('cap').textContent=cap}
 
 // ---------- calendar heatmap ----------
-function heatmap(){const box=$('heat');if(!box)return;const t=today(),g0=st.goal||30;const end=new Date(t);end.setDate(end.getDate()+(6-((t.getDay()+6)%7)));
+function heatmap(){const box=$('heat');if(!box)return;const t=today(),g0=dGoal()||30;const end=new Date(t);end.setDate(end.getDate()+(6-((t.getDay()+6)%7)));
   const start=new Date(end);start.setDate(start.getDate()-53*7+1);const cs=13,gap=3,top=18,left=22,cols=53;
   const cc=CC(),col=m=>cc.h[m<=0?0:m<g0*.5?1:m<g0?2:m<g0*2?3:4];
   let s=`<svg width="${left+cols*(cs+gap)}" height="${top+7*(cs+gap)}" role="img" aria-label="Calendar of the past year">`;let lastM=-1,days=0,total=0;
@@ -7095,7 +7101,7 @@ function heatmap(){const box=$('heat');if(!box)return;const t=today(),g0=st.goal
     s+=`<rect x="${left+c*(cs+gap)}" y="${top+r*(cs+gap)}" width="${cs}" height="${cs}" rx="3" fill="${col(m)}"${kk===key(t)?' stroke="${cc.now}" stroke-width="1.5"':''}><title>${d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}: ${m?hm(m):'nothing logged'}</title></rect>`}
   ['月','水','金'].forEach((j,i)=>s+=`<text x="0" y="${top+(i*2)*(cs+gap)+11}" font-size="10" fill="${cc.lab}">${j}</text>`);s+='</svg>';
   box.innerHTML=s;box.scrollLeft=box.scrollWidth;
-  $('heatCap').textContent=`${days} day${days===1?'':'s'} logged in the past year, ${Math.round(total/60)} hours. ${cc.light?'Paler squares are under your daily goal, deeper ones are over it.':'Darker squares are under your daily goal, lighter ones are over it.'}`;
+  $('heatCap').textContent=`${days} day${days===1?'':'s'} logged in the past year, ${Math.round(total/60)} hours. ${!dGoal()?'The shade of each square shows how much time you logged.':cc.light?'Paler squares are under your daily goal, deeper ones are over it.':'Darker squares are under your daily goal, lighter ones are over it.'}`;
   $('heatKey').innerHTML=['Less',...[0,g0*.25,g0*.75,g0*1.5,g0*3].map(v=>`<i style="background:${col(v)}"></i>`),'More'].join('')}
 
 // ---------- personal records ----------
@@ -7187,7 +7193,7 @@ setTimeout(rsBackfill,2000);
 // To change a word, edit JAL below. Keys are the English text exactly as shown.
 const JAL={'Your year':'1年のまとめ','Google Drive':'Googleドライブ','This device':'この端末',"★ marks Jeff-sensei's picks. Time counts toward Reading.":'★はJeff先生のおすすめ。時間は読書に記録されます。',"★ marks Jeff-sensei's picks. Time counts toward Listening.":'★はJeff先生のおすすめ。時間は聴解に記録されます。','day streak':'日連続','Not signed in':'未ログイン','Reconnect':'再接続','Saved':'保存済み','Saving…':'保存中…','Tap to reconnect':'タップして再接続','Offline':'オフライン',
  'Today':'今日','Progress':'成長','Library':'作品','Charts':'グラフ',
- 'Daily goal':'1日の目標','This week':'今週','Daily goal met':'今日の目標達成','Nothing logged yet today':'今日はまだ記録なし','Clear':'クリア','min':'分','Weekly goal':'週の目標','hours':'時間',
+ 'Daily goal':'1日の目標','This week':'今週','Daily goal met':'今日の目標達成','No daily goal':'1日の目標なし','Nothing logged yet today':'今日はまだ記録なし','Clear':'クリア','min':'分','Weekly goal':'週の目標','hours':'時間',
  'Timer':'タイマー','Listening':'リスニング','Reading':'リーディング','SRS & Grammar':'SRS・文法','SRS and Grammar':'SRS・文法',
  'Start it when your episode, chapter or reviews begin.':'エピソードや章、復習を始めたらスタート。','Start':'スタート','Pause':'一時停止','Resume':'再開','Stop and save':'止めて保存','Paused.':'一時停止中。','Running. It keeps counting if your screen locks.':'計測中。画面がロックされても止まりません。',
  'Log time manually':'手入力','Log time':'手入力','today':'今日','Daily goal, in minutes':'1日の目標（分）','Anime, dramas, movies, podcasts, YouTube':'アニメ、ドラマ、映画、ポッドキャスト、YouTube','Graded readers, manga, novels, games':'多読本、漫画、小説、ゲーム','Jiten reviews, Genki or Quartet study':'Jitenの復習、げんきやQuartetの勉強',
@@ -7861,11 +7867,11 @@ document.querySelectorAll('.chips').forEach(c=>{const inp=$(c.dataset.for);
 $('form').onsubmit=e=>{e.preventDefault();const s=$('status'),v=[];s.classList.remove('err');['f0','f1','f2'].forEach(i=>$(i).classList.remove('bad'));
   for(const id of ['f0','f1','f2']){const m=toMin($(id).value);if(isNaN(m)){s.textContent='Could not read "'+$(id).value+'". Try 45, 1:30 or 1.5h.';s.classList.add('err');$(id).classList.add('bad');$(id).focus();return}v.push(m)}
   v.push(0,0);
-  const d=$('date').value,r=st.days.find(x=>x[0]===d),sum=a=>a?a[1]+a[2]+a[3]:0,was=sum(r),g=st.goal||30,was3=r?[+r[1]||0,+r[2]||0,+r[3]||0]:[0,0,0],tsel=$('fT')&&$('fT').value?(st.bc[+$('fT').value]||{}).t:'';if(r)r.splice(1,5,...v);else st.days.push([d,...v]);const now=v[0]+v[1]+v[2];
+  const d=$('date').value,r=st.days.find(x=>x[0]===d),sum=a=>a?a[1]+a[2]+a[3]:0,was=sum(r),g=dGoal(),was3=r?[+r[1]||0,+r[2]||0,+r[3]||0]:[0,0,0],tsel=$('fT')&&$('fT').value?(st.bc[+$('fT').value]||{}).t:'';if(r)r.splice(1,5,...v);else st.days.push([d,...v]);const now=v[0]+v[1]+v[2];
   ssForm(d,was3,v,tsel);const tx=ttlApply(now-was),back=now<was?tlBack(d,was-now):[];
   refresh();if(tx&&tx.v&&tx.r>=tx.v)banner(`That's the end of ${tx.t}. Mark it finished with the Finished button in Library.`);s.textContent='Saved '+parse(d).toLocaleDateString('en-US',{month:'short',day:'numeric'})+' ✓';if(back.length)banner('Took '+back.map(([t,mm])=>hm(mm)+' back off '+t).join(' and ')+'.');
   const gb=$('go');pop(gb,'flash');if(now>was)floatAt(gb.getBoundingClientRect(),'+'+hm(now-was));
-  if(d===key(today())){pop($('ring').closest('.ringwrap'));if(was<g&&now>=g){const rr=$('ring').getBoundingClientRect();setTimeout(()=>confetti(rr,90,1.4),150);banner('Daily goal met. 🎉')}else if(now>was)confetti(gb.getBoundingClientRect(),18,.7)}};
+  if(d===key(today())){pop($('ring').closest('.ringwrap'));if(g&&was<g&&now>=g){const rr=$('ring').getBoundingClientRect();setTimeout(()=>confetti(rr,90,1.4),150);banner('Daily goal met. 🎉')}else if(now>was)confetti(gb.getBoundingClientRect(),18,.7)}};
 $('chSel').onchange=()=>{chart=$('chSel').value;$('yr').hidden=chart!=='year';$('rsSel').hidden=chart!=='speed'&&chart!=='chars';draw()};
 $('yr').onchange=()=>draw();
 const tabs=[...document.querySelectorAll('.nav button')];
