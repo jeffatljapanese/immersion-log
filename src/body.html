@@ -28,7 +28,8 @@
   <button type="button" role="tab" data-sub="shadow" aria-selected="false"><b lang="ja">話す</b><span>Shadowing</span></button>
   <button type="button" role="tab" data-sub="tests" aria-selected="false"><b lang="ja">模試</b><span>Tests</span></button>
   <button type="button" role="tab" data-sub="progress" aria-selected="false"><b lang="ja">成長</b><span>Progress</span></button>
-  <button type="button" role="tab" data-sub="charts" aria-selected="false"><b lang="ja">グラフ</b><span>Charts</span></button>
+  <button type="button" role="tab" data-sub="charts" aria-selected="false"><b lang="ja">時間</b><span>Time</span></button>
+  <button type="button" role="tab" data-sub="recap" aria-selected="false"><b lang="ja">振り返り</b><span>Recap</span></button>
   <button type="button" role="tab" data-sub="hist" aria-selected="false"><b lang="ja">履歴</b><span>History</span></button>
 </div>
 
@@ -97,60 +98,30 @@
       <p id="lbNote" class="mute small" style="margin:0" hidden></p>
       <div class="acctbtns" style="margin-top:12px"><button type="button" id="lbRe" hidden>Refresh</button><span id="lbSt" class="mute small" role="status" style="align-self:center"></span></div>
     </section>
-    <section class="card wide">
-      <h2>Averages <span class="jp">平均</span></h2>
-      <div class="pempty" id="avEmpty" hidden><b>Your averages start with your first log</b><span>Time a session or add minutes on Today, and this fills in.</span><button type="button" id="avGo">Go to Today</button></div>
-      <div class="figs" id="avFigs">
-        <div class="fig1"><b id="k-7">0:00</b><span>7-day average</span></div>
-        <div class="fig1"><b id="k-30">0:00</b><span>30-day average</span></div>
-        <div class="fig1"><b id="k-365">0:00</b><span>Past year average</span></div>
-        <div class="fig1"><b id="k-all">0</b><span>All-time hours</span></div>
-      </div>
-      <div id="nextMs" class="nextms" hidden></div>
-      <details class="shpv recfold" id="recCard"><summary>Personal records</summary><div class="figs recs" id="recs"></div></details>
+    <section class="card" id="stageCard">
+      <h2><span id="stH">Stage</span> <span class="jp">段階</span></h2>
+      <div class="stagehead"><div class="numeral" id="stNum">II</div><div><h3 id="stName">Intermediate</h3><div class="lvl" id="stLvl"></div></div></div>
+      <div class="ladder" id="ladder"></div>
+      <div id="stBars"></div>
+      <div class="bar" id="share"></div>
+      <p id="pace" class="pace" hidden></p>
+      <details class="shpv focus"><summary>Focus at this stage</summary><ul id="stTip"></ul></details>
+      <button type="button" class="glink stset" id="knSet">Edit counts in Settings ›</button>
     </section>
-    <section class="card wide" id="rsCard" hidden>
-      <h2>Reading speed <span class="jp">読書速度</span></h2>
-      <div class="figs" id="rsFigs"></div>
-      <details class="shpv rsfold"><summary id="rsTSum">By title</summary><div id="rsTitles" class="rstitles"></div></details>
-      <details class="shpv rsfold"><summary>How it's counted</summary><p class="mute small" style="margin:4px 0 0">Counted by the book and manga readers in this app. Speed is characters per minute of logged time, so breaks the reader paused for don't count. Speed leaves out sessions under 5 minutes, manga where most pages had no text, and speeds over 600 characters per minute for manga or 1,000 for books, which come from skimming or jumping ahead. Those still count toward characters. Book pages are screens of text.</p></details>
+    <section class="card" id="wcCard" hidden>
+      <h2>Your cards <span class="jp">カード</span></h2>
+      <p class="wctot" id="wcTot"></p>
+      <div class="wclist" id="wcList"></div>
+      <p class="mute small" id="wcToday"></p>
     </section>
-    <div class="stack">
-      <section class="card" id="stageCard">
-        <h2><span id="stH">Stage</span> <span class="jp">段階</span></h2>
-        <div class="stagehead"><div class="numeral" id="stNum">II</div><div><h3 id="stName">Intermediate</h3><div class="lvl" id="stLvl"></div></div></div>
-        <div class="ladder" id="ladder"></div>
-        <div id="stBars"></div>
-        <div class="bar" id="share"></div>
-        <p id="pace" class="pace" hidden></p>
-        <details class="shpv focus"><summary>Focus at this stage</summary><ul id="stTip"></ul></details>
-        <button type="button" class="glink stset" id="knSet">Edit counts in Settings ›</button>
-      </section>
-      <section class="card" id="wcCard" hidden>
-        <h2>Your cards <span class="jp">カード</span></h2>
-        <p class="wctot" id="wcTot"></p>
-        <div class="wclist" id="wcList"></div>
-        <p class="mute small" id="wcToday"></p>
-      </section>
-      <section class="card" id="mockCard" hidden>
-        <h2>Practice tests <span class="jp">模試</span></h2>
-        <div id="mockSum"></div>
-      </section>
-    </div>
-    <div class="stack">
-      <section class="card" id="shareCard">
-        <h2>Share <span class="jp">共有</span></h2>
-        <div class="share2"><button type="button" id="shareBtn">Copy my week</button><button type="button" id="lyCopy" hidden>Copy my year</button><button type="button" id="rpOpen2">Picture</button><button type="button" id="dcBtn" hidden>Post to Discord</button><span id="shareMsg" class="mute small"></span></div>
-        <details class="shpv" style="margin:12px 0 0"><summary>Preview my week</summary><pre id="sharePrev" aria-label="What gets shared"></pre></details>
-        <p class="mute small" id="dcHint" hidden></p>
-      </section>
-      <section class="card" id="badgeCard">
-        <h2 class="cnth">Badges <span class="jp">バッジ</span><span class="pfs" id="bdSum"></span></h2>
-        <div id="badges"></div>
-      </section>
-    </div>
-    <details class="card wide pfold lyrwrap" id="yearCard"><summary><h2>Your year <span class="jp">年間</span></h2><span class="pfs" id="lySum"></span></summary><div id="lv-year"></div></details>
-
+    <section class="card wide" id="mockCard" hidden>
+      <h2>Practice tests <span class="jp">模試</span></h2>
+      <div id="mockSum"></div>
+    </section>
+    <section class="card wide" id="badgeCard">
+      <h2 class="cnth">Badges <span class="jp">バッジ</span><span class="pfs" id="bdSum"></span></h2>
+      <div id="badges"></div>
+    </section>
   </div>
 </section>
 
@@ -309,30 +280,59 @@
 </section>
 <section class="panel" id="p-charts" hidden>
   <div class="stack">
-    <section class="card" id="inCard" hidden>
+    <section class="card">
+      <h2>Averages <span class="jp">平均</span></h2>
+      <div class="pempty" id="avEmpty" hidden><b>Your averages start with your first log</b><span>Time a session or add minutes on Today, and this fills in.</span><button type="button" id="avGo">Go to Today</button></div>
+      <div class="figs" id="avFigs">
+        <div class="fig1"><b id="k-7">0:00</b><span>7-day average</span></div>
+        <div class="fig1"><b id="k-30">0:00</b><span>30-day average</span></div>
+        <div class="fig1"><b id="k-365">0:00</b><span>Past year average</span></div>
+        <div class="fig1"><b id="k-all">0</b><span>All-time hours</span></div>
+      </div>
+      <div id="nextMs" class="nextms" hidden></div>
+      <details class="shpv recfold" id="recCard"><summary>Personal records</summary><div class="figs recs" id="recs"></div></details>
+    </section>
+    <section class="card" id="rsCard" hidden>
+      <h2>Reading speed <span class="jp">読書速度</span></h2>
+      <div class="figs" id="rsFigs"></div>
+      <details class="shpv rsfold"><summary id="rsTSum">By title</summary><div id="rsTitles" class="rstitles"></div></details>
+      <details class="shpv rsfold"><summary>How it's counted</summary><p class="mute small" style="margin:4px 0 0">Counted by the book and manga readers in this app. Speed is characters per minute of logged time, so breaks the reader paused for don't count. Speed leaves out sessions under 5 minutes, manga where most pages had no text, and speeds over 600 characters per minute for manga or 1,000 for books, which come from skimming or jumping ahead. Those still count toward characters. Book pages are screens of text.</p></details>
+    </section>
+    <section class="card chonly" id="inCard" hidden>
       <h2>Sessions <span class="jp">時間帯</span></h2>
       <div class="lseg inseg" role="tablist" aria-label="Which view"><button type="button" role="tab" data-in="src" aria-selected="true">Sources</button><button type="button" role="tab" data-in="time" aria-selected="false">Time of day</button><button type="button" role="tab" data-in="len" aria-selected="false">Length</button></div>
       <div class="tabs inrng" role="group" aria-label="Time span"><button type="button" data-r="7" aria-pressed="false">7 days</button><button type="button" data-r="30" aria-pressed="true">30 days</button><button type="button" data-r="365" aria-pressed="false">12 months</button><button type="button" data-r="0" aria-pressed="false">All</button></div>
       <p class="mute small" id="inNote" hidden style="margin:0 0 10px"></p>
       <div id="inBody"></div>
     </section>
-    <section class="card">
+    <section class="card chonly">
       <h2>Past year <span class="jp">カレンダー</span></h2>
       <div id="heat" class="heat"></div>
       <div class="heatkey" id="heatKey"></div>
       <p class="mute small" id="heatCap" style="margin:8px 0 0"></p>
     </section>
-    <section class="card">
+    <section class="card chonly">
       <div class="tabs chsel"><select id="chSel" aria-label="Chart"><option value="recent">Last 90 days</option><option value="hours">Hours by month</option><option value="days">Days by month</option><option value="weekday">By weekday</option><option value="mix">Mix by month</option><option value="words">Words by month</option><option value="year">By year</option><option value="speed">Reading speed</option><option value="chars">Characters by month</option></select><select id="yr" aria-label="Year" hidden style="width:auto;margin-left:auto"></select><select id="rsSel" aria-label="Which reading" hidden style="width:auto;margin-left:auto;max-width:14em"></select></div>
       <div class="fig"><svg id="svg" role="img" aria-label="Chart"></svg></div>
       <div class="key" id="key"></div>
       <p class="mute small" id="cap" style="margin:8px 0 0"></p>
     </section>
-    <section class="card">
+    <section class="card chonly">
       <h2>All time <span class="jp">全部</span></h2>
       <div class="fig"><svg id="svg2" role="img" aria-label="All-time hours chart"></svg></div>
       <div class="key"><span><i style="background:#fff"></i>Total hours</span><span><i style="background:#7c9cff"></i>Immersion</span><span><i style="background:#fbbf24"></i>SRS and Grammar</span></div>
       <p class="mute small" id="cap2" style="margin:8px 0 0"></p>
+    </section>
+  </div>
+</section>
+<section class="panel" id="p-recap" hidden>
+  <div class="stack">
+    <section class="card" id="yearCard"><h2>Your year <span class="jp">年間</span></h2><div id="lv-year"></div></section>
+    <section class="card" id="shareCard">
+      <h2>Share <span class="jp">共有</span></h2>
+      <div class="share2"><button type="button" id="shareBtn">Copy my week</button><button type="button" id="lyCopy" hidden>Copy my year</button><button type="button" id="rpOpen2">Picture</button><button type="button" id="dcBtn" hidden>Post to Discord</button><span id="shareMsg" class="mute small"></span></div>
+      <details class="shpv" style="margin:12px 0 0"><summary>Preview my week</summary><pre id="sharePrev" aria-label="What gets shared"></pre></details>
+      <p class="mute small" id="dcHint" hidden></p>
     </section>
   </div>
 </section>

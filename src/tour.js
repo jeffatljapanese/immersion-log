@@ -7,7 +7,7 @@ const TOUR=[
   {tab:'study',sel:'#subnav',h:'Study 勉強',x:'Words is your flashcard review. Grammar has drills for each Genki lesson. Shadowing has you say lines back after the audio. Kana shows here until you can read it.'},
   {tab:'read',sel:'#imSeg',h:'Immersion 多読多聴',x:'Read books and manga, watch YouTube and play podcasts in the app, with free material sorted by level. Time here counts on its own.'},
   {tab:'library',sel:'#lmode',h:'Titles 作品',x:'What you\'re reading or watching now, and a shelf of everything you\'ve finished. Use + Add a title to start one.'},
-  {tab:'stats',sel:'#stageCard',h:'Stats 記録',x:'Your stage on the learning path, averages and badges, plus charts of your time and the titles you\'ve finished. Time charts show up after 14 days of logging.'},
+  {tab:'stats',sel:'#stageCard',h:'Stats 記録',x:'Progress has your stage, cards and badges. Time has averages and charts, which show up after 14 days of logging. Recap has your year and ways to share it.'},
   {sel:'#dictBtn',h:'Dictionary',x:'Look up any word from anywhere in the app.'},
   {sel:'#sync',h:'Sync',x:()=>{let s=false;try{s=everSigned()&&!!ls.get(K.sid)}catch(e){}return s?'Shows whether your log is saved to your Google sheet. Tap it to sync now.':'Your log is saved in this browser. Sign in from Settings to keep it in your Google Drive and use it on other devices.'}},
   {sel:'#gear',h:'Settings 設定',x:'Themes, backups, imports from other apps, and this tour again under Help.'}];
