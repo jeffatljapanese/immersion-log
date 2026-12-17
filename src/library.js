@@ -425,16 +425,19 @@ const MOCK={N1:{pass:100,sec:[['Vocabulary and grammar',60],['Reading',60],['Lis
 function mockEst(x){const L=MOCK[x.lv];if(!L)return null;const sc=L.sec.map(([n,mx],i)=>{const g=x.s[i]||[0,0];return g[1]>0?Math.round(g[0]/g[1]*mx):null});
   if(sc.some(v=>v==null))return null;const tot=sc.reduce((a,b)=>a+b,0);const low=sc.map((v,i)=>v<Math.round(L.sec[i][1]*19/60));
   const ok=tot>=L.pass&&!low.some(Boolean);return{sc,tot,low,ok,close:!ok&&tot>=L.pass-12&&!low.some(Boolean)}}
-function mockDraw(){const el=$('mockList');if(!el)return;const a=(st.mock||[]).slice().sort((p,q)=>p.d<q.d?1:-1);$('mockCard').classList.toggle('mkempty',!a.length);
-  if(!a.length){el.innerHTML='';return}
+function mockDraw(){const el=$('mockList');if(!el)return;const a=(st.mock||[]).slice().sort((p,q)=>p.d<q.d?1:-1);
+  if($('mockCard'))$('mockCard').hidden=!a.length;
+  if(!a.length){el.innerHTML='<p class="mute small" style="margin:0">No results yet.</p>';if($('mockSum'))$('mockSum').innerHTML='';return}
   const last=a[0].lv,trend=a.filter(x=>x.lv===last).slice(0,8).reverse().map(mockEst).filter(Boolean);
   let svg='';if(trend.length>1){const W=280,H=60,mx=180,px=i=>8+i*(W-16)/(trend.length-1),vs=trend.map(e=>e.tot).concat(MOCK[last].pass),lo=Math.max(0,Math.min(...vs)-10),hi=Math.min(180,Math.max(...vs)+10),py=v=>H-6-((v-lo)/(hi-lo||1))*(H-12),pl=py(MOCK[last].pass);
-    svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="${last} practice test trend"><line x1="0" x2="${W}" y1="${pl}" y2="${pl}" stroke="var(--line2)" stroke-dasharray="3 3"/><polyline fill="none" stroke="var(--acc)" stroke-width="2" points="${trend.map((e,i)=>px(i)+','+py(e.tot)).join(' ')}"/>${trend.map((e,i)=>`<circle cx="${px(i)}" cy="${py(e.tot)}" r="3" fill="var(--acc)"/>`).join('')}</svg><p class="mute small" style="margin:2px 0 8px">${last} estimate over time. Dashed line is the pass mark (${MOCK[last].pass}).</p>`}
-  el.innerHTML=svg+a.slice(0,6).map(x=>{const e=mockEst(x),L=MOCK[x.lv],when=parse(x.d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    svg=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" role="img" aria-label="${last} practice test trend"><line x1="0" x2="${W}" y1="${pl}" y2="${pl}" stroke="var(--line2)" stroke-dasharray="3 3"/><polyline fill="none" stroke="var(--acc)" stroke-width="2" points="${trend.map((e,i)=>px(i)+','+py(e.tot)).join(' ')}"/>${trend.map((e,i)=>`<circle cx="${px(i)}" cy="${py(e.tot)}" r="3" fill="var(--acc)"/>`).join('')}</svg><p class="mute small" style="margin:2px 0 8px">${last} over time. Dashed line: pass mark (${MOCK[last].pass}).</p>`}
+  const row=(x,del)=>{const e=mockEst(x),L=MOCK[x.lv],when=parse(x.d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
     const tag=!e?'':e.ok?'Passing range':e.close?'Close':'Below passing';
     const secs=L.sec.map(([n],i)=>{const g=x.s[i]||[0,0];return `${n} ${g[0]}/${g[1]}${e&&e.low[i]?' (under the section minimum)':''}`}).join(' · ');
-    return `<div class="mockrow"><div><b>${x.lv}</b> <span class="mute small">${when}</span>${e?` <span class="mtag${e.ok?' ok':''}">${tag}, about ${e.tot}/180</span>`:''}<br><span class="mute small">${esc(secs)}</span></div><button type="button" class="x" data-mdel="${st.mock.indexOf(x)}" aria-label="Remove this result">×</button></div>`}).join('')+
+    return `<div class="mockrow"><div><b>${x.lv}</b> <span class="mute small">${when}</span>${e?` <span class="mtag${e.ok?' ok':''}">${tag}, about ${e.tot}/180</span>`:''}${del?`<br><span class="mute small">${esc(secs)}</span>`:''}</div>${del?`<button type="button" class="x" data-mdel="${st.mock.indexOf(x)}" aria-label="Remove this result">×</button>`:''}</div>`};
+  el.innerHTML=svg+a.slice(0,6).map(x=>row(x,true)).join('')+
     '<p class="mute small" style="margin:8px 0 0">Estimates are rough. The JLPT scales its scores, so a practice test percentage only approximates the result.</p>';
+  if($('mockSum'))$('mockSum').innerHTML=svg+a.slice(0,3).map(x=>row(x,false)).join('');
   el.querySelectorAll('[data-mdel]').forEach(b=>b.onclick=()=>{if(!confirm('Remove this result?'))return;st.mock.splice(+b.dataset.mdel,1);refresh()})}
 function mockOpen(lvP){const lv0=lvP||((st.mock||[]).slice(-1)[0]||{}).lv||'N3';
   const secs=lv=>MOCK[lv].sec.map(([n],i)=>`<label>${n}<span style="display:flex;gap:6px;align-items:center"><input data-g="${i}" inputmode="numeric" aria-label="${n} points" style="width:5em"> of <input data-o="${i}" inputmode="numeric" aria-label="${n} possible" style="width:5em"></span></label>`).join('');
@@ -442,12 +445,7 @@ function mockOpen(lvP){const lv0=lvP||((st.mock||[]).slice(-1)[0]||{}).lv||'N3';
     <div class="lform2"><label>Date<input type="date" id="mD" value="${key(today())}"></label><label>Level<select id="mL">${Object.keys(MOCK).map(k=>`<option${k===lv0?' selected':''}>${k}</option>`).join('')}</select></label></div>
     <p class="mute small" style="margin:10px 0 6px">Type each section as points you got, out of points possible. Most practice tests show this on the answer page.</p>
     <div id="mS" style="display:grid;gap:8px">${secs(lv0)}</div><p id="mE" class="small" style="color:var(--red);margin:8px 0 0"></p><button class="prim" id="mSave" style="margin-top:12px;width:100%">Save</button>
-    <details class="shpv" style="margin:12px 0 0"><summary>Where to find practice tests</summary>
-      <ul class="small" style="margin:4px 0 0;padding-left:18px">
-        <li><a href="https://www.jlpt.jp/e/samples/sampleindex.html" target="_blank" rel="noopener">JLPT official sample tests</a>, two full tests per level from the people who make the exam</li>
-        <li><a href="https://nihonez.com/jlpt-test/" target="_blank" rel="noopener">Nihonez</a>, past tests, timed and graded online (unofficial site)</li>
-        <li><a href="https://unojapano.com/mock-tests-collection/" target="_blank" rel="noopener">Unojapano mock tests</a> (unofficial site)</li>
-      </ul></details>`,
+`,
     (e,close)=>{if(e.target.id!=='mSave')return;const lv=sh.el.querySelector('#mL').value,d=sh.el.querySelector('#mD').value,n=MOCK[lv].sec.length,s=[];
       for(let i=0;i<n;i++){const g=parseFloat(sh.el.querySelector(`[data-g="${i}"]`).value),o=parseFloat(sh.el.querySelector(`[data-o="${i}"]`).value);
         if(!(o>0)||!(g>=0)||g>o){sh.el.querySelector('#mE').textContent='Check '+MOCK[lv].sec[i][0]+': points got should be between 0 and points possible.';return}s.push([g,o])}

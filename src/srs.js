@@ -105,21 +105,20 @@ function sKOpen(k,now){if(k.sus)return true;const q=k.q;if(q.st!==2)return false
   return (q.ivl||Math.max(1,Math.round((sMid(q.due)-sMid(q.last||Date.now()))/SDAY)))>=SK_OPEN}
 function sLocked(c,km,now){const need=c.t==='k'?[...(c.p||'')]:[...new Set([...c.w])];
   return need.some(ch=>{if(c.t==='k'&&ch===c.w)return false;const k=km.get(ch);return k&&k!==c&&!sKOpen(k,now)})}
-// Word cards on Stats. Each word card is counted once: learned (studied in reviews), acquired (out of reviews), new, or suspended.
+// Your cards on Stats. Each word card is counted once: in reviews, acquired (out of reviews), new, or suspended. No total line: the Stage card holds the one words-you-know number (v204).
 // Long-term is part of learned. Kanji cards are counted apart. Known words on Stats is the student's own total and stays separate.
 function srsStats(){let l=0,lt=0,a=0,n=0,p=0,k=0;for(const c of sLive()){if(c.sus===3)continue;if(c.t==='k'){if(!c.sus)k++;continue}
   if(c.sus===2)a++;else if(c.sus)p++;else if(c.q.reps>0){l++;if(c.q.st===2&&(c.q.ivl||0)>=21)lt++}else n++}return{l,lt,a,n,p,k}}
 function srsLA(){const x=srsStats();return{l:x.l,a:x.a}}
 function srsLAShow(){try{const box=$('wcCard');if(!box)return;const x=srsStats(),f=v=>v.toLocaleString(),all=x.l+x.a+x.n+x.p;
   const t0=sMid(Date.now()),rv=[...SR.revs.values()].filter(r=>!r.undone),td=rv.filter(r=>!r.jt&&r.t>=t0).length,m30=rv.filter(r=>r.st===2&&r.t>=Date.now()-30*SDAY);
-  box.hidden=!(all||x.k||td);if(box.hidden)return;
-  $('wcTot').innerHTML=`<b>${f(all)}</b> word${all===1?'':'s'} in your cards`;
+  box.hidden=!(all||td);if(box.hidden)return;
+  $('wcTot').innerHTML='';
   const row=(v,h,t,t2)=>`<div class="wcrow"><b>${f(v)}</b><div><b>${h}</b><span>${t}</span>${t2?`<span>${t2}</span>`:''}</div></div>`;
-  $('wcList').innerHTML=row(x.l,'Learned','Words you study in reviews.',x.lt?`${f(x.lt)} of these won't come up again for 3 weeks or more.`:'')
-    +row(x.a,'Acquired','Words you know without study. They stay out of reviews.')
-    +(x.n?row(x.n,'New','Words waiting for their first review.'):'')
-    +(x.p?row(x.p,'Suspended','Words you paused. They don\'t come up.'):'')
-    +(x.k?row(x.k,'Kanji','Kanji cards, not counted in the words above.'):'');
+  $('wcList').innerHTML=row(x.l,'In reviews','Words you study.',x.lt?`${f(x.lt)} come up 3+ weeks apart.`:'')
+    +row(x.a,'Acquired','Known without study. Out of reviews.')
+    +(x.n?row(x.n,'New','Not studied yet.'):'')
+    +(x.p?row(x.p,'Suspended','Paused. They don\'t come up.'):'');
   $('wcToday').textContent=(td?`${td} review${td===1?'':'s'} today. `:'')+(m30.length>=20?`You remembered ${Math.round(m30.filter(r=>r.g>1).length/m30.length*100)}% of due cards in the last 30 days.`:'')}catch(e){}}
 let sSyncT=null;function srsChanged(){sGen++;srsLAShow();try{srsBadge();if(!$('p-words').hidden)srsDraw()}catch(e){}try{mnKnownChanged()}catch(e){}try{wcChanged()}catch(e){}
   try{if(window.__syncReady&&everSigned()&&tokenOk()){clearTimeout(sSyncT);sSyncT=setTimeout(()=>{if(!syncing)sync();else again=true},2000)}}catch(e){}}

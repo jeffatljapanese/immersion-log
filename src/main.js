@@ -77,17 +77,18 @@ function rateOf(h){if(!h||h.length<2)return null;h=[...h].sort((a,b)=>a[0]<b[0]?
   let a=h[0];for(const p of h){if(parse(p[0])<=from)a=p}const days=(end-parse(a[0]))/864e5;if(days<14)return null;const r=(L[1]-a[1])/days;return r>0?r:null}
 function snap(arr,v){const k=key(today());arr=arr||[];const i=arr.findIndex(p=>p[0]===k);if(i>=0)arr[i][1]=v;else arr.push([k,v]);return arr}
 function pace(i){const el=$('pace');$('paceOn').checked=!!st.pace;el.hidden=!st.pace;if(!st.pace)return;const nx=STAGES[i+1];
-  if(i<1||!nx){el.textContent=i<1?'Pace shows up once you reach Stage I.':'You are at the top stage.';return}
-  const tw=i===1&&(st.words<1100||st.kanji<500)?1100:nx.w,tk=i===1&&(st.words<1100||st.kanji<500)?500:nx.k,label=tw===1100?'the Genki I milestone':nx.n;
+  if(i<1||!nx){el.textContent=i<1?'Pace shows from Stage I.':'Top stage.';return}
+  const tw=i===1&&(st.words<1100||st.kanji<500)?1100:nx.w,tk=i===1&&(st.words<1100||st.kanji<500)?500:nx.k,label=tw===1100?'Genki I':nx.n;
   const wr=rateOf(st.wH),kr=rateOf(st.kH),needW=Math.max(0,tw-st.words),needK=Math.max(0,tk-st.kanji);
-  if(!wr&&needW){el.textContent='Not enough history yet. Import from Jiten, or update your words and kanji every couple of weeks, and your pace shows up after two weeks.';return}
-  let d=needW?needW/wr:0;let note='';if(needK){if(kr)d=Math.max(d,needK/kr);else note=' Update your kanji count now and then to include kanji in this estimate.'}
+  if(!wr&&needW){el.textContent='Pace shows after two weeks of word counts.';el.title='';return}
+  let d=needW?needW/wr:0;if(needK&&kr)d=Math.max(d,needK/kr);
   const mo=Math.max(1,Math.round(d/30.4)),when=new Date(today().getTime()+d*864e5).toLocaleDateString('en-US',{month:'short',year:'numeric'});
-  el.textContent=(d<1?`You're there.`:`About ${mo} month${mo===1?'':'s'} to ${label} (around ${when}),`)+(d<1?'':` at your recent pace of ${Math.round(wr*30.4)} words`+(kr?` and ${Math.round(kr*30.4)} kanji`:'')+' a month.')+note}
+  el.textContent=d<1?`You're at ${label}.`:`${label} in about ${mo} month${mo===1?'':'s'}, around ${when}`;
+  el.title=d<1?'':`At ${Math.round(wr*30.4)} words`+(kr?` and ${Math.round(kr*30.4)} kanji`:'')+' a month'}
 $('knSet').onclick=()=>{$('gear').click();setTimeout(()=>{const x=$('lvSet');if(x){x.scrollIntoView({block:'start'})}},80)};
 $('paceOn').onchange=()=>{st.pace=$('paceOn').checked;refresh()};
 // ---------- recap ----------
-function recap(){const s=series(),t=today(),mk=(y,mo)=>{const a=s.filter(x=>x.d.getFullYear()===y&&x.d.getMonth()===mo);const f=st.finished.filter(r=>r[0].slice(0,7)===y+'-'+String(mo+1).padStart(2,'0')).length;
+function recap(){if(!$('recap'))return;const s=series(),t=today(),mk=(y,mo)=>{const a=s.filter(x=>x.d.getFullYear()===y&&x.d.getMonth()===mo);const f=st.finished.filter(r=>r[0].slice(0,7)===y+'-'+String(mo+1).padStart(2,'0')).length;
     return{mins:a.reduce((p,x)=>p+tot(x),0),days:a.filter(x=>tot(x)>0).length,lis:a.reduce((p,x)=>p+x.lis,0),read:a.reduce((p,x)=>p+x.read,0),srs:a.reduce((p,x)=>p+x.srs,0),f}};
   const p1=new Date(t.getFullYear(),t.getMonth()-1,1),p2=new Date(t.getFullYear(),t.getMonth()-2,1),A=mk(p1.getFullYear(),p1.getMonth()),B=mk(p2.getFullYear(),p2.getMonth()),C=mk(t.getFullYear(),t.getMonth());
   const nm=d=>d.toLocaleDateString('en-US',{month:'long'}),hr=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r?`${h}h ${r}m`:`${h}h`):`${r}m`},dd=n=>n+(n===1?' day':' days');
@@ -99,9 +100,9 @@ function recap(){const s=series(),t=today(),mk=(y,mo)=>{const a=s.filter(x=>x.d.
 function last7(){const e0=today(),s0=new Date(e0);s0.setDate(s0.getDate()-6);const a=key(s0),b=key(e0),wk=series().filter(x=>{const k=key(x.d);return k>=a&&k<=b});
   return{mins:wk.reduce((p,x)=>p+tot(x),0),days:wk.filter(x=>tot(x)>0).length,lis:wk.reduce((p,x)=>p+x.lis,0),read:wk.reduce((p,x)=>p+x.read,0),srs:wk.reduce((p,x)=>p+x.srs,0),start:a,s0,e0}}
 function shareText(){const w=last7(),s0=w.s0,e0=w.e0;const f=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
-  const fin=st.finished.filter(r=>r[0]>=w.start).map(r=>r[2]+' ('+r[1]+')'),nb=Object.entries(st.bd||{}).filter(([,d])=>d>=w.start).map(([id])=>BADGES.find(b=>b[0]===id[0])[4](+id.slice(1)));
+  const cut=t=>{t=String(t).trim();return t.length>24?t.slice(0,23).trim()+'…':t},fa=st.finished.filter(r=>r[0]>=w.start),fin=fa.slice(0,2).map(r=>cut(r[2])),nb=Object.entries(st.bd||{}).filter(([,d])=>d>=w.start).map(([id])=>BADGES.find(b=>b[0]===id[0])[4](+id.slice(1)));
   const i=curStage();return [`My last 7 days in Japanese (${f(s0)} to ${f(e0)})`,`⏱ ${hm(w.mins)} total · ${w.days} of 7 days`,`🎧 Listening ${hm(w.lis)} · 📖 Reading ${hm(w.read)} · 🧠 SRS and Grammar ${hm(w.srs)}`,
-    fin.length?'✅ Finished: '+fin.join(', '):'',nb.length?'🏅 New badges: '+nb.join(', '):'',
+    fa.length?`✅ Finished ${fa.length}: `+fin.join(', ')+(fa.length>2?`, and ${fa.length-2} more`:''):'',nb.length?'🏅 New badges: '+nb.join(', '):'',
     i>=1?`📈 ${STAGES[i].n} · ${(st.words||0).toLocaleString()} words · ${(st.kanji||0).toLocaleString()} kanji`:'',st._streak?`🔥 ${st._streak}-day streak`:''].filter(Boolean).join('\n')}
 function share(){$('sharePrev').textContent=shareText()}
 $('shareBtn').onclick=async()=>{const t=shareText();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
@@ -133,17 +134,17 @@ function stage(){const np=!!st.noPath;$('stageCard').classList.toggle('nopath',n
   const i=curStage(),s=STAGES[i],nx=STAGES[i+1];
   $('stNum').textContent=s.n.replace('Stage ','');$('stName').textContent=s.name;$('stLvl').textContent=s.lvl;
   $('ladder').innerHTML=STAGES.map((_,j)=>`<span class="${j<i?'on':j===i?'cur':''}"></span>`).join('');
-  const bar=(l,n,g)=>`<div class="bar"><div class="lab"><span>${l}</span><span>${n.toLocaleString()} of ${g.toLocaleString()}</span></div><div class="trk"><div class="fill" data-w="${Math.min(100,n/g*100)}"></div></div></div>`;
+  const bar=(l,n,g)=>`<div class="bar"><div class="lab"><span>${l}</span><span>${n.toLocaleString()} / ${g.toLocaleString()}</span></div><div class="trk"><div class="fill" data-w="${Math.min(100,n/g*100)}"></div></div></div>`;
   let b='';
-  if(i===0)b='<p class="next">Next: Stage I, once you can read kana.</p><button type="button" class="prim" onclick="show(\'kana\')">Learn kana</button>';
-  else if(i===1){const g1=st.words<1100||st.kanji<500;b=`<p class="next">Next: ${g1?'Genki I milestone (about 10 months)':'Stage II, after Genki II (about 19 months)'}</p>`+bar('Words',st.words,g1?1100:1900)+bar('Kanji',st.kanji,g1?500:800)}
-  else if(nx){b=`<p class="next">Next: ${nx.n} · ${nx.name}</p>`+bar('Words',st.words,nx.w)+(nx.k?bar('Kanji',st.kanji,nx.k):'')}
+  if(i===0)b='<p class="next">Stage I starts once you can read kana.</p><button type="button" class="prim" onclick="show(\'kana\')">Learn kana</button>';
+  else if(i===1){const g1=st.words<1100||st.kanji<500,to=g1?'Genki I':'Stage II';b=bar('Words to '+to,st.words,g1?1100:1900)+bar('Kanji to '+to,st.kanji,g1?500:800)}
+  else if(nx){b=bar('Words to '+nx.n,st.words,nx.w)+(nx.k?bar('Kanji to '+nx.n,st.kanji,nx.k):'')}
   else b='<p class="next">Top stage.</p>';
   $('stBars').innerHTML=b;try{srsLAShow()}catch(e){}$('stTip').innerHTML=s.tip.map(t=>`<li>${esc(t)}</li>`).join('');
   const a=series().slice(-30),T=a.reduce((p,x)=>p+tot(x),0),I=a.reduce((p,x)=>p+imm(x),0),pct=T?Math.round(I/T*100):0;
   const tg=s.imm||(i<2?null:STAGES[Math.min(4,i)].imm);
-  $('share').innerHTML=`<div class="lab"><span>Immersion share, last 30 days</span><span>${pct}%</span></div><div class="trk"><div class="fill" data-w="${pct}" style="background:#7c9cff"></div>${tg?`<div class="tgt" style="left:${tg*100}%" title="Target"></div>`:''}</div>`+
-    `<p class="mute">${tg?`${s.n} target: about ${tg*100}% of study time on reading and listening. ${pct>=tg*100?'You\'re there.':`You're ${tg*100-pct} points under.`}`:i<2?'Share of your time spent reading and listening. Stage II aims for about half.':'Share of your time spent reading and listening.'}</p>`;
+  $('share').innerHTML=`<div class="lab"><span>Immersion, 30 days</span><span>${pct}%${tg?` <span class="mute">· goal ${tg*100}%</span>`:''}</span></div><div class="trk"><div class="fill" data-w="${pct}" style="background:#7c9cff"></div>${tg?`<div class="tgt" style="left:${tg*100}%" title="Goal"></div>`:''}</div>`;
+  $('share').title=tg?`${s.n} goal: about ${tg*100}% of study time on reading and listening`:'Share of your time spent reading and listening';
   pace(i);
   $('nWords').value=st.words||'';$('nKanji').value=st.kanji||'';$('nKana').checked=!!st.kana;
   requestAnimationFrame(()=>document.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%'))}
@@ -240,9 +241,9 @@ $('form').onsubmit=e=>{e.preventDefault();const s=$('status'),v=[];s.classList.r
 $('chSel').onchange=()=>{chart=$('chSel').value;$('yr').hidden=chart!=='year';$('rsSel').hidden=chart!=='speed'&&chart!=='chars';draw()};
 $('yr').onchange=()=>draw();
 const tabs=[...document.querySelectorAll('.nav button')];
-// Study holds Kana, Words, Grammar and Shadowing; Stats holds Progress, Charts and History. Finished-title stats sit under Titles > Finished and the year in review on Progress (v199). Each part keeps its own panel (p-kana, p-words…), so show('words') still works.
+// Study holds Kana, Words, Grammar, Shadowing and Tests (practice tests, v204; scores also on Progress); Stats holds Progress, Charts and History. Finished-title stats sit under Titles > Finished and the year in review on Progress (v199). Each part keeps its own panel (p-kana, p-words…), so show('words') still works.
 // A part marked data-off (Kana after Stage 0, Charts before 14 logged days) isn't offered. The switcher shows only when a group has two or more parts.
-const GRP={study:['kana','words','grammar','shadow'],stats:['progress','charts','hist']};
+const GRP={study:['kana','words','grammar','shadow','tests'],stats:['progress','charts','hist']};
 const grpOf=t=>Object.keys(GRP).find(g=>GRP[g].includes(t));
 const subOn=t=>{const b=document.querySelector('#subnav [data-sub='+t+']');return !!b&&!b.dataset.off};
 function subPick(g){let last='';try{last=localStorage.getItem(STORE+'-sub-'+g)||''}catch(e){}return GRP[g].includes(last)&&subOn(last)?last:GRP[g].find(subOn)||GRP[g][0]}

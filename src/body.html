@@ -26,6 +26,7 @@
   <button type="button" role="tab" data-sub="words" aria-selected="false"><b lang="ja">単語</b><span>Words</span><i class="nbadge srsb" hidden></i></button>
   <button type="button" role="tab" data-sub="grammar" aria-selected="false"><b lang="ja">文法</b><span>Grammar</span></button>
   <button type="button" role="tab" data-sub="shadow" aria-selected="false"><b lang="ja">話す</b><span>Shadowing</span></button>
+  <button type="button" role="tab" data-sub="tests" aria-selected="false"><b lang="ja">模試</b><span>Tests</span></button>
   <button type="button" role="tab" data-sub="progress" aria-selected="false"><b lang="ja">成長</b><span>Progress</span></button>
   <button type="button" role="tab" data-sub="charts" aria-selected="false"><b lang="ja">グラフ</b><span>Charts</span></button>
   <button type="button" role="tab" data-sub="hist" aria-selected="false"><b lang="ja">履歴</b><span>History</span></button>
@@ -116,40 +117,35 @@
     </section>
     <section class="card" id="stageCard">
       <h2><span id="stH">Stage</span> <span class="jp">段階</span></h2>
-      <p class="mute small pathnote" style="margin:-6px 0 10px">The ATLJapanese learning path. You can turn it off in Settings.</p>
       <div class="stagehead"><div class="numeral" id="stNum">II</div><div><h3 id="stName">Intermediate</h3><div class="lvl" id="stLvl"></div></div></div>
-      <div class="ladder" id="ladder"></div><div class="ladlab"><span>0</span><span>I</span><span>II</span><span>III</span><span>IV</span><span>V</span><span>VI</span></div>
+      <div class="ladder" id="ladder"></div>
       <div id="stBars"></div>
-      <details class="focus"><summary>Focus at this stage</summary><ul id="stTip"></ul></details>
       <div class="bar" id="share"></div>
-      <button type="button" class="glink" id="knSet">Update words, kanji and kana in Settings ›</button>
       <p id="pace" class="pace" hidden></p>
+      <details class="shpv focus"><summary>Focus at this stage</summary><ul id="stTip"></ul></details>
+      <button type="button" class="glink stset" id="knSet">Edit counts in Settings ›</button>
     </section>
     <div class="stack">
       <section class="card" id="wcCard" hidden>
-        <h2>Word cards <span class="jp">単語カード</span></h2>
+        <h2>Your cards <span class="jp">カード</span></h2>
         <p class="wctot" id="wcTot"></p>
         <div class="wclist" id="wcList"></div>
         <p class="mute small" id="wcToday"></p>
       </section>
-      <section class="card" id="mockCard">
-        <div class="mkhead"><h2>Practice tests <span class="jp">模試</span></h2><button type="button" id="mockAdd">Add a result</button></div>
-        <div class="mkbody">
-          <p class="mute small" style="margin:0 0 10px">One timed JLPT practice test a month. Log your scores to see the trend.</p>
-          <div id="mockList"></div>
-        </div>
+      <section class="card" id="mockCard" hidden>
+        <h2>Practice tests <span class="jp">模試</span></h2>
+        <div id="mockSum"></div>
       </section>
       <section class="card" id="shareCard">
         <h2>Share <span class="jp">共有</span></h2>
-        <div id="recap"></div>
         <div class="share2"><button type="button" id="shareBtn">Copy my week</button><button type="button" id="lyCopy" hidden>Copy my year</button><button type="button" id="rpOpen2">Picture</button><button type="button" id="dcBtn" hidden>Post to Discord</button><span id="shareMsg" class="mute small"></span></div>
         <details class="shpv" style="margin:12px 0 0"><summary>Preview my week</summary><pre id="sharePrev" aria-label="What gets shared"></pre></details>
         <p class="mute small" id="dcHint" hidden></p>
       </section>
-      <details class="card pfold" id="badgeCard">
-        <summary><h2>Badges <span class="jp">バッジ</span></h2><span class="pfs" id="bdSum"></span></summary>
+      <section class="card" id="badgeCard">
+        <h2 class="cnth">Badges <span class="jp">バッジ</span><span class="pfs" id="bdSum"></span></h2>
         <div id="badges"></div>
-      </details>
+      </section>
     </div>
     <details class="card wide pfold lyrwrap" id="yearCard"><summary><h2>Your year <span class="jp">年間</span></h2><span class="pfs" id="lySum"></span></summary><div id="lv-year"></div></details>
 
@@ -213,6 +209,21 @@
       <h2>Your list <span class="jp">リスト</span></h2>
       <p class="mute small">Add a word with <svg class="shmici" width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="the mic button"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> on a word card or in a word's popup, and a sentence with <svg class="shmici" width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="the mic button"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> on a Tatoeba example.</p>
       <div id="shList"></div>
+    </section>
+  </div>
+</section>
+<section class="panel" id="p-tests" hidden>
+  <div class="stack">
+    <section class="card" id="testCard">
+      <div class="mkhead"><h2>Practice tests <span class="jp">模試</span></h2><button type="button" class="prim" id="mockAdd">Add a result</button></div>
+      <p class="mute small" style="margin:10px 0">Take one timed JLPT practice test a month. Your scores also show in Stats.</p>
+      <div id="mockList"></div>
+      <details class="shpv" style="margin:8px 0 0"><summary>Where to find practice tests</summary>
+        <ul class="small" style="margin:4px 0 0;padding-left:18px">
+          <li><a href="https://www.jlpt.jp/e/samples/sampleindex.html" target="_blank" rel="noopener">JLPT official sample tests</a>, two full tests per level from the people who make the exam</li>
+          <li><a href="https://nihonez.com/jlpt-test/" target="_blank" rel="noopener">Nihonez</a>, past tests, timed and graded online (unofficial site)</li>
+          <li><a href="https://unojapano.com/mock-tests-collection/" target="_blank" rel="noopener">Unojapano mock tests</a> (unofficial site)</li>
+        </ul></details>
     </section>
   </div>
 </section>

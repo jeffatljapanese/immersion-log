@@ -6,7 +6,7 @@
 html[data-theme=day] .sky-day,html[data-theme=night] .sky-night{display:block}
 .streak svg{display:none}
 .streak::before{content:"";width:14px;height:17px;flex:none;background:linear-gradient(var(--s1) 0 4px,transparent 4px 6.5px,var(--s2) 6.5px 10.5px,transparent 10.5px 13px,var(--s3) 13px 17px)}
-button,input,select,textarea,.fig1,.week span,.seg,.seg button,.chips button,.card,.lseg,.lchips button,.streak,.sync,.gear,pre#sharePrev,.pace,.undobar,.toast,.banner{border-radius:3px!important}
+button,input,select,textarea,.fig1,.week span,.seg,.seg button,.chips button,.card,.lseg,.lchips button,.streak,.sync,.gear,pre#sharePrev,.undobar,.toast,.banner{border-radius:3px!important}
 .gear{border-radius:3px!important}
 .trk,.trk .fill{border-radius:0!important}
 .card{box-shadow:6px 6px 0 var(--shadow);border-color:var(--line)!important}
@@ -27,7 +27,7 @@ input,select,textarea{background:var(--well)!important;border-color:var(--line2)
 .chips button{border-color:var(--line2)!important;color:var(--ink)!important}
 .lchips button[aria-pressed=true]{background:var(--acc2)!important;border-color:var(--acc2)!important;color:var(--on2)!important}
 .fig1{background:var(--card2)!important}
-pre#sharePrev,.pace{background:var(--well)!important;border-color:var(--line)!important}
+pre#sharePrev{background:var(--well)!important;border-color:var(--line)!important}
 .lbar{background:var(--card2)!important}.lbar i{background:var(--acc2)!important}
 .ladder span.on{background:var(--acc2)!important}.ladder span.cur{background:var(--acc)!important}
 .nav button[aria-selected=true] b{color:var(--acc)!important}
@@ -130,7 +130,7 @@ html[data-theme=cday]{color-scheme:light;--bg:#f5f5f5;--card:#ffffff;--card2:#ee
   --dotL:#2563eb;--dotS:#16a34a;--s1:#3b82f6;--s2:#dc2626;--s3:#16a34a;--pur:#1d4ed8;--pur2:#1e40af;--ind2:#1d4ed8;--ver:#2563eb;--grn:#15803d;--red:#dc2626;--srs:#d97706;--amb:#b45309}
 html[data-theme=cday] body{background:var(--bg)!important;color:var(--ink)}
 html[data-theme=cday] .card{box-shadow:0 1px 3px rgba(0,0,0,.08);border-color:#c4c4c4!important}
-html[data-theme=cday] :is(.card,.lsheet,.banner,.undobar,.toast,.seg,.lseg,.fig1,pre#sharePrev,.pace){border-radius:10px!important}
+html[data-theme=cday] :is(.card,.lsheet,.banner,.undobar,.toast,.seg,.lseg,.fig1,pre#sharePrev){border-radius:10px!important}
 html[data-theme=cday] :is(button,input,select,textarea,.chips button,.lchips button,.streak,.sync,.gear,.week span,.lni){border-radius:8px!important}
 html[data-theme=cday] .seg button{border-radius:7px!important}
 html[data-theme=cday] :is(.banner,.undobar,.toast,.lsheet){box-shadow:0 4px 16px rgba(0,0,0,.14)!important}
