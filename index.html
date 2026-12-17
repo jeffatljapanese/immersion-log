@@ -109,7 +109,7 @@ details.shpv{margin:0 0 14px}details.shpv>summary{list-style:none;display:inline
 details.shpv>summary::-webkit-details-marker{display:none}details.shpv>summary::after{content:"›";font-size:20px;line-height:1;transition:transform .15s}details.shpv[open]>summary::after{transform:rotate(90deg)}
 details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:10px}
 /* progress */
-#stageCard{align-self:start}.stagehead{display:flex;gap:18px;align-items:center}
+.stagehead{display:flex;gap:18px;align-items:center}
 .numeral{font-size:52px;font-weight:900;line-height:.9;color:transparent;-webkit-text-stroke:2px var(--pur);font-family:Georgia,"Times New Roman",serif;min-width:64px;text-align:center}
 .stagehead h3{font-size:22px;font-weight:700}.stagehead .lvl{color:#9db2ff;font-size:14px;margin-top:2px}
 .ladder{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:16px 0 4px}.ladder span{height:8px;border-radius:999px;background:var(--card2)}.ladder span.on{background:#4d5fb3}.ladder span.cur{background:var(--pur)}
@@ -1011,17 +1011,17 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
       <details class="shpv rsfold"><summary id="rsTSum">By title</summary><div id="rsTitles" class="rstitles"></div></details>
       <details class="shpv rsfold"><summary>How it's counted</summary><p class="mute small" style="margin:4px 0 0">Counted by the book and manga readers in this app. Speed is characters per minute of logged time, so breaks the reader paused for don't count. Speed leaves out sessions under 5 minutes, manga where most pages had no text, and speeds over 600 characters per minute for manga or 1,000 for books, which come from skimming or jumping ahead. Those still count toward characters. Book pages are screens of text.</p></details>
     </section>
-    <section class="card" id="stageCard">
-      <h2><span id="stH">Stage</span> <span class="jp">段階</span></h2>
-      <div class="stagehead"><div class="numeral" id="stNum">II</div><div><h3 id="stName">Intermediate</h3><div class="lvl" id="stLvl"></div></div></div>
-      <div class="ladder" id="ladder"></div>
-      <div id="stBars"></div>
-      <div class="bar" id="share"></div>
-      <p id="pace" class="pace" hidden></p>
-      <details class="shpv focus"><summary>Focus at this stage</summary><ul id="stTip"></ul></details>
-      <button type="button" class="glink stset" id="knSet">Edit counts in Settings ›</button>
-    </section>
     <div class="stack">
+      <section class="card" id="stageCard">
+        <h2><span id="stH">Stage</span> <span class="jp">段階</span></h2>
+        <div class="stagehead"><div class="numeral" id="stNum">II</div><div><h3 id="stName">Intermediate</h3><div class="lvl" id="stLvl"></div></div></div>
+        <div class="ladder" id="ladder"></div>
+        <div id="stBars"></div>
+        <div class="bar" id="share"></div>
+        <p id="pace" class="pace" hidden></p>
+        <details class="shpv focus"><summary>Focus at this stage</summary><ul id="stTip"></ul></details>
+        <button type="button" class="glink stset" id="knSet">Edit counts in Settings ›</button>
+      </section>
       <section class="card" id="wcCard" hidden>
         <h2>Your cards <span class="jp">カード</span></h2>
         <p class="wctot" id="wcTot"></p>
@@ -1032,6 +1032,8 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
         <h2>Practice tests <span class="jp">模試</span></h2>
         <div id="mockSum"></div>
       </section>
+    </div>
+    <div class="stack">
       <section class="card" id="shareCard">
         <h2>Share <span class="jp">共有</span></h2>
         <div class="share2"><button type="button" id="shareBtn">Copy my week</button><button type="button" id="lyCopy" hidden>Copy my year</button><button type="button" id="rpOpen2">Picture</button><button type="button" id="dcBtn" hidden>Post to Discord</button><span id="shareMsg" class="mute small"></span></div>
@@ -1429,7 +1431,7 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 203</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 204</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
