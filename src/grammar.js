@@ -178,12 +178,10 @@ function gHome(){const c=gCf(),fs=gForms(),np=gNextPoint(),L=GL(),done=GDRILLS.f
   const upTxt=c.forms?`${fs.length} forms you picked`:`Words and forms up to Genki lesson ${c.up}`;
   const P=np>=0?GDRILLS[np]:null;
   return gkHero()+`<section class="card grhero"><h2>Conjugation <span class="jp">活用</span></h2>
-   <p class="mute small">Type the form of a verb or adjective. Missed forms come back sooner.</p>
    <p class="small">${esc(upTxt)}</p>
    <button type="button" class="out knwide" data-gg="conj">Start</button>
    <button type="button" class="knlink" data-gg="forms">Change lesson</button></section>
   <section class="card"><h2>Grammar drills <span class="jp">文型</span></h2>
-   <p class="mute small">Fill in the blank, one grammar point at a time, in Genki order.</p>
    ${P?`<div class="knnext"><div><p class="mute small">Next · Lesson ${P.l}</p><h3>${gRuby(P.t)}</h3></div><button type="button" class="out" data-gp="${np}">Start</button></div>`
       :`<p class="small">You've done all ${GDRILLS.length}. Pick any to review.</p>`}
    <p class="mute small">${done} of ${GDRILLS.length} done</p>

@@ -148,10 +148,9 @@
     <div id="im-read-lv"></div>
   </div>
   <div id="im-watch" hidden>
-    <div class="card imwp"><b>Watch a YouTube video here</b><div class="mute small">Paste a video or playlist link. Time counts toward Listening while it plays.</div>
-      <div class="imwpf"><input id="ytQ" type="url" placeholder="https://www.youtube.com/watch?v=…" aria-label="YouTube link"><button type="button" class="prim" id="ytGo">Play</button></div></div>
-    <div class="card imwp"><b>Video player <span class="jp">動画</span></b><div class="mute small">Play a video file from this device. Tap a word in its Japanese subtitles to look it up.</div><details class="how mute small"><summary>Scene loop</summary><p>An optional mode in the player. Work through one 2-minute scene: no subtitles, then Japanese subtitles, then line by line, then no subtitles again. Tap Scene loop under the video to start.</p></details>
-      <div class="imwpf"><label class="btnl out">Video file<input type="file" id="scF" accept="video/*,.mkv,.mp4,.m4v,.webm,.mov" hidden></label></div></div>
+    <div class="card imwp"><b>Play a video</b>
+      <div class="imwpf"><input id="ytQ" type="url" placeholder="YouTube link" aria-label="YouTube link"><button type="button" class="prim" id="ytGo">Play</button></div>
+      <div class="imwpf imwp2"><label class="btnl out">Video file<input type="file" id="scF" accept="video/*,.mkv,.mp4,.m4v,.webm,.mov" hidden></label><details class="how mute small"><summary>Scene loop</summary><p>An optional mode for video files. Work through one 2-minute scene: no subtitles, then Japanese subtitles, then line by line, then no subtitles again. Tap Scene loop under the video to start.</p></details></div></div>
     <h3 class="imh">By level</h3>
     <p class="mute small imkey">★ marks Jeff-sensei's picks. Time counts toward Listening.</p>
     <div id="im-watch-lv"></div>
@@ -177,11 +176,10 @@
       <h2>Shadowing <span class="jp">シャドーイング</span></h2>
       <p class="mute small">Listen, say it the same way, then hear the original and your voice back to back.</p>
       <div class="shstart"><button type="button" id="shWords"><b>Words</b><span id="shWn"></span></button><button type="button" id="shSents"><b>Sentences</b><span id="shSn"></span></button></div>
-      <p class="mute small">Recordings stay on this device. Time here counts toward Listening.</p>
+      <p class="mute small">Add words and sentences with the mic button <svg class="shmici" width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="the mic button"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>. Recordings stay on this device.</p>
     </section>
-    <section class="card">
+    <section class="card" id="shListCard" hidden>
       <h2>Your list <span class="jp">リスト</span></h2>
-      <p class="mute small">Add a word with <svg class="shmici" width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="the mic button"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> on a word card or in a word's popup, and a sentence with <svg class="shmici" width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="the mic button"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> on a Tatoeba example.</p>
       <div id="shList"></div>
     </section>
   </div>
@@ -272,10 +270,8 @@
       <details class="shpv rsfold"><summary>How it's counted</summary><p class="mute small" style="margin:4px 0 0">Counted by the book and manga readers in this app. Speed is characters per minute of logged time, so breaks the reader paused for don't count. Speed leaves out sessions under 5 minutes, manga where most pages had no text, and speeds over 600 characters per minute for manga or 1,000 for books, which come from skimming or jumping ahead. Those still count toward characters. Book pages are screens of text.</p></details>
     </section>
     <section class="card chonly" id="inCard" hidden>
-      <h2>Sessions <span class="jp">時間帯</span></h2>
-      <div class="lseg inseg" role="tablist" aria-label="Which view"><button type="button" role="tab" data-in="src" aria-selected="true">Sources</button><button type="button" role="tab" data-in="time" aria-selected="false">Time of day</button><button type="button" role="tab" data-in="len" aria-selected="false">Length</button></div>
-      <div class="tabs inrng" role="group" aria-label="Time span"><button type="button" data-r="7" aria-pressed="false">7 days</button><button type="button" data-r="30" aria-pressed="true">30 days</button><button type="button" data-r="365" aria-pressed="false">12 months</button><button type="button" data-r="0" aria-pressed="false">All</button></div>
-      <p class="mute small" id="inNote" hidden style="margin:0 0 10px"></p>
+      <h2>Sessions <span class="jp">セッション</span></h2>
+      <p class="mute small" style="margin:-4px 0 10px">Last 30 days</p>
       <div id="inBody"></div>
     </section>
     <section class="card chonly">
@@ -285,16 +281,10 @@
       <p class="mute small" id="heatCap" style="margin:8px 0 0"></p>
     </section>
     <section class="card chonly">
-      <div class="tabs chsel"><select id="chSel" aria-label="Chart"><option value="recent">Last 90 days</option><option value="hours">Hours by month</option><option value="days">Days by month</option><option value="weekday">By weekday</option><option value="mix">Mix by month</option><option value="words">Words by month</option><option value="year">By year</option><option value="speed">Reading speed</option><option value="chars">Characters by month</option></select><select id="yr" aria-label="Year" hidden style="width:auto;margin-left:auto"></select><select id="rsSel" aria-label="Which reading" hidden style="width:auto;margin-left:auto;max-width:14em"></select></div>
+      <div class="tabs chsel"><select id="chSel" aria-label="Chart"><option value="recent">Last 90 days</option><option value="hours">Hours by month</option><option value="mix">Mix by month</option><option value="words">Words by month</option><option value="year">By year</option></select><select id="yr" aria-label="Year" hidden style="width:auto;margin-left:auto"></select><select id="rsSel" aria-label="Which reading" hidden style="width:auto;margin-left:auto;max-width:14em"></select></div>
       <div class="fig"><svg id="svg" role="img" aria-label="Chart"></svg></div>
       <div class="key" id="key"></div>
       <p class="mute small" id="cap" style="margin:8px 0 0"></p>
-    </section>
-    <section class="card chonly">
-      <h2>All time <span class="jp">全部</span></h2>
-      <div class="fig"><svg id="svg2" role="img" aria-label="All-time hours chart"></svg></div>
-      <div class="key"><span><i style="background:#fff"></i>Total hours</span><span><i style="background:#7c9cff"></i>Immersion</span><span><i style="background:#fbbf24"></i>SRS and Grammar</span></div>
-      <p class="mute small" id="cap2" style="margin:8px 0 0"></p>
     </section>
   </div>
 </section>
@@ -350,7 +340,6 @@
         <div><label for="nKanji">Known kanji</label><input id="nKanji" inputmode="numeric"></div>
       </div>
       <label class="chkrow"><input type="checkbox" id="nKana"><span>I can read hiragana and katakana</span></label>
-      <p class="mute small" style="margin:8px 0 0">These fill in when you import your Jiten backup, or you can type them here.</p>
     </section>
     <section class="sset" id="cardSet">
       <details id="srsFold"><summary><h3 style="display:inline">Word cards</h3> <span class="mute small">daily limits, leeches, Jiten import</span></summary>
@@ -379,12 +368,13 @@
       <p class="mute small">Cards you already have here keep their schedule, unless Jiten has a newer review. Words marked Mastered in Jiten come in as Acquired and don't come up for review. Your own sentences, notes and every review you did in Jiten come too. The reviews show in each card's history. Bringing in the same backup again adds nothing twice.</p>
       <p class="mute small">Dictionary: <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a>, and kanji from <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC2</a> and <a href="https://www.edrdg.org/krad/kradinf.html" target="_blank" rel="noopener">KRADFILE</a>, by the Electronic Dictionary Research and Development Group, used under the <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">EDRDG licence</a> (CC BY-SA 4.0). Stroke order: <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a> by Ulrich Apel (CC BY-SA 3.0). Kana picture hints: Dr. Kazumi Hatasa. Manga text reading: <a href="https://huggingface.co/kha-white/manga-ocr-base" target="_blank" rel="noopener">manga-ocr</a> by Maciej Budyś (Apache 2.0), as converted by onnx-community and kimchireader. Example sentences: <a href="https://tatoeba.org/" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR; each recording has its own licence, shown with it). Scheduling: FSRS-7, the open spaced repetition algorithm. Word audio: <a href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noopener">VOICEVOX</a>:四国めたん.</p>
     </details>
+      <div class="knvset"><label class="srsl">Japanese voice<select id="kanaVoiceSet" aria-label="Japanese voice for kana and word audio"></select></label><button type="button" id="kanaVoiceTry">▶ Test</button></div>
+      <p class="mute small" style="margin:6px 0 0">Plays anything that has no VOICEVOX recording.</p>
     </section>
     <section class="sset">
       <h3>Look</h3>
       <div class="throw"><span class="small mute">Style</span><div class="seg thseg" id="thStyle"><button type="button" data-ts="pop">City pop</button><button type="button" data-ts="paper">Paper</button><button type="button" data-ts="classic">Classic</button></div></div>
       <div class="throw" id="thTimeRow"><span class="small mute">Time</span><div class="seg thseg" id="thTime"><button type="button" data-tt="auto">Automatic</button><button type="button" data-tt="day">Day</button><button type="button" data-tt="night">Night</button></div></div>
-      <p class="mute small" style="margin:6px 0 0">Automatic uses day from 6 am to 6 pm and night the rest of the time.</p>
     </section>
     <section class="sset">
       <h3>Language</h3>
@@ -394,12 +384,10 @@
     <section class="sset">
       <h3>Learning path</h3>
       <label class="chkrow"><input type="checkbox" id="pathSet"><span>Show the ATLJapanese learning path (stages 0 to VI)</span></label>
+      <p class="mute small" style="margin:4px 0 8px">Your teacher's stages, with tips for each.</p>
       <label class="chkrow pacerow"><input type="checkbox" id="paceOn"><span>Show my pace to the next stage</span></label>
-      <p class="mute small" style="margin:6px 0 0">The stages your teacher uses, with tips for each one. Turn it off to just track your known words and kanji.</p>
       <label class="chkrow" style="margin-top:10px"><input type="checkbox" id="kanaTabSet"><span>Keep Kana (かな) under Study after Stage 0</span></label>
-      <p class="mute small" style="margin:6px 0 0">Kana shows under Study until you mark that you can read hiragana and katakana. Turn this on to keep it for review.</p>
-      <div class="knvset"><label class="srsl">Japanese voice<select id="kanaVoiceSet" aria-label="Japanese voice for kana and word audio"></select></label><button type="button" id="kanaVoiceTry">▶ Test</button></div>
-      <p class="mute small" style="margin:6px 0 0">Kana and words play VOICEVOX recordings. This voice on your device reads anything without one. Microsoft Edge's Natural voices and Chrome's Google voice sound the most natural.</p>
+      <p class="mute small" style="margin:6px 0 0">Kana stays under Study until you can read it.</p>
     </section>
     <section class="sset" id="rsSet" hidden>
       <h3>Reading speed</h3>
@@ -408,7 +396,6 @@
     </section>
     <section class="sset">
       <h3>Help</h3>
-      <p class="mute small" style="margin:0 0 10px">A short walk through each part of the app.</p>
       <button type="button" id="tourGo">Take the tour</button>
     </section>
     <section class="sset" id="extSet">
@@ -426,7 +413,7 @@
     </section>
     <section class="sset" id="pshSet">
       <h3>Share your progress</h3>
-      <p class="mute small" style="margin:0 0 10px">Let your teacher or book club partners follow along. They see a short summary that updates whenever you use the app. They can't change anything, and nothing is shared until you turn it on here.</p>
+      <p class="mute small" style="margin:0 0 10px">Let your teacher or book club partners see a short summary. Nothing is shared until you turn it on.</p>
       <p id="pshOff" class="mute small" style="margin:0">Sign in with Google to share your progress.</p>
       <div id="pshOn" hidden>
         <label class="obh" for="pshName">Your name, as they'll see it</label>

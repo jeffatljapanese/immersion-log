@@ -83,8 +83,8 @@ function shPanel(){const d=shD(),wn=$('shWn'),sn=$('shSn'),l=$('shList');if(!wn)
   wn.textContent=d.w.length?`${d.w.length} added`:'None yet';sn.textContent=d.s.length?`i+1 · ${d.s.length} added`:'i+1, with your words';
   $('shWords').disabled=!d.w.length;$('shSents').disabled=!d.w.length&&!d.s.length;
   l.innerHTML=(d.w.length?`<div class="shchips" lang="ja">${d.w.map((x,i)=>`<span class="shchip">${esc(x.w)}${x.r?`<small>${esc(x.r)}</small>`:''}<button type="button" data-rmw="${i}" aria-label="Remove ${esc(x.w)}">×</button></span>`).join('')}</div>`:'')+
-    (d.s.length?`<ul class="shsl">${d.s.map((x,i)=>`<li><span lang="ja">${esc(x.j)}</span><button type="button" data-rms="${i}" aria-label="Remove this sentence">×</button></li>`).join('')}</ul>`:'')+
-    (!d.w.length&&!d.s.length?'<p class="mute small">Nothing yet.</p>':'')}
+    (d.s.length?`<ul class="shsl">${d.s.map((x,i)=>`<li><span lang="ja">${esc(x.j)}</span><button type="button" data-rms="${i}" aria-label="Remove this sentence">×</button></li>`).join('')}</ul>`:'');
+  if($('shListCard'))$('shListCard').hidden=!d.w.length&&!d.s.length}
 if($('shList')){$('shList').onclick=e=>{const d=shD(),w=e.target.closest('[data-rmw]'),s=e.target.closest('[data-rms]');
     if(w){d.w.splice(+w.dataset.rmw,1);save();shPanel()}else if(s){d.s.splice(+s.dataset.rms,1);save();shPanel()}};
   $('shWords').onclick=()=>shOpen({kind:'w'});$('shSents').onclick=()=>shOpen({kind:'s'})}

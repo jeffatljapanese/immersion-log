@@ -256,7 +256,7 @@ function show(t){if(t==='tstats'){try{libMode='fin';libSave()}catch(e){}t='libra
 tabs.forEach(b=>b.onclick=()=>show(b.dataset.tab));
 $('subnav').onclick=e=>{const b=e.target.closest('[data-sub]');if(b)show(b.dataset.sub)};
 st=load();setDate(today());try{const t=localStorage.getItem(STORE+'-tab');if(t)show(t)}catch(e){}
-new ResizeObserver(draw).observe($('svg'));new ResizeObserver(drawAll).observe($('svg2'));
+new ResizeObserver(draw).observe($('svg'));if($('svg2'))new ResizeObserver(drawAll).observe($('svg2'));
 try{podTimerFix()}catch(e){}quiet=true;refresh();quiet=false;tLoop();jaInit();
 /*SYNC*/
 }

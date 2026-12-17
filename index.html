@@ -447,7 +447,7 @@ details.pfold>summary{color:var(--ink);font-size:inherit;list-style:none;display
 .cnth{display:flex;align-items:baseline;gap:8px}.cnth .pfs{margin-left:auto;color:var(--mute);font-size:14px;font-weight:400;font-family:inherit;font-variant-numeric:tabular-nums}
 details.pfold>summary h2{margin:0;flex:1;min-width:0}details.pfold>summary .pfs{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
 details.pfold>summary::after{content:"›";font-size:24px;line-height:1;color:var(--mute);transition:transform .15s}details.pfold[open]>summary::after{transform:rotate(90deg)}details.pfold[open]>summary{margin-bottom:14px}
-#yearCard .lcard{background:var(--card2);box-shadow:none;border-color:transparent}
+#yearCard .lcard{background:none;box-shadow:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0 0;margin:14px 0 0}
 details.focus>summary{list-style:none;cursor:pointer;font-weight:700;display:flex;align-items:center;gap:6px;min-height:28px}details.focus>summary::-webkit-details-marker{display:none}
 details.focus>summary::after{content:"›";font-size:20px;line-height:1;color:var(--mute);transition:transform .15s}details.focus[open]>summary::after{transform:rotate(90deg)}
 details.recfold{margin:14px 0 0}details.recfold[hidden],#badgeCard[hidden]{display:none}details.recfold .figs{margin-top:8px}
@@ -815,6 +815,7 @@ details.fold.sub>summary{font-size:15px;font-weight:500}
 details.fold.sub[open]{padding-bottom:14px}
 .foldh{font-size:15px;margin:18px 0 8px}
 details.how{margin:4px 0 0}details.how>summary{display:inline;margin:0;color:var(--acc,var(--pur));font-size:14px}details.how>p{margin:6px 0 0}
+.imwp2{align-items:center;flex-wrap:wrap;gap:12px}.imwp2 details.how{margin:0;flex:1 1 200px}
 #rdEmpty p{margin:0}
 .glink{display:inline-block;min-height:32px;padding:0;margin-top:8px;color:var(--acc,var(--pur));font-size:14px;background:none!important;border:0!important}
 #gBox[hidden]{display:none}
@@ -1046,10 +1047,9 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
     <div id="im-read-lv"></div>
   </div>
   <div id="im-watch" hidden>
-    <div class="card imwp"><b>Watch a YouTube video here</b><div class="mute small">Paste a video or playlist link. Time counts toward Listening while it plays.</div>
-      <div class="imwpf"><input id="ytQ" type="url" placeholder="https://www.youtube.com/watch?v=…" aria-label="YouTube link"><button type="button" class="prim" id="ytGo">Play</button></div></div>
-    <div class="card imwp"><b>Video player <span class="jp">動画</span></b><div class="mute small">Play a video file from this device. Tap a word in its Japanese subtitles to look it up.</div><details class="how mute small"><summary>Scene loop</summary><p>An optional mode in the player. Work through one 2-minute scene: no subtitles, then Japanese subtitles, then line by line, then no subtitles again. Tap Scene loop under the video to start.</p></details>
-      <div class="imwpf"><label class="btnl out">Video file<input type="file" id="scF" accept="video/*,.mkv,.mp4,.m4v,.webm,.mov" hidden></label></div></div>
+    <div class="card imwp"><b>Play a video</b>
+      <div class="imwpf"><input id="ytQ" type="url" placeholder="YouTube link" aria-label="YouTube link"><button type="button" class="prim" id="ytGo">Play</button></div>
+      <div class="imwpf imwp2"><label class="btnl out">Video file<input type="file" id="scF" accept="video/*,.mkv,.mp4,.m4v,.webm,.mov" hidden></label><details class="how mute small"><summary>Scene loop</summary><p>An optional mode for video files. Work through one 2-minute scene: no subtitles, then Japanese subtitles, then line by line, then no subtitles again. Tap Scene loop under the video to start.</p></details></div></div>
     <h3 class="imh">By level</h3>
     <p class="mute small imkey">★ marks Jeff-sensei's picks. Time counts toward Listening.</p>
     <div id="im-watch-lv"></div>
@@ -1075,11 +1075,10 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
       <h2>Shadowing <span class="jp">シャドーイング</span></h2>
       <p class="mute small">Listen, say it the same way, then hear the original and your voice back to back.</p>
       <div class="shstart"><button type="button" id="shWords"><b>Words</b><span id="shWn"></span></button><button type="button" id="shSents"><b>Sentences</b><span id="shSn"></span></button></div>
-      <p class="mute small">Recordings stay on this device. Time here counts toward Listening.</p>
+      <p class="mute small">Add words and sentences with the mic button <svg class="shmici" width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="the mic button"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>. Recordings stay on this device.</p>
     </section>
-    <section class="card">
+    <section class="card" id="shListCard" hidden>
       <h2>Your list <span class="jp">リスト</span></h2>
-      <p class="mute small">Add a word with <svg class="shmici" width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="the mic button"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> on a word card or in a word's popup, and a sentence with <svg class="shmici" width="15" height="15" viewBox="0 0 24 24" role="img" aria-label="the mic button"><rect x="9" y="2.5" width="6" height="11.5" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> on a Tatoeba example.</p>
       <div id="shList"></div>
     </section>
   </div>
@@ -1170,10 +1169,8 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
       <details class="shpv rsfold"><summary>How it's counted</summary><p class="mute small" style="margin:4px 0 0">Counted by the book and manga readers in this app. Speed is characters per minute of logged time, so breaks the reader paused for don't count. Speed leaves out sessions under 5 minutes, manga where most pages had no text, and speeds over 600 characters per minute for manga or 1,000 for books, which come from skimming or jumping ahead. Those still count toward characters. Book pages are screens of text.</p></details>
     </section>
     <section class="card chonly" id="inCard" hidden>
-      <h2>Sessions <span class="jp">時間帯</span></h2>
-      <div class="lseg inseg" role="tablist" aria-label="Which view"><button type="button" role="tab" data-in="src" aria-selected="true">Sources</button><button type="button" role="tab" data-in="time" aria-selected="false">Time of day</button><button type="button" role="tab" data-in="len" aria-selected="false">Length</button></div>
-      <div class="tabs inrng" role="group" aria-label="Time span"><button type="button" data-r="7" aria-pressed="false">7 days</button><button type="button" data-r="30" aria-pressed="true">30 days</button><button type="button" data-r="365" aria-pressed="false">12 months</button><button type="button" data-r="0" aria-pressed="false">All</button></div>
-      <p class="mute small" id="inNote" hidden style="margin:0 0 10px"></p>
+      <h2>Sessions <span class="jp">セッション</span></h2>
+      <p class="mute small" style="margin:-4px 0 10px">Last 30 days</p>
       <div id="inBody"></div>
     </section>
     <section class="card chonly">
@@ -1183,16 +1180,10 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
       <p class="mute small" id="heatCap" style="margin:8px 0 0"></p>
     </section>
     <section class="card chonly">
-      <div class="tabs chsel"><select id="chSel" aria-label="Chart"><option value="recent">Last 90 days</option><option value="hours">Hours by month</option><option value="days">Days by month</option><option value="weekday">By weekday</option><option value="mix">Mix by month</option><option value="words">Words by month</option><option value="year">By year</option><option value="speed">Reading speed</option><option value="chars">Characters by month</option></select><select id="yr" aria-label="Year" hidden style="width:auto;margin-left:auto"></select><select id="rsSel" aria-label="Which reading" hidden style="width:auto;margin-left:auto;max-width:14em"></select></div>
+      <div class="tabs chsel"><select id="chSel" aria-label="Chart"><option value="recent">Last 90 days</option><option value="hours">Hours by month</option><option value="mix">Mix by month</option><option value="words">Words by month</option><option value="year">By year</option></select><select id="yr" aria-label="Year" hidden style="width:auto;margin-left:auto"></select><select id="rsSel" aria-label="Which reading" hidden style="width:auto;margin-left:auto;max-width:14em"></select></div>
       <div class="fig"><svg id="svg" role="img" aria-label="Chart"></svg></div>
       <div class="key" id="key"></div>
       <p class="mute small" id="cap" style="margin:8px 0 0"></p>
-    </section>
-    <section class="card chonly">
-      <h2>All time <span class="jp">全部</span></h2>
-      <div class="fig"><svg id="svg2" role="img" aria-label="All-time hours chart"></svg></div>
-      <div class="key"><span><i style="background:#fff"></i>Total hours</span><span><i style="background:#7c9cff"></i>Immersion</span><span><i style="background:#fbbf24"></i>SRS and Grammar</span></div>
-      <p class="mute small" id="cap2" style="margin:8px 0 0"></p>
     </section>
   </div>
 </section>
@@ -1248,7 +1239,6 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
         <div><label for="nKanji">Known kanji</label><input id="nKanji" inputmode="numeric"></div>
       </div>
       <label class="chkrow"><input type="checkbox" id="nKana"><span>I can read hiragana and katakana</span></label>
-      <p class="mute small" style="margin:8px 0 0">These fill in when you import your Jiten backup, or you can type them here.</p>
     </section>
     <section class="sset" id="cardSet">
       <details id="srsFold"><summary><h3 style="display:inline">Word cards</h3> <span class="mute small">daily limits, leeches, Jiten import</span></summary>
@@ -1277,12 +1267,13 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
       <p class="mute small">Cards you already have here keep their schedule, unless Jiten has a newer review. Words marked Mastered in Jiten come in as Acquired and don't come up for review. Your own sentences, notes and every review you did in Jiten come too. The reviews show in each card's history. Bringing in the same backup again adds nothing twice.</p>
       <p class="mute small">Dictionary: <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a>, and kanji from <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC2</a> and <a href="https://www.edrdg.org/krad/kradinf.html" target="_blank" rel="noopener">KRADFILE</a>, by the Electronic Dictionary Research and Development Group, used under the <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">EDRDG licence</a> (CC BY-SA 4.0). Stroke order: <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a> by Ulrich Apel (CC BY-SA 3.0). Kana picture hints: Dr. Kazumi Hatasa. Manga text reading: <a href="https://huggingface.co/kha-white/manga-ocr-base" target="_blank" rel="noopener">manga-ocr</a> by Maciej Budyś (Apache 2.0), as converted by onnx-community and kimchireader. Example sentences: <a href="https://tatoeba.org/" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR; each recording has its own licence, shown with it). Scheduling: FSRS-7, the open spaced repetition algorithm. Word audio: <a href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noopener">VOICEVOX</a>:四国めたん.</p>
     </details>
+      <div class="knvset"><label class="srsl">Japanese voice<select id="kanaVoiceSet" aria-label="Japanese voice for kana and word audio"></select></label><button type="button" id="kanaVoiceTry">▶ Test</button></div>
+      <p class="mute small" style="margin:6px 0 0">Plays anything that has no VOICEVOX recording.</p>
     </section>
     <section class="sset">
       <h3>Look</h3>
       <div class="throw"><span class="small mute">Style</span><div class="seg thseg" id="thStyle"><button type="button" data-ts="pop">City pop</button><button type="button" data-ts="paper">Paper</button><button type="button" data-ts="classic">Classic</button></div></div>
       <div class="throw" id="thTimeRow"><span class="small mute">Time</span><div class="seg thseg" id="thTime"><button type="button" data-tt="auto">Automatic</button><button type="button" data-tt="day">Day</button><button type="button" data-tt="night">Night</button></div></div>
-      <p class="mute small" style="margin:6px 0 0">Automatic uses day from 6 am to 6 pm and night the rest of the time.</p>
     </section>
     <section class="sset">
       <h3>Language</h3>
@@ -1292,12 +1283,10 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
     <section class="sset">
       <h3>Learning path</h3>
       <label class="chkrow"><input type="checkbox" id="pathSet"><span>Show the ATLJapanese learning path (stages 0 to VI)</span></label>
+      <p class="mute small" style="margin:4px 0 8px">Your teacher's stages, with tips for each.</p>
       <label class="chkrow pacerow"><input type="checkbox" id="paceOn"><span>Show my pace to the next stage</span></label>
-      <p class="mute small" style="margin:6px 0 0">The stages your teacher uses, with tips for each one. Turn it off to just track your known words and kanji.</p>
       <label class="chkrow" style="margin-top:10px"><input type="checkbox" id="kanaTabSet"><span>Keep Kana (かな) under Study after Stage 0</span></label>
-      <p class="mute small" style="margin:6px 0 0">Kana shows under Study until you mark that you can read hiragana and katakana. Turn this on to keep it for review.</p>
-      <div class="knvset"><label class="srsl">Japanese voice<select id="kanaVoiceSet" aria-label="Japanese voice for kana and word audio"></select></label><button type="button" id="kanaVoiceTry">▶ Test</button></div>
-      <p class="mute small" style="margin:6px 0 0">Kana and words play VOICEVOX recordings. This voice on your device reads anything without one. Microsoft Edge's Natural voices and Chrome's Google voice sound the most natural.</p>
+      <p class="mute small" style="margin:6px 0 0">Kana stays under Study until you can read it.</p>
     </section>
     <section class="sset" id="rsSet" hidden>
       <h3>Reading speed</h3>
@@ -1306,7 +1295,6 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
     </section>
     <section class="sset">
       <h3>Help</h3>
-      <p class="mute small" style="margin:0 0 10px">A short walk through each part of the app.</p>
       <button type="button" id="tourGo">Take the tour</button>
     </section>
     <section class="sset" id="extSet">
@@ -1324,7 +1312,7 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
     </section>
     <section class="sset" id="pshSet">
       <h3>Share your progress</h3>
-      <p class="mute small" style="margin:0 0 10px">Let your teacher or book club partners follow along. They see a short summary that updates whenever you use the app. They can't change anything, and nothing is shared until you turn it on here.</p>
+      <p class="mute small" style="margin:0 0 10px">Let your teacher or book club partners see a short summary. Nothing is shared until you turn it on.</p>
       <p id="pshOff" class="mute small" style="margin:0">Sign in with Google to share your progress.</p>
       <div id="pshOn" hidden>
         <label class="obh" for="pshName">Your name, as they'll see it</label>
@@ -2013,7 +2001,7 @@ function drawLYear(){const ys=anyYears();if(!ys.length){$('lv-year').innerHTML='
   const thisYear=libYear===String(today().getFullYear()),stg=STAGES[curStage()],share=T?Math.round((L+R)/T*100):0,tgt=thisYear&&!st.noPath&&stg.imm!=null?Math.round(stg.imm*100):null;
   const vs=pT>=600?` (${T>=pT?'up':'down'} from ${H(pT)} in ${+libYear-1})`:'';
   const fd=d=>d.toLocaleDateString('en-US',{month:'long',day:'numeric'});
-  const timeCard=T?`<div class="card lcard"><h3>Time</h3><div class="lnums"><div><b>${H(T).toLocaleString()}</b><span>hours${vs}</span></div><div><b>${dn}</b><span>${dn===1?'day':'days'} with study</span></div><div><b>${sk}</b><span>${sk===1?'day':'days'} longest streak</span></div></div>
+  const timeCard=T?`<div class="card lcard"><h3>Time</h3><div class="lnums"><div><b>${H(T).toLocaleString()}</b><span>hours${vs}</span></div><div><b>${dn}</b><span>${dn===1?'day':'days'} with study</span></div></div>
    <p>Listening ${H(L)} h · Reading ${H(R)} h · SRS and grammar ${H(S)} h.<br>${share}% immersion${tgt!=null?` (your stage aims for ${tgt}%)`:''}.${big?` Biggest day: ${fd(big.d)}, ${hm(tot(big))}.`:''}</p></div>`:'';
   let titles='',top=null,ktxt='';
   if(f.length){const pages=f.reduce((p,x)=>p+(meta(x).p||0),0),ser={};f.filter(x=>KIND(x[1])==='manga').forEach(x=>{const s_=serOf(x[2],meta(x));ser[s_]=(ser[s_]||[]).concat([x])});
@@ -2024,7 +2012,7 @@ function drawLYear(){const ys=anyYears();if(!ys.length){$('lv-year').innerHTML='
    <p>${ktxt}.${bm?` Busiest month: ${mname}, with ${bm[1]} finished.`:''}</p>
    ${top&&top[1].length>1?`<div class="lhl">${coverHTML(top[0],(top[1].find(x=>meta(x).c)||[])[3]&&meta(top[1].find(x=>meta(x).c)).c)}<div><div class="small mute">Most read series</div><b>${esc(top[0])}</b><div class="small mute">${top[1].length} volumes</div></div></div>`:''}</div>`;
   }
-  const txt=[`My ${libYear} in Japanese`,T?`⏱️ ${H(T).toLocaleString()} hours${vs}: listening ${H(L)}, reading ${H(R)}, SRS and grammar ${H(S)}`:'',T?`📅 ${dn} ${dn===1?'day':'days'} with study, longest streak ${sk} ${sk===1?'day':'days'}`:'',f.length?`📚 ${f.length} ${f.length===1?'title':'titles'} finished (${ktxt})`:'',top&&top[1].length>1?`Most read: ${top[0]}, ${top[1].length} volumes`:''].filter(Boolean).join('\n');
+  const txt=[`My ${libYear} in Japanese`,T?`⏱️ ${H(T).toLocaleString()} hours${vs}: listening ${H(L)}, reading ${H(R)}, SRS and grammar ${H(S)}`:'',T?`📅 ${dn} ${dn===1?'day':'days'} with study`:'',f.length?`📚 ${f.length} ${f.length===1?'title':'titles'} finished (${ktxt})`:'',top&&top[1].length>1?`Most read: ${top[0]}, ${top[1].length} volumes`:''].filter(Boolean).join('\n');
   $('lv-year').innerHTML=chips+(T||f.length?timeCard+titles:'<p class="mute small">Nothing logged this year yet.</p>');
   lyTxt=T||f.length?txt:'';if($('lyCopy'))$('lyCopy').hidden=!lyTxt;if($('lySum'))$('lySum').textContent=libYear+(T?' · '+H(T).toLocaleString()+' hours':'')}
 // Copy my year, on the Share card: the year shown under Your year.
@@ -5511,8 +5499,8 @@ function shPanel(){const d=shD(),wn=$('shWn'),sn=$('shSn'),l=$('shList');if(!wn)
   wn.textContent=d.w.length?`${d.w.length} added`:'None yet';sn.textContent=d.s.length?`i+1 · ${d.s.length} added`:'i+1, with your words';
   $('shWords').disabled=!d.w.length;$('shSents').disabled=!d.w.length&&!d.s.length;
   l.innerHTML=(d.w.length?`<div class="shchips" lang="ja">${d.w.map((x,i)=>`<span class="shchip">${esc(x.w)}${x.r?`<small>${esc(x.r)}</small>`:''}<button type="button" data-rmw="${i}" aria-label="Remove ${esc(x.w)}">×</button></span>`).join('')}</div>`:'')+
-    (d.s.length?`<ul class="shsl">${d.s.map((x,i)=>`<li><span lang="ja">${esc(x.j)}</span><button type="button" data-rms="${i}" aria-label="Remove this sentence">×</button></li>`).join('')}</ul>`:'')+
-    (!d.w.length&&!d.s.length?'<p class="mute small">Nothing yet.</p>':'')}
+    (d.s.length?`<ul class="shsl">${d.s.map((x,i)=>`<li><span lang="ja">${esc(x.j)}</span><button type="button" data-rms="${i}" aria-label="Remove this sentence">×</button></li>`).join('')}</ul>`:'');
+  if($('shListCard'))$('shListCard').hidden=!d.w.length&&!d.s.length}
 if($('shList')){$('shList').onclick=e=>{const d=shD(),w=e.target.closest('[data-rmw]'),s=e.target.closest('[data-rms]');
     if(w){d.w.splice(+w.dataset.rmw,1);save();shPanel()}else if(s){d.s.splice(+s.dataset.rms,1);save();shPanel()}};
   $('shWords').onclick=()=>shOpen({kind:'w'});$('shSents').onclick=()=>shOpen({kind:'s'})}
@@ -6198,12 +6186,10 @@ function gHome(){const c=gCf(),fs=gForms(),np=gNextPoint(),L=GL(),done=GDRILLS.f
   const upTxt=c.forms?`${fs.length} forms you picked`:`Words and forms up to Genki lesson ${c.up}`;
   const P=np>=0?GDRILLS[np]:null;
   return gkHero()+`<section class="card grhero"><h2>Conjugation <span class="jp">活用</span></h2>
-   <p class="mute small">Type the form of a verb or adjective. Missed forms come back sooner.</p>
    <p class="small">${esc(upTxt)}</p>
    <button type="button" class="out knwide" data-gg="conj">Start</button>
    <button type="button" class="knlink" data-gg="forms">Change lesson</button></section>
   <section class="card"><h2>Grammar drills <span class="jp">文型</span></h2>
-   <p class="mute small">Fill in the blank, one grammar point at a time, in Genki order.</p>
    ${P?`<div class="knnext"><div><p class="mute small">Next · Lesson ${P.l}</p><h3>${gRuby(P.t)}</h3></div><button type="button" class="out" data-gp="${np}">Start</button></div>`
       :`<p class="small">You've done all ${GDRILLS.length}. Pick any to review.</p>`}
    <p class="mute small">${done} of ${GDRILLS.length} done</p>
@@ -6356,7 +6342,6 @@ function gkHero(){const c=gkCur();
    <button type="button" class="knlink" data-gg="genki">All lessons</button></section>`}
   const l=c.l,n=gkCount(l),T=GKT[l-1];
   return`<section class="card gkhero"><h2>Genki chapters <span class="jp">元気</span></h2>
-   <p class="mute small">What to do at the end of each lesson.</p>
    <div class="knnext"><div><p class="mute small">${c.next?'Next · ':''}Lesson ${l} · ${n} of ${gkN(l)} done</p><h3 lang="ja">${gRuby(T[0])}</h3></div><button type="button" class="prim" data-gk="l${l}">Open</button></div>
    <button type="button" class="knlink" data-gg="genki">All lessons</button></section>`}
 function gkListView(){const row=l=>{const n=gkCount(l),N=gkN(l);return`<button type="button" class="grpt gkrow" data-gk="l${l}"><span><b>${l}</b> <span lang="ja">${gRuby(GKT[l-1][0])}</span></span><em class="${n>=N?'':'mute'}">${n>=N?'✓':n?n+'/'+N:''}</em></button>`};
@@ -6663,17 +6648,9 @@ function inSessions(){const a=st.ss||[];if(!inRange)return a.slice();const from=
 const inRngName=()=>inRange===7?'the last 7 days':inRange===30?'the last 30 days':inRange===365?'the last 12 months':'all time';
 function inBar(lab,m,max,tot,extra,data){const w=max?Math.max(2,m/max*100):0;return `<${data?'button type="button" '+data:'div'} class="inrow"><span class="inl">${lab}${extra||''}</span><span class="inb"><i style="width:${w.toFixed(1)}%"></i></span><span class="inv">${dur(m)}${tot?` <small>${Math.round(m/tot*100)}%</small>`:''}</span></${data?'button':'div'}>`}
 function inDraw(){const card=$('inCard');if(!card)return;card.hidden=!(st.ss||[]).length;if(card.hidden)return;
-  card.querySelectorAll('.inseg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.in===inView));
-  // Sessions are only kept from the day the app started keeping them, and imports bring in daily totals, not sessions.
-  // So a span that would show the same sessions as a shorter one isn't offered, and the card says when sessions start.
-  const f0=(st.ss||[]).reduce((m,x)=>x[1]&&(!m||x[1]<m)?x[1]:m,''),span=f0?Math.round((today()-parse(f0))/864e5)+1:1,R=[7,30,365,0],k=R.findIndex(r=>!r||r>=span),shown=R.slice(0,k+1);
-  if(!shown.includes(inRange))inRange=shown[shown.length-1];
-  card.querySelectorAll('.inrng button').forEach(b=>{b.hidden=!shown.includes(+b.dataset.r);b.setAttribute('aria-pressed',+b.dataset.r===inRange)});
-  card.querySelector('.inrng').hidden=shown.length<2;
-  const nt=$('inNote');if(nt){nt.hidden=span>365;nt.textContent=`Sessions start ${parse(f0||key(today())).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}. Time imported from Jiten and other apps comes in as daily totals, so it shows in the charts below, not here.`}
   const a=inSessions(),box=$('inBody');
   if(!a.length){box.innerHTML=`<p class="mute">No sessions in ${inRngName()}.</p>`;return}
-  box.innerHTML=inView==='time'?inTime(a):inView==='len'?inLen(a):inSrc(a)}
+  box.innerHTML=inSrc(a)}
 function inSrc(a){const tot=a.reduce((p,s)=>p+s[4],0),by=(f)=>{const m=new Map();a.forEach(s=>{const k=f(s);if(k)m.set(k,(m.get(k)||0)+s[4])});return[...m.entries()].sort((x,y)=>y[1]-x[1])};
   const src=by(s=>ssSrc(s)||'Other'),ttl=by(s=>s[5]),lis=a.filter(s=>s[3]===1).reduce((p,s)=>p+s[4],0);
   const sMax=src.length?src[0][1]:0,tMax=ttl.length?ttl[0][1]:0;
@@ -6699,8 +6676,7 @@ function inLen(a){const B=[['Under 15 min',0,15],['15 to 30 min',15,30],['30 min
   return `<div class="figs infigs"><div class="fig1"><b>${dur(med)}</b><span>Typical session</span></div><div class="fig1"><b>${dur(L[4])}</b><span>Longest</span></div><div class="fig1"><b>${a.length}</b><span>Sessions</span></div></div>
     ${B.map(([l],i)=>`<div class="inrow"><span class="inl">${l}</span><span class="inb"><i style="width:${max?Math.max(c[i]?2:0,c[i]/max*100).toFixed(1):0}%"></i></span><span class="inv">${c[i]}</span></div>`).join('')}
     <p class="mute small" style="margin:8px 0 0">Longest: ${esc(ssLabel(L))}, ${parse(L[1]).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}. Breaks under 30 minutes stay in one session.</p>`}
-$('inCard').onclick=e=>{const v=e.target.closest('[data-in]'),r=e.target.closest('[data-r]'),h=e.target.closest('[data-hi]');
-  if(v){inView=v.dataset.in;inDraw()}else if(r){inRange=+r.dataset.r;inDraw()}else if(h)histFor(h.dataset.hi)};
+$('inCard').onclick=e=>{const h=e.target.closest('[data-hi]');if(h)histFor(h.dataset.hi)};
 
 // ---------- Progress: next hours milestone ----------
 const MS_H=[10,25,50,100,150,200,250,300,400,500,750,1000,1500,2000,2500,3000,4000,5000,7500,10000];
@@ -7046,7 +7022,7 @@ function draw(){const sv=$('svg'),W=sv.clientWidth,H=sv.clientHeight;if(!W)retur
     if(chart==='hours'){k=[['#7c9cff','Immersion (listening + reading)'],['#fbbf24','SRS and Grammar']];cap=`This month so far: ${last.imm.toFixed(1)}h immersion, ${last.srs.toFixed(1)}h SRS and Grammar.`}
     else{k=[['#7c9cff','Days with any listening or reading']];cap=`This month so far: ${last.days} days.`}}
   sv.innerHTML=g;$('key').innerHTML=k.map(x=>`<span><i style="background:${x[0]}"></i>${x[1]}</span>`).join('');$('cap').textContent=cap}
-function drawAll(){const sv=$('svg2'),W=sv.clientWidth,H=sv.clientHeight;if(!W)return;const keys=[...map.keys()].sort(),lastK=keys[keys.length-1];const s=lastK?series().filter(x=>key(x.d)<=lastK):series().slice(-1),n=s.length;const narrow=W<520,L=narrow?34:44,R=8,T=10,B=26,iw=W-L-R,ih=H-T-B;
+function drawAll(){const sv=$('svg2');if(!sv)return;const W=sv.clientWidth,H=sv.clientHeight;if(!W)return;const keys=[...map.keys()].sort(),lastK=keys[keys.length-1];const s=lastK?series().filter(x=>key(x.d)<=lastK):series().slice(-1),n=s.length;const narrow=W<520,L=narrow?34:44,R=8,T=10,B=26,iw=W-L-R,ih=H-T-B;
   let ci=0,cs=0;const I=[],S=[],A=[];s.forEach(x=>{ci+=(x.lis+x.read)/60;cs+=x.srs/60;I.push(ci);S.push(cs);A.push(ci+cs)});
   const max=Math.max(1,A[n-1]||0)*1.08,st=niceStep(max);let g='';
   for(let v=0;v<=max+1e-9;v+=st){const y=T+ih-v/max*ih;g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#404040"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#a3a3a3">${Math.round(v)}h</text>`}
@@ -7886,7 +7862,7 @@ function show(t){if(t==='tstats'){try{libMode='fin';libSave()}catch(e){}t='libra
 tabs.forEach(b=>b.onclick=()=>show(b.dataset.tab));
 $('subnav').onclick=e=>{const b=e.target.closest('[data-sub]');if(b)show(b.dataset.sub)};
 st=load();setDate(today());try{const t=localStorage.getItem(STORE+'-tab');if(t)show(t)}catch(e){}
-new ResizeObserver(draw).observe($('svg'));new ResizeObserver(drawAll).observe($('svg2'));
+new ResizeObserver(draw).observe($('svg'));if($('svg2'))new ResizeObserver(drawAll).observe($('svg2'));
 try{podTimerFix()}catch(e){}quiet=true;refresh();quiet=false;tLoop();jaInit();
 // ---------- Google sign-in and sync ----------
 const CLIENT_ID='913414363085-ae9r9j5vkg98ajqen56l8uiifr7gufe8.apps.googleusercontent.com';

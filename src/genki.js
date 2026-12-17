@@ -57,7 +57,6 @@ function gkHero(){const c=gkCur();
    <button type="button" class="knlink" data-gg="genki">All lessons</button></section>`}
   const l=c.l,n=gkCount(l),T=GKT[l-1];
   return`<section class="card gkhero"><h2>Genki chapters <span class="jp">元気</span></h2>
-   <p class="mute small">What to do at the end of each lesson.</p>
    <div class="knnext"><div><p class="mute small">${c.next?'Next · ':''}Lesson ${l} · ${n} of ${gkN(l)} done</p><h3 lang="ja">${gRuby(T[0])}</h3></div><button type="button" class="prim" data-gk="l${l}">Open</button></div>
    <button type="button" class="knlink" data-gg="genki">All lessons</button></section>`}
 function gkListView(){const row=l=>{const n=gkCount(l),N=gkN(l);return`<button type="button" class="grpt gkrow" data-gk="l${l}"><span><b>${l}</b> <span lang="ja">${gRuby(GKT[l-1][0])}</span></span><em class="${n>=N?'':'mute'}">${n>=N?'✓':n?n+'/'+N:''}</em></button>`};

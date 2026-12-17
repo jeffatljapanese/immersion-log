@@ -1,4 +1,4 @@
-function drawAll(){const sv=$('svg2'),W=sv.clientWidth,H=sv.clientHeight;if(!W)return;const keys=[...map.keys()].sort(),lastK=keys[keys.length-1];const s=lastK?series().filter(x=>key(x.d)<=lastK):series().slice(-1),n=s.length;const narrow=W<520,L=narrow?34:44,R=8,T=10,B=26,iw=W-L-R,ih=H-T-B;
+function drawAll(){const sv=$('svg2');if(!sv)return;const W=sv.clientWidth,H=sv.clientHeight;if(!W)return;const keys=[...map.keys()].sort(),lastK=keys[keys.length-1];const s=lastK?series().filter(x=>key(x.d)<=lastK):series().slice(-1),n=s.length;const narrow=W<520,L=narrow?34:44,R=8,T=10,B=26,iw=W-L-R,ih=H-T-B;
   let ci=0,cs=0;const I=[],S=[],A=[];s.forEach(x=>{ci+=(x.lis+x.read)/60;cs+=x.srs/60;I.push(ci);S.push(cs);A.push(ci+cs)});
   const max=Math.max(1,A[n-1]||0)*1.08,st=niceStep(max);let g='';
   for(let v=0;v<=max+1e-9;v+=st){const y=T+ih-v/max*ih;g+=`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#404040"/><text x="${L-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#a3a3a3">${Math.round(v)}h</text>`}

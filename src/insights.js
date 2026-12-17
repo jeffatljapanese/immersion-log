@@ -5,17 +5,9 @@ function inSessions(){const a=st.ss||[];if(!inRange)return a.slice();const from=
 const inRngName=()=>inRange===7?'the last 7 days':inRange===30?'the last 30 days':inRange===365?'the last 12 months':'all time';
 function inBar(lab,m,max,tot,extra,data){const w=max?Math.max(2,m/max*100):0;return `<${data?'button type="button" '+data:'div'} class="inrow"><span class="inl">${lab}${extra||''}</span><span class="inb"><i style="width:${w.toFixed(1)}%"></i></span><span class="inv">${dur(m)}${tot?` <small>${Math.round(m/tot*100)}%</small>`:''}</span></${data?'button':'div'}>`}
 function inDraw(){const card=$('inCard');if(!card)return;card.hidden=!(st.ss||[]).length;if(card.hidden)return;
-  card.querySelectorAll('.inseg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.in===inView));
-  // Sessions are only kept from the day the app started keeping them, and imports bring in daily totals, not sessions.
-  // So a span that would show the same sessions as a shorter one isn't offered, and the card says when sessions start.
-  const f0=(st.ss||[]).reduce((m,x)=>x[1]&&(!m||x[1]<m)?x[1]:m,''),span=f0?Math.round((today()-parse(f0))/864e5)+1:1,R=[7,30,365,0],k=R.findIndex(r=>!r||r>=span),shown=R.slice(0,k+1);
-  if(!shown.includes(inRange))inRange=shown[shown.length-1];
-  card.querySelectorAll('.inrng button').forEach(b=>{b.hidden=!shown.includes(+b.dataset.r);b.setAttribute('aria-pressed',+b.dataset.r===inRange)});
-  card.querySelector('.inrng').hidden=shown.length<2;
-  const nt=$('inNote');if(nt){nt.hidden=span>365;nt.textContent=`Sessions start ${parse(f0||key(today())).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}. Time imported from Jiten and other apps comes in as daily totals, so it shows in the charts below, not here.`}
   const a=inSessions(),box=$('inBody');
   if(!a.length){box.innerHTML=`<p class="mute">No sessions in ${inRngName()}.</p>`;return}
-  box.innerHTML=inView==='time'?inTime(a):inView==='len'?inLen(a):inSrc(a)}
+  box.innerHTML=inSrc(a)}
 function inSrc(a){const tot=a.reduce((p,s)=>p+s[4],0),by=(f)=>{const m=new Map();a.forEach(s=>{const k=f(s);if(k)m.set(k,(m.get(k)||0)+s[4])});return[...m.entries()].sort((x,y)=>y[1]-x[1])};
   const src=by(s=>ssSrc(s)||'Other'),ttl=by(s=>s[5]),lis=a.filter(s=>s[3]===1).reduce((p,s)=>p+s[4],0);
   const sMax=src.length?src[0][1]:0,tMax=ttl.length?ttl[0][1]:0;
@@ -41,8 +33,7 @@ function inLen(a){const B=[['Under 15 min',0,15],['15 to 30 min',15,30],['30 min
   return `<div class="figs infigs"><div class="fig1"><b>${dur(med)}</b><span>Typical session</span></div><div class="fig1"><b>${dur(L[4])}</b><span>Longest</span></div><div class="fig1"><b>${a.length}</b><span>Sessions</span></div></div>
     ${B.map(([l],i)=>`<div class="inrow"><span class="inl">${l}</span><span class="inb"><i style="width:${max?Math.max(c[i]?2:0,c[i]/max*100).toFixed(1):0}%"></i></span><span class="inv">${c[i]}</span></div>`).join('')}
     <p class="mute small" style="margin:8px 0 0">Longest: ${esc(ssLabel(L))}, ${parse(L[1]).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}. Breaks under 30 minutes stay in one session.</p>`}
-$('inCard').onclick=e=>{const v=e.target.closest('[data-in]'),r=e.target.closest('[data-r]'),h=e.target.closest('[data-hi]');
-  if(v){inView=v.dataset.in;inDraw()}else if(r){inRange=+r.dataset.r;inDraw()}else if(h)histFor(h.dataset.hi)};
+$('inCard').onclick=e=>{const h=e.target.closest('[data-hi]');if(h)histFor(h.dataset.hi)};
 
 // ---------- Progress: next hours milestone ----------
 const MS_H=[10,25,50,100,150,200,250,300,400,500,750,1000,1500,2000,2500,3000,4000,5000,7500,10000];
