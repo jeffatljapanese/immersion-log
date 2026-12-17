@@ -1031,7 +1031,6 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
   <div id="lm-now"><div id="lnow" class="lnow"></div></div>
   <div id="lm-fin" hidden>
   <section id="lv-shelf"></section>
-  <section class="lstwrap"><h2>Stats <span class="jp">統計</span></h2><div id="lv-stats"></div></section>
   </div>
 </section>
 <section class="panel" id="p-read" hidden>
@@ -1238,10 +1237,9 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
         <div><label for="nWords">Known words</label><input id="nWords" inputmode="numeric"></div>
         <div><label for="nKanji">Known kanji</label><input id="nKanji" inputmode="numeric"></div>
       </div>
-      <label class="chkrow"><input type="checkbox" id="nKana"><span>I can read hiragana and katakana</span></label>
     </section>
     <section class="sset" id="cardSet">
-      <details id="srsFold"><summary><h3 style="display:inline">Word cards</h3> <span class="mute small">daily limits, leeches, Jiten import</span></summary>
+      <details id="srsFold"><summary><h3 style="display:inline">Word cards</h3> <span class="mute small">daily limits, leeches</span></summary>
       <h3 class="foldh">Reviews</h3>
       <label class="srsl">New cards a day<input id="srsNw" type="number" min="0" max="200" inputmode="numeric"></label>
       <label class="srsl">Most reviews a day (0 for no limit; the rest wait until the next day)<input id="srsMx" type="number" min="0" max="9999" inputmode="numeric"></label>
@@ -1253,18 +1251,10 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
       <label class="chkrow"><input type="checkbox" id="srsO-tb"><span>Show a Tatoeba example sentence on word cards</span></label>
       <label class="chkrow"><input type="checkbox" id="srsO-kp"><span>Show kanji buttons on word cards</span></label>
       <label class="chkrow"><input type="checkbox" id="srsO-au"><span>Play the word when the answer shows</span></label>
-      <div class="srsrow"><button type="button" id="srsCsv">Download cards (CSV)</button></div>
       <details class="srsmore"><summary>If another lookup tool is in the way</summary>
         <label class="chkrow"><input type="checkbox" id="srsLook"><span>Tap words in books, manga and subtitles to look them up</span></label>
         <p class="mute small">Leave this on. Turn it off only if Yomitan, Jiten Reader or another popup dictionary already answers your taps on this page, or if taps meant to turn manga pages open the dictionary instead.</p>
       </details>
-      <h3 class="foldh">Your Jiten cards</h3>
-      <p class="mute small">Bring in your Jiten words and kanji with their schedules, so reviews carry on where Jiten left off.</p>
-      <ol class="small"><li>On jiten.moe, go to Settings, then Vocabulary.</li><li>Switch Mode to Export and choose Complete Backup.</li><li>Tick Include word readings. Without it the backup has only Jiten's word numbers, not the words.</li><li>Press Export Complete Vocabulary, then choose the .json it downloads here.</li></ol>
-      <label class="chkrow"><input type="checkbox" id="srsJk" checked><span>Count the kanji in words I already know as known, so they don't get kanji cards to learn first</span></label>
-      <input type="file" id="srsJf" accept=".json,application/json" aria-label="Jiten backup file">
-      <p class="small" id="srsJs" aria-live="polite"></p>
-      <p class="mute small">Cards you already have here keep their schedule, unless Jiten has a newer review. Words marked Mastered in Jiten come in as Acquired and don't come up for review. Your own sentences, notes and every review you did in Jiten come too. The reviews show in each card's history. Bringing in the same backup again adds nothing twice.</p>
       <p class="mute small">Dictionary: <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a>, and kanji from <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC2</a> and <a href="https://www.edrdg.org/krad/kradinf.html" target="_blank" rel="noopener">KRADFILE</a>, by the Electronic Dictionary Research and Development Group, used under the <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">EDRDG licence</a> (CC BY-SA 4.0). Stroke order: <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a> by Ulrich Apel (CC BY-SA 3.0). Kana picture hints: Dr. Kazumi Hatasa. Manga text reading: <a href="https://huggingface.co/kha-white/manga-ocr-base" target="_blank" rel="noopener">manga-ocr</a> by Maciej Budyś (Apache 2.0), as converted by onnx-community and kimchireader. Example sentences: <a href="https://tatoeba.org/" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR; each recording has its own licence, shown with it). Scheduling: FSRS-7, the open spaced repetition algorithm. Word audio: <a href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noopener">VOICEVOX</a>:四国めたん.</p>
     </details>
       <div class="knvset"><label class="srsl">Japanese voice<select id="kanaVoiceSet" aria-label="Japanese voice for kana and word audio"></select></label><button type="button" id="kanaVoiceTry">▶ Test</button></div>
@@ -1285,7 +1275,7 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
       <label class="chkrow"><input type="checkbox" id="pathSet"><span>Show the ATLJapanese learning path (stages 0 to VI)</span></label>
       <p class="mute small" style="margin:4px 0 8px">Your teacher's stages, with tips for each.</p>
       <label class="chkrow pacerow"><input type="checkbox" id="paceOn"><span>Show my pace to the next stage</span></label>
-      <label class="chkrow" style="margin-top:10px"><input type="checkbox" id="kanaTabSet"><span>Keep Kana (かな) under Study after Stage 0</span></label>
+      <label class="chkrow" style="margin-top:10px"><input type="checkbox" id="kanaTabSet"><span>Show Kana (かな) under Study</span></label>
       <p class="mute small" style="margin:6px 0 0">Kana stays under Study until you can read it.</p>
     </section>
     <section class="sset" id="rsSet" hidden>
@@ -1359,7 +1349,7 @@ button.inrow{cursor:pointer}button.inrow:hover .inl{text-decoration:underline}
     <section class="sset" id="dataSet">
       <details id="dataDet"><summary><h3 style="display:inline">Your data</h3> <span class="mute small">backups and downloads</span></summary>
       <p class="mute small" style="margin:0 0 10px">Download your whole log anytime. Keep a backup, move it to another app, or open it in a spreadsheet. If you don't sign in, your log lives only in this browser, so download a backup now and then.</p>
-      <div class="acctbtns"><button type="button" id="exJson">Download a backup</button><button type="button" id="exDays">Days as CSV</button><button type="button" id="exLib">Titles as CSV</button><button type="button" id="exSess">Sessions as CSV</button></div>
+      <div class="acctbtns"><button type="button" id="exJson">Download a backup</button><button type="button" id="exDays">Days as CSV</button><button type="button" id="exLib">Titles as CSV</button><button type="button" id="exSess">Sessions as CSV</button><button type="button" id="srsCsv">Cards as CSV</button></div>
       <label class="btnlink" style="display:inline-flex;align-items:center;margin-top:10px;cursor:pointer">Restore a backup<input type="file" id="imJson" accept=".json,application/json" hidden></label>
       <p id="exSt" class="mute small" style="margin:6px 0 0"></p>
       </details>
@@ -1637,9 +1627,9 @@ function goal(){const g=st.goal||30,s=series(),last=s[s.length-1]||{lis:0,read:0
   $('gMin').value=g;$('gNow').textContent=hm(mn);$('gOf').textContent='of '+hm(g)+' today';
   $('ring').style.strokeDashoffset=(477.5*(1-Math.min(1,mn/g))).toFixed(1);
   
-  $('gSub').textContent=mn>=g?'Daily goal met':mn?`${hm(g-mn)} to go today`:'Nothing logged yet today';
+  $('gSub').textContent=mn>=g?'Daily goal met':`${hm(g-mn)} to go today`;
   const W=week(),wg=(st.wgoal||2.5)*60;$('wGoal').value=st.wgoal||2.5;
-  $('wkBar').innerHTML=`<div class="lab"><span>This week · ${W.days} of 7 days</span><span>${hm(W.mins)} of ${hm(wg)}</span></div><div class="trk"><div class="fill" data-w="${Math.min(100,W.mins/wg*100)}" style="background:#4ade80"></div></div>`;
+  $('wkBar').innerHTML=`<div class="lab"><span>This week</span><span>${hm(W.mins)} of ${hm(wg)}</span></div><div class="trk"><div class="fill" data-w="${Math.min(100,W.mins/wg*100)}" style="background:#4ade80"></div></div>`;
   const m0=parse(monday(today())),tk=key(today());$('week').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=new Date(m0);d.setDate(d.getDate()+i);const k=key(d),v=map.get(k)||[0,0,0],t=(v[0]||0)+(v[1]||0)+(v[2]||0);
     return `<span class="${t>=g?'on':t>0?'some':''}${k===tk?' today':''}${k>tk?' future':''}" title="${d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}${t?': '+hm(t):''}">${'月火水木金土日'[i]}</span>`}).join('')}
 function curStage(){if(!st.kana)return 0;let i=1;for(let j=2;j<STAGES.length;j++){const s=STAGES[j];if(st.words>=s.w&&st.kanji>=s.k)i=j;else break}return i}
@@ -1659,7 +1649,7 @@ function stage(){const np=!!st.noPath;$('stageCard').classList.toggle('nopath',n
   $('share').innerHTML=`<div class="lab"><span>Immersion, 30 days</span><span>${pct}%${tg?` <span class="mute">· goal ${tg*100}%</span>`:''}</span></div><div class="trk"><div class="fill" data-w="${pct}" style="background:#7c9cff"></div>${tg?`<div class="tgt" style="left:${tg*100}%" title="Goal"></div>`:''}</div>`;
   $('share').title=tg?`${s.n} goal: about ${tg*100}% of study time on reading and listening`:'Share of your time spent reading and listening';
   pace(i);
-  $('nWords').value=st.words||'';$('nKanji').value=st.kanji||'';$('nKana').checked=!!st.kana;
+  $('nWords').value=st.words||'';$('nKanji').value=st.kanji||'';
   requestAnimationFrame(()=>document.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%'))}
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function pop(el,cls='pop'){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),800)}
@@ -1977,7 +1967,7 @@ function lbars(series,keys,colors,h=170){const Wd=640,P=8,bw=(Wd-P)/12,max=Math.
     const t=keys.reduce((p,k)=>p+(s[k]||0),0);if(t)g+=`<text x="${P+i*bw+bw/2}" y="${y-5}" fill="#ccc" font-size="11" text-anchor="middle">${t.toLocaleString()}</text>`;g+=`<text x="${P+i*bw+bw/2}" y="${h-4}" fill="#888" font-size="11" text-anchor="middle">${mo[i]}</text>`});
   return `<svg class="lch" viewBox="0 0 ${Wd} ${h}" role="img" aria-label="Bar chart by month">${g}</svg>`}
 const legend=ks=>`<div class="legend">${ks.map(k=>`<span><i style="background:${KC[k]}"></i>${KN[k]}</span>`).join('')}</div>`;
-function drawLStats(){const ys=libYears();if(!ys.length){$('lv-stats').innerHTML='<p class="mute small">Finish a few titles and your stats show up here.</p>';return}if(!ys.includes(libYear))libYear=ys[ys.length-1];
+function drawLStats(){if(!$('lv-stats'))return;const ys=libYears();if(!ys.length){$('lv-stats').innerHTML='<p class="mute small">Finish a few titles and your stats show up here.</p>';return}if(!ys.includes(libYear))libYear=ys[ys.length-1];
   const f=st.finished.filter(x=>x[0].startsWith(libYear)&&KIND(x[1])!=='web'),per=Array.from({length:12},()=>({})),pg=Array.from({length:12},()=>({p:0}));
   f.forEach(x=>{const mo=finMo(x[0]),k=KIND(x[1]);if(mo<0)return;per[mo][k]=(per[mo][k]||0)+1;pg[mo].p+=meta(x).p||0});const pages=f.reduce((p,x)=>p+(meta(x).p||0),0),noMo=f.filter(x=>finMo(x[0])<0).length,unk=st.finished.filter(x=>!x[0]&&KIND(x[1])!=='web').length;
   const fd_=d=>d.length===7?d+'-15':d,lvAll=st.finished.filter(x=>meta(x).lv&&finMo(x[0])>=0).map(x=>[fd_(x[0]),...x.slice(1)]).sort((a,b)=>a[0]<b[0]?-1:1),fy=f.filter(x=>meta(x).lv),avg=fy.length?fy.reduce((p,x)=>p+meta(x).lv,0)/fy.length:0;
@@ -2021,7 +2011,7 @@ function copyOld(t){const x=document.createElement('textarea');x.value=t;x.setAt
 if($('lyCopy'))$('lyCopy').onclick=()=>{const say=ok=>{$('shareMsg').textContent=ok?'Copied your year. Paste it in Discord.':'Could not copy. Your browser blocked it.'};(navigator.clipboard?navigator.clipboard.writeText(lyTxt):Promise.reject()).then(()=>say(true),()=>say(copyOld(lyTxt)))}
 function libDraw(){$('lm-now').hidden=libMode!=='now';if($('flAdd'))$('flAdd').hidden=libMode!=='fin';$('lm-fin').hidden=libMode!=='fin';document.querySelectorAll('#lmode button').forEach(b=>b.setAttribute('aria-selected',b.dataset.mode===libMode));drawShelf();if(libMode==='fin')try{drawLStats()}catch(e){}}
 document.querySelectorAll('#lmode button').forEach(b=>b.onclick=()=>{libMode=b.dataset.mode;libSave();libDraw()});
-$('lv-stats').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){libYear=b.dataset.y;drawLStats()}});$('lv-year').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){libYear=b.dataset.y;drawLYear()}});
+$('lv-year').addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){libYear=b.dataset.y;drawLYear()}});
 // ---------- search ----------
 async function alSearch(q,type){const r=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({query:'query($q:String,$t:MediaType){Page(perPage:8){media(search:$q,type:$t,sort:SEARCH_MATCH){type format episodes volumes countryOfOrigin title{native romaji english} synonyms coverImage{large}}}}',variables:{q,t:type||null}})});
   if(!r.ok)throw new Error('anilist '+r.status);const j=await r.json();if(j.errors&&!j.data)throw new Error('anilist');return((j.data&&j.data.Page&&j.data.Page.media)||[]).filter(m=>!m.countryOfOrigin||m.countryOfOrigin==='JP').map(m=>{const y=m.type==='ANIME'?(m.format==='MOVIE'?'Movie':'Anime'):m.format==='NOVEL'?'Novel':'Manga';
@@ -3971,7 +3961,7 @@ function sBackWire(b,c,inReview){b.onclick=e=>{const s=e.target.closest('[data-s
 function sHist(c){const L=['Again','Hard','Good','Easy'],rs=[...SR.revs.values()].filter(r=>r.c===c.id&&!r.undone).sort((a,b)=>b.t-a.t),q=c.q,dt=t=>new Date(t).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
   // Jiten reviews come in with the backup. A card brought over before they were kept says so, with how to add them.
   const nj=rs.filter(r=>r.jt).length,jt=nj?`<p class="mute small">${nj===rs.length?'All':`${nj} of`} these ${nj===1&&rs.length===1?'is':'are'} from Jiten.</p>`
-    :(c.src==='Jiten'||c.jw)&&q.reps>rs.length?`<p class="mute small">${(q.reps-rs.length).toLocaleString()} review${q.reps-rs.length===1?' was':'s were'} done in Jiten. To see them here, bring in your Jiten backup again under Words, Your Jiten cards. Your cards keep their schedules.</p>`:'';
+    :(c.src==='Jiten'||c.jw)&&q.reps>rs.length?`<p class="mute small">${(q.reps-rs.length).toLocaleString()} review${q.reps-rs.length===1?' was':'s were'} done in Jiten. To see them here, bring in your Jiten backup again under Settings, Import, Jiten. Your cards keep their schedules.</p>`:'';
   const f=q.st===2||q.S?`<div class="sehf"><div><span>Next review</span><b>${q.st===0?'Not yet':dt(q.due)}</b></div><div><span>Stability</span><b>${q.S?Math.round(q.S*10)/10+' days':'Not yet'}</b></div><div><span>Difficulty</span><b>${q.D?Math.round(q.D*10)/10+' of 10':'Not yet'}</b></div><div><span>First studied</span><b>${q.first?dt(q.first):'Not here'}</b></div></div>
     <p class="mute small">Stability is about how long you'd remember it with a 90% chance. Difficulty goes up when you forget it and down when it's easy.</p>`:'';
   return `<details class="srsmore sehist"><summary>Review history${rs.length?` (${rs.length})`:''}</summary>${f}
@@ -5109,8 +5099,8 @@ function kQuick(){const n=kNext(),L=kLr();
   if(n.t==='intro')return{t:kStarted()?'Kana: intro':'Start kana',s:'A short intro, then あいうえお'};
   if(n.t==='col'){if(kStep(n.c.id)==='listen'&&kToday()>=2&&kKeep!==key(today()))return null;const s=(KSTEPS.find(x=>x[0]===kStep(n.c.id))||[,''])[1];return{t:`Kana: ${kName(n.c)}`,s:'Next step: '+s}}
   if(n.t==='part')return{t:'Kana: particles',s:'は, へ and を'};if(n.t==='sent')return{t:'Kana: sentences',s:'Read with audio'};if(n.t==='test')return{t:'Kana: final test',s:L.test&&L.test.best!=null?`Best so far ${L.test.best}%`:'60 kana and words'};return null}
-function kanaNav(){const b=document.querySelector('#subnav [data-sub=kana]');if(!b)return;const on=!st.kana||!!kLr().tab;b.dataset.off=on?'':'1';
-  const cb=$('kanaTabSet');if(cb)cb.checked=!!kLr().tab;if(!on&&!$('p-kana').hidden)show('words');else{const v=document.querySelector('.panel:not([hidden])');if(v)subSync(v.id.slice(2))}}
+function kanaNav(){const b=document.querySelector('#subnav [data-sub=kana]');if(!b)return;const kl=kLr(),on=kl.show!=null?!!kl.show:(!st.kana||!!kl.tab);b.dataset.off=on?'':'1';
+  const cb=$('kanaTabSet');if(cb)cb.checked=on;if(!on&&!$('p-kana').hidden)show('words');else{const v=document.querySelector('.panel:not([hidden])');if(v)subSync(v.id.slice(2))}}
 function knDraw(){const p=$('p-kana');if(!p||p.hidden)return;const v=kV.v;
   $('knBody').innerHTML=v==='col'?knColView(kV.id,kV.step,true):v==='known'?knKnown():v==='intro'?kBack()+knIntro(kV.p||0,false):v==='part'?kBack()+knPart(true):v==='sent'?kBack()+knSent(true):v==='test'?knTest():v==='chart'?knChartView():knHome()}
 const kBack=t=>`<button type="button" class="knback" data-go="home">← ${t||'Back'}</button>`;
@@ -5359,7 +5349,7 @@ function kClose(){$('knDrill').hidden=true;$('knDrill').innerHTML='';document.bo
     if(k==='Escape'){e.preventDefault();kEnd(false);return}
     if(!kD.flip){if(k===' '||k==='Enter'){e.preventDefault();kFlip()}return}
     if(k==='1'||k==='ArrowLeft'){e.preventDefault();kAnswer(false)}else if(k==='2'||k==='ArrowRight'||k==='Enter'||k===' '){e.preventDefault();kAnswer(true)}});
-  const cb=$('kanaTabSet');if(cb)cb.onchange=()=>{const L=KL();L.tab=cb.checked;save();kanaNav()};
+  const cb=$('kanaTabSet');if(cb)cb.onchange=()=>{const L=KL();L.show=cb.checked;save();kanaNav()};
   // Japanese voice picker in Settings.
   const vs=$('kanaVoiceSet');if(vs){const fill=()=>{const v=kVoices().sort((a,b)=>kVRank(a)-kVRank(b)),p=kPrefs().voice;
       vs.innerHTML=`<option value="">Best on this device${v[0]?` (${esc(v[0].name)})`:''}</option>`+v.map(x=>`<option value="${esc(x.voiceURI)}"${x.voiceURI===p?' selected':''}>${esc(x.name)}</option>`).join('');vs.disabled=!v.length};
@@ -6681,10 +6671,10 @@ $('inCard').onclick=e=>{const h=e.target.closest('[data-hi]');if(h)histFor(h.dat
 // ---------- Progress: next hours milestone ----------
 const MS_H=[10,25,50,100,150,200,250,300,400,500,750,1000,1500,2000,2500,3000,4000,5000,7500,10000];
 function msDraw(){const el=$('nextMs');if(!el)return;const h=badgeVals().h,nx=MS_H.find(x=>x>h);if(!nx||!st.days.some(r=>r[1]||r[2]||r[3])){el.hidden=true;return}
-  const prev=[0,...MS_H].filter(x=>x<=h).pop()||0,s=series().slice(-30),avg=s.reduce((p,x)=>p+tot(x),0)/30,left=(nx-h)*60;
-  let when='';if(avg>=1){const d=new Date(today().getTime()+Math.ceil(left/avg)*864e5);when=`Around ${d.toLocaleDateString('en-US',Math.ceil(left/avg)<60?{month:'long',day:'numeric'}:{month:'long',year:'numeric'})} at your 30-day pace of ${dur(avg)} a day.`}
-  else when='Log some time this month and a date shows up here.';
-  el.hidden=false;el.innerHTML=`<div class="lab"><span>Next: <b>${nx.toLocaleString()} hours</b></span><span>${Math.max(1,Math.round(nx-h)).toLocaleString()} to go</span></div><div class="trk"><div class="fill" style="width:${Math.min(100,(h-prev)/(nx-prev)*100).toFixed(1)}%"></div></div><p class="mute small" style="margin:6px 0 0">${when}</p>`}
+  // The Hours badge row already shows the next milestone and how close it is, so Time keeps only the date.
+  const s=series().slice(-30),avg=s.reduce((p,x)=>p+tot(x),0)/30,left=(nx-h)*60;if(avg<1){el.hidden=true;return}
+  const n=Math.ceil(left/avg),d=new Date(today().getTime()+n*864e5);
+  el.hidden=false;el.innerHTML=`<p class="mute small" style="margin:0">On pace for ${nx.toLocaleString()} hours around ${d.toLocaleDateString('en-US',n<60?{month:'long',day:'numeric'}:{month:'long',year:'numeric'})}.</p>`}
 
 // ---------- Today: monthly and yearly goals (hours, off when blank) ----------
 function myDraw(){const t=today(),box=$('myBars');if(!box)return;$('mGoal').value=st.mgoal||'';$('yGoal').value=st.ygoal||'';
@@ -6976,7 +6966,7 @@ $('avGo').onclick=()=>show('today');
 $('gMin').onchange=()=>{const v=parseInt($('gMin').value,10);if(v>0&&v<=600){st.goal=v;refresh()}else $('gMin').value=st.goal};
 $('nWords').onchange=()=>{st.words=Math.max(0,parseInt($('nWords').value.replace(/,/g,''),10)||0);st.wH=snap(st.wH,st.words);refresh()};
 $('nKanji').onchange=()=>{st.kanji=Math.max(0,parseInt($('nKanji').value.replace(/,/g,''),10)||0);st.kH=snap(st.kH,st.kanji);refresh()};
-$('nKana').onchange=()=>{st.kana=$('nKana').checked;refresh()};
+
 // Look: a style (City pop, Paper, Classic) and a time (Automatic, Day, Night). Stored as one theme name, as before. Classic night keeps the old name 'classic'.
 {const TS=v=>/classic|cday/.test(v)?'classic':/paper|pnight/.test(v)?'paper':'pop',TT=v=>/^auto/.test(v)?'auto':/^(night|pnight|classic)$/.test(v)?'night':'day',
   NM=(s,t)=>s==='classic'?{auto:'autoclassic',day:'cday',night:'classic'}[t]:s==='paper'?{auto:'autopaper',day:'paper',night:'pnight'}[t]:t;
@@ -7165,7 +7155,7 @@ setTimeout(rsBackfill,2000);
 // To change a word, edit JAL below. Keys are the English text exactly as shown.
 const JAL={'Your year':'1年のまとめ','Google Drive':'Googleドライブ','This device':'この端末',"★ marks Jeff-sensei's picks. Time counts toward Reading.":'★はJeff先生のおすすめ。時間は読書に記録されます。',"★ marks Jeff-sensei's picks. Time counts toward Listening.":'★はJeff先生のおすすめ。時間は聴解に記録されます。','day streak':'日連続','Not signed in':'未ログイン','Reconnect':'再接続','Saved':'保存済み','Saving…':'保存中…','Tap to reconnect':'タップして再接続','Offline':'オフライン',
  'Today':'今日','Progress':'成長','Library':'作品','Charts':'グラフ',
- 'Daily goal':'1日の目標','Daily goal met':'今日の目標達成','Nothing logged yet today':'今日はまだ記録なし','Clear':'クリア','min':'分','Weekly goal':'週の目標','hours':'時間',
+ 'Daily goal':'1日の目標','This week':'今週','Daily goal met':'今日の目標達成','Nothing logged yet today':'今日はまだ記録なし','Clear':'クリア','min':'分','Weekly goal':'週の目標','hours':'時間',
  'Timer':'タイマー','Listening':'リスニング','Reading':'リーディング','SRS & Grammar':'SRS・文法','SRS and Grammar':'SRS・文法',
  'Start it when your episode, chapter or reviews begin.':'エピソードや章、復習を始めたらスタート。','Start':'スタート','Pause':'一時停止','Resume':'再開','Stop and save':'止めて保存','Paused.':'一時停止中。','Running. It keeps counting if your screen locks.':'計測中。画面がロックされても止まりません。',
  'Log time manually':'手入力','Anime, dramas, movies, podcasts, YouTube':'アニメ、ドラマ、映画、ポッドキャスト、YouTube','Graded readers, manga, novels, games':'多読本、漫画、小説、ゲーム','Jiten reviews, Genki or Quartet study':'Jitenの復習、げんきやQuartetの勉強',
@@ -7230,7 +7220,7 @@ $('impFile').onchange=async()=>{$('impPrev').classList.remove('err');const f=$('
   catch(e){$('impPrev').classList.add('err');$('impPrev').textContent="That doesn't look like a Jiten Complete Backup. On Jiten, choose Export, then Complete Backup, and pick the .json it downloads."}};
 ['impEst','impRep','impTime'].forEach(id=>$(id).onchange=impSummary);
 $('impGo').onclick=async()=>{const w=$('impW').checked&&impWords,k=$('impK').checked&&impKanji,t=$('impTime').checked&&imp&&imp.length,c=!$('impC').parentElement.hidden&&$('impC').checked&&impJ;if(!w&&!k&&!t&&!c){$('impStatus').textContent='Nothing checked.';return}
-  let cr=null;if(c){const say=x=>$('impStatus').textContent=x;say('Adding your cards…');try{cr=await srsJiten(impJ,say)}catch(e){say("The cards couldn't be added. Try again, or use Study > Words > Your Jiten cards.");return}
+  let cr=null;if(c){const say=x=>$('impStatus').textContent=x;say('Adding your cards…');try{cr=await srsJiten(impJ,say)}catch(e){say("The cards couldn't be added. Try again.");return}
     if($('impCk').checked){say('Marking the kanji in words you know…');try{cr.kk=await srsKanjiKnown()}catch(e){}}}
   const res=t?mergeDays(impTimeRows().map(([d,m])=>[d,[m,null,null]]),$('impRep').checked):null;
   if(w){st.words=impWords;st.wH=impHist||snap(st.wH,impWords)}if(k){st.kanji=impKanji;st.kH=impKHist||snap(st.kH,impKanji)}refresh();

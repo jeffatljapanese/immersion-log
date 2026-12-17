@@ -123,9 +123,9 @@ function goal(){const g=st.goal||30,s=series(),last=s[s.length-1]||{lis:0,read:0
   $('gMin').value=g;$('gNow').textContent=hm(mn);$('gOf').textContent='of '+hm(g)+' today';
   $('ring').style.strokeDashoffset=(477.5*(1-Math.min(1,mn/g))).toFixed(1);
   
-  $('gSub').textContent=mn>=g?'Daily goal met':mn?`${hm(g-mn)} to go today`:'Nothing logged yet today';
+  $('gSub').textContent=mn>=g?'Daily goal met':`${hm(g-mn)} to go today`;
   const W=week(),wg=(st.wgoal||2.5)*60;$('wGoal').value=st.wgoal||2.5;
-  $('wkBar').innerHTML=`<div class="lab"><span>This week · ${W.days} of 7 days</span><span>${hm(W.mins)} of ${hm(wg)}</span></div><div class="trk"><div class="fill" data-w="${Math.min(100,W.mins/wg*100)}" style="background:#4ade80"></div></div>`;
+  $('wkBar').innerHTML=`<div class="lab"><span>This week</span><span>${hm(W.mins)} of ${hm(wg)}</span></div><div class="trk"><div class="fill" data-w="${Math.min(100,W.mins/wg*100)}" style="background:#4ade80"></div></div>`;
   const m0=parse(monday(today())),tk=key(today());$('week').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=new Date(m0);d.setDate(d.getDate()+i);const k=key(d),v=map.get(k)||[0,0,0],t=(v[0]||0)+(v[1]||0)+(v[2]||0);
     return `<span class="${t>=g?'on':t>0?'some':''}${k===tk?' today':''}${k>tk?' future':''}" title="${d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}${t?': '+hm(t):''}">${'月火水木金土日'[i]}</span>`}).join('')}
 function curStage(){if(!st.kana)return 0;let i=1;for(let j=2;j<STAGES.length;j++){const s=STAGES[j];if(st.words>=s.w&&st.kanji>=s.k)i=j;else break}return i}
@@ -145,7 +145,7 @@ function stage(){const np=!!st.noPath;$('stageCard').classList.toggle('nopath',n
   $('share').innerHTML=`<div class="lab"><span>Immersion, 30 days</span><span>${pct}%${tg?` <span class="mute">· goal ${tg*100}%</span>`:''}</span></div><div class="trk"><div class="fill" data-w="${pct}" style="background:#7c9cff"></div>${tg?`<div class="tgt" style="left:${tg*100}%" title="Goal"></div>`:''}</div>`;
   $('share').title=tg?`${s.n} goal: about ${tg*100}% of study time on reading and listening`:'Share of your time spent reading and listening';
   pace(i);
-  $('nWords').value=st.words||'';$('nKanji').value=st.kanji||'';$('nKana').checked=!!st.kana;
+  $('nWords').value=st.words||'';$('nKanji').value=st.kanji||'';
   requestAnimationFrame(()=>document.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w+'%'))}
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function pop(el,cls='pop'){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),800)}
@@ -169,7 +169,7 @@ $('avGo').onclick=()=>show('today');
 $('gMin').onchange=()=>{const v=parseInt($('gMin').value,10);if(v>0&&v<=600){st.goal=v;refresh()}else $('gMin').value=st.goal};
 $('nWords').onchange=()=>{st.words=Math.max(0,parseInt($('nWords').value.replace(/,/g,''),10)||0);st.wH=snap(st.wH,st.words);refresh()};
 $('nKanji').onchange=()=>{st.kanji=Math.max(0,parseInt($('nKanji').value.replace(/,/g,''),10)||0);st.kH=snap(st.kH,st.kanji);refresh()};
-$('nKana').onchange=()=>{st.kana=$('nKana').checked;refresh()};
+
 // Look: a style (City pop, Paper, Classic) and a time (Automatic, Day, Night). Stored as one theme name, as before. Classic night keeps the old name 'classic'.
 {const TS=v=>/classic|cday/.test(v)?'classic':/paper|pnight/.test(v)?'paper':'pop',TT=v=>/^auto/.test(v)?'auto':/^(night|pnight|classic)$/.test(v)?'night':'day',
   NM=(s,t)=>s==='classic'?{auto:'autoclassic',day:'cday',night:'classic'}[t]:s==='paper'?{auto:'autopaper',day:'paper',night:'pnight'}[t]:t;
@@ -217,7 +217,7 @@ $('impFile').onchange=async()=>{$('impPrev').classList.remove('err');const f=$('
   catch(e){$('impPrev').classList.add('err');$('impPrev').textContent="That doesn't look like a Jiten Complete Backup. On Jiten, choose Export, then Complete Backup, and pick the .json it downloads."}};
 ['impEst','impRep','impTime'].forEach(id=>$(id).onchange=impSummary);
 $('impGo').onclick=async()=>{const w=$('impW').checked&&impWords,k=$('impK').checked&&impKanji,t=$('impTime').checked&&imp&&imp.length,c=!$('impC').parentElement.hidden&&$('impC').checked&&impJ;if(!w&&!k&&!t&&!c){$('impStatus').textContent='Nothing checked.';return}
-  let cr=null;if(c){const say=x=>$('impStatus').textContent=x;say('Adding your cards…');try{cr=await srsJiten(impJ,say)}catch(e){say("The cards couldn't be added. Try again, or use Study > Words > Your Jiten cards.");return}
+  let cr=null;if(c){const say=x=>$('impStatus').textContent=x;say('Adding your cards…');try{cr=await srsJiten(impJ,say)}catch(e){say("The cards couldn't be added. Try again.");return}
     if($('impCk').checked){say('Marking the kanji in words you know…');try{cr.kk=await srsKanjiKnown()}catch(e){}}}
   const res=t?mergeDays(impTimeRows().map(([d,m])=>[d,[m,null,null]]),$('impRep').checked):null;
   if(w){st.words=impWords;st.wH=impHist||snap(st.wH,impWords)}if(k){st.kanji=impKanji;st.kH=impKHist||snap(st.kH,impKanji)}refresh();

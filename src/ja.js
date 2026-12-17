@@ -3,7 +3,7 @@
 // To change a word, edit JAL below. Keys are the English text exactly as shown.
 const JAL={'Your year':'1年のまとめ','Google Drive':'Googleドライブ','This device':'この端末',"★ marks Jeff-sensei's picks. Time counts toward Reading.":'★はJeff先生のおすすめ。時間は読書に記録されます。',"★ marks Jeff-sensei's picks. Time counts toward Listening.":'★はJeff先生のおすすめ。時間は聴解に記録されます。','day streak':'日連続','Not signed in':'未ログイン','Reconnect':'再接続','Saved':'保存済み','Saving…':'保存中…','Tap to reconnect':'タップして再接続','Offline':'オフライン',
  'Today':'今日','Progress':'成長','Library':'作品','Charts':'グラフ',
- 'Daily goal':'1日の目標','Daily goal met':'今日の目標達成','Nothing logged yet today':'今日はまだ記録なし','Clear':'クリア','min':'分','Weekly goal':'週の目標','hours':'時間',
+ 'Daily goal':'1日の目標','This week':'今週','Daily goal met':'今日の目標達成','Nothing logged yet today':'今日はまだ記録なし','Clear':'クリア','min':'分','Weekly goal':'週の目標','hours':'時間',
  'Timer':'タイマー','Listening':'リスニング','Reading':'リーディング','SRS & Grammar':'SRS・文法','SRS and Grammar':'SRS・文法',
  'Start it when your episode, chapter or reviews begin.':'エピソードや章、復習を始めたらスタート。','Start':'スタート','Pause':'一時停止','Resume':'再開','Stop and save':'止めて保存','Paused.':'一時停止中。','Running. It keeps counting if your screen locks.':'計測中。画面がロックされても止まりません。',
  'Log time manually':'手入力','Anime, dramas, movies, podcasts, YouTube':'アニメ、ドラマ、映画、ポッドキャスト、YouTube','Graded readers, manga, novels, games':'多読本、漫画、小説、ゲーム','Jiten reviews, Genki or Quartet study':'Jitenの復習、げんきやQuartetの勉強',

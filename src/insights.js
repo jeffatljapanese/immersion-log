@@ -38,10 +38,10 @@ $('inCard').onclick=e=>{const h=e.target.closest('[data-hi]');if(h)histFor(h.dat
 // ---------- Progress: next hours milestone ----------
 const MS_H=[10,25,50,100,150,200,250,300,400,500,750,1000,1500,2000,2500,3000,4000,5000,7500,10000];
 function msDraw(){const el=$('nextMs');if(!el)return;const h=badgeVals().h,nx=MS_H.find(x=>x>h);if(!nx||!st.days.some(r=>r[1]||r[2]||r[3])){el.hidden=true;return}
-  const prev=[0,...MS_H].filter(x=>x<=h).pop()||0,s=series().slice(-30),avg=s.reduce((p,x)=>p+tot(x),0)/30,left=(nx-h)*60;
-  let when='';if(avg>=1){const d=new Date(today().getTime()+Math.ceil(left/avg)*864e5);when=`Around ${d.toLocaleDateString('en-US',Math.ceil(left/avg)<60?{month:'long',day:'numeric'}:{month:'long',year:'numeric'})} at your 30-day pace of ${dur(avg)} a day.`}
-  else when='Log some time this month and a date shows up here.';
-  el.hidden=false;el.innerHTML=`<div class="lab"><span>Next: <b>${nx.toLocaleString()} hours</b></span><span>${Math.max(1,Math.round(nx-h)).toLocaleString()} to go</span></div><div class="trk"><div class="fill" style="width:${Math.min(100,(h-prev)/(nx-prev)*100).toFixed(1)}%"></div></div><p class="mute small" style="margin:6px 0 0">${when}</p>`}
+  // The Hours badge row already shows the next milestone and how close it is, so Time keeps only the date.
+  const s=series().slice(-30),avg=s.reduce((p,x)=>p+tot(x),0)/30,left=(nx-h)*60;if(avg<1){el.hidden=true;return}
+  const n=Math.ceil(left/avg),d=new Date(today().getTime()+n*864e5);
+  el.hidden=false;el.innerHTML=`<p class="mute small" style="margin:0">On pace for ${nx.toLocaleString()} hours around ${d.toLocaleDateString('en-US',n<60?{month:'long',day:'numeric'}:{month:'long',year:'numeric'})}.</p>`}
 
 // ---------- Today: monthly and yearly goals (hours, off when blank) ----------
 function myDraw(){const t=today(),box=$('myBars');if(!box)return;$('mGoal').value=st.mgoal||'';$('yGoal').value=st.ygoal||'';

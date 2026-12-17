@@ -354,8 +354,8 @@ function kQuick(){const n=kNext(),L=kLr();
   if(n.t==='intro')return{t:kStarted()?'Kana: intro':'Start kana',s:'A short intro, then あいうえお'};
   if(n.t==='col'){if(kStep(n.c.id)==='listen'&&kToday()>=2&&kKeep!==key(today()))return null;const s=(KSTEPS.find(x=>x[0]===kStep(n.c.id))||[,''])[1];return{t:`Kana: ${kName(n.c)}`,s:'Next step: '+s}}
   if(n.t==='part')return{t:'Kana: particles',s:'は, へ and を'};if(n.t==='sent')return{t:'Kana: sentences',s:'Read with audio'};if(n.t==='test')return{t:'Kana: final test',s:L.test&&L.test.best!=null?`Best so far ${L.test.best}%`:'60 kana and words'};return null}
-function kanaNav(){const b=document.querySelector('#subnav [data-sub=kana]');if(!b)return;const on=!st.kana||!!kLr().tab;b.dataset.off=on?'':'1';
-  const cb=$('kanaTabSet');if(cb)cb.checked=!!kLr().tab;if(!on&&!$('p-kana').hidden)show('words');else{const v=document.querySelector('.panel:not([hidden])');if(v)subSync(v.id.slice(2))}}
+function kanaNav(){const b=document.querySelector('#subnav [data-sub=kana]');if(!b)return;const kl=kLr(),on=kl.show!=null?!!kl.show:(!st.kana||!!kl.tab);b.dataset.off=on?'':'1';
+  const cb=$('kanaTabSet');if(cb)cb.checked=on;if(!on&&!$('p-kana').hidden)show('words');else{const v=document.querySelector('.panel:not([hidden])');if(v)subSync(v.id.slice(2))}}
 function knDraw(){const p=$('p-kana');if(!p||p.hidden)return;const v=kV.v;
   $('knBody').innerHTML=v==='col'?knColView(kV.id,kV.step,true):v==='known'?knKnown():v==='intro'?kBack()+knIntro(kV.p||0,false):v==='part'?kBack()+knPart(true):v==='sent'?kBack()+knSent(true):v==='test'?knTest():v==='chart'?knChartView():knHome()}
 const kBack=t=>`<button type="button" class="knback" data-go="home">← ${t||'Back'}</button>`;
@@ -604,7 +604,7 @@ function kClose(){$('knDrill').hidden=true;$('knDrill').innerHTML='';document.bo
     if(k==='Escape'){e.preventDefault();kEnd(false);return}
     if(!kD.flip){if(k===' '||k==='Enter'){e.preventDefault();kFlip()}return}
     if(k==='1'||k==='ArrowLeft'){e.preventDefault();kAnswer(false)}else if(k==='2'||k==='ArrowRight'||k==='Enter'||k===' '){e.preventDefault();kAnswer(true)}});
-  const cb=$('kanaTabSet');if(cb)cb.onchange=()=>{const L=KL();L.tab=cb.checked;save();kanaNav()};
+  const cb=$('kanaTabSet');if(cb)cb.onchange=()=>{const L=KL();L.show=cb.checked;save();kanaNav()};
   // Japanese voice picker in Settings.
   const vs=$('kanaVoiceSet');if(vs){const fill=()=>{const v=kVoices().sort((a,b)=>kVRank(a)-kVRank(b)),p=kPrefs().voice;
       vs.innerHTML=`<option value="">Best on this device${v[0]?` (${esc(v[0].name)})`:''}</option>`+v.map(x=>`<option value="${esc(x.voiceURI)}"${x.voiceURI===p?' selected':''}>${esc(x.name)}</option>`).join('');vs.disabled=!v.length};
