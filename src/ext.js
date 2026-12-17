@@ -28,3 +28,6 @@ window.addEventListener('message',e=>{if(e.source!==window||e.origin!==location.
   if(m.type==='ping'){$('extOn').hidden=false;$('extDl').textContent='Download again'}
   if(m.type==='ping')SR.ready.then(()=>extPost({type:'hello',cards:extCards()}));else if(m.type==='items')extTake(m).catch(()=>{})});
 SR.ready.then(()=>extPost({type:'hello',cards:extCards()}));
+
+// Phones and tablets can't load the extension, so Settings shows it only on computers.
+if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent)))$('extSet').hidden=true;

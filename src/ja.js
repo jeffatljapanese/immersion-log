@@ -1,7 +1,7 @@
 // ---------- Japanese labels (optional, per device) ----------
 // Swaps exact English labels for Japanese. Settings and import instructions stay in English so setup steps stay clear.
 // To change a word, edit JAL below. Keys are the English text exactly as shown.
-const JAL={'Your year':'1年のまとめ','Google Drive':'Googleドライブ','This device':'この端末',"★ marks Jeff-sensei's picks. Time counts toward Reading.":'★はJeff先生のおすすめ。時間は読書に記録されます。',"★ marks Jeff-sensei's picks. Time counts toward Listening.":'★はJeff先生のおすすめ。時間は聴解に記録されます。','day streak':'日連続','this week':'今週','Not signed in':'未ログイン','Reconnect':'再接続','Saved':'保存済み','Saving…':'保存中…','Tap to reconnect':'タップして再接続','Offline':'オフライン',
+const JAL={'Your year':'1年のまとめ','Google Drive':'Googleドライブ','This device':'この端末',"★ marks Jeff-sensei's picks. Time counts toward Reading.":'★はJeff先生のおすすめ。時間は読書に記録されます。',"★ marks Jeff-sensei's picks. Time counts toward Listening.":'★はJeff先生のおすすめ。時間は聴解に記録されます。','day streak':'日連続','Not signed in':'未ログイン','Reconnect':'再接続','Saved':'保存済み','Saving…':'保存中…','Tap to reconnect':'タップして再接続','Offline':'オフライン',
  'Today':'今日','Progress':'成長','Library':'作品','Charts':'グラフ',
  'Daily goal':'1日の目標','Daily goal met':'今日の目標達成','Nothing logged yet today':'今日はまだ記録なし','Clear':'クリア','min':'分','Weekly goal':'週の目標','hours':'時間',
  'Timer':'タイマー','Listening':'リスニング','Reading':'リーディング','SRS & Grammar':'SRS・文法','SRS and Grammar':'SRS・文法',

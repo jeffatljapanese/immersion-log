@@ -809,7 +809,9 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .lyrwrap h2 .jp,body:not(.ja) .pfold h2
 
 #srsSeg{overflow-x:auto;scrollbar-width:none}#srsSeg button{flex:0 0 auto}
 @media(max-width:759px){#im-read>.ltop{flex-direction:column;align-items:stretch;gap:10px}#im-read>.ltop .ltopb{display:flex;gap:8px}#im-read>.ltop .ltopb button{flex:1}}
-/* Header: streak only once there is one; on phones one line with a sync dot on the gear */
+/* Today: month and year goal bars show only while Goals is open */
+.hero:not(.gopen) #myBars{display:none}
+/* Header: on phones one line with a sync dot on the gear */
 .streak.zero{display:none!important}
 .brand{margin-right:auto}.streak{margin-left:0}
 .gear{position:relative}

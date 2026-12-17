@@ -3,7 +3,7 @@
 // Each stop opens its tab, then lights up one thing there. A stop whose thing isn't on screen (hidden for this student) points at its tab button instead.
 const TOUR=[
   {tab:'today',sel:'#p-today .hero',h:'Today 今日',x:'Your daily goal and how this week is going. Tap Change goal to set a new one.'},
-  {tab:'today',sel:'#p-today .a-timer',h:'Timer',x:'Pick Listening, Reading or SRS & Grammar, then press Start. Forgot to time something? Log time manually is just below.'},
+  {tab:'today',sel:'#p-today .a-timer',h:'Timer',x:'The button at the top times the title you are on. Open Timer to time anything else, or Log time manually to add time afterwards.'},
   {tab:'study',sel:'#subnav',h:'Study 勉強',x:'Words is your flashcard review. Grammar has drills for each Genki lesson. Shadowing has you say lines back after the audio. Kana shows here until you can read it.'},
   {tab:'read',sel:'#imSeg',h:'Immersion 多読多聴',x:'Read books and manga, watch YouTube and play podcasts in the app, with free material sorted by level. Time here counts on its own.'},
   {tab:'library',sel:'#lmode',h:'Titles 作品',x:'What you\'re reading or watching now, and a shelf of everything you\'ve finished. Use + Add a title to start one.'},
