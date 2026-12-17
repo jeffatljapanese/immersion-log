@@ -1,9 +1,9 @@
 // ---------- Recap picture ----------
 // A card for a week, month, year or all time, drawn on this device in the app's current colors. The student picks
 // the big number and what else shows, then saves it, copies it or shares it (Discord, messages). Nothing is uploaded.
-const RP_P=[['w','This week'],['lw','Last week'],['m','This month'],['lm','Last month'],['y','This year'],['a','All time']],RP_N=[['h','Hours'],['d','Days'],['s','Streak']],
+const RP_P=[['w','This week'],['lw','Last week'],['m','This month'],['lm','Last month'],['y','This year'],['a','All time']],RP_N=[['h','Hours'],['d','Days']],
   RP_S=[['ch','Chart'],['sp','Listening, reading, SRS'],['tt','Top titles'],['bd','Best day']];
-function rpPref(){return Object.assign({p:'w',n:'h',ch:1,sp:1,tt:1,bd:0},st.rcp||{})}
+function rpPref(){const o=Object.assign({p:'w',n:'h',ch:1,sp:1,tt:1,bd:0},st.rcp||{});if(o.n==='s')o.n='h';return o}
 function rpRange(p){const t=today();let a,b=t,name;
   if(p==='w'){a=parse(monday(t));name='This week'}
   else if(p==='lw'){b=new Date(parse(monday(t)).getTime()-864e5);a=parse(monday(b));name='Last week'}
@@ -34,8 +34,8 @@ function rpDraw(cv,o){const W=1080,H=1350,x=cv.getContext('2d'),C=rpColors(),D=r
   x.fillStyle=C.mute;x.font=`500 34px ${sans}`;x.textAlign='right';x.fillText(D.R.sub||'',Rr,y);x.textAlign='left';
   y+=90;x.fillStyle=C.ink;x.font=`800 64px ${C.serif}`;x.fillText(D.R.name,L,y);
   // the big number
-  const big=o.n==='d'?String(D.days):o.n==='s'?String(st._streak||0):(()=>{const m=Math.round(D.mins),h=Math.floor(m/60);return h?h+'h'+(m%60?' '+m%60+'m':''):m+'m'})();
-  const under=o.n==='d'?(o.p==='a'?'days studied':`of ${D.span} days studied`):o.n==='s'?((st._streak||0)===1?'day in a row':'days in a row'):'of Japanese'+(D.days?` on ${D.days} ${D.days===1?'day':'days'}`:'');
+  const big=o.n==='d'?String(D.days):(()=>{const m=Math.round(D.mins),h=Math.floor(m/60);return h?h+'h'+(m%60?' '+m%60+'m':''):m+'m'})();
+  const under=o.n==='d'?(o.p==='a'?'days studied':`of ${D.span} days studied`):'of Japanese'+(D.days?` on ${D.days} ${D.days===1?'day':'days'}`:'');
   y+=200;x.fillStyle=C.ink;x.font=`800 ${big.length>7?150:190}px ${C.serif}`;x.fillText(big,L-6,y);y+=64;x.fillStyle=C.mute;x.font=`500 40px ${sans}`;x.fillText(under,L,y);y+=40;
   if(o.ch&&D.bars.length){const top=y+40,hgt=250,n=D.bars.length,gap=n>20?6:14,bw=(Rr-L-gap*(n-1))/n,max=Math.max(1,...D.bars.map(b=>b.imm+b.srs));
     D.bars.forEach((b,i)=>{const bx=L+i*(bw+gap),hi=(b.imm/max)*hgt,hs=(b.srs/max)*hgt;x.fillStyle=C.line;rr(x,bx,top,bw,hgt,Math.min(10,bw/2));x.fill();
@@ -49,8 +49,7 @@ function rpDraw(cv,o){const W=1080,H=1350,x=cv.getContext('2d'),C=rpColors(),D=r
   y+=30;const room=H-P-120-y,lh=Math.min(64,room/Math.max(1,rows.length));
   rows.slice(0,Math.max(0,Math.floor(room/44))).forEach(([lab,m,isT])=>{y+=lh;x.font=`500 ${Math.min(38,lh-14)}px ${sans}`;x.fillStyle=isT?C.ink:C.mute;let t=lab;while(x.measureText(t).width>Rr-L-220&&t.length>4)t=t.slice(0,-2);if(t!==lab)t=t.trimEnd()+'…';x.fillText(t,L,y);
     x.fillStyle=C.ink;x.font=`700 ${Math.min(38,lh-14)}px ${sans}`;x.textAlign='right';x.fillText(fmt(m),Rr,y);x.textAlign='left'});
-  x.fillStyle=C.mute;x.font=`500 28px ${sans}`;x.fillText('tsumiage.atljapanese.com',L,H-P-60);
-  if(st._streak&&o.n!=='s'){x.textAlign='right';x.fillText(`${st._streak}-day streak`,Rr,H-P-60);x.textAlign='left'}}
+  x.fillStyle=C.mute;x.font=`500 28px ${sans}`;x.fillText('tsumiage.atljapanese.com',L,H-P-60);}
 function rr(x,a,b,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 function rpOpen(p0){const o=rpPref();if(p0)o.p=p0;const chips=(list,k)=>list.map(([v,l])=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${o[k]===v}">${l}</button>`).join('');
   const canShare=!!(navigator.canShare&&navigator.share);
