@@ -397,23 +397,19 @@
         <label class="obh" for="pshName">Your name, as they'll see it</label>
         <input id="pshName" autocomplete="name" maxlength="40" placeholder="First name">
         <label class="chkrow"><input type="checkbox" id="pshJeff"><span>Jeff at ATLJapanese, your teacher</span></label>
+        <p class="mute small" style="margin:0 0 8px">Jeff gets this summary and can also open your whole log, every day and every title, without changing it.</p>
         <label class="chkrow"><input type="checkbox" id="lbOn"><span>Show me on the class leaderboard</span></label>
         <div id="lbNameRow" class="lbname" hidden><label class="obh" for="lbName">Leaderboard name</label><input id="lbName" maxlength="24" autocomplete="nickname" placeholder="A name or nickname"></div>
-        <p class="mute small" style="margin:6px 0 0">Ranks days studied, then minutes, over the past 7 days. Other students on it see only this name, your days and your minutes. It also shares your progress with Jeff.</p>
+        <p class="mute small" style="margin:6px 0 0">Ranks days studied, then minutes, over the past 7 days. Other students on it see only this name, your days and your minutes. It also turns on sharing with Jeff, so Jeff can open your whole log too.</p>
         <div class="small" style="margin:14px 0 6px"><b>Book club partners</b></div>
         <div id="pshList"></div>
         <div class="pshadd"><input id="pshEmail" type="email" inputmode="email" autocomplete="off" spellcheck="false" placeholder="Partner's Gmail address" aria-label="Partner's Gmail address"><button type="button" id="pshAdd">Share</button></div>
         <p id="pshWho" class="small" style="margin:10px 0 0"></p>
         <p id="pshSt" class="mute small" style="margin:4px 0 0" role="status"></p>
         <details class="pshwhat"><summary>What they see</summary>
-          <p class="mute small" style="margin:8px 0">Your name, stage, known words and kanji, daily goal, streak, this week's listening, reading and SRS time, your 30-day average and all-time hours, your study time on each of the last 14 days, what's in Reading and watching now with your progress, how many titles you've finished, when you last studied, and whether you're on the class leaderboard with your leaderboard name. Not your word cards, other titles, files, notes or older days. It's kept in a sheet called "Tsumiage progress" in your Google Drive, and it goes to the trash when you stop sharing with everyone. Here it is right now:</p>
+          <p class="mute small" style="margin:8px 0">Your name, stage, known words and kanji, daily goal, streak, this week's listening, reading and SRS time, your 30-day average and all-time hours, your study time on each of the last 14 days, what's in Reading and watching now with your progress, how many titles you've finished, when you last studied, and whether you're on the class leaderboard with your leaderboard name. Not your word cards, other titles, files, notes or older days. Jeff, as your teacher, can also open your whole log. It's kept in a sheet called "Tsumiage progress" in your Google Drive, and it goes to the trash when you stop sharing with everyone. Here it is right now:</p>
           <div id="pshPrev" class="pshprev"></div>
         </details>
-        <div id="tchSet" hidden>
-          <label class="chkrow"><input type="checkbox" id="tchOn"><span>Also let Jeff open my whole Tsumiage sheet</span></label>
-          <p class="mute small" style="margin:6px 0 0">Your whole log: every day and every title. Jeff can view it but not change it.</p>
-          <p id="tchSt" class="mute small" style="margin:6px 0 0"></p>
-        </div>
       </div>
       <div id="dcSet">
       <div class="small" style="margin:16px 0 6px"><b>Post to Discord</b></div>

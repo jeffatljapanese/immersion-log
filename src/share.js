@@ -43,8 +43,9 @@ async function pshTo(email){email=email.trim().toLowerCase();const c=st.shc||{};
   await cardWrite(true);
   const me=c.n,msg=email===TEACHER?`${me} shared their Tsumiage progress with you.`:`${me} shared their Tsumiage progress with you. To see it, open https://tsumiage.atljapanese.com, go to Settings > Shared with you, and tap Add a sheet.`;
   await api(`${DRV}${c.id}/permissions?sendNotificationEmail=true&emailMessage=${encodeURIComponent(msg)}`,{method:'POST',body:JSON.stringify({role:'reader',type:'user',emailAddress:email})});
+  if(email===TEACHER)await tchSheet(true);
   pshWho=null}
-async function pshStop(email){email=email.toLowerCase();const c=st.shc;if(!c||!c.id)return;
+async function pshStop(email){email=email.toLowerCase();if(email===TEACHER)await tchSheet(false);const c=st.shc;if(!c||!c.id)return;
   // The leaderboard is built from what Jeff can see, so stopping sharing with him also takes you off it.
   if(email===TEACHER&&c.lb){c.lb=0;st.shc=c;save();try{await cardWrite(true)}catch(e){if(e&&e.auth)throw e}}
   const ps=await pshPerms(c.id),p=ps.find(x=>x.emailAddress.toLowerCase()===email);if(p)await api(`${DRV}${c.id}/permissions/${p.id}`,{method:'DELETE'});

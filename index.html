@@ -199,7 +199,7 @@ details.focus{margin:6px 0 0;font-size:14px}.focus ul{margin:6px 0 0;padding-lef
 .lgen{position:absolute;inset:0;padding:8px;font-weight:700;line-height:1.25;font-size:12px;color:#fff;overflow:hidden;word-break:break-all}
 .ttl select{width:100%;margin-top:6px}.ttlp{display:flex;align-items:center;gap:8px;margin-top:8px}.ttlp input{width:90px}
 body.ja .jp,body.ja .nav button span{display:none}
-.lform2 label[hidden],.nav button[hidden],#recCard[hidden],#ttlRow[hidden],#ttlP[hidden],#tchSet[hidden]{display:none!important}
+.lform2 label[hidden],.nav button[hidden],#recCard[hidden],#ttlRow[hidden],#ttlP[hidden]{display:none!important}
 .lopt#suG,.lopt#suK{flex-direction:row;flex-wrap:wrap}.lopt#suG button,.lopt#suK button{flex:1;min-width:64px;min-height:44px;text-align:center}
 /* header art is for the themed looks only */.sky{display:none}
 #impDet>summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px}#impDet>summary h3{margin:0}#impDet>summary::before{align-self:center}#impDet>summary::-webkit-details-marker{display:none}#impDet>summary::before{content:"▸ ";color:var(--pur)}#impDet[open]>summary::before{content:"▾ "}
@@ -1328,23 +1328,19 @@ ul.small li{margin:4px 0}}
         <label class="obh" for="pshName">Your name, as they'll see it</label>
         <input id="pshName" autocomplete="name" maxlength="40" placeholder="First name">
         <label class="chkrow"><input type="checkbox" id="pshJeff"><span>Jeff at ATLJapanese, your teacher</span></label>
+        <p class="mute small" style="margin:0 0 8px">Jeff gets this summary and can also open your whole log, every day and every title, without changing it.</p>
         <label class="chkrow"><input type="checkbox" id="lbOn"><span>Show me on the class leaderboard</span></label>
         <div id="lbNameRow" class="lbname" hidden><label class="obh" for="lbName">Leaderboard name</label><input id="lbName" maxlength="24" autocomplete="nickname" placeholder="A name or nickname"></div>
-        <p class="mute small" style="margin:6px 0 0">Ranks days studied, then minutes, over the past 7 days. Other students on it see only this name, your days and your minutes. It also shares your progress with Jeff.</p>
+        <p class="mute small" style="margin:6px 0 0">Ranks days studied, then minutes, over the past 7 days. Other students on it see only this name, your days and your minutes. It also turns on sharing with Jeff, so Jeff can open your whole log too.</p>
         <div class="small" style="margin:14px 0 6px"><b>Book club partners</b></div>
         <div id="pshList"></div>
         <div class="pshadd"><input id="pshEmail" type="email" inputmode="email" autocomplete="off" spellcheck="false" placeholder="Partner's Gmail address" aria-label="Partner's Gmail address"><button type="button" id="pshAdd">Share</button></div>
         <p id="pshWho" class="small" style="margin:10px 0 0"></p>
         <p id="pshSt" class="mute small" style="margin:4px 0 0" role="status"></p>
         <details class="pshwhat"><summary>What they see</summary>
-          <p class="mute small" style="margin:8px 0">Your name, stage, known words and kanji, daily goal, streak, this week's listening, reading and SRS time, your 30-day average and all-time hours, your study time on each of the last 14 days, what's in Reading and watching now with your progress, how many titles you've finished, when you last studied, and whether you're on the class leaderboard with your leaderboard name. Not your word cards, other titles, files, notes or older days. It's kept in a sheet called "Tsumiage progress" in your Google Drive, and it goes to the trash when you stop sharing with everyone. Here it is right now:</p>
+          <p class="mute small" style="margin:8px 0">Your name, stage, known words and kanji, daily goal, streak, this week's listening, reading and SRS time, your 30-day average and all-time hours, your study time on each of the last 14 days, what's in Reading and watching now with your progress, how many titles you've finished, when you last studied, and whether you're on the class leaderboard with your leaderboard name. Not your word cards, other titles, files, notes or older days. Jeff, as your teacher, can also open your whole log. It's kept in a sheet called "Tsumiage progress" in your Google Drive, and it goes to the trash when you stop sharing with everyone. Here it is right now:</p>
           <div id="pshPrev" class="pshprev"></div>
         </details>
-        <div id="tchSet" hidden>
-          <label class="chkrow"><input type="checkbox" id="tchOn"><span>Also let Jeff open my whole Tsumiage sheet</span></label>
-          <p class="mute small" style="margin:6px 0 0">Your whole log: every day and every title. Jeff can view it but not change it.</p>
-          <p id="tchSt" class="mute small" style="margin:6px 0 0"></p>
-        </div>
       </div>
       <div id="dcSet">
       <div class="small" style="margin:16px 0 6px"><b>Post to Discord</b></div>
@@ -1433,7 +1429,7 @@ ul.small li{margin:4px 0}}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 216</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 217</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -8149,18 +8145,14 @@ async function connect(first){try{await requestToken(first);$('welcome').hidden=
   catch(e){if(e&&(e.type==='popup_closed'||e.error==='access_denied'))banner('Sign-in was canceled. Your log is still saved on this device.',true);
     else if(e&&e.type==='popup_failed_to_open')banner('Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.',true);
     else if(!(e&&e.message==='gis'))banner('Could not sign in. Try again in a moment.',true)}}
-// Optional: share the sheet (view only) with the school's teacher account. Uses Drive permissions on the app's own file, which drive.file allows.
+// Sharing with the teacher is all or nothing: the progress summary (share.js) and the whole log sheet, view only, go together.
+// Uses Drive permissions on the app's own files, which drive.file allows.
 const TEACHER='jeffatljapanese@gmail.com',DRV='https://www.googleapis.com/drive/v3/files/';
 async function tchFind(id){const r=await api(`${DRV}${id}/permissions?fields=permissions(id,emailAddress)`);return((r&&r.permissions)||[]).find(p=>(p.emailAddress||'').toLowerCase()===TEACHER)}
-async function tchCheck(){const id=ls.get(K.sid),box=$('tchSet');box.hidden=!(everSigned()&&id);if(box.hidden)return;
-  if(!tokenOk()){$('tchOn').disabled=true;$('tchSt').textContent='Reconnect to Google to change this.';return}
-  $('tchOn').disabled=true;$('tchSt').textContent='';try{$('tchOn').checked=!!(await tchFind(id))}catch(e){$('tchSt').textContent="Couldn't check sharing right now."}$('tchOn').disabled=false}
-$('tchOn').onchange=async()=>{const on=$('tchOn').checked,id=ls.get(K.sid);if(!id||!tokenOk()){$('tchOn').checked=!on;return}$('tchOn').disabled=true;$('tchSt').textContent=on?'Sharing…':'Stopping…';
-  try{if(on){await api(`${DRV}${id}/permissions?sendNotificationEmail=true&emailMessage=${encodeURIComponent('Shared from Tsumiage.')}`,{method:'POST',body:JSON.stringify({role:'reader',type:'user',emailAddress:TEACHER})});$('tchSt').textContent='Shared. Jeff can see your log now.'}
-    else{const p=await tchFind(id);if(p)await api(`${DRV}${id}/permissions/${p.id}`,{method:'DELETE'});$('tchSt').textContent='Stopped sharing.'}}
-  catch(e){$('tchOn').checked=!on;$('tchSt').textContent=e&&e.auth?'Reconnect to Google and try again.':"Couldn't change sharing. Try again in a moment."}
-  $('tchOn').disabled=false};
-function openSettings(){acct();$('settings').hidden=false;$('setClose').focus();tchCheck();pshDraw(true)}
+async function tchSheet(on){const id=ls.get(K.sid);if(!id)return;const p=await tchFind(id);
+  if(on&&!p)await api(`${DRV}${id}/permissions?sendNotificationEmail=false`,{method:'POST',body:JSON.stringify({role:'reader',type:'user',emailAddress:TEACHER})});
+  else if(!on&&p)await api(`${DRV}${id}/permissions/${p.id}`,{method:'DELETE'})}
+function openSettings(){acct();$('settings').hidden=false;$('setClose').focus();pshDraw(true)}
 function closeSettings(){$('settings').hidden=true}
 $('sync').onclick=()=>{if(!everSigned())openSettings();else if(!tokenOk())connect(false);else{setSync('busy','Saving…');sync()}};
 $('gear').onclick=openSettings;$('setClose').onclick=closeSettings;
@@ -8255,8 +8247,9 @@ async function pshTo(email){email=email.trim().toLowerCase();const c=st.shc||{};
   await cardWrite(true);
   const me=c.n,msg=email===TEACHER?`${me} shared their Tsumiage progress with you.`:`${me} shared their Tsumiage progress with you. To see it, open https://tsumiage.atljapanese.com, go to Settings > Shared with you, and tap Add a sheet.`;
   await api(`${DRV}${c.id}/permissions?sendNotificationEmail=true&emailMessage=${encodeURIComponent(msg)}`,{method:'POST',body:JSON.stringify({role:'reader',type:'user',emailAddress:email})});
+  if(email===TEACHER)await tchSheet(true);
   pshWho=null}
-async function pshStop(email){email=email.toLowerCase();const c=st.shc;if(!c||!c.id)return;
+async function pshStop(email){email=email.toLowerCase();if(email===TEACHER)await tchSheet(false);const c=st.shc;if(!c||!c.id)return;
   // The leaderboard is built from what Jeff can see, so stopping sharing with him also takes you off it.
   if(email===TEACHER&&c.lb){c.lb=0;st.shc=c;save();try{await cardWrite(true)}catch(e){if(e&&e.auth)throw e}}
   const ps=await pshPerms(c.id),p=ps.find(x=>x.emailAddress.toLowerCase()===email);if(p)await api(`${DRV}${c.id}/permissions/${p.id}`,{method:'DELETE'});

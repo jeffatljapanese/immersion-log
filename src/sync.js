@@ -145,18 +145,14 @@ async function connect(first){try{await requestToken(first);$('welcome').hidden=
   catch(e){if(e&&(e.type==='popup_closed'||e.error==='access_denied'))banner('Sign-in was canceled. Your log is still saved on this device.',true);
     else if(e&&e.type==='popup_failed_to_open')banner('Your browser blocked the Google sign-in window. Allow pop-ups for this site and try again.',true);
     else if(!(e&&e.message==='gis'))banner('Could not sign in. Try again in a moment.',true)}}
-// Optional: share the sheet (view only) with the school's teacher account. Uses Drive permissions on the app's own file, which drive.file allows.
+// Sharing with the teacher is all or nothing: the progress summary (share.js) and the whole log sheet, view only, go together.
+// Uses Drive permissions on the app's own files, which drive.file allows.
 const TEACHER='jeffatljapanese@gmail.com',DRV='https://www.googleapis.com/drive/v3/files/';
 async function tchFind(id){const r=await api(`${DRV}${id}/permissions?fields=permissions(id,emailAddress)`);return((r&&r.permissions)||[]).find(p=>(p.emailAddress||'').toLowerCase()===TEACHER)}
-async function tchCheck(){const id=ls.get(K.sid),box=$('tchSet');box.hidden=!(everSigned()&&id);if(box.hidden)return;
-  if(!tokenOk()){$('tchOn').disabled=true;$('tchSt').textContent='Reconnect to Google to change this.';return}
-  $('tchOn').disabled=true;$('tchSt').textContent='';try{$('tchOn').checked=!!(await tchFind(id))}catch(e){$('tchSt').textContent="Couldn't check sharing right now."}$('tchOn').disabled=false}
-$('tchOn').onchange=async()=>{const on=$('tchOn').checked,id=ls.get(K.sid);if(!id||!tokenOk()){$('tchOn').checked=!on;return}$('tchOn').disabled=true;$('tchSt').textContent=on?'Sharing…':'Stopping…';
-  try{if(on){await api(`${DRV}${id}/permissions?sendNotificationEmail=true&emailMessage=${encodeURIComponent('Shared from Tsumiage.')}`,{method:'POST',body:JSON.stringify({role:'reader',type:'user',emailAddress:TEACHER})});$('tchSt').textContent='Shared. Jeff can see your log now.'}
-    else{const p=await tchFind(id);if(p)await api(`${DRV}${id}/permissions/${p.id}`,{method:'DELETE'});$('tchSt').textContent='Stopped sharing.'}}
-  catch(e){$('tchOn').checked=!on;$('tchSt').textContent=e&&e.auth?'Reconnect to Google and try again.':"Couldn't change sharing. Try again in a moment."}
-  $('tchOn').disabled=false};
-function openSettings(){acct();$('settings').hidden=false;$('setClose').focus();tchCheck();pshDraw(true)}
+async function tchSheet(on){const id=ls.get(K.sid);if(!id)return;const p=await tchFind(id);
+  if(on&&!p)await api(`${DRV}${id}/permissions?sendNotificationEmail=false`,{method:'POST',body:JSON.stringify({role:'reader',type:'user',emailAddress:TEACHER})});
+  else if(!on&&p)await api(`${DRV}${id}/permissions/${p.id}`,{method:'DELETE'})}
+function openSettings(){acct();$('settings').hidden=false;$('setClose').focus();pshDraw(true)}
 function closeSettings(){$('settings').hidden=true}
 $('sync').onclick=()=>{if(!everSigned())openSettings();else if(!tokenOk())connect(false);else{setSync('busy','Saving…');sync()}};
 $('gear').onclick=openSettings;$('setClose').onclick=closeSettings;
