@@ -610,5 +610,5 @@ function kClose(){$('knDrill').hidden=true;$('knDrill').innerHTML='';document.bo
       vs.innerHTML=`<option value="">Best on this device${v[0]?` (${esc(v[0].name)})`:''}</option>`+v.map(x=>`<option value="${esc(x.voiceURI)}"${x.voiceURI===p?' selected':''}>${esc(x.name)}</option>`).join('');vs.disabled=!v.length};
     fill();try{speechSynthesis.addEventListener('voiceschanged',fill)}catch(e){}
     vs.onchange=()=>{const L=KL();L.pr=Object.assign(kPrefs(),{voice:vs.value});save();kDevSay('こんにちは')};
-    const tb=$('kanaVoiceTry');if(tb)tb.onclick=()=>kDevSay('こんにちは。ひらがなをよみましょう。')}
+    const tb=$('kanaVoiceTry');if(tb)tb.onclick=()=>kDevSay('天気がいいから、散歩しましょう。')}
   try{kanaNav()}catch(e){}})();

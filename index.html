@@ -1443,7 +1443,7 @@ ul.small li{margin:4px 0}}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 212</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 213</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -5389,7 +5389,7 @@ function kClose(){$('knDrill').hidden=true;$('knDrill').innerHTML='';document.bo
       vs.innerHTML=`<option value="">Best on this device${v[0]?` (${esc(v[0].name)})`:''}</option>`+v.map(x=>`<option value="${esc(x.voiceURI)}"${x.voiceURI===p?' selected':''}>${esc(x.name)}</option>`).join('');vs.disabled=!v.length};
     fill();try{speechSynthesis.addEventListener('voiceschanged',fill)}catch(e){}
     vs.onchange=()=>{const L=KL();L.pr=Object.assign(kPrefs(),{voice:vs.value});save();kDevSay('こんにちは')};
-    const tb=$('kanaVoiceTry');if(tb)tb.onclick=()=>kDevSay('こんにちは。ひらがなをよみましょう。')}
+    const tb=$('kanaVoiceTry');if(tb)tb.onclick=()=>kDevSay('天気がいいから、散歩しましょう。')}
   try{kanaNav()}catch(e){}})();
 // ---------- Writing pad ----------
 // Stroke order and stroke checks use KanjiVG paths (109 x 109 box). Each stroke the student draws is compared with the stroke of the same number.
