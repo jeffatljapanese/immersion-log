@@ -1273,9 +1273,10 @@ ul.small li{margin:4px 0}}
       <details id="srsFold"><summary><h3 style="display:inline">Your cards</h3> <span class="mute small">daily limits, leeches</span></summary>
       <h3 class="foldh">Daily limits</h3>
       <label class="srsl">New cards a day<input id="srsNw" type="number" min="0" max="200" inputmode="numeric"></label>
-      <label class="srsl">Most reviews a day (0 for no limit; the rest wait until the next day)<input id="srsMx" type="number" min="0" max="9999" inputmode="numeric"></label>
+      <label class="srsl">Reviews a day<input id="srsMx" type="number" min="0" max="9999" inputmode="numeric"></label>
+      <p class="mute small" style="margin:-4px 0 10px">0 for no limit. Reviews past the limit move to tomorrow.</p>
       <label class="srsl">Leech limit: suspend a card after you forget it this many times (0 turns it off)<input id="srsLc" type="number" min="0" max="99" inputmode="numeric"></label>
-      <label class="srsl">Target recall, in percent (90 is the usual choice; higher means more reviews)<input id="srsRet" type="number" min="70" max="97" inputmode="numeric"></label>
+      <label class="srsl">Target recall, in percent (90 is the usual choice; higher gives you more reviews)<input id="srsRet" type="number" min="70" max="97" inputmode="numeric"></label>
       <label class="chkrow"><input type="checkbox" id="srsO-kf"><span>Learn kanji first: a new word waits 3 days after you start its kanji</span></label>
       <p class="mute small">A kanji opens its words 3 days after you first study it, as long as it's out of learning by then. If you forget it later, its new words wait until you get it right again. Kanji you already know from your words can be marked known when you bring in cards from Jiten.</p>
       <label class="chkrow"><input type="checkbox" id="srsO-an"><span>Show an anchor word on kanji cards</span></label>
@@ -1443,7 +1444,7 @@ ul.small li{margin:4px 0}}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 214</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 215</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
