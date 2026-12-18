@@ -113,7 +113,7 @@ async function cvFileText(f){const n=f.name.toLowerCase();
   if(/\.mokuro$/.test(n)){const j=JSON.parse(raw);const x=cvManga({mk:j});return{t:x.t,k:'m',pg:x.pg}}
   return{t:raw,k:'f'}}
 async function cvCheck(f){if(!f)return;const k='f:'+f.name+'|'+f.size,title=f.name.replace(/\.[^.]+$/,'');await cvReady();
-  if(!cvHas()){banner('Your score shows once you have word cards that are past learning. Add words in Study > Words, or bring them in from Jiten.',true);return}
+  if(!cvHas()){banner('Your score shows once you have word cards that are past learning. Add words in Study > SRS, or bring them in from Jiten.',true);return}
   const sh=lsheet(`<h3>${esc(title)}<button class="x" data-close aria-label="Close">×</button></h3><p class="mute" id="cvChk">Checking words…</p>`);
   try{const x=await cvFileText(f);if(!x.t||!/[\u3040-\u30ff\u4e00-\u9fff]/.test(x.t)||x.t.replace(/\s/g,'').length<20)throw new Error('empty');
     const wl=await cvWords(x.t,p=>{const e=sh.el.querySelector('#cvChk');if(e)e.textContent=`Checking words ${Math.round(p*100)}%`});

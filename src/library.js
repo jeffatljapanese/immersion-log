@@ -103,7 +103,7 @@ function maybeSetup(){try{if(localStorage.getItem(STORE+'-setup'))return}catch(e
     if(step===2){const n=st.finished.length;el.innerHTML=hd('Anything you\'ve already finished?')+`<p class="mute small" style="margin:0 0 10px">Manga, books, shows, movies or games you've finished in Japanese. Pick a type, then paste your list. You can skip this and add more later on the Titles tab.</p>
       ${n?`<p class="small" style="margin:0 0 10px">Already on your shelf: ${n} ${n===1?'title':'titles'}.</p>`:''}<div id="flBox"></div>`+nav('Skip');
       const nx=()=>el.querySelector('#obNext');flBox(el.querySelector('#flBox'),Object.assign(fo,{onDraw:k=>{const b=nx();if(b){b.textContent=k?`Add ${k}`:'Skip';b.className=k?'prim':'obskip'}}}))}
-    if(step===3){const askK=ask.k,askW=ask.w;el.innerHTML=hd('A few quick questions')+`<p class="mute small" style="margin:0 0 12px">These set your stage and daily goal. You can change them later in Settings and under Goals on Today.</p>
+    if(step===3){const askK=ask.k,askW=ask.w;el.innerHTML=hd('A few quick questions')+`<p class="mute small" style="margin:0 0 12px">These set your learning stage and daily goal. You can change them later in Settings and under Goals on Today.</p>
       ${askK?`<b>Can you read hiragana and katakana?</b><div class="lopt" id="suK" style="margin:6px 0 14px"><button data-kana="1" aria-pressed="${kana===true}">Yes</button><button data-kana="0" aria-pressed="${kana===false}">Not yet</button></div>`:''}
       ${askW?`<b>About how many words and kanji do you know?</b><p class="mute small" style="margin:2px 0 6px">Your Jiten profile shows both. Not sure? Leave them blank.</p>
       <div class="lform2" style="margin-bottom:14px"><label>Known words<input id="suW" inputmode="numeric" placeholder="0" value="${st.words||''}"></label><label>Known kanji<input id="suJ" inputmode="numeric" placeholder="0" value="${st.kanji||''}"></label></div>`:''}
@@ -325,7 +325,7 @@ function drawLYear(){const ys=anyYears();if(!ys.length){$('lv-year').innerHTML='
   const vs=pT>=600?` (${T>=pT?'up':'down'} from ${H(pT)} in ${+libYear-1})`:'';
   const fd=d=>d.toLocaleDateString('en-US',{month:'long',day:'numeric'});
   const timeCard=T?`<div class="card lcard"><h3>Time</h3><div class="lnums"><div><b>${H(T).toLocaleString()}</b><span>hours${vs}</span></div><div><b>${dn}</b><span>${dn===1?'day':'days'} with study</span></div></div>
-   <p>Listening ${H(L)} h · Reading ${H(R)} h · SRS and grammar ${H(S)} h.<br>${share}% immersion${tgt!=null?` (your stage aims for ${tgt}%)`:''}.${big?` Biggest day: ${fd(big.d)}, ${hm(tot(big))}.`:''}</p></div>`:'';
+   <p>Listening ${H(L)} h · Reading ${H(R)} h · SRS and grammar ${H(S)} h.<br>${share}% immersion${tgt!=null?` (your learning stage aims for ${tgt}%)`:''}.${big?` Biggest day: ${fd(big.d)}, ${hm(tot(big))}.`:''}</p></div>`:'';
   let titles='',top=null,ktxt='';
   if(f.length){const pages=f.reduce((p,x)=>p+(meta(x).p||0),0),ser={};f.filter(x=>KIND(x[1])==='manga').forEach(x=>{const s_=serOf(x[2],meta(x));ser[s_]=(ser[s_]||[]).concat([x])});
     top=Object.entries(ser).sort((a,b)=>b[1].length-a[1].length)[0];const mon={};f.forEach(x=>{const mo=finMo(x[0]);if(mo>=0)mon[mo+1]=(mon[mo+1]||0)+1});const bm=Object.entries(mon).sort((a,b)=>b[1]-a[1])[0];

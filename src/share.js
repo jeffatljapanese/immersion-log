@@ -108,7 +108,7 @@ async function swLoad(force){if(swBusy||!everSigned()||!tokenOk()||!navigator.on
   catch(e){swState(e&&e.auth?'Reconnect to Google to update.':"Couldn't update. Check your connection.")}
   swBusy=false;swDraw(true);try{if(st.lbr&&st.lbr.on)lbRun(false)}catch(e){}}
 function swState(t){['swSt','swSt2'].forEach(i=>{if($(i))$(i).textContent=t})}
-const SW_COLS=[['n','Name'],['stg','Stage'],['w','Words'],['wk','This week'],['a30','Avg a day'],['sk','Streak'],['last','Last studied']];
+const SW_COLS=[['n','Name'],['stg','Learning stage'],['w','Words'],['wk','This week'],['a30','Avg a day'],['sk','Streak'],['last','Last studied']];
 const swVal=(c,k)=>k==='wk'?c.wl+c.wr:k==='last'?c.last||'':k==='n'?(c.n||'').toLowerCase():c[k]||0;
 function swDraw(noLoad){const card=$('swCard');if(!card)return;const signed=everSigned(),L=swList();if($('viewSet'))$('viewSet').hidden=!signed;card.hidden=!signed||!L.length;if(!signed)return;
   const cols=card.parentElement;if(L.length&&cols.firstElementChild!==card)cols.prepend(card);if(!L.length&&cols.lastElementChild!==card)cols.append(card);

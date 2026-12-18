@@ -16,7 +16,6 @@ function imPrefSet(o){try{localStorage.setItem(STORE+'-imm',JSON.stringify(Objec
 const imMine=()=>{const s=curStage();return s<=0?[6,5]:s===1?[5,4]:s===2?[3]:s===3?[2]:[1]};
 const onList=t=>st.bc.some(b=>b.t===t)||(st.finished||[]).some(f=>f[2]===t);
 function imAddTitle(t,y){if(onList(t)){banner(`${t} is already on your list.`);return}st.bc.unshift({t,y,v:0,r:0});refresh();banner(`Added ${t} to Reading now on the Titles tab.`);imDraw()}
-const imPick=x=>x.j?'<span class="impick" title="Jeff-sensei\'s pick" aria-label="Jeff-sensei\'s pick">★</span> ':'';
 // Finished marks: one per item, kept in this browser. A value of 0 means the student took the mark off, so it isn't set again by itself.
 const imKey=x=>x.id||'t:'+x.t;
 const imDoneAll=()=>{try{return JSON.parse(localStorage.getItem(STORE+'-done')||'{}')}catch(e){return{}}};
@@ -25,14 +24,14 @@ function imDoneAuto(k){if(!(k in imDoneAll()))imDoneSet(k,true)}
 const imIsDone=x=>!!imDoneAll()[imKey(x)];
 const imCk=x=>{const d=imIsDone(x);return `<button type="button" class="imck${d?' on':''}" data-done="${esc(imKey(x))}" aria-pressed="${d}" aria-label="${d?'Finished. Tap to take the mark off':'Mark as finished'}" title="${d?'Finished':'Mark as finished'}">✓</button>`};
 const imCls=x=>imIsDone(x)?' isdone':'';
-const imSub=x=>`<div class="mute small">${imPick(x)}${esc(x.n||'')}</div>`;
+const imSub=x=>`<div class="mute small">${esc(x.n||'')}</div>`;
 function imRow(x,saved){const by=x.a?` <span class="mute small">${esc(x.a)}</span>`:'';
   if(x.k==='az'){const m=saved.get('az:'+x.id),P=m&&m.fp&&(st.pos||{})[m.fp];let pct=0;if(m&&m.total){let p=m.pos||0;if(P&&(+P.t||0)>(m.pt||0))p=P.p;pct=Math.min(100,Math.floor(p/m.total*100))}
     if(pct>=99)imDoneAuto(imKey(x));
     return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<div class="rdb"><b>${esc(x.t)}${by}</b><div class="mute small">Aozora Bunko · ${esc(x.n||'')}${pct?` · ${pct}% read`:''}</div>${pct?`<div class="lbar"><i style="width:${pct}%"></i></div>`:''}</div>
     <span class="rdbtn"><button type="button" class="out" data-azo="${esc(x.id)}">Read</button>${lbxFor(x.id)?`<button type="button" data-azl="${esc(lbxFor(x.id).id)}">Listen</button>`:''}</span></div>`}
   if(x.k==='tdk'){const p=tdkPos()[x.id]||{};if(p.done)imDoneAuto(x.id);const dn=imIsDone(x);
-    return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<img class="tdkcv" src="${TDK+x.cv}" alt="" loading="lazy" referrerpolicy="no-referrer"><div class="rdb"><b>${esc(x.t)}</b><div class="mute small">${imPick(x)}Tadoku · ${esc(x.n)}${dn?' · Finished':p.o?' · Opened':''}</div></div>
+    return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<img class="tdkcv" src="${TDK+x.cv}" alt="" loading="lazy" referrerpolicy="no-referrer"><div class="rdb"><b>${esc(x.t)}</b><div class="mute small">Tadoku · ${esc(x.n)}${dn?' · Finished':p.o?' · Opened':''}</div></div>
     <span class="rdbtn"><button type="button" class="out" data-tdkm="${esc(x.id)}" title="Opens the book on Tadoku's site with the timer">Read</button></span></div>`}
   if(x.k==='tdka'){const b=x.b0,g='tdk:'+b.id,P=epPos()[g]||{},q=tdkPos()[b.id]||{};if(P.done||b.yv&&imDoneAll()['ytv:'+b.yv])imDoneAuto(x.id);const dn=imIsDone(x);
     return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<img class="tdkcv" src="${TDK+b.cv}" alt="" loading="lazy" referrerpolicy="no-referrer"><div class="rdb"><b>${esc(b.t)}</b><div class="mute small">Tadoku · ${esc(b.n)}${dn?' · Finished':P.t||q.l?' · Started':''}</div></div>

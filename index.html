@@ -221,7 +221,6 @@ details.imlvl>summary::after{content:'›';margin-left:auto;color:var(--mute);tr
 details.imlvl>summary b{font-size:17px}.imyou{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--ind2);color:#fff}
 .imrow .rdb b{white-space:normal}.imrow .rdbtn{flex-wrap:wrap;justify-content:flex-end}.imrow .rdbtn button,.btnl{min-height:38px;padding:0 12px}
 .btnl{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:8px;color:inherit;text-decoration:none}
-.impick{color:var(--pur)}
 .imwp{padding:12px 0;border-top:1px solid var(--line)}.card.imwp{padding:14px;border-top:0;margin-top:14px}.imwpf{display:flex;gap:6px;margin-top:8px}.imwpf input{flex:1;min-width:0}.imwpf button{flex:none}
 .podshow{border-top:1px solid var(--line)}.podh{display:flex;width:100%;text-align:left;border:0;border-radius:0;padding:10px 0;align-items:center;gap:10px}.podh .rdb b{white-space:normal}
 .imck{flex:none;width:34px;height:34px;min-height:34px!important;padding:0!important;border-radius:99px;border:1px solid var(--line2);background:transparent;color:transparent;font-size:16px;line-height:1}.imck:hover{color:var(--mute)}
@@ -948,10 +947,10 @@ ul.small li{margin:4px 0}}
 <div class="runbar" id="runBar" hidden><span class="rsess"><button type="button" class="rrec" id="runRec"></button><button type="button" class="prim" id="runSave">Save</button></span><span id="runTxt"></span><button type="button" id="runPop" hidden title="Pop out: keep the timer on top of other tabs" aria-label="Pop out">⧉</button></div>
 <div class="lseg subnav" id="subnav" role="tablist" hidden>
   <button type="button" role="tab" data-sub="kana" aria-selected="false"><b lang="ja">かな</b><span>Kana</span></button>
-  <button type="button" role="tab" data-sub="words" aria-selected="false"><b lang="ja">単語</b><span>Words</span><i class="nbadge srsb" hidden></i></button>
+  <button type="button" role="tab" data-sub="words" aria-selected="false"><b lang="ja">復習</b><span>SRS</span><i class="nbadge srsb" hidden></i></button>
   <button type="button" role="tab" data-sub="grammar" aria-selected="false"><b lang="ja">文法</b><span>Grammar</span></button>
   <button type="button" role="tab" data-sub="shadow" aria-selected="false"><b lang="ja">話す</b><span>Shadowing</span></button>
-  <button type="button" role="tab" data-sub="tests" aria-selected="false"><b lang="ja">模試</b><span>Tests</span></button>
+  <button type="button" role="tab" data-sub="tests" aria-selected="false"><b lang="ja">模試</b><span>JLPT</span></button>
   <button type="button" role="tab" data-sub="progress" aria-selected="false"><b lang="ja">成長</b><span>Progress</span></button>
   <button type="button" role="tab" data-sub="charts" aria-selected="false"><b lang="ja">時間</b><span>Time</span></button>
   <button type="button" role="tab" data-sub="recap" aria-selected="false"><b lang="ja">振り返り</b><span>Recap</span></button>
@@ -1025,7 +1024,7 @@ ul.small li{margin:4px 0}}
       <div class="acctbtns" style="margin-top:12px"><button type="button" id="lbRe" hidden>Refresh</button><span id="lbSt" class="mute small" role="status" style="align-self:center"></span></div>
     </section>
     <section class="card" id="stageCard">
-      <h2><span id="stH">Stage</span> <span class="jp">段階</span></h2>
+      <h2><span id="stH">Learning stage</span> <span class="jp">段階</span></h2>
       <div class="stagehead"><div class="numeral" id="stNum">II</div><div><h3 id="stName">Intermediate</h3><div class="lvl" id="stLvl"></div></div></div>
       <div class="ladder" id="ladder"></div>
       <div id="stBars"></div>
@@ -1035,7 +1034,7 @@ ul.small li{margin:4px 0}}
       <button type="button" class="glink stset" id="knSet">Edit counts in Settings ›</button>
     </section>
     <section class="card" id="wcCard" hidden>
-      <h2>Your cards <span class="jp">カード</span></h2>
+      <h2>SRS progress <span class="jp">復習</span></h2>
       <p class="wctot" id="wcTot"></p>
       <div class="wclist" id="wcList"></div>
       <p class="mute small" id="wcToday"></p>
@@ -1067,8 +1066,8 @@ ul.small li{margin:4px 0}}
     <div class="mute small" id="rdEmpty"><details class="how"><summary>How it works</summary><p>Add books (EPUB) and manga (CBZ, ZIP or images) from Google Drive or this device. Your Drive files show on all your devices. Each device keeps a copy the first time you open a volume, so it opens quickly after that. If the same file is on two devices, your bookmarked page carries over.</p></details></div>
     <div id="rdList"></div>
     <p class="mute small cvline">See how many of the words you know in a book or show before you start. <label class="btnl">Check a file<input type="file" id="cvF" accept=".epub,.srt,.vtt,.ass,.ssa,.mokuro,.txt" hidden></label></p>
-    <h3 class="imh">Free to read, by level</h3>
-    <p class="mute small imkey">★ marks Jeff-sensei's picks. Time counts toward Reading.</p>
+    <h3 class="imh">Free reading by level</h3>
+    <p class="mute small imkey">Time counts toward Reading.</p>
     <div id="im-read-lv"></div>
   </div>
   <div id="im-watch" hidden>
@@ -1076,7 +1075,7 @@ ul.small li{margin:4px 0}}
       <div class="imwpf"><input id="ytQ" type="url" placeholder="YouTube link" aria-label="YouTube link"><button type="button" class="prim" id="ytGo">Play</button></div>
       <div class="imwpf imwp2"><label class="btnl out">Video file<input type="file" id="scF" accept="video/*,.mkv,.mp4,.m4v,.webm,.mov" hidden></label><details class="how mute small"><summary>Scene loop</summary><p>An optional mode for video files. Work through one 2-minute scene: no subtitles, then Japanese subtitles, then line by line, then no subtitles again. Tap Scene loop under the video to start.</p></details></div></div>
     <h3 class="imh">By level</h3>
-    <p class="mute small imkey">★ marks Jeff-sensei's picks. Time counts toward Listening.</p>
+    <p class="mute small imkey">Time counts toward Listening.</p>
     <div id="im-watch-lv"></div>
   </div>
   <div id="im-listen" hidden>
@@ -1125,15 +1124,15 @@ ul.small li{margin:4px 0}}
 <section class="panel" id="p-words" hidden>
   <div class="stack">
     <section class="card">
-      <h2>Words <span class="jp">単語</span></h2>
+      <h2>SRS <span class="jp">復習</span></h2>
       <button type="button" class="prim srsgo" id="srsGo">Review</button>
       <p class="mute small" id="srsToday"></p>
       <p class="mute small" id="srsHelp">Tap a word in a book, manga or subtitle line to look it up, then press + Add. The card keeps the sentence you found it in. Review time counts toward SRS and Grammar.</p>
     </section>
     <section class="card" id="mnCard">
-      <details class="fold" id="mnFold"><summary><span>Ready to mine <span class="jp">採掘</span><small id="mnSum">Words you've met 3 times while reading or watching</small></span></summary>
+      <details class="fold" id="mnFold"><summary><span>Ready to mine <span class="jp">採掘</span><small id="mnSum">Words you've seen 3 times in immersion</small></span></summary>
       <details class="srsmore mntop"><summary>Mining rules</summary>
-        <p class="mute small">As you read books, manga and subtitles here, Tsumiage counts each word you meet. A word shows up in this list, and gets a dotted underline in the reader, once you have met it 3 times and it's inside your frequency cutoff. Grammar, old or rare words and words past your cutoff are left out. Easy loanwords, prefixes and suffixes, set phrases and compound verbs get an Acquire button in the word popup instead, since you can usually understand them without a card.</p>
+        <p class="mute small">As you read books, manga and subtitles here, Tsumiage counts each word you see. A word shows up in this list, and gets a dotted underline in the reader, once you have seen it 3 times and it's inside your frequency cutoff. Grammar, old or rare words and words past your cutoff are left out. Easy loanwords, prefixes and suffixes, set phrases and compound verbs get an Acquire button in the word popup instead, since you can usually understand them without a card.</p>
         <label class="chkrow"><input type="checkbox" id="mnOn"><span>Count words as I read and underline the ones ready to add</span></label>
         <label class="srsl">Frequency cutoff<select id="mnCut"><option value="auto">Auto, from your known words</option><option value="1000">Top 1,000 words</option><option value="3000">Top 3,000 words</option><option value="6000">Top 6,000 words</option><option value="10000">Top 10,000 words</option><option value="15000">Top 15,000 words</option><option value="20000">Top 20,000 words</option><option value="25000">Top 25,000 words</option><option value="30000">Top 30,000 words</option><option value="none">No limit</option></select></label>
         <p class="mute small" id="mnCutNow"></p>
@@ -1229,7 +1228,7 @@ ul.small li{margin:4px 0}}
   <div class="wcard">
     <small>ATLJAPANESE</small>
     <h2>Tsumiage</h2>
-    <p>Track your listening, reading and SRS time, your stage, and what you're watching and reading.</p>
+    <p>Track your listening, reading and SRS time, your learning stage, and what you're watching and reading.</p>
     <p class="mute small">Sign in with Google to save your log to a sheet in your own Google Drive. It syncs across your phone and laptop.</p>
     <button type="button" id="wSign" class="go">Sign in with Google</button>
     <button type="button" id="wLocal" class="plain">Use without signing in</button>
@@ -1662,7 +1661,7 @@ function goal(){const g=dGoal(),s=series(),last=s[s.length-1]||{lis:0,read:0,srs
   const m0=parse(monday(today())),tk=key(today());$('week').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=new Date(m0);d.setDate(d.getDate()+i);const k=key(d),v=map.get(k)||[0,0,0],t=(v[0]||0)+(v[1]||0)+(v[2]||0);
     return `<span class="${t>0&&t>=g?'on':t>0?'some':''}${k===tk?' today':''}${k>tk?' future':''}" title="${d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}${t?': '+hm(t):''}">${'月火水木金土日'[i]}</span>`}).join('')}
 function curStage(){if(!st.kana)return 0;let i=1;for(let j=2;j<STAGES.length;j++){const s=STAGES[j];if(st.words>=s.w&&st.kanji>=s.k)i=j;else break}return i}
-function stage(){const np=!!st.noPath;$('stageCard').classList.toggle('nopath',np);$('stH').textContent=np?'Words and kanji':'Stage';$('pathSet').checked=!np;
+function stage(){const np=!!st.noPath;$('stageCard').classList.toggle('nopath',np);$('stH').textContent=np?'Words and kanji':'Learning stage';$('pathSet').checked=!np;
   const i=curStage(),s=STAGES[i],nx=STAGES[i+1];
   $('stNum').textContent=s.n.replace('Stage ','');$('stName').textContent=s.name;$('stLvl').textContent=s.lvl;
   $('ladder').innerHTML=STAGES.map((_,j)=>`<span class="${j<i?'on':j===i?'cur':''}"></span>`).join('');
@@ -1799,7 +1798,7 @@ function maybeSetup(){try{if(localStorage.getItem(STORE+'-setup'))return}catch(e
     if(step===2){const n=st.finished.length;el.innerHTML=hd('Anything you\'ve already finished?')+`<p class="mute small" style="margin:0 0 10px">Manga, books, shows, movies or games you've finished in Japanese. Pick a type, then paste your list. You can skip this and add more later on the Titles tab.</p>
       ${n?`<p class="small" style="margin:0 0 10px">Already on your shelf: ${n} ${n===1?'title':'titles'}.</p>`:''}<div id="flBox"></div>`+nav('Skip');
       const nx=()=>el.querySelector('#obNext');flBox(el.querySelector('#flBox'),Object.assign(fo,{onDraw:k=>{const b=nx();if(b){b.textContent=k?`Add ${k}`:'Skip';b.className=k?'prim':'obskip'}}}))}
-    if(step===3){const askK=ask.k,askW=ask.w;el.innerHTML=hd('A few quick questions')+`<p class="mute small" style="margin:0 0 12px">These set your stage and daily goal. You can change them later in Settings and under Goals on Today.</p>
+    if(step===3){const askK=ask.k,askW=ask.w;el.innerHTML=hd('A few quick questions')+`<p class="mute small" style="margin:0 0 12px">These set your learning stage and daily goal. You can change them later in Settings and under Goals on Today.</p>
       ${askK?`<b>Can you read hiragana and katakana?</b><div class="lopt" id="suK" style="margin:6px 0 14px"><button data-kana="1" aria-pressed="${kana===true}">Yes</button><button data-kana="0" aria-pressed="${kana===false}">Not yet</button></div>`:''}
       ${askW?`<b>About how many words and kanji do you know?</b><p class="mute small" style="margin:2px 0 6px">Your Jiten profile shows both. Not sure? Leave them blank.</p>
       <div class="lform2" style="margin-bottom:14px"><label>Known words<input id="suW" inputmode="numeric" placeholder="0" value="${st.words||''}"></label><label>Known kanji<input id="suJ" inputmode="numeric" placeholder="0" value="${st.kanji||''}"></label></div>`:''}
@@ -2021,7 +2020,7 @@ function drawLYear(){const ys=anyYears();if(!ys.length){$('lv-year').innerHTML='
   const vs=pT>=600?` (${T>=pT?'up':'down'} from ${H(pT)} in ${+libYear-1})`:'';
   const fd=d=>d.toLocaleDateString('en-US',{month:'long',day:'numeric'});
   const timeCard=T?`<div class="card lcard"><h3>Time</h3><div class="lnums"><div><b>${H(T).toLocaleString()}</b><span>hours${vs}</span></div><div><b>${dn}</b><span>${dn===1?'day':'days'} with study</span></div></div>
-   <p>Listening ${H(L)} h · Reading ${H(R)} h · SRS and grammar ${H(S)} h.<br>${share}% immersion${tgt!=null?` (your stage aims for ${tgt}%)`:''}.${big?` Biggest day: ${fd(big.d)}, ${hm(tot(big))}.`:''}</p></div>`:'';
+   <p>Listening ${H(L)} h · Reading ${H(R)} h · SRS and grammar ${H(S)} h.<br>${share}% immersion${tgt!=null?` (your learning stage aims for ${tgt}%)`:''}.${big?` Biggest day: ${fd(big.d)}, ${hm(tot(big))}.`:''}</p></div>`:'';
   let titles='',top=null,ktxt='';
   if(f.length){const pages=f.reduce((p,x)=>p+(meta(x).p||0),0),ser={};f.filter(x=>KIND(x[1])==='manga').forEach(x=>{const s_=serOf(x[2],meta(x));ser[s_]=(ser[s_]||[]).concat([x])});
     top=Object.entries(ser).sort((a,b)=>b[1].length-a[1].length)[0];const mon={};f.forEach(x=>{const mo=finMo(x[0]);if(mo>=0)mon[mo+1]=(mon[mo+1]||0)+1});const bm=Object.entries(mon).sort((a,b)=>b[1]-a[1])[0];
@@ -2874,7 +2873,6 @@ function imPrefSet(o){try{localStorage.setItem(STORE+'-imm',JSON.stringify(Objec
 const imMine=()=>{const s=curStage();return s<=0?[6,5]:s===1?[5,4]:s===2?[3]:s===3?[2]:[1]};
 const onList=t=>st.bc.some(b=>b.t===t)||(st.finished||[]).some(f=>f[2]===t);
 function imAddTitle(t,y){if(onList(t)){banner(`${t} is already on your list.`);return}st.bc.unshift({t,y,v:0,r:0});refresh();banner(`Added ${t} to Reading now on the Titles tab.`);imDraw()}
-const imPick=x=>x.j?'<span class="impick" title="Jeff-sensei\'s pick" aria-label="Jeff-sensei\'s pick">★</span> ':'';
 // Finished marks: one per item, kept in this browser. A value of 0 means the student took the mark off, so it isn't set again by itself.
 const imKey=x=>x.id||'t:'+x.t;
 const imDoneAll=()=>{try{return JSON.parse(localStorage.getItem(STORE+'-done')||'{}')}catch(e){return{}}};
@@ -2883,14 +2881,14 @@ function imDoneAuto(k){if(!(k in imDoneAll()))imDoneSet(k,true)}
 const imIsDone=x=>!!imDoneAll()[imKey(x)];
 const imCk=x=>{const d=imIsDone(x);return `<button type="button" class="imck${d?' on':''}" data-done="${esc(imKey(x))}" aria-pressed="${d}" aria-label="${d?'Finished. Tap to take the mark off':'Mark as finished'}" title="${d?'Finished':'Mark as finished'}">✓</button>`};
 const imCls=x=>imIsDone(x)?' isdone':'';
-const imSub=x=>`<div class="mute small">${imPick(x)}${esc(x.n||'')}</div>`;
+const imSub=x=>`<div class="mute small">${esc(x.n||'')}</div>`;
 function imRow(x,saved){const by=x.a?` <span class="mute small">${esc(x.a)}</span>`:'';
   if(x.k==='az'){const m=saved.get('az:'+x.id),P=m&&m.fp&&(st.pos||{})[m.fp];let pct=0;if(m&&m.total){let p=m.pos||0;if(P&&(+P.t||0)>(m.pt||0))p=P.p;pct=Math.min(100,Math.floor(p/m.total*100))}
     if(pct>=99)imDoneAuto(imKey(x));
     return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<div class="rdb"><b>${esc(x.t)}${by}</b><div class="mute small">Aozora Bunko · ${esc(x.n||'')}${pct?` · ${pct}% read`:''}</div>${pct?`<div class="lbar"><i style="width:${pct}%"></i></div>`:''}</div>
     <span class="rdbtn"><button type="button" class="out" data-azo="${esc(x.id)}">Read</button>${lbxFor(x.id)?`<button type="button" data-azl="${esc(lbxFor(x.id).id)}">Listen</button>`:''}</span></div>`}
   if(x.k==='tdk'){const p=tdkPos()[x.id]||{};if(p.done)imDoneAuto(x.id);const dn=imIsDone(x);
-    return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<img class="tdkcv" src="${TDK+x.cv}" alt="" loading="lazy" referrerpolicy="no-referrer"><div class="rdb"><b>${esc(x.t)}</b><div class="mute small">${imPick(x)}Tadoku · ${esc(x.n)}${dn?' · Finished':p.o?' · Opened':''}</div></div>
+    return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<img class="tdkcv" src="${TDK+x.cv}" alt="" loading="lazy" referrerpolicy="no-referrer"><div class="rdb"><b>${esc(x.t)}</b><div class="mute small">Tadoku · ${esc(x.n)}${dn?' · Finished':p.o?' · Opened':''}</div></div>
     <span class="rdbtn"><button type="button" class="out" data-tdkm="${esc(x.id)}" title="Opens the book on Tadoku's site with the timer">Read</button></span></div>`}
   if(x.k==='tdka'){const b=x.b0,g='tdk:'+b.id,P=epPos()[g]||{},q=tdkPos()[b.id]||{};if(P.done||b.yv&&imDoneAll()['ytv:'+b.yv])imDoneAuto(x.id);const dn=imIsDone(x);
     return `<div class="rdrow imrow${imCls(x)}">${imCk(x)}<img class="tdkcv" src="${TDK+b.cv}" alt="" loading="lazy" referrerpolicy="no-referrer"><div class="rdb"><b>${esc(b.t)}</b><div class="mute small">Tadoku · ${esc(b.n)}${dn?' · Finished':P.t||q.l?' · Started':''}</div></div>
@@ -4527,7 +4525,7 @@ async function mnDraw(){const box=$('mnList');if(!box)return;const pr=mnPref();$
   $('mnHead').textContent=`${list.length} word${list.length===1?'':'s'} ready. Added today: ${today}. The guide says 5 to 10 new words a day.`;
   $('mnSum').textContent=list.length?`${list.length.toLocaleString()} word${list.length===1?'':'s'} ready · ${today} added today`:'No words ready yet';
   const fl=mnFloor();$('mnFloor').hidden=!fl;if(fl)$('mnFloor').textContent=`You have fewer cards here than known words, so the ${fl.toLocaleString()} most common words count as known. Import your Jiten words below and Tsumiage goes by your own list.`;
-  if(!list.length){box.innerHTML=`<p class="mute small">${MN.w.size?'Nothing yet. Words show up here once you have met them 3 times.':'Read a book, manga or subtitles here, and words you meet 3 times show up in this list.'}</p>`;return}
+  if(!list.length){box.innerHTML=`<p class="mute small">${MN.w.size?'Nothing yet. Words show up here once you have seen them 3 times in immersion.':'Read a book, manga or subtitles here, and words you meet 3 times show up in this list.'}</p>`;return}
   const show=mnMore?list.slice(0,200):list.slice(0,12);
   box.innerHTML=show.map(r=>`<div class="mnr" data-id="${r.id}"><div class="mnw"><b lang="ja">${esc(r.w)}</b>${r.r&&r.r!==r.w?` <span class="mute" lang="ja">${esc(r.r)}</span>`:''} <span class="mnn">${r.n}×</span>${kn(r)?'<span class="mnkk">known kanji</span>':''}</div>
     <div class="mnm small">${esc(r.m)}</div>${r.s?`<div class="mns small mute" lang="ja">${sHl(r.s,r.f||'',r.w)}</div>`:''}
@@ -4763,7 +4761,7 @@ async function cvFileText(f){const n=f.name.toLowerCase();
   if(/\.mokuro$/.test(n)){const j=JSON.parse(raw);const x=cvManga({mk:j});return{t:x.t,k:'m',pg:x.pg}}
   return{t:raw,k:'f'}}
 async function cvCheck(f){if(!f)return;const k='f:'+f.name+'|'+f.size,title=f.name.replace(/\.[^.]+$/,'');await cvReady();
-  if(!cvHas()){banner('Your score shows once you have word cards that are past learning. Add words in Study > Words, or bring them in from Jiten.',true);return}
+  if(!cvHas()){banner('Your score shows once you have word cards that are past learning. Add words in Study > SRS, or bring them in from Jiten.',true);return}
   const sh=lsheet(`<h3>${esc(title)}<button class="x" data-close aria-label="Close">×</button></h3><p class="mute" id="cvChk">Checking words…</p>`);
   try{const x=await cvFileText(f);if(!x.t||!/[\u3040-\u30ff\u4e00-\u9fff]/.test(x.t)||x.t.replace(/\s/g,'').length<20)throw new Error('empty');
     const wl=await cvWords(x.t,p=>{const e=sh.el.querySelector('#cvChk');if(e)e.textContent=`Checking words ${Math.round(p*100)}%`});
@@ -6878,17 +6876,21 @@ const tSigned=()=>{try{return everSigned()&&!!ls.get(K.sid)}catch(e){return fals
 const tKana=()=>{const b=document.querySelector('#subnav [data-sub=kana]');return !!b&&!b.dataset.off};
 const tHist=()=>{const b=document.querySelector('#subnav [data-sub=hist]');return !!b&&!b.dataset.off};
 const TOUR=[
-  {tab:'today',sel:['#p-today .ringwrap','#gSub'],h:'Today 今日',x:'The ring fills up as you log time today. Listening, reading, and SRS and grammar all count toward it. When the ring closes, you have met your daily goal, and the line next to it tells you how much time is left.'},
-  {tab:'today',sel:['#week','#wkBar','#gEdit','#myBars'],h:'This week and your goals',x:'The squares are this week, Monday to Sunday. A full square means you met your daily goal that day, and a pale one means you logged some time. The bar shows how close you are to your weekly goal. Tap Goals to set a daily, weekly, monthly or yearly goal. Clear a box to turn that goal off.'},
-  {tab:'today',sel:['#tmFold','#manFold'],h:'Timer and Log time',x:'When you sit down to study, open Timer, pick Listening, Reading, or SRS & Grammar, and press Start. It keeps counting if your screen locks. Press Stop and save when you finish. If you studied away from the app, open Log time and type the minutes for each kind, like 45, 1:30 or 1.5h. You can also pick which title the time was for.'},
-  {tab:'study',sel:'#subnav',h:'Study 勉強',x:()=>(tKana()?'Kana comes first, with lessons and drills for hiragana and katakana. It stays here until you can read both. ':'')+'Words is your flashcard review. Grammar has conjugation practice and drills for each Genki lesson. Shadowing plays a line of audio and has you say it back the same way, then plays you both. Tests is for one timed JLPT practice test a month, and it keeps your scores.'},
-  {tab:'words',sel:'#p-words .stack>section:first-child',h:'Words 単語',x:'Press Review once a day to go through the cards that are due. When nothing is due, the button says so. To make a card, tap a word while you read or watch in the app, then press + Add. The card keeps the sentence you found it in. Ready to mine lists words you have met 3 times, so you know which ones are worth adding. If you use Jiten, you can bring your deck in from Settings.'},
-  {tab:'read',sel:'#imSeg',h:'Immersion 多読多聴',x:'This is where you read and watch in Japanese. Read has your own books and manga, plus free books sorted by level. Watch & listen has YouTube, video files and podcasts, also sorted by level. Everything opens inside Tsumiage, so you can tap any word to look it up, and the time counts toward your goal by itself.'},
-  {tab:'read',fit:1,sel:['#im-read .imh','#im-read .imkey','#im-read-lv > details.imlvl > summary'],h:'Free material by level',x:'Pick your JLPT level, from N5 to N1, to see free books at that level. ★ marks Jeff-sensei\'s picks. Your own books and manga sit above this list. Add EPUB books, or manga as CBZ, ZIP or images, from Google Drive or this device. Files from Google Drive show on all your devices.'},
-  {tab:'library',sel:'#libAdd',h:'Titles 作品',x:'Titles is your shelf for everything you read, watch and play. Press + Add a title to add a book, manga, show, movie, game or YouTube channel. Search for it, or add it yourself if it isn\'t listed. Time you log for a title adds up on its card.'},
-  {tab:'library',sel:'#lmode',h:'Now and Finished',x:'Now shows what you are in the middle of. Tap +1 episode or +1 volume as you go, and open ⋯ for everything else. When you get to the end, open ⋯ and choose I finished it. The title moves to Finished with the date and the time you spent on it.'},
-  {tab:'stats',sel:'#subnav',h:'Stats 記録',x:()=>'Progress shows your stage, your cards, practice test scores and badges. Time has your daily averages, reading speed and charts. Charts show up after 14 days of logging. Recap is your year so far, with ways to share it.'+(tHist()?' History lists each study session, and you can fix or delete one there.':'')},
-  {sel:['#sync','#dictBtn','#gear'],h:'Dictionary and Settings',x:()=>'The book button opens the dictionary. Look up any word there and add it to your cards. The gear opens Settings, where you set your level, the look of the app and your daily card limits. You can also make backups, bring in data from Jiten and other apps, and start this tour again under Help. '+(tSigned()?'The sync button next to them saves your log to your Google sheet.':'Sign in with Google in Settings to keep your log in your Google Drive and on all your devices.')}];
+  {tab:'today',sel:'.nav [data-tab="today"]',h:'Today 今日',x:'Today shows your study time for today and this week, next to the goals you set. It is also where you add time you studied outside the app.'},
+  {tab:'today',sel:['#p-today .ringwrap','#gSub'],h:'Your day',x:'The ring is today\'s study time toward your daily goal. The line that reads like "1:00 to go today" says how much is left.'},
+  {tab:'today',sel:['#week','#wkBar','#gEdit','#myBars'],h:'Your week and goals',x:'The squares are this week, Monday to Sunday, and the bar is your weekly goal. Goals is where you set or turn off a daily, weekly, monthly or yearly goal.'},
+  {tab:'today',sel:['#tmFold','#manFold'],h:'Timer and Log time',x:'Most of what you do in Tsumiage is counted for you, like reading, watching and reviewing cards. Timer and Log time are for study you do outside the app, like a show on TV or a paper book.'},
+  {tab:'study',sel:'.nav [data-tab="study"]',h:'Study 勉強',x:()=>'Study holds your practice: '+(tKana()?'kana, ':'')+'flashcards, grammar, shadowing and JLPT practice tests. Each one has its own tab inside.'},
+  {tab:'study',sel:'#subnav',h:'Study sections',x:()=>(tKana()?'Kana teaches hiragana and katakana, and it stays here until you can read both. ':'')+'SRS is your flashcards for words and kanji. Grammar has conjugation practice and drills that follow Genki. Shadowing plays a line of audio for you to repeat out loud. JLPT has a timed practice test each month and keeps your scores.'},
+  {tab:'words',sel:'#p-words .stack>section:first-child',h:'SRS 復習',x:'Your cards come from words you look up while you read or watch in Tsumiage, and each card keeps the sentence it came from. Ready to mine, below, lists words you have seen 3 times in immersion, which are the ones worth a card. A Jiten deck can come in from Settings.'},
+  {tab:'read',sel:'.nav [data-tab="read"]',h:'Immersion 多読多聴',x:'Immersion is where you read and watch in Japanese inside Tsumiage. Any word can be looked up, and the time counts toward your goal by itself.'},
+  {tab:'read',sel:'#imSeg',h:'Read and Watch & listen',x:'Read holds your own books and manga, plus free reading sorted by level. Watch & listen holds YouTube, video files and podcasts, also sorted by level.'},
+  {tab:'read',fit:1,sel:['#im-read .imh','#im-read .imkey','#im-read-lv > details.imlvl > summary'],h:'Free reading by level',x:'This is free reading material sorted from N5 to N1, with your level open first. Your own files sit above it: EPUB books, and manga as CBZ, ZIP or page images, with a .mokuro file if you have one.'},
+  {tab:'library',sel:'.nav [data-tab="library"]',h:'Titles 作品',x:'Titles is your shelf for everything you read, watch and play, in Tsumiage or anywhere else. Add a title adds a book, manga, show, movie, game or YouTube channel.'},
+  {tab:'library',sel:'#lmode',h:'Now and Finished',x:'Now holds what you are in the middle of. Finished holds what you have completed, with the date you finished.'},
+  {tab:'stats',sel:'.nav [data-tab="stats"]',h:'Stats 記録',x:'Stats shows how far you have come. It only shows numbers. Anything you can change, like your level, lives in Settings.'},
+  {tab:'stats',sel:'#subnav',h:'Stats sections',x:()=>'Progress has your learning stage, numbers about your SRS cards, JLPT scores and badges. Time has your daily averages, reading speed and charts. Recap is your year so far, ready to share.'+(tHist()?' History lists each study session.':'')},
+  {sel:['#sync','#dictBtn','#gear'],h:'Dictionary and Settings',x:()=>'The book button opens the dictionary. The gear opens Settings, which holds your level, the look of the app, card limits, backups, imports from Jiten and other apps, and this tour under Help.'+(tSigned()?' The sync button saves your log to your Google sheet.':' Signing in with Google, also in Settings, keeps your log on all your devices.')}];
 let tourOn=null;
 function tourStart(){if(tourOn)return;let i=0;const back=document.querySelector('.panel:not([hidden])'),was=back?back.id.slice(2):'today';
   try{if(!$('settings').hidden)closeSettings()}catch(e){}
@@ -6903,19 +6905,19 @@ function tourStart(){if(tourOn)return;let i=0;const back=document.querySelector(
     if(s.fit)while(t.length>1&&h(t)>innerHeight*.4)t.pop();
     if(!t.length){const nb=s.tab?document.querySelector(`.nav [data-tab="${s.tab}"]`):null;t=nb?[nb]:[]}return t.length?t:null}
   function box(){const rs=tgt.map(t=>t.getBoundingClientRect());const l=Math.min(...rs.map(r=>r.left)),t=Math.min(...rs.map(r=>r.top)),r=Math.max(...rs.map(r=>r.right)),b=Math.max(...rs.map(r=>r.bottom));return{left:l,top:t,right:r,bottom:b,width:r-l,height:b-t}}
-  const inTop=()=>tgt.some(t=>t.closest('.top'));
+  const inTop=()=>tgt.some(t=>t.closest('.top')),inNav=()=>tgt.some(t=>t.closest('.nav'));
   function go(n){i=n;const s=TOUR[i];tgt=target(s);const last=i===TOUR.length-1;
     card.innerHTML=`<div class="thd"><span class="mute small">${i+1} of ${TOUR.length}</span><button type="button" class="x" data-t="x" aria-label="Close the tour">×</button></div>
       <h3 id="tH">${esc(s.h)}</h3><p id="tX">${esc(typeof s.x==='function'?s.x():s.x)}</p>
       <div class="tnav">${last?'':'<button type="button" class="tskip" data-t="x">Skip tour</button>'}<span></span>${i?'<button type="button" data-t="b">Back</button>':''}<button type="button" class="prim" data-t="n">${last?'Done':'Next'}</button></div>`;
     // A tall card (like Stage) starts just under the sticky header, so its heading stays in view and the tour card sits over its lower part.
     // A tall target starts just under the sticky header, so its heading stays in view and the card sits over its lower part. A short one sits in the top part of the screen, leaving room for the card below.
-    if(tgt&&!inTop()){const r=box();scrollBy(0,r.top-(headB()+(r.height>innerHeight*.45?10:24)))}else scrollTo(0,0);
+    if(tgt&&!inTop()&&!inNav()){const r=box();scrollBy(0,r.top-(headB()+(r.height>innerHeight*.45?10:24)))}else scrollTo(0,0);
     requestAnimationFrame(()=>{place();card.querySelector('[data-t=n]').focus({preventScroll:true})})}
   // Light up the target and put the card below it, or above it when there's no room below. With no room either side, the card sits at the bottom, over the target's lower part.
   function place(){const vw=innerWidth,vh=innerHeight,cw=Math.min(400,vw-24);card.style.width=cw+'px';
     if(!tgt){spot.style.opacity=0;card.style.left=(vw-cw)/2+'px';card.style.top=Math.max(12,(vh-card.offsetHeight)/2)+'px';return}
-    const r=box(),pad=6,top=Math.max(inTop()?4:headB()+2,r.top-pad),bot=Math.min(vh-4,r.bottom+pad),h=bot-top;spot.style.opacity=1;
+    const r=box(),pad=6,top=Math.max(inTop()||inNav()?4:headB()+2,r.top-pad),bot=Math.min(vh-4,r.bottom+pad),h=bot-top;spot.style.opacity=1;
     Object.assign(spot.style,{left:Math.max(4,r.left-pad)+'px',top:top+'px',width:Math.min(vw-8,r.width+pad*2)+'px',height:Math.max(0,h)+'px'});
     const ch=card.offsetHeight,below=vh-bot-12,above=top-12;let y;
     if(below>=ch)y=bot+10;else if(above>=ch)y=top-10-ch;else y=vh-ch-12;
@@ -7208,7 +7210,7 @@ setTimeout(rsBackfill,2000);
 // ---------- Japanese labels (optional, per device) ----------
 // Swaps exact English labels for Japanese. Settings and import instructions stay in English so setup steps stay clear.
 // To change a word, edit JAL below. Keys are the English text exactly as shown.
-const JAL={'Your year':'1年のまとめ','Google Drive':'Googleドライブ','This device':'この端末',"★ marks Jeff-sensei's picks. Time counts toward Reading.":'★はJeff先生のおすすめ。時間は読書に記録されます。',"★ marks Jeff-sensei's picks. Time counts toward Listening.":'★はJeff先生のおすすめ。時間は聴解に記録されます。','day streak':'日連続','Not signed in':'未ログイン','Reconnect':'再接続','Saved':'保存済み','Saving…':'保存中…','Tap to reconnect':'タップして再接続','Offline':'オフライン',
+const JAL={'Your year':'1年のまとめ','Google Drive':'Googleドライブ','This device':'この端末','Time counts toward Reading.':'時間は読書に記録されます。','Time counts toward Listening.':'時間は聴解に記録されます。','day streak':'日連続','Not signed in':'未ログイン','Reconnect':'再接続','Saved':'保存済み','Saving…':'保存中…','Tap to reconnect':'タップして再接続','Offline':'オフライン',
  'Today':'今日','Progress':'成長','Library':'作品','Charts':'グラフ',
  'Daily goal':'1日の目標','This week':'今週','Daily goal met':'今日の目標達成','No daily goal':'1日の目標なし','Nothing logged yet today':'今日はまだ記録なし','Clear':'クリア','min':'分','Weekly goal':'週の目標','hours':'時間',
  'Timer':'タイマー','Listening':'リスニング','Reading':'リーディング','SRS & Grammar':'SRS・文法','SRS and Grammar':'SRS・文法',
@@ -7217,7 +7219,7 @@ const JAL={'Your year':'1年のまとめ','Google Drive':'Googleドライブ','T
  "Which title was this time for?":'この時間はどの作品？','Optional. Only new minutes count. Change 1:00 to 1:30 and the title gets 30 minutes.':'任意。増えた分だけが入ります。1:00を1:30にすると、作品には30分。','No specific title':'特になし','Type minutes or hours: 45, 1:30 or 1.5h.':'分か時間で入力：45、1:30、1.5h','Now at':'今','Save day':'保存','Type 45, 1:30 or 1.5h':'45、1:30、1.5h のように入力',
  'Share your week':'今週を共有','Copies a short summary you can paste in Discord.':'Discordに貼れる短いまとめをコピーします。','Copy my week':'今週をコピー','Preview':'プレビュー',
  'Averages':'平均','7-day average':'7日間の平均','30-day average':'30日間の平均','Past year average':'過去1年の平均','All-time hours':'累計時間','Personal records':'自己ベスト',
- 'Stage':'段階','Focus at this stage':'この段階でやること','Known words':'知っている単語','Known kanji':'知っている漢字','I can read hiragana and katakana':'ひらがなとカタカナが読める','Show my pace to the next stage':'次の段階までのペースを表示',
+ 'Stage':'段階','Learning stage':'学習段階','Focus at this stage':'この段階でやること','Known words':'知っている単語','Known kanji':'知っている漢字','I can read hiragana and katakana':'ひらがなとカタカナが読める','Show my pace to the next stage':'次の段階までのペースを表示',
  'Fundamentals':'基礎','Beginner':'初級','Intermediate':'中級','Advanced':'上級','Fluent':'流暢','Native':'ネイティブ','Academic':'アカデミック',
  'Last month':'先月','Copy my year':'今年をコピー','Preview my week':'今週のプレビュー','Badges':'バッジ','Day':'日付','Month':'月','Year only':'年だけ','Date unknown':'日付不明','Change date':'日付を変更','Finished on':'完了日',
  '+ Add a title':'＋作品を追加','Reading and watching now':'途中の作品','Finished':'完了','Mark finished':'完了にする','Shelf':'本棚','Stats':'統計','Year':'年間','Group manga by series':'漫画をシリーズでまとめる',
@@ -7267,9 +7269,9 @@ $('impFile').onchange=async()=>{$('impPrev').classList.remove('err');const f=$('
     impKanji=kf.size;const kper={};let kbase=0;kf.forEach(d=>{if(!d||big.includes(d))kbase++;else kper[d]=(kper[d]||0)+1});impKHist=impKanji?weekly(kper,kbase,impKanji):null;
     $('impWtxt').textContent=`Update my known words to ${impWords.toLocaleString()}`+(st.words?` (now ${st.words.toLocaleString()})`:'');$('impW').parentElement.hidden=!impWords;$('impW').checked=!!impWords;
     $('impKtxt').textContent=`Update my kanji to ${impKanji.toLocaleString()}`+(st.kanji?` (now ${st.kanji.toLocaleString()})`:'')+'. A kanji counts once a known word uses it.';$('impK').parentElement.hidden=!impKanji;$('impK').checked=!!impKanji;
-    // The cards themselves, with their schedules, go to Study > Words (the same import as the one there).
+    // The cards themselves, with their schedules, go to Study > SRS (the same import as the one there).
     const nowS=Date.now()/1000,cards=j.cards.filter(c=>c&&+c.s!==4),due=cards.filter(c=>[1,2,3].includes(+c.s)&&+c.du&&+c.du<=nowS).length;
-    $('impCtxt').textContent=`Add my ${cards.length.toLocaleString()} Jiten cards to Study > Words with their review schedules`+(due?` (${due.toLocaleString()} due now)`:'');$('impC').parentElement.hidden=!cards.length;$('impC').checked=!!cards.length;$('impCk').parentElement.hidden=!cards.length;
+    $('impCtxt').textContent=`Add my ${cards.length.toLocaleString()} Jiten cards to Study > SRS with their review schedules`+(due?` (${due.toLocaleString()} due now)`:'');$('impC').parentElement.hidden=!cards.length;$('impC').checked=!!cards.length;$('impCk').parentElement.hidden=!cards.length;
     $('impNoK').hidden=hasText||!impWords;$('impTime').parentElement.hidden=!imp.length;
     $('impPrev').textContent=impWords||imp.length||cards.length?'':'This backup has no known words or reviews in it yet.';$('impOpts').hidden=!impWords&&!imp.length&&!cards.length;impSummary()}
   catch(e){$('impPrev').classList.add('err');$('impPrev').textContent="That doesn't look like a Jiten Complete Backup. On Jiten, choose Export, then Complete Backup, and pick the .json it downloads."}};
@@ -7279,7 +7281,7 @@ $('impGo').onclick=async()=>{const w=$('impW').checked&&impWords,k=$('impK').che
     if($('impCk').checked){say('Marking the kanji in words you know…');try{cr.kk=await srsKanjiKnown()}catch(e){}}}
   const res=t?mergeDays(impTimeRows().map(([d,m])=>[d,[m,null,null]]),$('impRep').checked):null;
   if(w){st.words=impWords;st.wH=impHist||snap(st.wH,impWords)}if(k){st.kanji=impKanji;st.kH=impKHist||snap(st.kH,impKanji)}refresh();
-  $('impStatus').textContent='Done: '+[cr&&`${(cr.add+cr.upd).toLocaleString()} cards added or updated in Study > Words`+(cr.same?` (${cr.same.toLocaleString()} already up to date)`:''),cr&&cr.kk&&`${cr.kk.toLocaleString()} kanji from words you know marked as known`,w&&'known words updated',k&&'kanji updated',res&&doneMsg(res)].filter(Boolean).join(', ')+'.';confetti($('impGo').getBoundingClientRect(),40,1);impSummary()};
+  $('impStatus').textContent='Done: '+[cr&&`${(cr.add+cr.upd).toLocaleString()} cards added or updated in Study > SRS`+(cr.same?` (${cr.same.toLocaleString()} already up to date)`:''),cr&&cr.kk&&`${cr.kk.toLocaleString()} kanji from words you know marked as known`,w&&'known words updated',k&&'kanji updated',res&&doneMsg(res)].filter(Boolean).join(', ')+'.';confetti($('impGo').getBoundingClientRect(),40,1);impSummary()};
 // ---------- more imports: spreadsheet, AniList, MyAnimeList, WaniKani, JPDB, Anki ----------
 document.querySelectorAll('.srcs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.srcs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.ipan').forEach(p=>p.hidden=p.dataset.src!==b.dataset.src)});
 const ymd=(y,m,d)=>{if(!(m>=1&&m<=12&&d>=1&&d<=31&&y>=1980&&y<=2100))return null;const x=new Date(y,m-1,d);return x.getMonth()===m-1?key(x):null};
@@ -8227,7 +8229,7 @@ async function swLoad(force){if(swBusy||!everSigned()||!tokenOk()||!navigator.on
   catch(e){swState(e&&e.auth?'Reconnect to Google to update.':"Couldn't update. Check your connection.")}
   swBusy=false;swDraw(true);try{if(st.lbr&&st.lbr.on)lbRun(false)}catch(e){}}
 function swState(t){['swSt','swSt2'].forEach(i=>{if($(i))$(i).textContent=t})}
-const SW_COLS=[['n','Name'],['stg','Stage'],['w','Words'],['wk','This week'],['a30','Avg a day'],['sk','Streak'],['last','Last studied']];
+const SW_COLS=[['n','Name'],['stg','Learning stage'],['w','Words'],['wk','This week'],['a30','Avg a day'],['sk','Streak'],['last','Last studied']];
 const swVal=(c,k)=>k==='wk'?c.wl+c.wr:k==='last'?c.last||'':k==='n'?(c.n||'').toLowerCase():c[k]||0;
 function swDraw(noLoad){const card=$('swCard');if(!card)return;const signed=everSigned(),L=swList();if($('viewSet'))$('viewSet').hidden=!signed;card.hidden=!signed||!L.length;if(!signed)return;
   const cols=card.parentElement;if(L.length&&cols.firstElementChild!==card)cols.prepend(card);if(!L.length&&cols.lastElementChild!==card)cols.append(card);
