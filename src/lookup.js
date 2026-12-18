@@ -184,7 +184,7 @@ function dDevSay(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel
 // Waits for the list of recordings when it hasn't loaded yet, so an early tap still gets the VOICEVOX recording.
 const dSay=t=>{const go=()=>vvPlay(t,()=>dDevSay(t));if(vvSet)go();else{const p=vvLoad();p?p.then(go):dDevSay(t)}};
 setTimeout(vvLoad,1500);
-function dSrc(){try{if(rd)return rd.meta.title||rd.meta.name;if(mg)return mg.meta.title||mg.meta.name;if(yt)return yt.title||'YouTube';if(sc)return sc.title}catch(e){}return ''}
+function dSrc(){try{if(rd)return rd.meta.title||rd.meta.name;if(mg)return mg.meta.title||mg.meta.name;if(yt)return yt.title||'YouTube';if(sc)return sc.title;if(gm)return gm.title}catch(e){}return ''}
 // The popup itself, dShow, is in words.js.
 function dOn(){try{return localStorage.getItem(STORE+'-look')!=='0'}catch(e){return true}}
 async function dAt(x,y,ev){let p=dPoint(x,y);if(!p||!dJa.test(p.txt[0]||''))return false;const w=await dWord(p);if(w&&w.i!==p.i)p=dCut(p,w.i);const key0=p.map[0];if(dLast&&dLast.n===key0[0]&&dLast.o===key0[1]&&dPop)return true;
