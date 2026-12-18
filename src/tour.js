@@ -1,5 +1,5 @@
 // ---------- Tour: one short card at a time, pointing at each part of the app ----------
-// Starts after first-run setup, and from Settings > Help. Skip or × ends it anytime; Esc too, and the arrow keys move between stops.
+// Starts after first-run setup, and from Take the tour at the bottom of Settings. Skip or × ends it anytime; Esc too, and the arrow keys move between stops.
 // Each stop opens its tab, then lights up one thing there. A stop whose thing isn't on screen (hidden for this student) points at its tab button instead.
 // sel can be a list: the light then covers all of them that are on screen. x can be a function, for text that depends on this student.
 const tSigned=()=>{try{return everSigned()&&!!ls.get(K.sid)}catch(e){return false}};
@@ -20,7 +20,7 @@ const TOUR=[
   {tab:'library',sel:'#lmode',h:'Now and Finished',x:'Now holds what you are in the middle of. A title with a file has a Read button that opens it. Finished holds what you have completed, with the date you finished.'},
   {tab:'stats',sel:'.nav [data-tab="stats"]',h:'Stats 記録',x:'Stats shows how far you have come. It only shows numbers. Anything you can change, like your level, lives in Settings.'},
   {tab:'stats',sel:'#subnav',h:'Stats sections',x:()=>'Progress has your learning stage, numbers about your SRS cards, JLPT scores and badges. Time has your daily averages, reading speed and charts. Recap is your year so far, ready to share.'+(tHist()?' History lists each study session.':'')},
-  {sel:['#sync','#dictBtn','#gear'],h:'Dictionary and Settings',x:()=>'The book button opens the dictionary. The gear opens Settings, which holds your level, your theme, card limits, backups, imports from Jiten and other apps, and this tour under Help.'+(tSigned()?' The sync button saves your log to your Google sheet.':' Signing in with Google, also in Settings, keeps your log on all your devices.')}];
+  {sel:['#sync','#dictBtn','#gear'],h:'Dictionary and Settings',x:()=>'The book button opens the dictionary. The gear opens Settings, which holds your level, your theme, card limits, backups, imports from Jiten and other apps, and this tour at the bottom.'+(tSigned()?' The sync button saves your log to your Google sheet.':' Signing in with Google, also in Settings, keeps your log on all your devices.')}];
 let tourOn=null;
 function tourStart(){if(tourOn)return;let i=0;const back=document.querySelector('.panel:not([hidden])'),was=back?back.id.slice(2):'today';
   try{if(!$('settings').hidden)closeSettings()}catch(e){}

@@ -323,6 +323,8 @@ input.bad{border-color:var(--red)}
 .shead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.shead h2{margin:0;font-size:22px}
 .shead .x{border:0;font-size:26px;width:44px;color:var(--mute)}
 .sset{border-top:1px solid var(--line);padding:16px 0}.sset:first-of-type{border-top:0}
+.sgrp{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:28px 0 0;padding-bottom:6px;border-bottom:2px solid var(--line)}.scard>.shead+.sgrp{margin-top:6px}.sgrp+.sset{border-top:0;padding-top:12px}
+.setfoot{margin:14px 0 0;color:var(--mute);display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.setfoot a,.setfoot .linkbtn{color:var(--pur)}.linkbtn{border:0;background:none;padding:0;min-height:44px;font:inherit;cursor:pointer;text-decoration:underline}.setfoot a{min-height:44px;display:inline-flex;align-items:center}
 .sset h3{font-size:15px;font-weight:700;margin:0 0 10px}
 .pshadd{display:flex;gap:8px;margin-top:6px}.pshadd input{flex:1;min-width:0}.pshadd button{flex:none}
 .pshrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}.pshrow span{overflow:hidden;text-overflow:ellipsis}.pshrow button{min-height:36px;padding:0 12px;font-size:13px}
@@ -1252,6 +1254,7 @@ ul.small li{margin:4px 0}}
 <div class="welcome" id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="setTitle">
   <div class="wcard scard">
     <div class="shead"><h2 id="setTitle">Settings <span class="jp">設定</span></h2><button type="button" class="x" id="setClose" aria-label="Close settings">×</button></div>
+    <h3 class="sgrp">You</h3>
     <section class="sset">
       <h3>Sync</h3>
       <p id="acctTxt" class="small" style="margin:0 0 12px"></p>
@@ -1268,6 +1271,20 @@ ul.small li{margin:4px 0}}
         <div><label for="nKanji">Known kanji</label><input id="nKanji" inputmode="numeric"></div>
       </div>
     </section>
+    <section class="sset">
+      <h3>Learning path</h3>
+      <label class="chkrow"><input type="checkbox" id="pathSet"><span>Show the ATLJapanese learning path (stages 0 to VI)</span></label>
+      <p class="mute small" style="margin:4px 0 8px">Your teacher's stages, with tips for each.</p>
+      <label class="chkrow pacerow"><input type="checkbox" id="paceOn"><span>Show my pace to the next stage</span></label>
+      <label class="chkrow" style="margin-top:10px"><input type="checkbox" id="kanaTabSet"><span>Show Kana (かな) under Study</span></label>
+      <p class="mute small" style="margin:6px 0 0">Kana stays under Study until you can read it.</p>
+    </section>
+    <section class="sset">
+      <h3>Language</h3>
+      <label class="chkrow"><input type="checkbox" id="jaSet"><span>Show labels in Japanese (日本語表示)</span></label>
+      <p class="mute small" style="margin:6px 0 0">Good practice from Stage II on. Settings and import steps stay in English.</p>
+    </section>
+    <h3 class="sgrp">Study</h3>
     <section class="sset" id="cardSet">
       <h3>Reviews</h3>
       <details id="srsFold"><summary><h3 style="display:inline">Your cards</h3> <span class="mute small">daily limits, leeches</span></summary>
@@ -1292,46 +1309,17 @@ ul.small li{margin:4px 0}}
       <div class="knvset"><label class="srsl">Japanese voice<select id="kanaVoiceSet" aria-label="Japanese voice for kana and word audio"></select></label><button type="button" id="kanaVoiceTry">▶ Test</button></div>
       <p class="mute small" style="margin:6px 0 0">Plays anything that has no VOICEVOX recording.</p>
     </section>
-    <section class="sset">
-      <h3>Theme</h3>
-      <div class="throw"><span class="small mute">Style</span><div class="seg thseg" id="thStyle"><button type="button" data-ts="pop">City pop</button><button type="button" data-ts="paper">Paper</button><button type="button" data-ts="classic">Classic</button></div></div>
-      <div class="throw" id="thTimeRow"><span class="small mute">Time</span><div class="seg thseg" id="thTime"><button type="button" data-tt="auto">Automatic</button><button type="button" data-tt="day">Day</button><button type="button" data-tt="night">Night</button></div></div>
-    </section>
-    <section class="sset">
-      <h3>Language</h3>
-      <label class="chkrow"><input type="checkbox" id="jaSet"><span>Show labels in Japanese (日本語表示)</span></label>
-      <p class="mute small" style="margin:6px 0 0">Good practice from Stage II on. Settings and import steps stay in English.</p>
-    </section>
-    <section class="sset">
-      <h3>Learning path</h3>
-      <label class="chkrow"><input type="checkbox" id="pathSet"><span>Show the ATLJapanese learning path (stages 0 to VI)</span></label>
-      <p class="mute small" style="margin:4px 0 8px">Your teacher's stages, with tips for each.</p>
-      <label class="chkrow pacerow"><input type="checkbox" id="paceOn"><span>Show my pace to the next stage</span></label>
-      <label class="chkrow" style="margin-top:10px"><input type="checkbox" id="kanaTabSet"><span>Show Kana (かな) under Study</span></label>
-      <p class="mute small" style="margin:6px 0 0">Kana stays under Study until you can read it.</p>
-    </section>
     <section class="sset" id="rsSet" hidden>
       <h3>Reading speed</h3>
       <p class="mute small" style="margin:0 0 8px">Untick a title with little text, or one you skimmed, to leave it out of characters per minute. Its characters and time still count.</p>
       <div id="rsSetList"></div>
     </section>
+    <h3 class="sgrp">Theme</h3>
     <section class="sset">
-      <h3>Help</h3>
-      <button type="button" id="tourGo">Take the tour</button>
+      <div class="throw"><span class="small mute">Style</span><div class="seg thseg" id="thStyle"><button type="button" data-ts="pop">City pop</button><button type="button" data-ts="paper">Paper</button><button type="button" data-ts="classic">Classic</button></div></div>
+      <div class="throw" id="thTimeRow"><span class="small mute">Time</span><div class="seg thseg" id="thTime"><button type="button" data-tt="auto">Automatic</button><button type="button" data-tt="day">Day</button><button type="button" data-tt="night">Night</button></div></div>
     </section>
-    <section class="sset" id="extSet">
-      <h3>Browser extension</h3>
-      <p class="mute small" style="margin:0 0 10px">Counts your time on Netflix, YouTube, Crunchyroll and Twitch as Listening, and lets you tap Netflix subtitles and YouTube captions to look up words. On Tadoku's book pages, it reads the text in a box you draw so you can look words up. For Chrome or Edge on a computer. Phones can't use it.</p>
-      <a class="btnlink" id="extDl" href="extension/tsumiage-for-netflix.zip" download>Download</a>
-      <p class="mute small" id="extOn" hidden style="margin:8px 0 0">The extension is on in this browser. Download again to update it.</p>
-      <details class="how mute small" style="margin-top:10px"><summary>How to install</summary><ol style="margin:6px 0 0;padding-left:20px">
-        <li>Unzip the file. On Windows, right-click it and pick Extract All.</li>
-        <li>Open chrome://extensions in Chrome, or edge://extensions in Edge.</li>
-        <li>Turn on Developer mode.</li>
-        <li>Click Load unpacked and pick the folder with manifest.json in it.</li>
-        <li>Reload this page.</li>
-      </ol><p style="margin:6px 0 0">Keep the folder where it is. The browser runs the extension from it. To update, download again, replace the folder and click the reload arrow on the extension.</p></details>
-    </section>
+    <h3 class="sgrp">Sharing</h3>
     <section class="sset" id="pshSet">
       <h3>Share your progress</h3>
       <p class="mute small" style="margin:0 0 10px">Let your teacher or book club partners see a short summary. Nothing is shared until you turn it on.</p>
@@ -1378,6 +1366,7 @@ ul.small li{margin:4px 0}}
         <div class="acctbtns"><button type="button" id="lbOnB" class="prim" hidden>Turn on</button><button type="button" id="lbAdd" hidden>Add the leaderboard</button><button type="button" id="lbOffB" hidden>Turn off</button><span id="lbSt2" class="mute small" role="status" style="align-self:center"></span></div>
       </div>
     </section>
+    <h3 class="sgrp">Data and help</h3>
     <section class="sset" id="dataSet">
       <details id="dataDet"><summary><h3 style="display:inline">Your data</h3> <span class="mute small">backups and downloads</span></summary>
       <p class="mute small" style="margin:0 0 10px">Download your whole log anytime. Keep a backup, move it to another app, or open it in a spreadsheet. If you don't sign in, your log lives only in this browser, so download a backup now and then.</p>
@@ -1444,7 +1433,7 @@ ul.small li{margin:4px 0}}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 215</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 216</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -1520,14 +1509,28 @@ ul.small li{margin:4px 0}}
         </div>
         </details>
       </section>
+    <section class="sset" id="extSet">
+      <h3>Browser extension</h3>
+      <p class="mute small" style="margin:0 0 10px">Counts your time on Netflix, YouTube, Crunchyroll and Twitch as Listening, and lets you tap Netflix subtitles and YouTube captions to look up words. On Tadoku's book pages, it reads the text in a box you draw so you can look words up. For Chrome or Edge on a computer. Phones can't use it.</p>
+      <a class="btnlink" id="extDl" href="extension/tsumiage-for-netflix.zip" download>Download</a>
+      <p class="mute small" id="extOn" hidden style="margin:8px 0 0">The extension is on in this browser. Download again to update it.</p>
+      <details class="how mute small" style="margin-top:10px"><summary>How to install</summary><ol style="margin:6px 0 0;padding-left:20px">
+        <li>Unzip the file. On Windows, right-click it and pick Extract All.</li>
+        <li>Open chrome://extensions in Chrome, or edge://extensions in Edge.</li>
+        <li>Turn on Developer mode.</li>
+        <li>Click Load unpacked and pick the folder with manifest.json in it.</li>
+        <li>Reload this page.</li>
+      </ol><p style="margin:6px 0 0">Keep the folder where it is. The browser runs the extension from it. To update, download again, replace the folder and click the reload arrow on the extension.</p></details>
+    </section>
     <section class="sset" id="instSet" hidden>
       <h3>Install</h3>
       <button type="button" id="aInstall" hidden class="prim">Install app</button>
       <p id="iosTip" class="mute small" hidden style="margin:0">On iPhone or iPad: tap the Share button in Safari, then Add to Home Screen.</p>
     </section>
     <section class="sset">
-      <p class="mute small" style="margin:0">Your log is saved to a Google Sheet called Tsumiage in your own Google Drive. The app can only see files it created. <a href="privacy.html" style="color:var(--pur)">Privacy</a></p>
+      <p class="mute small" style="margin:0">Your log is saved to a Google Sheet called Tsumiage in your own Google Drive. The app can only see files it created.</p>
       <button type="button" id="aOut" class="textbtn" hidden>Sign out</button>
+      <p class="setfoot small"><button type="button" id="tourGo" class="linkbtn">Take the tour</button> · <a href="about.html">About</a> · <a href="privacy.html">Privacy</a></p>
     </section>
   </div>
 </div>
@@ -6957,7 +6960,7 @@ function flOpen(){const sh=lsheet(`<h3>Add finished titles<button class="x" data
   flBox(sh.el.querySelector('#flBox'),{solo:true,done:n=>{if(n){sh.close();try{confetti(center(),60,1.2)}catch(e){}}}});setTimeout(()=>{const t=sh.el.querySelector('#flTa');if(t)t.focus()},40)}
 if($('flAdd'))$('flAdd').onclick=flOpen;
 // ---------- Tour: one short card at a time, pointing at each part of the app ----------
-// Starts after first-run setup, and from Settings > Help. Skip or × ends it anytime; Esc too, and the arrow keys move between stops.
+// Starts after first-run setup, and from Take the tour at the bottom of Settings. Skip or × ends it anytime; Esc too, and the arrow keys move between stops.
 // Each stop opens its tab, then lights up one thing there. A stop whose thing isn't on screen (hidden for this student) points at its tab button instead.
 // sel can be a list: the light then covers all of them that are on screen. x can be a function, for text that depends on this student.
 const tSigned=()=>{try{return everSigned()&&!!ls.get(K.sid)}catch(e){return false}};
@@ -6978,7 +6981,7 @@ const TOUR=[
   {tab:'library',sel:'#lmode',h:'Now and Finished',x:'Now holds what you are in the middle of. A title with a file has a Read button that opens it. Finished holds what you have completed, with the date you finished.'},
   {tab:'stats',sel:'.nav [data-tab="stats"]',h:'Stats 記録',x:'Stats shows how far you have come. It only shows numbers. Anything you can change, like your level, lives in Settings.'},
   {tab:'stats',sel:'#subnav',h:'Stats sections',x:()=>'Progress has your learning stage, numbers about your SRS cards, JLPT scores and badges. Time has your daily averages, reading speed and charts. Recap is your year so far, ready to share.'+(tHist()?' History lists each study session.':'')},
-  {sel:['#sync','#dictBtn','#gear'],h:'Dictionary and Settings',x:()=>'The book button opens the dictionary. The gear opens Settings, which holds your level, your theme, card limits, backups, imports from Jiten and other apps, and this tour under Help.'+(tSigned()?' The sync button saves your log to your Google sheet.':' Signing in with Google, also in Settings, keeps your log on all your devices.')}];
+  {sel:['#sync','#dictBtn','#gear'],h:'Dictionary and Settings',x:()=>'The book button opens the dictionary. The gear opens Settings, which holds your level, your theme, card limits, backups, imports from Jiten and other apps, and this tour at the bottom.'+(tSigned()?' The sync button saves your log to your Google sheet.':' Signing in with Google, also in Settings, keeps your log on all your devices.')}];
 let tourOn=null;
 function tourStart(){if(tourOn)return;let i=0;const back=document.querySelector('.panel:not([hidden])'),was=back?back.id.slice(2):'today';
   try{if(!$('settings').hidden)closeSettings()}catch(e){}
