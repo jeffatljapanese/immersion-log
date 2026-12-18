@@ -1,7 +1,7 @@
 
 // ---------- Class leaderboard ----------
-// Students tick "Show me on the class leaderboard" in Settings > Share your progress. That adds two lines to the summary they
-// already share with Jeff: that they opted in, and the name they picked for the board.
+// Students tick "Share with Jeff, your teacher" in Settings > Share your progress, which also puts them on the class leaderboard. That adds two lines to the summary they
+// share with Jeff: that they are on the board, and the name they picked for the board.
 // When Jeff opens the app with the board turned on, it ranks those students on the past 7 days (days studied, then minutes),
 // writes a small "Tsumiage leaderboard" sheet in his own Drive, and shares it view only with the students on it.
 // Each student adds that sheet once with Google's file picker. No server, and no Google permission beyond drive.file.
@@ -102,16 +102,8 @@ $('lbAdd').onclick=async()=>{try{if(!tokenOk())await requestToken(false);await l
       .setCallback(x=>{if(x.action!==P.Action.PICKED||!(x.docs||[])[0])return;st.lbv=x.docs[0].id;save();lbData=null;lbSay('');lbDraw(true);lbLoad(true)}).build().setVisible(true)}
   catch(e){lbSay(e&&e.auth?'Your Google sign-in expired. Try again.':"Google's file picker didn't open. Check your connection and try again.")}};
 
-// ----- Settings: the student's switch and board name -----
-function lbSetDraw(){const c=st.shc||{};$('lbOn').checked=!!c.lb;$('lbNameRow').hidden=!c.lb;
+// ----- Settings: board name (the leaderboard comes with sharing with Jeff, share.js) -----
+function lbSetDraw(){const c=st.shc||{};$('lbNameRow').hidden=!c.lb;
   if(document.activeElement!==$('lbName'))$('lbName').value=c.lbn||lbFirst(c.n||$('pshName').value)}
-$('lbOn').onchange=()=>{const on=$('lbOn').checked;$('lbOn').checked=!on;
-  const name=($('lbName').value.trim()||lbFirst($('pshName').value)).slice(0,24);
-  pshDo(async()=>{const c=st.shc||{};
-    if(on){if(!name)throw{msg:'Type your name first.'};c.lb=1;c.lbn=c.lbn||name;st.shc=c;save();
-      if(!(pshWho||[]).includes(TEACHER))await pshTo(TEACHER);else await cardWrite(true)}
-    else{c.lb=0;st.shc=c;save();if(c.id)await cardWrite(true)}
-    lbMine='';try{lbDraw(true)}catch(e){}},
-    on?'Adding you…':'Taking you off…',on?"You're on the leaderboard. It updates when Jeff next opens Tsumiage.":"You're off the leaderboard. Jeff's next update removes you.")};
 $('lbName').onchange=async()=>{const n=$('lbName').value.trim().slice(0,24),c=st.shc||{};if(!n||n===(c.lbn||''))return;c.lbn=n;st.shc=c;save();
   if(c.id&&tokenOk()){try{await cardWrite(true);pshSay('Leaderboard name updated.')}catch(e){pshSay(pshErr(e))}}};

@@ -76,7 +76,10 @@ async function pshDo(f,busy,done){if(!tokenOk()){pshSay('Your Google sign-in exp
 $('pshName').onchange=async()=>{const n=$('pshName').value.trim().slice(0,40),c=st.shc||{};if(n===(c.n||''))return;c.n=n;st.shc=c;save();
   if(c.id&&n&&tokenOk()){try{await api(DRV+c.id,{method:'PATCH',body:JSON.stringify({name:`Tsumiage progress (${n})`})});await cardWrite(true);pshSay('Name updated.')}catch(e){pshSay(pshErr(e))}}pshDraw()};
 $('pshJeff').onchange=()=>{const on=$('pshJeff').checked;$('pshJeff').checked=!on;
-  pshDo(()=>on?pshTo(TEACHER):pshStop(TEACHER),on?'Sharing with Jeff…':'Stopping…',on?'Shared with Jeff.':'Stopped sharing with Jeff.')};
+  // One switch: Jeff gets the summary and the whole log, and you join the class leaderboard. Off stops all three.
+  pshDo(async()=>{if(on){const c=st.shc||{},n=lbFirst(c.n||$('pshName').value);if(n){c.lb=1;c.lbn=c.lbn||n.slice(0,24);st.shc=c;save()}try{await pshTo(TEACHER)}catch(e){c.lb=0;st.shc=c;save();throw e}}else await pshStop(TEACHER);
+    lbMine='';try{lbDraw(true)}catch(e){}},
+    on?'Sharing with Jeff…':'Stopping…',on?"Shared with Jeff. You show up on the leaderboard after Jeff's next update.":'Stopped sharing with Jeff and left the leaderboard.')};
 $('pshAdd').onclick=()=>{const e=$('pshEmail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){pshSay("That doesn't look like an email address.");return}
   if((pshWho||[]).includes(e.toLowerCase())){pshSay('Already shared with '+e+'.');return}
   pshDo(async()=>{await pshTo(e);$('pshEmail').value=''},'Sharing…','Shared with '+e+'. Google emails them a link, and they add it in Settings, under Shared with you.')};
