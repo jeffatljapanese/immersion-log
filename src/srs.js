@@ -254,10 +254,12 @@ function sBack(c){const pr=sPref();
   const ks=[...new Set([...c.w])].filter(ch=>/[\u3400-\u4dbf\u4e00-\u9fff]/.test(ch));
   return `<div class="srvr" lang="ja">${esc(c.r&&c.r!==c.w?c.r:'')}<button type="button" class="dlsay" aria-label="Say it" title="Play (R)" data-say="${esc(c.r||c.w)}">▶</button>${shWBtn(c.w,c.r)}</div><div class="srvm">${esc(c.m)}</div>${c.n?`<div class="srvnote">${esc(c.n)}</div>`:''}
     ${pr.kp&&ks.length?`<div class="srvkj"><span class="mute small">Kanji</span> ${kjChips(ks)}</div>`:''}
-    ${pr.tb?'<div class="srvtb"></div>':''}
+    ${pr.tb?(c.s?'<details class="srvtbd"><summary>Tatoeba example</summary><div class="srvtb"></div></details>':'<div class="srvtb"></div>'):''}
     <div class="srvsrc mute small">${sMined(c)?'Mined from '+esc(c.src)+' · ':''}<button type="button" class="lnk" data-ed>Edit card</button></div>`}
 function sBackWire(b,c,inReview){b.onclick=e=>{const s=e.target.closest('[data-say]');if(s){dSay(s.dataset.say);return}const sw=e.target.closest('[data-shw]');if(sw){shWBtnSet(sw,shToggleW({w:c.w,r:c.r,m:c.m,seq:c.seq}));return}const k=e.target.closest('[data-kj]');if(k){kjOpen(k.dataset.kj);return}
-    if(e.target.closest('[data-ed]'))srsEdit(c.id,inReview)};const tb=b.querySelector('.srvtb');if(tb)tbBox(tb,c)}
+    if(e.target.closest('[data-ed]'))srsEdit(c.id,inReview)};const tb=b.querySelector('.srvtb');if(!tb)return;
+  // A card with your own sentence keeps Tatoeba folded, and looks it up only when you open it.
+  const fold=tb.closest('details');if(!fold){tbBox(tb,c);return}fold.ontoggle=()=>{if(fold.open&&!tb.firstChild)tbBox(tb,c)}}
 
 // A card's review history, newest first, with its schedule. Shown in the edit sheet.
 function sHist(c){const L=['Again','Hard','Good','Easy'],rs=[...SR.revs.values()].filter(r=>r.c===c.id&&!r.undone).sort((a,b)=>b.t-a.t),q=c.q,dt=t=>new Date(t).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});

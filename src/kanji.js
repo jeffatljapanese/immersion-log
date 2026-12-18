@@ -117,7 +117,7 @@ function tbReady(c,ms){const k=c.w+'|'+(c.r||'');if(tbRk.has(k))return Promise.r
   const p=(async()=>{const l=await tbGet(c.w);if(l.length)await ipRank(l,c,s=>s.text,{pre:tbPre,ms:ms||3500});const out=ipOrder(l,tbPre);tbRk.set(k,out);return out})();
   tbRkW.set(k,p);p.then(()=>tbRkW.delete(k),()=>tbRkW.delete(k));return p}
 // Fetch ahead for the next review cards, a couple at a time, so their sentences are ready when the answer shows.
-let tbQ=[],tbOn=0;function tbAhead(cs){if(!cs||!cs.length)return;tbQ=cs.filter(c=>c&&c.t!=='k'&&!tbRk.has(c.w+'|'+(c.r||''))).slice(0,6);while(tbOn<2&&tbQ.length)tbRun()}
+let tbQ=[],tbOn=0;function tbAhead(cs){if(!cs||!cs.length)return;tbQ=cs.filter(c=>c&&c.t!=='k'&&!c.s&&!tbRk.has(c.w+'|'+(c.r||''))).slice(0,6);while(tbOn<2&&tbQ.length)tbRun()}
 function tbRun(){const c=tbQ.shift();if(!c)return;tbOn++;tbReady(c,6000).catch(()=>{}).finally(()=>{tbOn--;if(tbQ.length)tbRun()})}
 function tbBox(host,c){const w=c.w,hi0=()=>{const s=list[i%list.length];return [c.w,c.w.replace(/[ぁ-ん]+$/,''),c.r].find(x=>x&&s&&s.text.includes(x))||''};host.innerHTML='<div class="tbx"><div class="tbl">Tatoeba example</div><div class="mute small">Loading…</div></div>';let i=-1,list=[];
   const one=()=>{const s=list[i%list.length],hi=[c.w,c.w.replace(/[ぁ-ん]+$/,''),c.r].find(x=>x&&s.text.includes(x));

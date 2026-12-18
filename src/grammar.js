@@ -38,6 +38,7 @@ const GW=GWORDS.split(';').map(x=>x.trim()).filter(Boolean).map(x=>{const[f,m,t0
   return{f,k,r,m,t,l:+l0||99,st:st8,kp,rp,v:!/^(i|ii|na)$/.test(t)}});
 
 // Forms in the order Genki teaches them. p: v verbs, a adjectives. l: Genki lesson (99 = not a Genki form).
+// ば first comes in lesson 18 (～ばよかったです); lesson 22 uses it again for "if".
 const GFORMS=[
  {id:'masu',p:'v',l:3,n:'Polite'},{id:'masen',p:'v',l:3,n:'Polite negative'},
  {id:'mashita',p:'v',l:4,n:'Polite past'},{id:'masendeshita',p:'v',l:4,n:'Polite past negative'},
@@ -48,10 +49,10 @@ const GFORMS=[
  {id:'ta',p:'v',l:9,n:'Short past'},{id:'nakatta',p:'v',l:9,n:'Short past negative'},{id:'sp',p:'a',l:9,n:'Short past'},{id:'spn',p:'a',l:9,n:'Short past negative'},
  {id:'adv',p:'a',l:10,n:'Adverb (く, に)'},{id:'tai',p:'v',l:11,n:'Want to (たい)',x:1},
  {id:'pot',p:'v',l:13,n:'Potential (can)',x:1},{id:'vol',p:'v',l:15,n:'Volitional (let\'s)',x:1},{id:'tara',p:'v',l:17,n:'たら (if, when)'},
- {id:'pass',p:'v',l:21,n:'Passive',x:1},{id:'caus',p:'v',l:22,n:'Causative (make, let)',x:1},{id:'ba',p:'v',l:22,n:'ば (if)'},
+ {id:'ba',p:'v',l:18,n:'ば (if)'},{id:'pass',p:'v',l:21,n:'Passive',x:1},{id:'caus',p:'v',l:22,n:'Causative (make, let)',x:1},
  {id:'cpass',p:'v',l:23,n:'Causative-passive',x:1},{id:'imp',p:'v',l:99,n:'Command',x:1}];
 const GFORM=Object.fromEntries(GFORMS.map(f=>[f.id,f]));
-const GLESSONS=[3,4,5,6,7,8,9,10,11,12,13,15,17,21,22,23];
+const GLESSONS=[3,4,5,6,7,8,9,10,11,12,13,15,17,18,21,22,23];
 
 // The conjugation engine. Returns every accepted kana answer, the usual one first.
 const GROW={'う':'わいうえお','く':'かきくけこ','ぐ':'がぎぐげご','す':'さしすせそ','つ':'たちつてと','ぬ':'なにぬねの','ぶ':'ばびぶべぼ','む':'まみむめも','る':'らりるれろ'};
@@ -195,11 +196,11 @@ function gConjView(){const S=gS,w=GW[S.wi],F=GFORM[S.f],ans=S.ans,ty={ru:'ru-ver
    <section class="card grcard"><span class="grtype">${esc(ty)} · L${w.l}</span>
     <div class="grword" lang="ja">${gRuby(w.f)}</div><p class="mute small grmean">${esc(w.m)}</p>
     <p class="grform">${esc(F.n)}</p>
-    <form id="grForm" autocomplete="off"><input id="grIn" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer" placeholder="Type it in kana" ${S.done?'readonly':''} value="${esc(S.typed||'')}">
+    <form id="grForm" autocomplete="off"><input id="grIn" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer" placeholder="Kana or romaji" ${S.done?'readonly':''} value="${esc(S.typed||'')}">
     <p id="grPrev" class="grprev" lang="ja" aria-hidden="true"></p>
     ${S.done?`<button type="button" class="prim knwide" data-gc="next">Next</button>`:`<button type="submit" class="prim knwide">Check</button>`}</form>
     ${res}</section>
-   ${S.n<2&&!S.done?'<p class="mute small kncenter">Romaji turns into kana as you type. Press Enter with nothing typed to see the answer.</p>':''}`}
+   ${S.n<2&&!S.done?'<p class="mute small kncenter">Romaji turns into kana as you type, and ō or ā work too. Press Enter with nothing typed to see the answer.</p>':''}`}
 function gFormsView(){const c=gCf(),on=new Set(gForms());
   const grp=(p,title)=>`<h3 class="grh">${title}</h3><div class="grforms">${GFORMS.filter(f=>f.p===p).map(f=>`<label class="chkrow"><input type="checkbox" data-gf="${f.id}" ${on.has(f.id)?'checked':''}><span>${esc(f.n)}${f.na?' <span class="mute">(な only)</span>':''}</span><em class="mute">${f.l<99?'L'+f.l:'Extra'}</em></label>`).join('')}</div>`;
   const tys=[['ru','ru-verbs'],['u','u-verbs'],['irr','する, くる, 行く, ある'],['i','い-adjectives'],['na','な-adjectives']];
@@ -238,7 +239,11 @@ function gOn(){const D=gD;D.k++;D.pick=null;D.ch=null;if(D.k>=D.order.length){co
 
 function gNewItem(){const S=gS,it=gNext();if(!it){gV={v:'forms'};banner('Pick at least one form and one kind of word.');grDraw();return}
   S.wi=it[0];S.f=it[1];S.lastW=it[0];S.ans=gAnswers(GW[S.wi],S.f);S.done=false;S.typed='';S.ok=false;S.ranuki=false;S.t=Date.now();grDraw()}
-function gCheck(){const S=gS;if(!S||S.done)return;const i=$('grIn');let v=gToKana((i?i.value:'').replace(/[\s。．.、,]/g,''),true);
+// Long-vowel marks in romaji (ō, ā, and ô and the like): ō can be おう or おお, ē can be えい or ええ, so each way is tried.
+const GMAC={'ā':['aa'],'â':['aa'],'ī':['ii'],'î':['ii'],'ū':['uu'],'û':['uu'],'ē':['ei','ee'],'ê':['ei','ee'],'ō':['ou','oo'],'ô':['ou','oo']};
+function gMacrons(s){let out=[''];for(const ch of s.toLowerCase()){const alt=GMAC[ch]||[ch];out=out.flatMap(a=>alt.map(b=>a+b)).slice(0,32)}return out}
+function gCheck(){const S=gS;if(!S||S.done)return;const i=$('grIn'),raw=(i?i.value:'').normalize('NFC').replace(/[\s。．.、,]/g,'');
+  const tries=gMacrons(raw).map(x=>gToKana(x,true));let v=tries.find(x=>S.ans.all.has(x))||tries[0]||'';
   const ok=!!v&&S.ans.all.has(v);const w=GW[S.wi];S.typed=v;S.ok=ok;S.done=true;
   S.ranuki=ok&&S.f==='pot'&&w.t==='ru'&&v.endsWith('れる')&&!v.endsWith('られる');
   S.n++;if(ok){S.right++;S.row++;const L=GL();if(S.row>(L.best||0))L.best=S.row}else{S.row=0;S.back.push({wi:S.wi,f:S.f,at:S.n+3+Math.floor(Math.random()*3)})}

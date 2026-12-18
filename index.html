@@ -627,7 +627,7 @@ html[data-theme=day],html[data-theme=paper],html[data-theme=cday]{--gA:#dc2626;-
 .kjm{font-size:17px;margin:12px 0 4px}.kjr{font-size:15px;color:var(--mute)}.kjsec{margin-top:14px}.kjsec h4{margin:0 0 6px;font-size:13px;color:var(--mute);font-weight:600}
 .kjw{display:flex;flex-wrap:wrap;gap:2px 14px;padding:6px 0;border-top:1px solid var(--line);font-size:16px}.kjwd{min-height:36px;padding:0}.kjback{border:0;padding:0 8px;min-height:36px;color:var(--pur)}
 .kjlinks{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:14px}
-.tbx,.srvtb{margin-top:14px}.tbx{background:var(--card2);border-radius:10px;padding:10px 12px}.tbl{font-size:12px;color:var(--mute);margin-bottom:4px}
+.tbx,.srvtb{margin-top:14px}.srvtbd{margin-top:14px}.srvtbd>summary{font-size:13px;color:var(--mute);cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;list-style:none}.srvtbd>summary::-webkit-details-marker{display:none}.srvtbd>summary::before{content:'▸'}.srvtbd[open]>summary::before{content:'▾'}.srvtbd .srvtb{margin-top:4px}.tbx{background:var(--card2);border-radius:10px;padding:10px 12px}.tbl{font-size:12px;color:var(--mute);margin-bottom:4px}
 .tbj{font-size:18px;line-height:1.7}.tbj b{color:var(--pur)}.tbe{font-size:15px;color:var(--mute);filter:blur(5px);cursor:pointer;transition:filter .15s;margin-top:4px}
 .tbe:hover,.tbe.on{filter:none}.tbm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--mute)}.tbm button{min-height:36px;padding:0 12px}
 .srsk{color:var(--amb);font-size:12px;margin-left:4px}.srsmore summary{margin-top:14px}#srsJs.err{color:var(--red)}
@@ -1279,12 +1279,12 @@ ul.small li{margin:4px 0}}
       <label class="chkrow"><input type="checkbox" id="srsO-kf"><span>Learn kanji first: a new word waits 3 days after you start its kanji</span></label>
       <p class="mute small">A kanji opens its words 3 days after you first study it, as long as it's out of learning by then. If you forget it later, its new words wait until you get it right again. Kanji you already know from your words can be marked known when you bring in cards from Jiten.</p>
       <label class="chkrow"><input type="checkbox" id="srsO-an"><span>Show an anchor word on kanji cards</span></label>
-      <label class="chkrow"><input type="checkbox" id="srsO-tb"><span>Show a Tatoeba example sentence on word cards</span></label>
+      <label class="chkrow"><input type="checkbox" id="srsO-tb"><span>Show a Tatoeba example sentence on word cards (folded away when the card has your own sentence)</span></label>
       <label class="chkrow"><input type="checkbox" id="srsO-kp"><span>Show kanji buttons on word cards</span></label>
       <label class="chkrow"><input type="checkbox" id="srsO-au"><span>Play the word when the answer shows</span></label>
-      <details class="srsmore"><summary>If another lookup tool is in the way</summary>
-        <label class="chkrow"><input type="checkbox" id="srsLook"><span>Tap words in books, manga and subtitles to look them up</span></label>
-        <p class="mute small">Leave this on. Turn it off only if Yomitan, Jiten Reader or another popup dictionary already answers your taps on this page, or if taps meant to turn manga pages open the dictionary instead.</p>
+      <details class="srsmore"><summary>Dictionary popup</summary>
+        <label class="chkrow"><input type="checkbox" id="srsLook"><span>Look up a word when I tap it in books, manga and subtitles</span></label>
+        <p class="mute small">Turn this off if you use Yomitan, Jiten Reader or another popup dictionary, so only one popup opens. Also turn it off if tapping to turn a manga page opens the dictionary.</p>
       </details>
       <p class="mute small">Dictionary: <a href="https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project" target="_blank" rel="noopener">JMdict</a>, and kanji from <a href="https://www.edrdg.org/wiki/index.php/KANJIDIC_Project" target="_blank" rel="noopener">KANJIDIC2</a> and <a href="https://www.edrdg.org/krad/kradinf.html" target="_blank" rel="noopener">KRADFILE</a>, by the Electronic Dictionary Research and Development Group, used under the <a href="https://www.edrdg.org/edrdg/licence.html" target="_blank" rel="noopener">EDRDG licence</a> (CC BY-SA 4.0). Stroke order: <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener">KanjiVG</a> by Ulrich Apel (CC BY-SA 3.0). Kana picture hints: Dr. Kazumi Hatasa. Manga text reading: <a href="https://huggingface.co/kha-white/manga-ocr-base" target="_blank" rel="noopener">manga-ocr</a> by Maciej Budyś (Apache 2.0), as converted by onnx-community and kimchireader. Example sentences: <a href="https://tatoeba.org/" target="_blank" rel="noopener">Tatoeba</a> (CC BY 2.0 FR; each recording has its own licence, shown with it). Scheduling: FSRS-7, the open spaced repetition algorithm. Word audio: <a href="https://voicevox.hiroshiba.jp/" target="_blank" rel="noopener">VOICEVOX</a>:四国めたん.</p>
     </details>
@@ -1292,7 +1292,7 @@ ul.small li{margin:4px 0}}
       <p class="mute small" style="margin:6px 0 0">Plays anything that has no VOICEVOX recording.</p>
     </section>
     <section class="sset">
-      <h3>Look</h3>
+      <h3>Theme</h3>
       <div class="throw"><span class="small mute">Style</span><div class="seg thseg" id="thStyle"><button type="button" data-ts="pop">City pop</button><button type="button" data-ts="paper">Paper</button><button type="button" data-ts="classic">Classic</button></div></div>
       <div class="throw" id="thTimeRow"><span class="small mute">Time</span><div class="seg thseg" id="thTime"><button type="button" data-tt="auto">Automatic</button><button type="button" data-tt="day">Day</button><button type="button" data-tt="night">Night</button></div></div>
     </section>
@@ -1443,7 +1443,7 @@ ul.small li{margin:4px 0}}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 213</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 214</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -3715,7 +3715,7 @@ function tbReady(c,ms){const k=c.w+'|'+(c.r||'');if(tbRk.has(k))return Promise.r
   const p=(async()=>{const l=await tbGet(c.w);if(l.length)await ipRank(l,c,s=>s.text,{pre:tbPre,ms:ms||3500});const out=ipOrder(l,tbPre);tbRk.set(k,out);return out})();
   tbRkW.set(k,p);p.then(()=>tbRkW.delete(k),()=>tbRkW.delete(k));return p}
 // Fetch ahead for the next review cards, a couple at a time, so their sentences are ready when the answer shows.
-let tbQ=[],tbOn=0;function tbAhead(cs){if(!cs||!cs.length)return;tbQ=cs.filter(c=>c&&c.t!=='k'&&!tbRk.has(c.w+'|'+(c.r||''))).slice(0,6);while(tbOn<2&&tbQ.length)tbRun()}
+let tbQ=[],tbOn=0;function tbAhead(cs){if(!cs||!cs.length)return;tbQ=cs.filter(c=>c&&c.t!=='k'&&!c.s&&!tbRk.has(c.w+'|'+(c.r||''))).slice(0,6);while(tbOn<2&&tbQ.length)tbRun()}
 function tbRun(){const c=tbQ.shift();if(!c)return;tbOn++;tbReady(c,6000).catch(()=>{}).finally(()=>{tbOn--;if(tbQ.length)tbRun()})}
 function tbBox(host,c){const w=c.w,hi0=()=>{const s=list[i%list.length];return [c.w,c.w.replace(/[ぁ-ん]+$/,''),c.r].find(x=>x&&s&&s.text.includes(x))||''};host.innerHTML='<div class="tbx"><div class="tbl">Tatoeba example</div><div class="mute small">Loading…</div></div>';let i=-1,list=[];
   const one=()=>{const s=list[i%list.length],hi=[c.w,c.w.replace(/[ぁ-ん]+$/,''),c.r].find(x=>x&&s.text.includes(x));
@@ -3986,10 +3986,12 @@ function sBack(c){const pr=sPref();
   const ks=[...new Set([...c.w])].filter(ch=>/[\u3400-\u4dbf\u4e00-\u9fff]/.test(ch));
   return `<div class="srvr" lang="ja">${esc(c.r&&c.r!==c.w?c.r:'')}<button type="button" class="dlsay" aria-label="Say it" title="Play (R)" data-say="${esc(c.r||c.w)}">▶</button>${shWBtn(c.w,c.r)}</div><div class="srvm">${esc(c.m)}</div>${c.n?`<div class="srvnote">${esc(c.n)}</div>`:''}
     ${pr.kp&&ks.length?`<div class="srvkj"><span class="mute small">Kanji</span> ${kjChips(ks)}</div>`:''}
-    ${pr.tb?'<div class="srvtb"></div>':''}
+    ${pr.tb?(c.s?'<details class="srvtbd"><summary>Tatoeba example</summary><div class="srvtb"></div></details>':'<div class="srvtb"></div>'):''}
     <div class="srvsrc mute small">${sMined(c)?'Mined from '+esc(c.src)+' · ':''}<button type="button" class="lnk" data-ed>Edit card</button></div>`}
 function sBackWire(b,c,inReview){b.onclick=e=>{const s=e.target.closest('[data-say]');if(s){dSay(s.dataset.say);return}const sw=e.target.closest('[data-shw]');if(sw){shWBtnSet(sw,shToggleW({w:c.w,r:c.r,m:c.m,seq:c.seq}));return}const k=e.target.closest('[data-kj]');if(k){kjOpen(k.dataset.kj);return}
-    if(e.target.closest('[data-ed]'))srsEdit(c.id,inReview)};const tb=b.querySelector('.srvtb');if(tb)tbBox(tb,c)}
+    if(e.target.closest('[data-ed]'))srsEdit(c.id,inReview)};const tb=b.querySelector('.srvtb');if(!tb)return;
+  // A card with your own sentence keeps Tatoeba folded, and looks it up only when you open it.
+  const fold=tb.closest('details');if(!fold){tbBox(tb,c);return}fold.ontoggle=()=>{if(fold.open&&!tb.firstChild)tbBox(tb,c)}}
 
 // A card's review history, newest first, with its schedule. Shown in the edit sheet.
 function sHist(c){const L=['Again','Hard','Good','Easy'],rs=[...SR.revs.values()].filter(r=>r.c===c.id&&!r.undone).sort((a,b)=>b.t-a.t),q=c.q,dt=t=>new Date(t).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
@@ -6070,6 +6072,7 @@ const GW=GWORDS.split(';').map(x=>x.trim()).filter(Boolean).map(x=>{const[f,m,t0
   return{f,k,r,m,t,l:+l0||99,st:st8,kp,rp,v:!/^(i|ii|na)$/.test(t)}});
 
 // Forms in the order Genki teaches them. p: v verbs, a adjectives. l: Genki lesson (99 = not a Genki form).
+// ば first comes in lesson 18 (～ばよかったです); lesson 22 uses it again for "if".
 const GFORMS=[
  {id:'masu',p:'v',l:3,n:'Polite'},{id:'masen',p:'v',l:3,n:'Polite negative'},
  {id:'mashita',p:'v',l:4,n:'Polite past'},{id:'masendeshita',p:'v',l:4,n:'Polite past negative'},
@@ -6080,10 +6083,10 @@ const GFORMS=[
  {id:'ta',p:'v',l:9,n:'Short past'},{id:'nakatta',p:'v',l:9,n:'Short past negative'},{id:'sp',p:'a',l:9,n:'Short past'},{id:'spn',p:'a',l:9,n:'Short past negative'},
  {id:'adv',p:'a',l:10,n:'Adverb (く, に)'},{id:'tai',p:'v',l:11,n:'Want to (たい)',x:1},
  {id:'pot',p:'v',l:13,n:'Potential (can)',x:1},{id:'vol',p:'v',l:15,n:'Volitional (let\'s)',x:1},{id:'tara',p:'v',l:17,n:'たら (if, when)'},
- {id:'pass',p:'v',l:21,n:'Passive',x:1},{id:'caus',p:'v',l:22,n:'Causative (make, let)',x:1},{id:'ba',p:'v',l:22,n:'ば (if)'},
+ {id:'ba',p:'v',l:18,n:'ば (if)'},{id:'pass',p:'v',l:21,n:'Passive',x:1},{id:'caus',p:'v',l:22,n:'Causative (make, let)',x:1},
  {id:'cpass',p:'v',l:23,n:'Causative-passive',x:1},{id:'imp',p:'v',l:99,n:'Command',x:1}];
 const GFORM=Object.fromEntries(GFORMS.map(f=>[f.id,f]));
-const GLESSONS=[3,4,5,6,7,8,9,10,11,12,13,15,17,21,22,23];
+const GLESSONS=[3,4,5,6,7,8,9,10,11,12,13,15,17,18,21,22,23];
 
 // The conjugation engine. Returns every accepted kana answer, the usual one first.
 const GROW={'う':'わいうえお','く':'かきくけこ','ぐ':'がぎぐげご','す':'さしすせそ','つ':'たちつてと','ぬ':'なにぬねの','ぶ':'ばびぶべぼ','む':'まみむめも','る':'らりるれろ'};
@@ -6227,11 +6230,11 @@ function gConjView(){const S=gS,w=GW[S.wi],F=GFORM[S.f],ans=S.ans,ty={ru:'ru-ver
    <section class="card grcard"><span class="grtype">${esc(ty)} · L${w.l}</span>
     <div class="grword" lang="ja">${gRuby(w.f)}</div><p class="mute small grmean">${esc(w.m)}</p>
     <p class="grform">${esc(F.n)}</p>
-    <form id="grForm" autocomplete="off"><input id="grIn" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer" placeholder="Type it in kana" ${S.done?'readonly':''} value="${esc(S.typed||'')}">
+    <form id="grForm" autocomplete="off"><input id="grIn" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Your answer" placeholder="Kana or romaji" ${S.done?'readonly':''} value="${esc(S.typed||'')}">
     <p id="grPrev" class="grprev" lang="ja" aria-hidden="true"></p>
     ${S.done?`<button type="button" class="prim knwide" data-gc="next">Next</button>`:`<button type="submit" class="prim knwide">Check</button>`}</form>
     ${res}</section>
-   ${S.n<2&&!S.done?'<p class="mute small kncenter">Romaji turns into kana as you type. Press Enter with nothing typed to see the answer.</p>':''}`}
+   ${S.n<2&&!S.done?'<p class="mute small kncenter">Romaji turns into kana as you type, and ō or ā work too. Press Enter with nothing typed to see the answer.</p>':''}`}
 function gFormsView(){const c=gCf(),on=new Set(gForms());
   const grp=(p,title)=>`<h3 class="grh">${title}</h3><div class="grforms">${GFORMS.filter(f=>f.p===p).map(f=>`<label class="chkrow"><input type="checkbox" data-gf="${f.id}" ${on.has(f.id)?'checked':''}><span>${esc(f.n)}${f.na?' <span class="mute">(な only)</span>':''}</span><em class="mute">${f.l<99?'L'+f.l:'Extra'}</em></label>`).join('')}</div>`;
   const tys=[['ru','ru-verbs'],['u','u-verbs'],['irr','する, くる, 行く, ある'],['i','い-adjectives'],['na','な-adjectives']];
@@ -6270,7 +6273,11 @@ function gOn(){const D=gD;D.k++;D.pick=null;D.ch=null;if(D.k>=D.order.length){co
 
 function gNewItem(){const S=gS,it=gNext();if(!it){gV={v:'forms'};banner('Pick at least one form and one kind of word.');grDraw();return}
   S.wi=it[0];S.f=it[1];S.lastW=it[0];S.ans=gAnswers(GW[S.wi],S.f);S.done=false;S.typed='';S.ok=false;S.ranuki=false;S.t=Date.now();grDraw()}
-function gCheck(){const S=gS;if(!S||S.done)return;const i=$('grIn');let v=gToKana((i?i.value:'').replace(/[\s。．.、,]/g,''),true);
+// Long-vowel marks in romaji (ō, ā, and ô and the like): ō can be おう or おお, ē can be えい or ええ, so each way is tried.
+const GMAC={'ā':['aa'],'â':['aa'],'ī':['ii'],'î':['ii'],'ū':['uu'],'û':['uu'],'ē':['ei','ee'],'ê':['ei','ee'],'ō':['ou','oo'],'ô':['ou','oo']};
+function gMacrons(s){let out=[''];for(const ch of s.toLowerCase()){const alt=GMAC[ch]||[ch];out=out.flatMap(a=>alt.map(b=>a+b)).slice(0,32)}return out}
+function gCheck(){const S=gS;if(!S||S.done)return;const i=$('grIn'),raw=(i?i.value:'').normalize('NFC').replace(/[\s。．.、,]/g,'');
+  const tries=gMacrons(raw).map(x=>gToKana(x,true));let v=tries.find(x=>S.ans.all.has(x))||tries[0]||'';
   const ok=!!v&&S.ans.all.has(v);const w=GW[S.wi];S.typed=v;S.ok=ok;S.done=true;
   S.ranuki=ok&&S.f==='pot'&&w.t==='ru'&&v.endsWith('れる')&&!v.endsWith('られる');
   S.n++;if(ok){S.right++;S.row++;const L=GL();if(S.row>(L.best||0))L.best=S.row}else{S.row=0;S.back.push({wi:S.wi,f:S.f,at:S.n+3+Math.floor(Math.random()*3)})}
@@ -6970,7 +6977,7 @@ const TOUR=[
   {tab:'library',sel:'#lmode',h:'Now and Finished',x:'Now holds what you are in the middle of. A title with a file has a Read button that opens it. Finished holds what you have completed, with the date you finished.'},
   {tab:'stats',sel:'.nav [data-tab="stats"]',h:'Stats 記録',x:'Stats shows how far you have come. It only shows numbers. Anything you can change, like your level, lives in Settings.'},
   {tab:'stats',sel:'#subnav',h:'Stats sections',x:()=>'Progress has your learning stage, numbers about your SRS cards, JLPT scores and badges. Time has your daily averages, reading speed and charts. Recap is your year so far, ready to share.'+(tHist()?' History lists each study session.':'')},
-  {sel:['#sync','#dictBtn','#gear'],h:'Dictionary and Settings',x:()=>'The book button opens the dictionary. The gear opens Settings, which holds your level, the look of the app, card limits, backups, imports from Jiten and other apps, and this tour under Help.'+(tSigned()?' The sync button saves your log to your Google sheet.':' Signing in with Google, also in Settings, keeps your log on all your devices.')}];
+  {sel:['#sync','#dictBtn','#gear'],h:'Dictionary and Settings',x:()=>'The book button opens the dictionary. The gear opens Settings, which holds your level, your theme, card limits, backups, imports from Jiten and other apps, and this tour under Help.'+(tSigned()?' The sync button saves your log to your Google sheet.':' Signing in with Google, also in Settings, keeps your log on all your devices.')}];
 let tourOn=null;
 function tourStart(){if(tourOn)return;let i=0;const back=document.querySelector('.panel:not([hidden])'),was=back?back.id.slice(2):'today';
   try{if(!$('settings').hidden)closeSettings()}catch(e){}
@@ -7103,7 +7110,7 @@ $('gMin').onchange=()=>{const raw=$('gMin').value.trim(),v=parseInt(raw,10);if(!
 $('nWords').onchange=()=>{st.words=Math.max(0,parseInt($('nWords').value.replace(/,/g,''),10)||0);st.wH=snap(st.wH,st.words);refresh()};
 $('nKanji').onchange=()=>{st.kanji=Math.max(0,parseInt($('nKanji').value.replace(/,/g,''),10)||0);st.kH=snap(st.kH,st.kanji);refresh()};
 
-// Look: a style (City pop, Paper, Classic) and a time (Automatic, Day, Night). Stored as one theme name, as before. Classic night keeps the old name 'classic'.
+// Theme: a style (City pop, Paper, Classic) and a time (Automatic, Day, Night). Stored as one theme name, as before. Classic night keeps the old name 'classic'.
 {const TS=v=>/classic|cday/.test(v)?'classic':/paper|pnight/.test(v)?'paper':'pop',TT=v=>/^auto/.test(v)?'auto':/^(night|pnight|classic)$/.test(v)?'night':'day',
   NM=(s,t)=>s==='classic'?{auto:'autoclassic',day:'cday',night:'classic'}[t]:s==='paper'?{auto:'autopaper',day:'paper',night:'pnight'}[t]:t;
   const cur=()=>{let c='auto';try{c=localStorage.getItem(STORE+'-theme')||'auto'}catch(e){}return c},
