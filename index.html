@@ -326,7 +326,7 @@ input.bad{border-color:var(--red)}
 .sgrp{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:28px 0 0;padding-bottom:6px;border-bottom:2px solid var(--line)}.scard>.shead+.sgrp{margin-top:6px}.sgrp+.sset{border-top:0;padding-top:12px}
 .setfoot{margin:14px 0 0;color:var(--mute);display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.setfoot a,.setfoot .linkbtn{color:var(--pur)}.linkbtn{border:0;background:none;padding:0;min-height:44px;font:inherit;cursor:pointer;text-decoration:underline}.setfoot a{min-height:44px;display:inline-flex;align-items:center}
 .sset h3{font-size:15px;font-weight:700;margin:0 0 10px}
-.pshadd{display:flex;gap:8px;margin-top:6px}.pshadd input{flex:1;min-width:0}.pshadd button{flex:none}
+
 .pshrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}.pshrow span{overflow:hidden;text-overflow:ellipsis}.pshrow button{min-height:36px;padding:0 12px;font-size:13px}
 .pshwhat{margin-top:12px}.pshwhat summary{font-weight:600;font-size:14px;cursor:pointer}.pshprev{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px}
 #swFind{margin:0 0 10px;max-width:320px}.swwrap{overflow-x:auto}
@@ -1018,7 +1018,7 @@ ul.small li{margin:4px 0}}
   <div class="cols">
     <section class="card wide" id="swCard" hidden>
       <h2>Shared with you <span class="jp">共有</span></h2>
-      <p id="swEmpty" class="mute small" style="margin:-6px 0 10px">When a student or book club partner shares their Tsumiage progress with you, Google emails you a link. Tap Add and pick their "Tsumiage progress" sheet to see it here.</p>
+      <p id="swEmpty" class="mute small" style="margin:-6px 0 10px">When a student shares their Tsumiage progress with you, Google emails you a link. Tap Add and pick their "Tsumiage progress" sheet to see it here.</p>
       <input id="swFind" type="search" placeholder="Find a name" aria-label="Find a name" hidden>
       <div class="swwrap"><table id="swTbl" class="swtbl" hidden></table></div>
       <div class="acctbtns" style="margin-top:12px"><button type="button" id="swRe" hidden>Refresh</button><span id="swSt" class="mute small" role="status" style="align-self:center"></span></div>
@@ -1322,21 +1322,26 @@ ul.small li{margin:4px 0}}
     <h3 class="sgrp">Sharing</h3>
     <section class="sset" id="pshSet">
       <h3>Share your progress</h3>
-      <p class="mute small" style="margin:0 0 10px">Let your teacher or book club partners see a short summary. Nothing is shared until you turn it on.</p>
+      <p class="mute small" style="margin:0 0 10px">Let your teacher follow your study. Nothing is shared until you turn it on.</p>
       <p id="pshOff" class="mute small" style="margin:0">Sign in with Google to share your progress.</p>
       <div id="pshOn" hidden>
-        <label class="obh" for="pshName">Your name, as they'll see it</label>
+        <label class="obh" for="pshName">Your name, as Jeff will see it</label>
         <input id="pshName" autocomplete="name" maxlength="40" placeholder="First name">
         <label class="chkrow"><input type="checkbox" id="pshJeff"><span>Share with Jeff, your teacher</span></label>
-        <p class="mute small" style="margin:0 0 8px">Jeff sees your progress summary and can open your whole log, every day and every title, without changing it. You also join the class leaderboard, which ranks days studied, then minutes, over the past 7 days. Other students see only your leaderboard name, days and minutes.</p>
-        <div id="lbNameRow" class="lbname" hidden><label class="obh" for="lbName">Leaderboard name</label><input id="lbName" maxlength="24" autocomplete="nickname" placeholder="A name or nickname"></div>
-        <div class="small" style="margin:14px 0 6px"><b>Book club partners</b></div>
-        <div id="pshList"></div>
-        <div class="pshadd"><input id="pshEmail" type="email" inputmode="email" autocomplete="off" spellcheck="false" placeholder="Partner's Gmail address" aria-label="Partner's Gmail address"><button type="button" id="pshAdd">Share</button></div>
+        <p class="mute small" style="margin:0 0 8px">Jeff sees your progress summary and can open your whole log, every day and every title, without changing it.</p>
+        <div id="lbTick" hidden>
+          <label class="chkrow"><input type="checkbox" id="lbOn"><span>Show me on the class leaderboard</span></label>
+          <p class="mute small" style="margin:0 0 8px">Ranks days studied, then minutes, over the past 7 days. Other students see only your leaderboard name, days and minutes.</p>
+          <div id="lbNameRow" class="lbname" hidden><label class="obh" for="lbName">Leaderboard name</label><input id="lbName" maxlength="24" autocomplete="nickname" placeholder="A name or nickname"></div>
+        </div>
+        <div id="pshOld" hidden>
+          <p class="mute small" style="margin:14px 0 6px">Your summary is still shared with these people from before. Tap Stop to end it.</p>
+          <div id="pshList"></div>
+        </div>
         <p id="pshWho" class="small" style="margin:10px 0 0"></p>
         <p id="pshSt" class="mute small" style="margin:4px 0 0" role="status"></p>
-        <details class="pshwhat"><summary>What they see</summary>
-          <p class="mute small" style="margin:8px 0">Your name, stage, known words and kanji, daily goal, streak, this week's listening, reading and SRS time, your 30-day average and all-time hours, your study time on each of the last 14 days, what's in Reading and watching now with your progress, how many titles you've finished, when you last studied, and whether you're on the class leaderboard with your leaderboard name. Not your word cards, other titles, files, notes or older days. Jeff, as your teacher, can also open your whole log. It's kept in a sheet called "Tsumiage progress" in your Google Drive, and it goes to the trash when you stop sharing with everyone. Here it is right now:</p>
+        <details class="pshwhat"><summary>What Jeff sees</summary>
+          <p class="mute small" style="margin:8px 0">Your name, stage, known words and kanji, daily goal, streak, this week's listening, reading and SRS time, your 30-day average and all-time hours, your study time on each of the last 14 days, what's in Reading and watching now with your progress, how many titles you've finished, when you last studied, and whether you're on the class leaderboard with your leaderboard name. Jeff can also open your whole log. The summary is kept in a sheet called "Tsumiage progress" in your Google Drive, and it goes to the trash when you stop sharing. Here it is right now:</p>
           <div id="pshPrev" class="pshprev"></div>
         </details>
       </div>
@@ -1352,8 +1357,8 @@ ul.small li{margin:4px 0}}
     </section>
     <section class="sset" id="viewSet" hidden>
       <h3>Shared with you</h3>
-      <p class="mute small" style="margin:0 0 10px">When a student or book club partner shares their progress with you, Google emails you a link. Tap Add a sheet and pick their "Tsumiage progress" sheet. They show up on Progress.</p>
-      <div class="acctbtns"><button type="button" id="swAdd">Add a sheet</button><span id="swSt2" class="mute small" role="status" style="align-self:center"></span></div>
+      <p id="swIntro" class="mute small" style="margin:0 0 10px">When a student shares their progress with you, Google emails you a link. Tap Add a sheet and pick their "Tsumiage progress" sheet. They show up on Progress.</p>
+      <div class="acctbtns" id="swAddRow"><button type="button" id="swAdd">Add a sheet</button><span id="swSt2" class="mute small" role="status" style="align-self:center"></span></div>
       <div id="lbSetB" hidden>
         <div class="small" style="margin:14px 0 6px"><b>Class leaderboard</b></div>
         <p id="lbSetNote" class="mute small" style="margin:0 0 8px" hidden></p>
@@ -8201,7 +8206,7 @@ setSync(everSigned()?(tokenOk()?'busy':'warn'):'local',everSigned()?(tokenOk()?'
 if(everSigned())sync();
 window.__syncReady=true;
 // ---------- Sharing progress, and progress shared with you ----------
-// A student can share a short summary of their progress with Jeff and with book club partners. Nothing is shared until they turn it on.
+// A student can share a short summary of their progress, and their whole log, with Jeff. Nothing is shared until they turn it on.
 // The summary is a small sheet the app makes in their own Drive, "Tsumiage progress (Name)", rewritten each time the app syncs.
 // It's shared view-only through Drive permissions on the app's own file, which the drive.file permission allows. Stopping removes the access.
 // People it's shared with add it under Progress > Shared with you, by picking it in Google's file picker (drive.file covers files picked there).
@@ -8238,7 +8243,7 @@ async function cardWrite(force){const c=st.shc;if(!c||!c.id||!tokenOk())return;c
 // Runs after each sync. A summary someone trashed by hand gets made again on the next change to sharing, not here.
 async function cardSync(){try{await cardWrite(false)}catch(e){if(e&&e.auth)throw e;if(/^40[34]/.test(String(e&&e.message)))ls.del(PSH_KEY);console.warn('progress summary',e)}try{lbTick()}catch(e){}}
 async function pshPerms(id){const r=await api(`${DRV}${id}/permissions?fields=permissions(id,emailAddress,role)`);return((r&&r.permissions)||[]).filter(p=>p.role!=='owner'&&p.emailAddress)}
-// Who it's shared with comes from Drive itself each time Settings opens, so partners' addresses aren't kept in your sheet.
+// Who it's shared with comes from Drive itself each time Settings opens. Book club sharing was removed in v217; anyone added before shows in a Stop list.
 let pshWho=null;
 async function pshTo(email){email=email.trim().toLowerCase();const c=st.shc||{};if(!c.n){const n=$('pshName').value.trim().slice(0,40);if(n){c.n=n;st.shc=c}}if(!c.n)throw{msg:'Type your name first, so they know whose progress it is.'};
   if(!c.id){c.id=await cardMake(c.n);st.shc=c;save()}
@@ -8265,11 +8270,11 @@ async function pshDraw(load){const box=$('pshSet');if(!box)return;const signed=e
   const c=st.shc||{};if(document.activeElement!==$('pshName'))$('pshName').value=c.n||(st.dc&&st.dc.n)||'';try{lbSetDraw()}catch(e){}
   $('pshPrev').innerHTML=swDetail(myCard(),true);
   if(load){$('pshWho').textContent='Checking who can see it…';$('pshJeff').disabled=true;await pshLoad()}
-  const t=pshWho;$('pshJeff').disabled=!tokenOk()||!t;$('pshAdd').disabled=!tokenOk();
+  const t=pshWho;$('pshJeff').disabled=!tokenOk()||!t;$('lbTick').hidden=true;$('pshOld').hidden=true;
   if(!t){$('pshWho').textContent=tokenOk()?"Couldn't check sharing right now.":'Reconnect to Google to see or change sharing.';$('pshList').innerHTML='';return}
-  $('pshJeff').checked=t.includes(TEACHER);const ps=t.filter(x=>x!==TEACHER);
+  $('pshJeff').checked=t.includes(TEACHER);$('lbTick').hidden=!t.includes(TEACHER);const ps=t.filter(x=>x!==TEACHER);$('pshOld').hidden=!ps.length;
   $('pshList').innerHTML=ps.map(x=>`<div class="pshrow"><span>${esc(x)}</span><button type="button" data-shx="${esc(x)}" aria-label="Stop sharing with ${esc(x)}">Stop</button></div>`).join('');
-  $('pshWho').textContent=t.length?'Shared with '+t.map(x=>x===TEACHER?'Jeff':x).join(', ')+'. They can see it but not change it.':'Not shared with anyone.'}
+  $('pshWho').textContent=''}
 function pshSay(t){$('pshSt').textContent=t||''}
 async function pshDo(f,busy,done){if(!tokenOk()){pshSay('Your Google sign-in expired. Reconnect to Google first.');return}
   const els=[...$('pshOn').querySelectorAll('button,input')];els.forEach(x=>x.disabled=true);pshSay(busy);
@@ -8278,14 +8283,9 @@ async function pshDo(f,busy,done){if(!tokenOk()){pshSay('Your Google sign-in exp
 $('pshName').onchange=async()=>{const n=$('pshName').value.trim().slice(0,40),c=st.shc||{};if(n===(c.n||''))return;c.n=n;st.shc=c;save();
   if(c.id&&n&&tokenOk()){try{await api(DRV+c.id,{method:'PATCH',body:JSON.stringify({name:`Tsumiage progress (${n})`})});await cardWrite(true);pshSay('Name updated.')}catch(e){pshSay(pshErr(e))}}pshDraw()};
 $('pshJeff').onchange=()=>{const on=$('pshJeff').checked;$('pshJeff').checked=!on;
-  // One switch: Jeff gets the summary and the whole log, and you join the class leaderboard. Off stops all three.
-  pshDo(async()=>{if(on){const c=st.shc||{},n=lbFirst(c.n||$('pshName').value);if(n){c.lb=1;c.lbn=c.lbn||n.slice(0,24);st.shc=c;save()}try{await pshTo(TEACHER)}catch(e){c.lb=0;st.shc=c;save();throw e}}else await pshStop(TEACHER);
-    lbMine='';try{lbDraw(true)}catch(e){}},
-    on?'Sharing with Jeff…':'Stopping…',on?"Shared with Jeff. You show up on the leaderboard after Jeff's next update.":'Stopped sharing with Jeff and left the leaderboard.')};
-$('pshAdd').onclick=()=>{const e=$('pshEmail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){pshSay("That doesn't look like an email address.");return}
-  if((pshWho||[]).includes(e.toLowerCase())){pshSay('Already shared with '+e+'.');return}
-  pshDo(async()=>{await pshTo(e);$('pshEmail').value=''},'Sharing…','Shared with '+e+'. Google emails them a link, and they add it in Settings, under Shared with you.')};
-$('pshEmail').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('pshAdd').click()}};
+  // One switch for Jeff: the summary and the whole log go together. Off also takes you off the leaderboard.
+  pshDo(async()=>{if(on)await pshTo(TEACHER);else await pshStop(TEACHER);lbMine='';try{lbDraw(true)}catch(e){}},
+    on?'Sharing with Jeff…':'Stopping…',on?'Shared with Jeff.':'Stopped sharing with Jeff.')};
 $('pshList').onclick=e=>{const b=e.target.closest('[data-shx]');if(!b)return;const em=b.dataset.shx;if(!confirm('Stop sharing your progress with '+em+'?'))return;
   pshDo(()=>pshStop(em),'Stopping…','Stopped sharing with '+em+'.')};
 
@@ -8316,7 +8316,7 @@ async function swLoad(force){if(swBusy||!everSigned()||!tokenOk()||!navigator.on
 function swState(t){['swSt','swSt2'].forEach(i=>{if($(i))$(i).textContent=t})}
 const SW_COLS=[['n','Name'],['stg','Learning stage'],['w','Words'],['wk','This week'],['a30','Avg a day'],['sk','Streak'],['last','Last studied']];
 const swVal=(c,k)=>k==='wk'?c.wl+c.wr:k==='last'?c.last||'':k==='n'?(c.n||'').toLowerCase():c[k]||0;
-function swDraw(noLoad){const card=$('swCard');if(!card)return;const signed=everSigned(),L=swList();if($('viewSet'))$('viewSet').hidden=!signed;card.hidden=!signed||!L.length;if(!signed)return;
+function swDraw(noLoad){const card=$('swCard');if(!card)return;const signed=everSigned(),L=swList();if($('viewSet'))$('viewSet').hidden=!signed;if(signed)lbJeff().then(j=>{$('swIntro').hidden=$('swAddRow').hidden=!j;if(!j)$('viewSet').hidden=$('lbSetB').hidden});card.hidden=!signed||!L.length;if(!signed)return;
   const cols=card.parentElement;if(L.length&&cols.firstElementChild!==card)cols.prepend(card);if(!L.length&&cols.lastElementChild!==card)cols.append(card);
   $('swEmpty').hidden=!!L.length;$('swFind').hidden=L.length<9;$('swRe').hidden=!L.length;
   const q=($('swFind').value||'').trim().toLowerCase();
@@ -8358,7 +8358,7 @@ $('swAdd').onclick=async()=>{try{if(!tokenOk())await requestToken(false);await l
   catch(e){swState(e&&e.auth?'Your Google sign-in expired. Try again.':"Google's file picker didn't open. Check your connection and try again.")}};
 
 // ---------- Class leaderboard ----------
-// Students tick "Share with Jeff, your teacher" in Settings > Share your progress, which also puts them on the class leaderboard. That adds two lines to the summary they
+// Students who share with Jeff can tick "Show me on the class leaderboard" in Settings > Share your progress. That adds two lines to the summary they
 // share with Jeff: that they are on the board, and the name they picked for the board.
 // When Jeff opens the app with the board turned on, it ranks those students on the past 7 days (days studied, then minutes),
 // writes a small "Tsumiage leaderboard" sheet in his own Drive, and shares it view only with the students on it.
@@ -8430,7 +8430,7 @@ async function lbMineKey(){const c=st.shc;if(!c||!c.id||!c.lb){lbMine='';return'
 function lbRow(x,me){return`<li class="lbrow${me?' me':''}"><span class="lbrk">${x[0]}</span><span class="lbnm">${esc(x[1])}${me?' <em>you</em>':''}</span><span class="lbd"><b>${x[2]}</b> ${x[2]===1?'day':'days'}</span><span class="lbm">${minTxt(x[3])}</span></li>`}
 async function lbDraw(noLoad){const card=$('lbCard');if(!card||!window.__syncReady)return;const signed=everSigned()&&!!ls.get(K.sid),jeff=signed&&await lbJeff(),c=st.shc||{};
   const run=!!(st.lbr&&st.lbr.on),id=lbId();
-  card.hidden=!signed||!(jeff||c.lb||st.lbv);if($('lbSetB'))$('lbSetB').hidden=card.hidden;if(card.hidden)return;
+  card.hidden=!signed||!(jeff||c.lb||st.lbv);if($('lbSetB'))$('lbSetB').hidden=card.hidden;if(!jeff&&$('viewSet')&&everSigned())$('viewSet').hidden=card.hidden;if(card.hidden)return;
   const mine=await lbMineKey(),d=lbData&&lbData.id===id?lbData:null;let body='',note='';
   $('lbOnB').hidden=!(jeff&&!run);$('lbOffB').hidden=!(jeff&&run);$('lbAdd').hidden=jeff||(!!st.lbv&&!(d&&d.gone));$('lbRe').hidden=!id;
   const sn=jeff&&!run?'Rank students who opt in by days studied, then minutes, over the past 7 days. Students turn it on under Share your progress and pick the name shown. It updates when you open Tsumiage, and only students on it can see it.':!jeff&&!$('lbAdd').hidden?'When Jeff next opens Tsumiage, Google emails you a link. Then tap Add the leaderboard and pick "Tsumiage leaderboard".':'';
@@ -8460,9 +8460,16 @@ $('lbAdd').onclick=async()=>{try{if(!tokenOk())await requestToken(false);await l
       .setCallback(x=>{if(x.action!==P.Action.PICKED||!(x.docs||[])[0])return;st.lbv=x.docs[0].id;save();lbData=null;lbSay('');lbDraw(true);lbLoad(true)}).build().setVisible(true)}
   catch(e){lbSay(e&&e.auth?'Your Google sign-in expired. Try again.':"Google's file picker didn't open. Check your connection and try again.")}};
 
-// ----- Settings: board name (the leaderboard comes with sharing with Jeff, share.js) -----
-function lbSetDraw(){const c=st.shc||{};$('lbNameRow').hidden=!c.lb;
+// ----- Settings: the leaderboard tick, shown once sharing with Jeff is on -----
+function lbSetDraw(){const c=st.shc||{};$('lbOn').checked=!!c.lb;$('lbNameRow').hidden=!c.lb;
   if(document.activeElement!==$('lbName'))$('lbName').value=c.lbn||lbFirst(c.n||$('pshName').value)}
+$('lbOn').onchange=()=>{const on=$('lbOn').checked;$('lbOn').checked=!on;
+  const name=($('lbName').value.trim()||lbFirst($('pshName').value)).slice(0,24);
+  pshDo(async()=>{const c=st.shc||{};
+    if(on){if(!name)throw{msg:'Type your name first.'};if(!(pshWho||[]).includes(TEACHER))throw{msg:'Share with Jeff first.'};c.lb=1;c.lbn=c.lbn||name;st.shc=c;save();await cardWrite(true)}
+    else{c.lb=0;st.shc=c;save();if(c.id)await cardWrite(true)}
+    lbMine='';try{lbDraw(true)}catch(e){}},
+    on?'Adding you…':'Taking you off…',on?"You're on the leaderboard. It updates when Jeff next opens Tsumiage.":"You're off the leaderboard. Jeff's next update removes you.")};
 $('lbName').onchange=async()=>{const n=$('lbName').value.trim().slice(0,24),c=st.shc||{};if(!n||n===(c.lbn||''))return;c.lbn=n;st.shc=c;save();
   if(c.id&&tokenOk()){try{await cardWrite(true);pshSay('Leaderboard name updated.')}catch(e){pshSay(pshErr(e))}}};
 

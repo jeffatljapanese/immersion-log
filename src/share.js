@@ -1,5 +1,5 @@
 // ---------- Sharing progress, and progress shared with you ----------
-// A student can share a short summary of their progress with Jeff and with book club partners. Nothing is shared until they turn it on.
+// A student can share a short summary of their progress, and their whole log, with Jeff. Nothing is shared until they turn it on.
 // The summary is a small sheet the app makes in their own Drive, "Tsumiage progress (Name)", rewritten each time the app syncs.
 // It's shared view-only through Drive permissions on the app's own file, which the drive.file permission allows. Stopping removes the access.
 // People it's shared with add it under Progress > Shared with you, by picking it in Google's file picker (drive.file covers files picked there).
@@ -36,7 +36,7 @@ async function cardWrite(force){const c=st.shc;if(!c||!c.id||!tokenOk())return;c
 // Runs after each sync. A summary someone trashed by hand gets made again on the next change to sharing, not here.
 async function cardSync(){try{await cardWrite(false)}catch(e){if(e&&e.auth)throw e;if(/^40[34]/.test(String(e&&e.message)))ls.del(PSH_KEY);console.warn('progress summary',e)}try{lbTick()}catch(e){}}
 async function pshPerms(id){const r=await api(`${DRV}${id}/permissions?fields=permissions(id,emailAddress,role)`);return((r&&r.permissions)||[]).filter(p=>p.role!=='owner'&&p.emailAddress)}
-// Who it's shared with comes from Drive itself each time Settings opens, so partners' addresses aren't kept in your sheet.
+// Who it's shared with comes from Drive itself each time Settings opens. Book club sharing was removed in v217; anyone added before shows in a Stop list.
 let pshWho=null;
 async function pshTo(email){email=email.trim().toLowerCase();const c=st.shc||{};if(!c.n){const n=$('pshName').value.trim().slice(0,40);if(n){c.n=n;st.shc=c}}if(!c.n)throw{msg:'Type your name first, so they know whose progress it is.'};
   if(!c.id){c.id=await cardMake(c.n);st.shc=c;save()}
@@ -63,11 +63,11 @@ async function pshDraw(load){const box=$('pshSet');if(!box)return;const signed=e
   const c=st.shc||{};if(document.activeElement!==$('pshName'))$('pshName').value=c.n||(st.dc&&st.dc.n)||'';try{lbSetDraw()}catch(e){}
   $('pshPrev').innerHTML=swDetail(myCard(),true);
   if(load){$('pshWho').textContent='Checking who can see it…';$('pshJeff').disabled=true;await pshLoad()}
-  const t=pshWho;$('pshJeff').disabled=!tokenOk()||!t;$('pshAdd').disabled=!tokenOk();
+  const t=pshWho;$('pshJeff').disabled=!tokenOk()||!t;$('lbTick').hidden=true;$('pshOld').hidden=true;
   if(!t){$('pshWho').textContent=tokenOk()?"Couldn't check sharing right now.":'Reconnect to Google to see or change sharing.';$('pshList').innerHTML='';return}
-  $('pshJeff').checked=t.includes(TEACHER);const ps=t.filter(x=>x!==TEACHER);
+  $('pshJeff').checked=t.includes(TEACHER);$('lbTick').hidden=!t.includes(TEACHER);const ps=t.filter(x=>x!==TEACHER);$('pshOld').hidden=!ps.length;
   $('pshList').innerHTML=ps.map(x=>`<div class="pshrow"><span>${esc(x)}</span><button type="button" data-shx="${esc(x)}" aria-label="Stop sharing with ${esc(x)}">Stop</button></div>`).join('');
-  $('pshWho').textContent=t.length?'Shared with '+t.map(x=>x===TEACHER?'Jeff':x).join(', ')+'. They can see it but not change it.':'Not shared with anyone.'}
+  $('pshWho').textContent=''}
 function pshSay(t){$('pshSt').textContent=t||''}
 async function pshDo(f,busy,done){if(!tokenOk()){pshSay('Your Google sign-in expired. Reconnect to Google first.');return}
   const els=[...$('pshOn').querySelectorAll('button,input')];els.forEach(x=>x.disabled=true);pshSay(busy);
@@ -76,14 +76,9 @@ async function pshDo(f,busy,done){if(!tokenOk()){pshSay('Your Google sign-in exp
 $('pshName').onchange=async()=>{const n=$('pshName').value.trim().slice(0,40),c=st.shc||{};if(n===(c.n||''))return;c.n=n;st.shc=c;save();
   if(c.id&&n&&tokenOk()){try{await api(DRV+c.id,{method:'PATCH',body:JSON.stringify({name:`Tsumiage progress (${n})`})});await cardWrite(true);pshSay('Name updated.')}catch(e){pshSay(pshErr(e))}}pshDraw()};
 $('pshJeff').onchange=()=>{const on=$('pshJeff').checked;$('pshJeff').checked=!on;
-  // One switch: Jeff gets the summary and the whole log, and you join the class leaderboard. Off stops all three.
-  pshDo(async()=>{if(on){const c=st.shc||{},n=lbFirst(c.n||$('pshName').value);if(n){c.lb=1;c.lbn=c.lbn||n.slice(0,24);st.shc=c;save()}try{await pshTo(TEACHER)}catch(e){c.lb=0;st.shc=c;save();throw e}}else await pshStop(TEACHER);
-    lbMine='';try{lbDraw(true)}catch(e){}},
-    on?'Sharing with Jeff…':'Stopping…',on?"Shared with Jeff. You show up on the leaderboard after Jeff's next update.":'Stopped sharing with Jeff and left the leaderboard.')};
-$('pshAdd').onclick=()=>{const e=$('pshEmail').value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){pshSay("That doesn't look like an email address.");return}
-  if((pshWho||[]).includes(e.toLowerCase())){pshSay('Already shared with '+e+'.');return}
-  pshDo(async()=>{await pshTo(e);$('pshEmail').value=''},'Sharing…','Shared with '+e+'. Google emails them a link, and they add it in Settings, under Shared with you.')};
-$('pshEmail').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('pshAdd').click()}};
+  // One switch for Jeff: the summary and the whole log go together. Off also takes you off the leaderboard.
+  pshDo(async()=>{if(on)await pshTo(TEACHER);else await pshStop(TEACHER);lbMine='';try{lbDraw(true)}catch(e){}},
+    on?'Sharing with Jeff…':'Stopping…',on?'Shared with Jeff.':'Stopped sharing with Jeff.')};
 $('pshList').onclick=e=>{const b=e.target.closest('[data-shx]');if(!b)return;const em=b.dataset.shx;if(!confirm('Stop sharing your progress with '+em+'?'))return;
   pshDo(()=>pshStop(em),'Stopping…','Stopped sharing with '+em+'.')};
 
@@ -114,7 +109,7 @@ async function swLoad(force){if(swBusy||!everSigned()||!tokenOk()||!navigator.on
 function swState(t){['swSt','swSt2'].forEach(i=>{if($(i))$(i).textContent=t})}
 const SW_COLS=[['n','Name'],['stg','Learning stage'],['w','Words'],['wk','This week'],['a30','Avg a day'],['sk','Streak'],['last','Last studied']];
 const swVal=(c,k)=>k==='wk'?c.wl+c.wr:k==='last'?c.last||'':k==='n'?(c.n||'').toLowerCase():c[k]||0;
-function swDraw(noLoad){const card=$('swCard');if(!card)return;const signed=everSigned(),L=swList();if($('viewSet'))$('viewSet').hidden=!signed;card.hidden=!signed||!L.length;if(!signed)return;
+function swDraw(noLoad){const card=$('swCard');if(!card)return;const signed=everSigned(),L=swList();if($('viewSet'))$('viewSet').hidden=!signed;if(signed)lbJeff().then(j=>{$('swIntro').hidden=$('swAddRow').hidden=!j;if(!j)$('viewSet').hidden=$('lbSetB').hidden});card.hidden=!signed||!L.length;if(!signed)return;
   const cols=card.parentElement;if(L.length&&cols.firstElementChild!==card)cols.prepend(card);if(!L.length&&cols.lastElementChild!==card)cols.append(card);
   $('swEmpty').hidden=!!L.length;$('swFind').hidden=L.length<9;$('swRe').hidden=!L.length;
   const q=($('swFind').value||'').trim().toLowerCase();

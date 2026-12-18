@@ -1,6 +1,6 @@
 
 // ---------- Class leaderboard ----------
-// Students tick "Share with Jeff, your teacher" in Settings > Share your progress, which also puts them on the class leaderboard. That adds two lines to the summary they
+// Students who share with Jeff can tick "Show me on the class leaderboard" in Settings > Share your progress. That adds two lines to the summary they
 // share with Jeff: that they are on the board, and the name they picked for the board.
 // When Jeff opens the app with the board turned on, it ranks those students on the past 7 days (days studied, then minutes),
 // writes a small "Tsumiage leaderboard" sheet in his own Drive, and shares it view only with the students on it.
@@ -72,7 +72,7 @@ async function lbMineKey(){const c=st.shc;if(!c||!c.id||!c.lb){lbMine='';return'
 function lbRow(x,me){return`<li class="lbrow${me?' me':''}"><span class="lbrk">${x[0]}</span><span class="lbnm">${esc(x[1])}${me?' <em>you</em>':''}</span><span class="lbd"><b>${x[2]}</b> ${x[2]===1?'day':'days'}</span><span class="lbm">${minTxt(x[3])}</span></li>`}
 async function lbDraw(noLoad){const card=$('lbCard');if(!card||!window.__syncReady)return;const signed=everSigned()&&!!ls.get(K.sid),jeff=signed&&await lbJeff(),c=st.shc||{};
   const run=!!(st.lbr&&st.lbr.on),id=lbId();
-  card.hidden=!signed||!(jeff||c.lb||st.lbv);if($('lbSetB'))$('lbSetB').hidden=card.hidden;if(card.hidden)return;
+  card.hidden=!signed||!(jeff||c.lb||st.lbv);if($('lbSetB'))$('lbSetB').hidden=card.hidden;if(!jeff&&$('viewSet')&&everSigned())$('viewSet').hidden=card.hidden;if(card.hidden)return;
   const mine=await lbMineKey(),d=lbData&&lbData.id===id?lbData:null;let body='',note='';
   $('lbOnB').hidden=!(jeff&&!run);$('lbOffB').hidden=!(jeff&&run);$('lbAdd').hidden=jeff||(!!st.lbv&&!(d&&d.gone));$('lbRe').hidden=!id;
   const sn=jeff&&!run?'Rank students who opt in by days studied, then minutes, over the past 7 days. Students turn it on under Share your progress and pick the name shown. It updates when you open Tsumiage, and only students on it can see it.':!jeff&&!$('lbAdd').hidden?'When Jeff next opens Tsumiage, Google emails you a link. Then tap Add the leaderboard and pick "Tsumiage leaderboard".':'';
@@ -102,8 +102,15 @@ $('lbAdd').onclick=async()=>{try{if(!tokenOk())await requestToken(false);await l
       .setCallback(x=>{if(x.action!==P.Action.PICKED||!(x.docs||[])[0])return;st.lbv=x.docs[0].id;save();lbData=null;lbSay('');lbDraw(true);lbLoad(true)}).build().setVisible(true)}
   catch(e){lbSay(e&&e.auth?'Your Google sign-in expired. Try again.':"Google's file picker didn't open. Check your connection and try again.")}};
 
-// ----- Settings: board name (the leaderboard comes with sharing with Jeff, share.js) -----
-function lbSetDraw(){const c=st.shc||{};$('lbNameRow').hidden=!c.lb;
+// ----- Settings: the leaderboard tick, shown once sharing with Jeff is on -----
+function lbSetDraw(){const c=st.shc||{};$('lbOn').checked=!!c.lb;$('lbNameRow').hidden=!c.lb;
   if(document.activeElement!==$('lbName'))$('lbName').value=c.lbn||lbFirst(c.n||$('pshName').value)}
+$('lbOn').onchange=()=>{const on=$('lbOn').checked;$('lbOn').checked=!on;
+  const name=($('lbName').value.trim()||lbFirst($('pshName').value)).slice(0,24);
+  pshDo(async()=>{const c=st.shc||{};
+    if(on){if(!name)throw{msg:'Type your name first.'};if(!(pshWho||[]).includes(TEACHER))throw{msg:'Share with Jeff first.'};c.lb=1;c.lbn=c.lbn||name;st.shc=c;save();await cardWrite(true)}
+    else{c.lb=0;st.shc=c;save();if(c.id)await cardWrite(true)}
+    lbMine='';try{lbDraw(true)}catch(e){}},
+    on?'Adding you…':'Taking you off…',on?"You're on the leaderboard. It updates when Jeff next opens Tsumiage.":"You're off the leaderboard. Jeff's next update removes you.")};
 $('lbName').onchange=async()=>{const n=$('lbName').value.trim().slice(0,24),c=st.shc||{};if(!n||n===(c.lbn||''))return;c.lbn=n;st.shc=c;save();
   if(c.id&&tokenOk()){try{await cardWrite(true);pshSay('Leaderboard name updated.')}catch(e){pshSay(pshErr(e))}}};

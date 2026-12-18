@@ -87,7 +87,7 @@
   <div class="cols">
     <section class="card wide" id="swCard" hidden>
       <h2>Shared with you <span class="jp">共有</span></h2>
-      <p id="swEmpty" class="mute small" style="margin:-6px 0 10px">When a student or book club partner shares their Tsumiage progress with you, Google emails you a link. Tap Add and pick their "Tsumiage progress" sheet to see it here.</p>
+      <p id="swEmpty" class="mute small" style="margin:-6px 0 10px">When a student shares their Tsumiage progress with you, Google emails you a link. Tap Add and pick their "Tsumiage progress" sheet to see it here.</p>
       <input id="swFind" type="search" placeholder="Find a name" aria-label="Find a name" hidden>
       <div class="swwrap"><table id="swTbl" class="swtbl" hidden></table></div>
       <div class="acctbtns" style="margin-top:12px"><button type="button" id="swRe" hidden>Refresh</button><span id="swSt" class="mute small" role="status" style="align-self:center"></span></div>
@@ -391,21 +391,26 @@
     <h3 class="sgrp">Sharing</h3>
     <section class="sset" id="pshSet">
       <h3>Share your progress</h3>
-      <p class="mute small" style="margin:0 0 10px">Let your teacher or book club partners see a short summary. Nothing is shared until you turn it on.</p>
+      <p class="mute small" style="margin:0 0 10px">Let your teacher follow your study. Nothing is shared until you turn it on.</p>
       <p id="pshOff" class="mute small" style="margin:0">Sign in with Google to share your progress.</p>
       <div id="pshOn" hidden>
-        <label class="obh" for="pshName">Your name, as they'll see it</label>
+        <label class="obh" for="pshName">Your name, as Jeff will see it</label>
         <input id="pshName" autocomplete="name" maxlength="40" placeholder="First name">
         <label class="chkrow"><input type="checkbox" id="pshJeff"><span>Share with Jeff, your teacher</span></label>
-        <p class="mute small" style="margin:0 0 8px">Jeff sees your progress summary and can open your whole log, every day and every title, without changing it. You also join the class leaderboard, which ranks days studied, then minutes, over the past 7 days. Other students see only your leaderboard name, days and minutes.</p>
-        <div id="lbNameRow" class="lbname" hidden><label class="obh" for="lbName">Leaderboard name</label><input id="lbName" maxlength="24" autocomplete="nickname" placeholder="A name or nickname"></div>
-        <div class="small" style="margin:14px 0 6px"><b>Book club partners</b></div>
-        <div id="pshList"></div>
-        <div class="pshadd"><input id="pshEmail" type="email" inputmode="email" autocomplete="off" spellcheck="false" placeholder="Partner's Gmail address" aria-label="Partner's Gmail address"><button type="button" id="pshAdd">Share</button></div>
+        <p class="mute small" style="margin:0 0 8px">Jeff sees your progress summary and can open your whole log, every day and every title, without changing it.</p>
+        <div id="lbTick" hidden>
+          <label class="chkrow"><input type="checkbox" id="lbOn"><span>Show me on the class leaderboard</span></label>
+          <p class="mute small" style="margin:0 0 8px">Ranks days studied, then minutes, over the past 7 days. Other students see only your leaderboard name, days and minutes.</p>
+          <div id="lbNameRow" class="lbname" hidden><label class="obh" for="lbName">Leaderboard name</label><input id="lbName" maxlength="24" autocomplete="nickname" placeholder="A name or nickname"></div>
+        </div>
+        <div id="pshOld" hidden>
+          <p class="mute small" style="margin:14px 0 6px">Your summary is still shared with these people from before. Tap Stop to end it.</p>
+          <div id="pshList"></div>
+        </div>
         <p id="pshWho" class="small" style="margin:10px 0 0"></p>
         <p id="pshSt" class="mute small" style="margin:4px 0 0" role="status"></p>
-        <details class="pshwhat"><summary>What they see</summary>
-          <p class="mute small" style="margin:8px 0">Your name, stage, known words and kanji, daily goal, streak, this week's listening, reading and SRS time, your 30-day average and all-time hours, your study time on each of the last 14 days, what's in Reading and watching now with your progress, how many titles you've finished, when you last studied, and whether you're on the class leaderboard with your leaderboard name. Not your word cards, other titles, files, notes or older days. Jeff, as your teacher, can also open your whole log. It's kept in a sheet called "Tsumiage progress" in your Google Drive, and it goes to the trash when you stop sharing with everyone. Here it is right now:</p>
+        <details class="pshwhat"><summary>What Jeff sees</summary>
+          <p class="mute small" style="margin:8px 0">Your name, stage, known words and kanji, daily goal, streak, this week's listening, reading and SRS time, your 30-day average and all-time hours, your study time on each of the last 14 days, what's in Reading and watching now with your progress, how many titles you've finished, when you last studied, and whether you're on the class leaderboard with your leaderboard name. Jeff can also open your whole log. The summary is kept in a sheet called "Tsumiage progress" in your Google Drive, and it goes to the trash when you stop sharing. Here it is right now:</p>
           <div id="pshPrev" class="pshprev"></div>
         </details>
       </div>
@@ -421,8 +426,8 @@
     </section>
     <section class="sset" id="viewSet" hidden>
       <h3>Shared with you</h3>
-      <p class="mute small" style="margin:0 0 10px">When a student or book club partner shares their progress with you, Google emails you a link. Tap Add a sheet and pick their "Tsumiage progress" sheet. They show up on Progress.</p>
-      <div class="acctbtns"><button type="button" id="swAdd">Add a sheet</button><span id="swSt2" class="mute small" role="status" style="align-self:center"></span></div>
+      <p id="swIntro" class="mute small" style="margin:0 0 10px">When a student shares their progress with you, Google emails you a link. Tap Add a sheet and pick their "Tsumiage progress" sheet. They show up on Progress.</p>
+      <div class="acctbtns" id="swAddRow"><button type="button" id="swAdd">Add a sheet</button><span id="swSt2" class="mute small" role="status" style="align-self:center"></span></div>
       <div id="lbSetB" hidden>
         <div class="small" style="margin:14px 0 6px"><b>Class leaderboard</b></div>
         <p id="lbSetNote" class="mute small" style="margin:0 0 8px" hidden></p>
