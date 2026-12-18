@@ -24,7 +24,7 @@ $('qs').onclick=async e=>{const b=e.target.closest('[data-q]');if(!b)return;cons
   if(x.id==='srs'){show('words');try{await SR.ready}catch(e){}$('srsGo').click();return}
   if(x.id==='find'){show('read');return}
   if(x.id==='title'){const t=st.bc[x.i];if(!t)return;
-    if(x.rd){show('read');rdOpen(x.rd,null);return}
+    if(x.rd){rdOpen(x.rd,null);return}
     const tm=$('timer');tm.scrollIntoView({behavior:'smooth',block:'center'});
     if(qsTimerOn()){if(st.timer.t!==t.t)banner('Your timer is already running. Stop and save it first.');pop(tm);return}
     const k=KIND(t.y);setCat(k==='manga'||k==='book'||k==='game'?2:1);st.timer={acc:0,start:Date.now(),cat:tcat,t:t.t};save();tLoop();pop(tm)}};

@@ -129,7 +129,10 @@
 <section class="panel" id="p-library" hidden>
   <div class="ltop"><h2>Titles <span class="jp">作品</span></h2><span class="ltopb"><button type="button" id="flAdd" hidden>Add a list</button><button type="button" class="prim" id="libAdd">+ Add a title</button></span></div>
   <div class="lseg lmode" id="lmode" role="tablist" aria-label="Which titles"><button type="button" role="tab" data-mode="now" aria-selected="true">Now <span class="jp">途中</span></button><button type="button" role="tab" data-mode="fin" aria-selected="false">Finished <span class="jp">完了</span></button></div>
-  <div id="lm-now"><div id="lnow" class="lnow"></div></div>
+  <div id="lm-now"><div id="lnow" class="lnow"></div>
+    <details class="fold lfiles" id="rdFold" hidden><summary><span>Your files<small id="rdSum"></small></span></summary>
+      <p class="mute small">Files from Google Drive show on all your devices. Files from this device stay on it.</p>
+      <div id="rdList"></div></details></div>
   <div id="lm-fin" hidden>
   <section id="lv-shelf"></section>
   </div>
@@ -138,9 +141,6 @@
   <div class="ltop"><h2>Immersion <span class="jp">多読多聴</span></h2></div>
   <div class="lseg" id="imSeg" role="tablist" aria-label="Immersion sections"><button type="button" role="tab" data-s="read" aria-selected="true">Read 読む</button><button type="button" role="tab" data-s="watch" aria-selected="false">Watch &amp; listen 視聴</button><button type="button" role="tab" data-s="listen" aria-selected="false" hidden>Listen 聴く</button></div>
   <div id="im-read">
-    <div class="ltop"><h3>My books and manga</h3><span class="ltopb"><button type="button" class="prim" id="rdDrive">Google Drive</button><button type="button" id="rdUp">This device</button></span></div>
-    <div class="mute small" id="rdEmpty"><details class="how"><summary>How it works</summary><p>Add books (EPUB) and manga (CBZ, ZIP or images) from Google Drive or this device. Your Drive files show on all your devices. Each device keeps a copy the first time you open a volume, so it opens quickly after that. If the same file is on two devices, your bookmarked page carries over.</p></details></div>
-    <div id="rdList"></div>
     <p class="mute small cvline">See how many of the words you know in a book or show before you start. <label class="btnl">Check a file<input type="file" id="cvF" accept=".epub,.srt,.vtt,.ass,.ssa,.mokuro,.txt" hidden></label></p>
     <h3 class="imh">Free reading by level</h3>
     <p class="mute small imkey">Time counts toward Reading.</p>

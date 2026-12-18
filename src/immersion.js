@@ -1,5 +1,5 @@
 // ---------- Immersion tab: Read, Watch and Listen ----------
-// Read holds the files from the Read tab (readtab.js) plus free texts. Aozora Bunko works and Japanese Wikipedia
+// Read holds free texts by level (your own files live on Titles, readtab.js). Aozora Bunko works and Japanese Wikipedia
 // articles are turned into a small EPUB in the browser and open in the book reader, so reading time, characters and
 // page sync work as for any book. YouTube plays in YouTube's own embedded player and podcasts play from their own
 // audio links; time counts toward Listening while they play. Sites whose terms don't allow showing their text here
@@ -92,7 +92,7 @@ function imDraw(){if(!$('p-read')||$('p-read').hidden)return;const sec=imSec(imP
   document.querySelectorAll('#imSeg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===sec));
   const sl=document.querySelector('#imSeg [data-s="listen"]'),sw=document.querySelector('#imSeg [data-s="watch"]');if(sl&&sw){sl.hidden=IM_AV;sw.textContent=IM_AV?'Watch & listen 視聴':'Watch 見る'}
   ['read','watch','listen'].forEach(s=>{const el=$('im-'+s);if(el)el.hidden=s!==sec});
-  if(sec==='read')readDraw();imLevels(sec)}
+  imLevels(sec)}
 const imDrawListen=()=>imLevels(imSec('listen'));
 const imFind=id=>IMM.read.concat(IMM.watch,IMM.listen).find(x=>x.id===id);
 const lbxFor=azid=>IMM.listen.find(x=>x.az===azid);

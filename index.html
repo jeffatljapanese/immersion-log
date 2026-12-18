@@ -183,7 +183,7 @@ details.focus{margin:6px 0 0;font-size:14px}.focus ul{margin:6px 0 0;padding-lef
 .posjump{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);z-index:96;max-width:90vw;padding:10px 16px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:14px}.posjump[hidden]{display:none}
 .rdser h3{margin:0 0 4px;font-size:16px}.rdrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.rdser h3+.rdrow,.rdser>.rdrow:first-child{border-top:0}.rdser>.rdrow:first-child{padding-top:0}.rdser>.rdrow:last-child{padding-bottom:0}
 .rdcov{flex:0 0 48px;height:68px;border-radius:6px;overflow:hidden;background:var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--mute)}.rdcov img{width:100%;height:100%;object-fit:cover}
-.rdb{flex:1;min-width:0}.rdb b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rdb .lbar{margin-top:6px}.rdbtn{display:flex;gap:6px;align-items:center}#p-read .ltopb{display:flex;gap:8px;flex-wrap:wrap}
+.rdb{flex:1;min-width:0}.rdb b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rdb .lbar{margin-top:6px}.rdbtn{display:flex;gap:6px;align-items:center}
 .lmode{margin:0 0 12px}
 .lsaved{display:flex;flex-direction:column;gap:6px;margin-top:10px}.lsaved .lprow .lread{min-height:36px}
 .lni{display:flex;gap:14px;background:var(--card2);border-radius:12px;padding:12px}.lni .lcv{width:74px;align-self:flex-start}
@@ -416,6 +416,7 @@ html[data-theme=night] .brand .wm{text-shadow:2px 2px 0 #c0397a}
 #mnCard .mntop{margin:0 0 10px}#mnCard .mntop summary{margin-top:4px}.mnnote{bottom:calc(144px + env(safe-area-inset-bottom))}@media(min-width:760px){.mnnote{bottom:84px}}@media(min-width:760px){.svnote{bottom:24px}}
 .rbk{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.rbk>span{display:flex;gap:6px;flex:none}
 .ltopb{display:flex;gap:8px;flex-wrap:wrap}
+.laddf{display:flex;flex-direction:column;gap:6px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.laddf .ltopb button{flex:1}.lfiles{margin-top:14px}.lfiles>p{margin:4px 0 8px}
 .rrec{display:inline-flex!important;align-items:center;gap:8px;font-weight:600;border:2px solid #e5484d!important;padding:0 12px!important;min-height:38px}
 .rrec .dot{width:10px;height:10px;border-radius:50%;background:#e5484d;flex:none}.rrec b{font-variant-numeric:tabular-nums;font-size:15px}
 .rrec .rrk{font-weight:400;font-size:12px;opacity:.8;border-left:1px solid currentColor;padding-left:8px}
@@ -827,7 +828,6 @@ details.fold.sub[open]{padding-bottom:14px}
 .foldh{font-size:15px;margin:18px 0 8px}
 details.how{margin:4px 0 0}details.how>summary{display:inline;margin:0;color:var(--acc,var(--pur));font-size:14px}details.how>p{margin:6px 0 0}
 .imwp2{align-items:center;flex-wrap:wrap;gap:12px}.imwp2 details.how{margin:0;flex:1 1 200px}
-#rdEmpty p{margin:0}
 .glink{display:inline-block;min-height:32px;padding:0;margin-top:8px;color:var(--acc,var(--pur));font-size:14px;background:none!important;border:0!important}
 #gBox[hidden]{display:none}
 .pempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:14px 6px}
@@ -845,7 +845,6 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .lyrwrap h2 .jp,body:not(.ja) .pfold h2
 .todayg:has(#tmFold[open],#manFold[open])>.a-timer,.todayg:has(#tmFold[open],#manFold[open])>.a-man{grid-column:1/-1}}
 
 #srsSeg{overflow-x:auto;scrollbar-width:none}#srsSeg button{flex:0 0 auto}
-@media(max-width:759px){#im-read>.ltop{flex-direction:column;align-items:stretch;gap:10px}#im-read>.ltop .ltopb{display:flex;gap:8px}#im-read>.ltop .ltopb button{flex:1}}
 /* Today: month and year goal bars show only while Goals is open */
 .hero:not(.gopen) #myBars{display:none}
 /* Header: on phones one line with a sync dot on the gear */
@@ -1053,7 +1052,10 @@ ul.small li{margin:4px 0}}
 <section class="panel" id="p-library" hidden>
   <div class="ltop"><h2>Titles <span class="jp">作品</span></h2><span class="ltopb"><button type="button" id="flAdd" hidden>Add a list</button><button type="button" class="prim" id="libAdd">+ Add a title</button></span></div>
   <div class="lseg lmode" id="lmode" role="tablist" aria-label="Which titles"><button type="button" role="tab" data-mode="now" aria-selected="true">Now <span class="jp">途中</span></button><button type="button" role="tab" data-mode="fin" aria-selected="false">Finished <span class="jp">完了</span></button></div>
-  <div id="lm-now"><div id="lnow" class="lnow"></div></div>
+  <div id="lm-now"><div id="lnow" class="lnow"></div>
+    <details class="fold lfiles" id="rdFold" hidden><summary><span>Your files<small id="rdSum"></small></span></summary>
+      <p class="mute small">Files from Google Drive show on all your devices. Files from this device stay on it.</p>
+      <div id="rdList"></div></details></div>
   <div id="lm-fin" hidden>
   <section id="lv-shelf"></section>
   </div>
@@ -1062,9 +1064,6 @@ ul.small li{margin:4px 0}}
   <div class="ltop"><h2>Immersion <span class="jp">多読多聴</span></h2></div>
   <div class="lseg" id="imSeg" role="tablist" aria-label="Immersion sections"><button type="button" role="tab" data-s="read" aria-selected="true">Read 読む</button><button type="button" role="tab" data-s="watch" aria-selected="false">Watch &amp; listen 視聴</button><button type="button" role="tab" data-s="listen" aria-selected="false" hidden>Listen 聴く</button></div>
   <div id="im-read">
-    <div class="ltop"><h3>My books and manga</h3><span class="ltopb"><button type="button" class="prim" id="rdDrive">Google Drive</button><button type="button" id="rdUp">This device</button></span></div>
-    <div class="mute small" id="rdEmpty"><details class="how"><summary>How it works</summary><p>Add books (EPUB) and manga (CBZ, ZIP or images) from Google Drive or this device. Your Drive files show on all your devices. Each device keeps a copy the first time you open a volume, so it opens quickly after that. If the same file is on two devices, your bookmarked page carries over.</p></details></div>
-    <div id="rdList"></div>
     <p class="mute small cvline">See how many of the words you know in a book or show before you start. <label class="btnl">Check a file<input type="file" id="cvF" accept=".epub,.srt,.vtt,.ass,.ssa,.mokuro,.txt" hidden></label></p>
     <h3 class="imh">Free reading by level</h3>
     <p class="mute small imkey">Time counts toward Reading.</p>
@@ -1825,7 +1824,7 @@ function bookclub(){ttlFill();const now=st.bc.map((b,i)=>[b,i]).filter(([b])=>!b
     <div class="lstep">${u==='none'||u==='pages'?'':`<button class="lplus" data-a="1" data-i="${i}" aria-label="One more ${W1[u]} of ${esc(x.t)}">+1 ${W1[u]}</button>`}</div></div></div>`}).join(''):'<div class="pempty lempty"><b>What are you reading or watching?</b><span>Add a show, book, manga or game to track it here.</span><button type="button" class="prim" data-libadd>+ Add a title</button></div>')
   +(paused.length?`<details class="lpaused"><summary class="small mute">On hold and dropped (${paused.length})</summary>${paused.map(([x,i])=>`<div class="lprow"><span>${esc(tagless(x.t))} <span class="small mute">· ${x.st==='hold'?'on hold':'dropped'}${uOf(x)==='none'?'':` at ${x.r} of ${x.v} ${W[uOf(x)]}`}</span></span><button data-res="${i}">Pick back up</button><button class="x" data-rm="${i}" aria-label="Remove ${esc(x.t)}">×</button></div>`).join('')}</details>`:'');
   {const ea=$('lnow').querySelector('[data-libadd]');if(ea)ea.onclick=()=>$('libAdd').onclick()}
-  libDraw();lnowRead()}
+  libDraw();lnowRead();readDraw()}
 // Titles in Reading now that have a book or manga saved in this browser get a Read button that opens it in the reader.
 // Anything else saved in this browser is listed under them with its own Read button.
 // Titles compared loosely: case, spaces and marks ignored, and Volume 4, Vol. 4 and v04 all read the same.
@@ -1844,14 +1843,14 @@ async function lnowRead(){let bk=[],mn=[];try{bk=await rMetaAll()}catch(e){}try{
     {const mt=el.querySelector('.lnb > .mute.small'),u=uOf(x),m=hit.m;if(mt&&!x.r&&u!=='none'){const pr=hit.k==='b'?(m.total?Math.min(100,Math.floor((m.pos||0)/m.total*100))+'% read in the reader':''):(m.pages?`Page ${(m.page||0)+1} of ${m.pages} in the reader`:'');
       if(pr&&(m.pos||m.page))mt.textContent=`${tyl(x.y)} · ${pr}${x.min?` · ${hm(x.min)} logged`:''}`}}
     const cv=cvFor(hit.k,hit.m),mt=el.querySelector('.lnb > .mute.small');if(cv&&mt&&!el.querySelector('.cvp'))mt.insertAdjacentHTML('afterend',`<div>${cv}</div>`)});
-  // Titles with no file on this device can still match a volume in the Drive list; Read downloads it in the Immersion tab.
+  // Titles with no file on this device can still match a volume in the Drive list; Read downloads it first.
   const dl=(typeof drvList==='function'?drvList():[]);$('lnow').querySelectorAll('.lni[data-li]').forEach(el=>{if(el.querySelector('[data-rd]'))return;const x=st.bc[+el.dataset.li];if(!x)return;
     const kt=lnowKey(x.t),e=dl.find(e=>{const kd=lnowKey(e.n);return kd.length>2&&kt.length>2&&(kd===kt||kd.includes(kt)||kt.includes(kd))});if(!e)return;
-    const b=document.createElement('button');b.type='button';b.className='prim lread';b.dataset.rd='d:'+e.i;b.textContent='Read';b.title='Open '+e.n+' in the Immersion tab';const s=el.querySelector('.lstep');if(s)s.prepend(b)});try{qsDraw()}catch(e){}}
+    const b=document.createElement('button');b.type='button';b.className='prim lread';b.dataset.rd='d:'+e.i;b.textContent='Read';b.title='Open '+e.n;const s=el.querySelector('.lstep');if(s)s.prepend(b)});try{qsDraw()}catch(e){}}
 function libFinish(i,d,pre){const snap=pre||libSnap(),x=st.bc.splice(i,1)[0],m={};if(x.c)m.c=x.c;if(x.min)m.min=x.min;if(x.lv)m.lv=x.lv;if(x.s)m.s=x.s;if(uOf(x)==='pages')m.p=x.v;
   st.finished.push([d||key(today()),x.y,x.t,...(Object.keys(m).length?[m]:[])]);st.finished.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);const fe=st.finished.find(f=>f[2]===x.t&&f[1]===x.y&&f[0]===(d||key(today())));refresh();undoBar(d?`Finished ${x.t}. It's on your shelf.`:`Finished ${x.t} today. It's on your shelf.`,snap,['Change date',()=>{const i=st.finished.indexOf(fe);if(i>=0)tileSheet([i])}]);setTimeout(()=>confetti(center(),140,1.6),30)}
 $('lnow').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.rd){show('read');rdOpen(b.dataset.rd,null);return}
+  if(b.dataset.rd){rdOpen(b.dataset.rd,null);return}
   if(b.dataset.a){const i=+b.dataset.i,x=st.bc[i],rc=b.getBoundingClientRect(),pre=libSnap(),before=x.r;x.r=Math.max(0,x.v?Math.min(x.v,x.r+ +b.dataset.a):x.r+ +b.dataset.a);const step=x.r-before,rt=rtOf(x);
     if(step&&rt){if(step>0)ssLog(1,step*rt,{t:x.t,src:'Episode button',link:x.t});else{addToday(1,step*rt);ssTrim(key(today()),1,-step*rt);x.min=Math.max(0,(x.min||0)+step*rt)}}
     if(x.v&&x.r>=x.v)return libFinish(i,null,pre);if(step>0){floatAt(rc,rt?'+'+hm(rt):'+1','#7c9cff');confetti(rc,12,.8)}}
@@ -2067,8 +2066,9 @@ async function gbSearch(q){const r=await fetch('https://www.googleapis.com/books
 const ATY=[['all','All'],['manga','Manga'],['book','Books'],['anime','Anime series'],['movie','Movies'],['show','Dorama'],['game','Games'],['web','YouTube and podcasts']];
 const ATYOK={manga:['Manga'],book:['Novel','Graded reader'],anime:['Anime'],movie:['Movie'],show:['Drama'],game:['Game'],web:['YouTube','Podcast']},ATYDEF={manga:'Manga',book:'Novel',anime:'Anime',movie:'Movie',show:'Drama',game:'Game',web:'YouTube'};
 let atyPick='all';try{atyPick=localStorage.getItem(STORE+'-aty')||'all'}catch(e){}
-$('libAdd').onclick=()=>{const sh=lsheet(`<h3>Add a title<button class="x" data-close aria-label="Close">×</button></h3><div class="lchips" id="aty" style="margin:0 0 10px">${ATY.map(([k,l])=>`<button data-ty="${k}" aria-pressed="${k===atyPick}">${l}</button>`).join('')}</div><input id="lq" placeholder="Search manga, books, anime, movies, dorama, games, podcasts" autocomplete="off" aria-label="Search for a title"><p class="mute small" style="margin:6px 0 0">For a YouTube channel, paste a link to one of its videos.</p><div id="lrs" aria-live="polite"></div><button class="textbtn" id="lman" style="margin-top:10px;color:var(--pur)">Can't find it? Add it yourself</button>`,
+$('libAdd').onclick=()=>{const sh=lsheet(`<h3>Add a title<button class="x" data-close aria-label="Close">×</button></h3><div class="lchips" id="aty" style="margin:0 0 10px">${ATY.map(([k,l])=>`<button data-ty="${k}" aria-pressed="${k===atyPick}">${l}</button>`).join('')}</div><input id="lq" placeholder="Search manga, books, anime, movies, dorama, games, podcasts" autocomplete="off" aria-label="Search for a title"><p class="mute small" style="margin:6px 0 0">For a YouTube channel, paste a link to one of its videos.</p><div id="lrs" aria-live="polite"></div><button class="textbtn" id="lman" style="margin-top:10px;color:var(--pur)">Can't find it? Add it yourself</button><div class="laddf"><b>Read it in Tsumiage</b><span class="mute small">An EPUB book, or manga as CBZ, ZIP or page images, with a .mokuro file if you have one.</span><span class="ltopb"><button type="button" id="lfDrv">Google Drive</button><button type="button" id="lfDev">This device</button></span></div>`,
   (e,close)=>{const tb=e.target.closest('[data-ty]');if(tb){atyPick=tb.dataset.ty;try{localStorage.setItem(STORE+'-aty',atyPick)}catch(e){}sh.el.querySelectorAll('[data-ty]').forEach(b=>b.setAttribute('aria-pressed',b===tb));sh.el.querySelector('#lq').focus();return run()}
+    if(e.target.id==='lfDrv'){close();return drvPick()}if(e.target.id==='lfDev'){close();return rHome()}
     if(e.target.id==='lman'){close();return addPick({t:sh.el.querySelector('#lq').value.trim(),y:ATYDEF[atyPick]||'Manga',src:'',manual:true})}const b=e.target.closest('.lres');if(b){close();addPick(hits[+b.dataset.i])}});
   let hits=[],tm,seq=0;const rs=sh.el.querySelector('#lrs');
   const run=async()=>{const q=sh.el.querySelector('#lq').value.trim(),my=++seq;if(q.length<2){rs.innerHTML='';hits=[];return}rs.innerHTML='<p class="mute small">Searching…</p>';
@@ -2734,7 +2734,7 @@ async function mZip(files,flat){const te=new TextEncoder(),parts=[],cen=[],used=
     c.setUint16(28,nm.length,true);c.setUint32(42,off,true);cen.push(c.buffer,nm);off+=30+nm.length+d.length}
   const cs=cen.reduce((a,b)=>a+(b.byteLength||b.length),0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
   return new Blob([...parts,...cen,e.buffer])}
-// ---------- Immersion tab, Read section: uploaded books and manga, plus volumes picked from Google Drive ----------
+// ---------- Titles tab, Your files: uploaded books and manga, plus volumes picked from Google Drive ----------
 // Drive volumes are listed in st.drv ({i: Drive file id, n: name, z: size, k: 'm' or 'b', f: fingerprint, p: pages, g: 1 when i is a folder of page images}),
 // which syncs through the sheet, so every device sees the list. The files stay in Drive; a device downloads a volume
 // the first time it's opened there and keeps it. Reading places sync by fingerprint (st.pos), so a Drive copy and a
@@ -2751,13 +2751,13 @@ async function rdCover(z,name){try{const d=await z.get(name);if(!d)return null;c
   c.width=w;c.height=Math.min(h,240);c.getContext('2d').drawImage(bm,0,0,w,h);bm.close&&bm.close();return c.toDataURL('image/jpeg',.7)}catch(e){return null}}
 const mb=n=>n?(n/1048576>=100?Math.round(n/1048576):(n/1048576).toFixed(1))+' MB':'';
 
-async function readDraw(){const box=$('rdList');if(!box||$('p-read').hidden)return;
+async function readDraw(){const box=$('rdList');if(!box||$('p-library').hidden)return;
   const [ml,bl]=await Promise.all([mMetaAll().catch(()=>[]),rMetaAll().catch(()=>[]),cvReady()]),pos=st.pos||{},drv=drvList();
   const items=[];const used=new Set();
   for(const e of drv){const L_=e.k==='b'?bl:ml,loc=L_.find(m=>m.drv===e.i)||(e.f&&L_.find(m=>!m.drv&&m.fp===e.f));if(loc)used.add(loc.id);items.push({e,m:loc,k:e.k,title:loc?tagless(loc.title||loc.name):tagless(e.n.replace(RD_EXT,''))})}
   for(const m of ml)if(!used.has(m.id))items.push({m,k:'m',title:tagless(m.title||m.name)});
   for(const m of bl)if(!used.has(m.id))items.push({m,k:'b',title:tagless(m.title||m.name)});
-  $('rdEmpty').hidden=!!items.length;
+  $('rdFold').hidden=!items.length;$('rdSum').textContent=items.length+(items.length===1?' file':' files');
   const groups=new Map();for(const it of items){const s=rdSeries(it.title),g=groups.get(s)||[];g.push(it);groups.set(s,g)}
   const order=[...groups.entries()].map(([s,g])=>[s,g.sort((a,b)=>rdNum(a.title)-rdNum(b.title)||mColl.compare(a.title,b.title)),Math.max(...g.map(it=>Math.max((it.m&&it.m.opened)||0,(it.m&&it.m.pt)||0,((pos[(it.m&&it.m.fp)||(it.e&&it.e.f)]||{}).t)||0)))]).sort((a,b)=>b[2]-a[2]||mColl.compare(a[0],b[0]));
   // A series with one volume shows its title once, on the row.
@@ -2825,7 +2825,7 @@ async function rdOpen(id,btn){const row=btn&&btn.closest('.rdrow'),k=id.slice(0,
 async function rdRemove(id){const k=id.slice(0,1),key=id.slice(2);
   if(k==='d'){const e=drvList().find(x=>x.i===key);if(!e)return;const list=await(e.k==='b'?rMetaAll():mMetaAll()).catch(()=>[]),loc=list.find(m=>m.drv===e.i)||(e.f&&list.find(m=>!m.drv&&m.fp===e.f));
     if(loc){if(!confirm('Remove the copy on this device? It stays in your Google Drive and on your list, and your place is kept.'))return;await(e.k==='b'?rDel(loc.id):mDel(loc.id))}
-    else{if(!confirm('Remove this from your Read list on all your devices? The file stays in your Google Drive.'))return;st.drv=drvList().filter(x=>x.i!==key);save()}}
+    else{if(!confirm('Remove this from your files on all your devices? The file stays in your Google Drive.'))return;st.drv=drvList().filter(x=>x.i!==key);save()}}
   else{if(!confirm('Remove this from this device? Your logged time stays.'))return;await(k==='b'?rDel(key):mDel(key))}
   readDraw()}
 
@@ -2845,18 +2845,18 @@ async function drvPick(){if(!everSigned()){banner('Sign in with Google first (Se
         for(const [par,g] of grp){const old=list.find(x=>x.i===par);if(old){old.z=Math.max(old.z||0,g.z);have++;continue}
           const pre=g.ns.sort(mColl.compare).reduce((a,b)=>{let i=0;while(i<a.length&&a[i]===b[i])i++;return a.slice(0,i)}).replace(/[\s_\-.0-9]*$/,'');
           const e={i:par,n:pre.length>1?pre:'Pages from Google Drive',z:g.z,k:'m',g:1};list.unshift(e);named.push(e);add++}
-        st.drv=list;save();readDraw();
+        // Each new book or series gets a title in Now, so it opens from its card on Titles.
+        list.slice(0,add).forEach(e=>{const t=rdSeries(tagless(e.n.replace(RD_EXT,''))),k=lnowKey(t),hit=x=>{const q=lnowKey(x);return q.length>2&&(q===k||q.includes(k)||k.includes(q))};if(k.length<3||st.bc.some(b=>hit(b.t))||st.finished.some(f=>hit(f[2])))return;st.bc.unshift({t,y:e.k==='b'?'Novel':'Manga',v:0,r:0})});
+        st.drv=list;save();refresh();readDraw();
         // The folder's own name, when Google lets the app see it.
         named.forEach(async e=>{try{const j=await(await drvApi('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(e.i)+'?fields=name&supportsAllDrives=true')).json();if(j.name){e.n=String(j.name).slice(0,120);save();readDraw()}}catch(x){}});
         banner([add?`Added ${add} ${add===1?'volume':'volumes'}.`:'',have?`${have} ${have===1?'was':'were'} already on your list.`:'',skip?`Skipped ${skip} that ${skip===1?"isn't":"aren't"} CBZ, ZIP, EPUB or page images.`:''].filter(Boolean).join(' ')||'Nothing was added.',!add&&!have)})
       .build().setVisible(true)}
   catch(e){banner(e&&e.auth?'Your Google sign-in expired. Try again.':"Google's file picker didn't open. Check your connection and try again.",true)}}
 
-if($('rdDrive'))$('rdDrive').onclick=drvPick;
-if($('rdUp'))$('rdUp').onclick=rHome;
 $('rdList')&&($('rdList').onclick=e=>{const o=e.target.closest('[data-rdo]'),x=e.target.closest('[data-rdx]');if(o)rdOpen(o.dataset.rdo,o);if(x)rdRemove(x.dataset.rdx)});
 // ---------- Immersion tab: Read, Watch and Listen ----------
-// Read holds the files from the Read tab (readtab.js) plus free texts. Aozora Bunko works and Japanese Wikipedia
+// Read holds free texts by level (your own files live on Titles, readtab.js). Aozora Bunko works and Japanese Wikipedia
 // articles are turned into a small EPUB in the browser and open in the book reader, so reading time, characters and
 // page sync work as for any book. YouTube plays in YouTube's own embedded player and podcasts play from their own
 // audio links; time counts toward Listening while they play. Sites whose terms don't allow showing their text here
@@ -2949,7 +2949,7 @@ function imDraw(){if(!$('p-read')||$('p-read').hidden)return;const sec=imSec(imP
   document.querySelectorAll('#imSeg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===sec));
   const sl=document.querySelector('#imSeg [data-s="listen"]'),sw=document.querySelector('#imSeg [data-s="watch"]');if(sl&&sw){sl.hidden=IM_AV;sw.textContent=IM_AV?'Watch & listen 視聴':'Watch 見る'}
   ['read','watch','listen'].forEach(s=>{const el=$('im-'+s);if(el)el.hidden=s!==sec});
-  if(sec==='read')readDraw();imLevels(sec)}
+  imLevels(sec)}
 const imDrawListen=()=>imLevels(imSec('listen'));
 const imFind=id=>IMM.read.concat(IMM.watch,IMM.listen).find(x=>x.id===id);
 const lbxFor=azid=>IMM.listen.find(x=>x.az===azid);
@@ -6568,7 +6568,7 @@ $('qs').onclick=async e=>{const b=e.target.closest('[data-q]');if(!b)return;cons
   if(x.id==='srs'){show('words');try{await SR.ready}catch(e){}$('srsGo').click();return}
   if(x.id==='find'){show('read');return}
   if(x.id==='title'){const t=st.bc[x.i];if(!t)return;
-    if(x.rd){show('read');rdOpen(x.rd,null);return}
+    if(x.rd){rdOpen(x.rd,null);return}
     const tm=$('timer');tm.scrollIntoView({behavior:'smooth',block:'center'});
     if(qsTimerOn()){if(st.timer.t!==t.t)banner('Your timer is already running. Stop and save it first.');pop(tm);return}
     const k=KIND(t.y);setCat(k==='manga'||k==='book'||k==='game'?2:1);st.timer={acc:0,start:Date.now(),cat:tcat,t:t.t};save();tLoop();pop(tm)}};
@@ -6884,10 +6884,10 @@ const TOUR=[
   {tab:'study',sel:'#subnav',h:'Study sections',x:()=>(tKana()?'Kana teaches hiragana and katakana, and it stays here until you can read both. ':'')+'SRS is your flashcards for words and kanji. Grammar has conjugation practice and drills that follow Genki. Shadowing plays a line of audio for you to repeat out loud. JLPT has a timed practice test each month and keeps your scores.'},
   {tab:'words',sel:'#p-words .stack>section:first-child',h:'SRS 復習',x:'Your cards come from words you look up while you read or watch in Tsumiage, and each card keeps the sentence it came from. Ready to mine, below, lists words you have seen 3 times in immersion, which are the ones worth a card. A Jiten deck can come in from Settings.'},
   {tab:'read',sel:'.nav [data-tab="read"]',h:'Immersion 多読多聴',x:'Immersion is where you read and watch in Japanese inside Tsumiage. Any word can be looked up, and the time counts toward your goal by itself.'},
-  {tab:'read',sel:'#imSeg',h:'Read and Watch & listen',x:'Read holds your own books and manga, plus free reading sorted by level. Watch & listen holds YouTube, video files and podcasts, also sorted by level.'},
-  {tab:'read',fit:1,sel:['#im-read .imh','#im-read .imkey','#im-read-lv > details.imlvl > summary'],h:'Free reading by level',x:'This is free reading material sorted from N5 to N1, with your level open first. Your own files sit above it: EPUB books, and manga as CBZ, ZIP or page images, with a .mokuro file if you have one.'},
-  {tab:'library',sel:'.nav [data-tab="library"]',h:'Titles 作品',x:'Titles is your shelf for everything you read, watch and play, in Tsumiage or anywhere else. Add a title adds a book, manga, show, movie, game or YouTube channel.'},
-  {tab:'library',sel:'#lmode',h:'Now and Finished',x:'Now holds what you are in the middle of. Finished holds what you have completed, with the date you finished.'},
+  {tab:'read',sel:'#imSeg',h:'Read and Watch & listen',x:'Read holds free reading sorted by level. Watch & listen holds YouTube, video files and podcasts, also sorted by level.'},
+  {tab:'read',fit:1,sel:['#im-read .imh','#im-read .imkey','#im-read-lv > details.imlvl > summary'],h:'Free reading by level',x:'This is free reading material sorted from N5 to N1, with your level open first.'},
+  {tab:'library',sel:'.nav [data-tab="library"]',h:'Titles 作品',x:'Titles is your shelf for everything you read, watch and play, in Tsumiage or anywhere else. Add a title adds a book, manga, show, movie, game or YouTube channel. It also takes files to read here: EPUB books, and manga as CBZ, ZIP or page images, with a .mokuro file if you have one.'},
+  {tab:'library',sel:'#lmode',h:'Now and Finished',x:'Now holds what you are in the middle of. A title with a file has a Read button that opens it. Finished holds what you have completed, with the date you finished.'},
   {tab:'stats',sel:'.nav [data-tab="stats"]',h:'Stats 記録',x:'Stats shows how far you have come. It only shows numbers. Anything you can change, like your level, lives in Settings.'},
   {tab:'stats',sel:'#subnav',h:'Stats sections',x:()=>'Progress has your learning stage, numbers about your SRS cards, JLPT scores and badges. Time has your daily averages, reading speed and charts. Recap is your year so far, ready to share.'+(tHist()?' History lists each study session.':'')},
   {sel:['#sync','#dictBtn','#gear'],h:'Dictionary and Settings',x:()=>'The book button opens the dictionary. The gear opens Settings, which holds your level, the look of the app, card limits, backups, imports from Jiten and other apps, and this tour under Help.'+(tSigned()?' The sync button saves your log to your Google sheet.':' Signing in with Google, also in Settings, keeps your log on all your devices.')}];
@@ -7905,7 +7905,7 @@ function subSync(t){const g=grpOf(t),sn=$('subnav');if(!sn)return;const on=g?GRP
   sn.setAttribute('aria-label',g==='study'?'Study':'Stats')}
 function show(t){if(t==='tstats'){try{libMode='fin';libSave()}catch(e){}t='library'}if(t==='year')t='recap';if(GRP[t])t=subPick(t);else{const g=grpOf(t);if(g&&!subOn(t))t=subPick(g)}
   const g=grpOf(t);if(g)try{localStorage.setItem(STORE+'-sub-'+g,t)}catch(e){}
-  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===(g||t)));subSync(t);document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='today')try{qsDraw()}catch(e){}try{runBar()}catch(e){}try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{try{inDraw()}catch(e){}draw();drawAll();heatmap()});if(t==='hist')histDraw();if(t==='library')libDraw();if(t==='recap')try{drawLYear()}catch(e){}if(t==='read')setTimeout(()=>imDraw(),0);if(t==='kana')setTimeout(()=>knDraw(),0);if(t==='grammar')setTimeout(()=>{try{grDraw()}catch(e){}},0);if(t==='progress')setTimeout(()=>{try{swDraw()}catch(e){}try{lbDraw()}catch(e){}},0);if(t==='shadow')setTimeout(()=>{try{shPanel()}catch(e){}},0);if(t==='words')setTimeout(()=>{try{srsDraw()}catch(e){}try{mnDraw()}catch(e){}},0);scrollTo(0,0)}
+  tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===(g||t)));subSync(t);document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='p-'+t);if(t==='today')try{qsDraw()}catch(e){}try{runBar()}catch(e){}try{localStorage.setItem(STORE+'-tab',t)}catch(e){};if(t==='charts')requestAnimationFrame(()=>{try{inDraw()}catch(e){}draw();drawAll();heatmap()});if(t==='hist')histDraw();if(t==='library'){libDraw();setTimeout(()=>{try{readDraw()}catch(e){}},0)}if(t==='recap')try{drawLYear()}catch(e){}if(t==='read')setTimeout(()=>imDraw(),0);if(t==='kana')setTimeout(()=>knDraw(),0);if(t==='grammar')setTimeout(()=>{try{grDraw()}catch(e){}},0);if(t==='progress')setTimeout(()=>{try{swDraw()}catch(e){}try{lbDraw()}catch(e){}},0);if(t==='shadow')setTimeout(()=>{try{shPanel()}catch(e){}},0);if(t==='words')setTimeout(()=>{try{srsDraw()}catch(e){}try{mnDraw()}catch(e){}},0);scrollTo(0,0)}
 tabs.forEach(b=>b.onclick=()=>show(b.dataset.tab));
 $('subnav').onclick=e=>{const b=e.target.closest('[data-sub]');if(b)show(b.dataset.sub)};
 st=load();setDate(today());try{const t=localStorage.getItem(STORE+'-tab');if(t)show(t)}catch(e){}

@@ -183,7 +183,7 @@ details.focus{margin:6px 0 0;font-size:14px}.focus ul{margin:6px 0 0;padding-lef
 .posjump{position:fixed;left:50%;bottom:52px;transform:translateX(-50%);z-index:96;max-width:90vw;padding:10px 16px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:14px}.posjump[hidden]{display:none}
 .rdser h3{margin:0 0 4px;font-size:16px}.rdrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.rdser h3+.rdrow,.rdser>.rdrow:first-child{border-top:0}.rdser>.rdrow:first-child{padding-top:0}.rdser>.rdrow:last-child{padding-bottom:0}
 .rdcov{flex:0 0 48px;height:68px;border-radius:6px;overflow:hidden;background:var(--line);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--mute)}.rdcov img{width:100%;height:100%;object-fit:cover}
-.rdb{flex:1;min-width:0}.rdb b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rdb .lbar{margin-top:6px}.rdbtn{display:flex;gap:6px;align-items:center}#p-read .ltopb{display:flex;gap:8px;flex-wrap:wrap}
+.rdb{flex:1;min-width:0}.rdb b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rdb .lbar{margin-top:6px}.rdbtn{display:flex;gap:6px;align-items:center}
 .lmode{margin:0 0 12px}
 .lsaved{display:flex;flex-direction:column;gap:6px;margin-top:10px}.lsaved .lprow .lread{min-height:36px}
 .lni{display:flex;gap:14px;background:var(--card2);border-radius:12px;padding:12px}.lni .lcv{width:74px;align-self:flex-start}
@@ -416,6 +416,7 @@ html[data-theme=night] .brand .wm{text-shadow:2px 2px 0 #c0397a}
 #mnCard .mntop{margin:0 0 10px}#mnCard .mntop summary{margin-top:4px}.mnnote{bottom:calc(144px + env(safe-area-inset-bottom))}@media(min-width:760px){.mnnote{bottom:84px}}@media(min-width:760px){.svnote{bottom:24px}}
 .rbk{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.rbk>span{display:flex;gap:6px;flex:none}
 .ltopb{display:flex;gap:8px;flex-wrap:wrap}
+.laddf{display:flex;flex-direction:column;gap:6px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.laddf .ltopb button{flex:1}.lfiles{margin-top:14px}.lfiles>p{margin:4px 0 8px}
 .rrec{display:inline-flex!important;align-items:center;gap:8px;font-weight:600;border:2px solid #e5484d!important;padding:0 12px!important;min-height:38px}
 .rrec .dot{width:10px;height:10px;border-radius:50%;background:#e5484d;flex:none}.rrec b{font-variant-numeric:tabular-nums;font-size:15px}
 .rrec .rrk{font-weight:400;font-size:12px;opacity:.8;border-left:1px solid currentColor;padding-left:8px}
@@ -803,7 +804,6 @@ details.fold.sub[open]{padding-bottom:14px}
 .foldh{font-size:15px;margin:18px 0 8px}
 details.how{margin:4px 0 0}details.how>summary{display:inline;margin:0;color:var(--acc,var(--pur));font-size:14px}details.how>p{margin:6px 0 0}
 .imwp2{align-items:center;flex-wrap:wrap;gap:12px}.imwp2 details.how{margin:0;flex:1 1 200px}
-#rdEmpty p{margin:0}
 .glink{display:inline-block;min-height:32px;padding:0;margin-top:8px;color:var(--acc,var(--pur));font-size:14px;background:none!important;border:0!important}
 #gBox[hidden]{display:none}
 .pempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:14px 6px}
@@ -821,7 +821,6 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .lyrwrap h2 .jp,body:not(.ja) .pfold h2
 .todayg:has(#tmFold[open],#manFold[open])>.a-timer,.todayg:has(#tmFold[open],#manFold[open])>.a-man{grid-column:1/-1}}
 
 #srsSeg{overflow-x:auto;scrollbar-width:none}#srsSeg button{flex:0 0 auto}
-@media(max-width:759px){#im-read>.ltop{flex-direction:column;align-items:stretch;gap:10px}#im-read>.ltop .ltopb{display:flex;gap:8px}#im-read>.ltop .ltopb button{flex:1}}
 /* Today: month and year goal bars show only while Goals is open */
 .hero:not(.gopen) #myBars{display:none}
 /* Header: on phones one line with a sync dot on the gear */

@@ -1,4 +1,4 @@
-// ---------- Immersion tab, Read section: uploaded books and manga, plus volumes picked from Google Drive ----------
+// ---------- Titles tab, Your files: uploaded books and manga, plus volumes picked from Google Drive ----------
 // Drive volumes are listed in st.drv ({i: Drive file id, n: name, z: size, k: 'm' or 'b', f: fingerprint, p: pages, g: 1 when i is a folder of page images}),
 // which syncs through the sheet, so every device sees the list. The files stay in Drive; a device downloads a volume
 // the first time it's opened there and keeps it. Reading places sync by fingerprint (st.pos), so a Drive copy and a
@@ -15,13 +15,13 @@ async function rdCover(z,name){try{const d=await z.get(name);if(!d)return null;c
   c.width=w;c.height=Math.min(h,240);c.getContext('2d').drawImage(bm,0,0,w,h);bm.close&&bm.close();return c.toDataURL('image/jpeg',.7)}catch(e){return null}}
 const mb=n=>n?(n/1048576>=100?Math.round(n/1048576):(n/1048576).toFixed(1))+' MB':'';
 
-async function readDraw(){const box=$('rdList');if(!box||$('p-read').hidden)return;
+async function readDraw(){const box=$('rdList');if(!box||$('p-library').hidden)return;
   const [ml,bl]=await Promise.all([mMetaAll().catch(()=>[]),rMetaAll().catch(()=>[]),cvReady()]),pos=st.pos||{},drv=drvList();
   const items=[];const used=new Set();
   for(const e of drv){const L_=e.k==='b'?bl:ml,loc=L_.find(m=>m.drv===e.i)||(e.f&&L_.find(m=>!m.drv&&m.fp===e.f));if(loc)used.add(loc.id);items.push({e,m:loc,k:e.k,title:loc?tagless(loc.title||loc.name):tagless(e.n.replace(RD_EXT,''))})}
   for(const m of ml)if(!used.has(m.id))items.push({m,k:'m',title:tagless(m.title||m.name)});
   for(const m of bl)if(!used.has(m.id))items.push({m,k:'b',title:tagless(m.title||m.name)});
-  $('rdEmpty').hidden=!!items.length;
+  $('rdFold').hidden=!items.length;$('rdSum').textContent=items.length+(items.length===1?' file':' files');
   const groups=new Map();for(const it of items){const s=rdSeries(it.title),g=groups.get(s)||[];g.push(it);groups.set(s,g)}
   const order=[...groups.entries()].map(([s,g])=>[s,g.sort((a,b)=>rdNum(a.title)-rdNum(b.title)||mColl.compare(a.title,b.title)),Math.max(...g.map(it=>Math.max((it.m&&it.m.opened)||0,(it.m&&it.m.pt)||0,((pos[(it.m&&it.m.fp)||(it.e&&it.e.f)]||{}).t)||0)))]).sort((a,b)=>b[2]-a[2]||mColl.compare(a[0],b[0]));
   // A series with one volume shows its title once, on the row.
@@ -89,7 +89,7 @@ async function rdOpen(id,btn){const row=btn&&btn.closest('.rdrow'),k=id.slice(0,
 async function rdRemove(id){const k=id.slice(0,1),key=id.slice(2);
   if(k==='d'){const e=drvList().find(x=>x.i===key);if(!e)return;const list=await(e.k==='b'?rMetaAll():mMetaAll()).catch(()=>[]),loc=list.find(m=>m.drv===e.i)||(e.f&&list.find(m=>!m.drv&&m.fp===e.f));
     if(loc){if(!confirm('Remove the copy on this device? It stays in your Google Drive and on your list, and your place is kept.'))return;await(e.k==='b'?rDel(loc.id):mDel(loc.id))}
-    else{if(!confirm('Remove this from your Read list on all your devices? The file stays in your Google Drive.'))return;st.drv=drvList().filter(x=>x.i!==key);save()}}
+    else{if(!confirm('Remove this from your files on all your devices? The file stays in your Google Drive.'))return;st.drv=drvList().filter(x=>x.i!==key);save()}}
   else{if(!confirm('Remove this from this device? Your logged time stays.'))return;await(k==='b'?rDel(key):mDel(key))}
   readDraw()}
 
@@ -109,13 +109,13 @@ async function drvPick(){if(!everSigned()){banner('Sign in with Google first (Se
         for(const [par,g] of grp){const old=list.find(x=>x.i===par);if(old){old.z=Math.max(old.z||0,g.z);have++;continue}
           const pre=g.ns.sort(mColl.compare).reduce((a,b)=>{let i=0;while(i<a.length&&a[i]===b[i])i++;return a.slice(0,i)}).replace(/[\s_\-.0-9]*$/,'');
           const e={i:par,n:pre.length>1?pre:'Pages from Google Drive',z:g.z,k:'m',g:1};list.unshift(e);named.push(e);add++}
-        st.drv=list;save();readDraw();
+        // Each new book or series gets a title in Now, so it opens from its card on Titles.
+        list.slice(0,add).forEach(e=>{const t=rdSeries(tagless(e.n.replace(RD_EXT,''))),k=lnowKey(t),hit=x=>{const q=lnowKey(x);return q.length>2&&(q===k||q.includes(k)||k.includes(q))};if(k.length<3||st.bc.some(b=>hit(b.t))||st.finished.some(f=>hit(f[2])))return;st.bc.unshift({t,y:e.k==='b'?'Novel':'Manga',v:0,r:0})});
+        st.drv=list;save();refresh();readDraw();
         // The folder's own name, when Google lets the app see it.
         named.forEach(async e=>{try{const j=await(await drvApi('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(e.i)+'?fields=name&supportsAllDrives=true')).json();if(j.name){e.n=String(j.name).slice(0,120);save();readDraw()}}catch(x){}});
         banner([add?`Added ${add} ${add===1?'volume':'volumes'}.`:'',have?`${have} ${have===1?'was':'were'} already on your list.`:'',skip?`Skipped ${skip} that ${skip===1?"isn't":"aren't"} CBZ, ZIP, EPUB or page images.`:''].filter(Boolean).join(' ')||'Nothing was added.',!add&&!have)})
       .build().setVisible(true)}
   catch(e){banner(e&&e.auth?'Your Google sign-in expired. Try again.':"Google's file picker didn't open. Check your connection and try again.",true)}}
 
-if($('rdDrive'))$('rdDrive').onclick=drvPick;
-if($('rdUp'))$('rdUp').onclick=rHome;
 $('rdList')&&($('rdList').onclick=e=>{const o=e.target.closest('[data-rdo]'),x=e.target.closest('[data-rdx]');if(o)rdOpen(o.dataset.rdo,o);if(x)rdRemove(x.dataset.rdx)});
