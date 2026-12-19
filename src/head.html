@@ -579,10 +579,14 @@ html[data-theme=day],html[data-theme=paper],html[data-theme=cday]{--gA:#dc2626;-
 .dictov{place-items:start center;padding:max(16px,env(safe-area-inset-top)) 12px 16px}.dictcard{max-width:560px;max-height:calc(100dvh - 32px);overflow:auto;padding:16px 18px 20px}
 .dictcard #srsQ{width:100%;font-size:18px}.dictcard .shead{margin-bottom:10px}
 .srsfl{display:flex;gap:10px}.srsfl .srsl{flex:1;min-width:0}.srsfl select{width:100%}
-.dkrow{padding:10px 0;border-bottom:1px solid var(--line)}.dkrow:last-child{border-bottom:0}.dkrow.off .dkn{color:var(--mute)}
+.dkrow{padding:12px 0;border-bottom:1px solid var(--line)}.dkrow:last-child{border-bottom:0}.dkrow.off .dkn{color:var(--mute)}
+.dkt{display:flex;align-items:center;gap:10px;min-height:40px}.dkt .dkn{flex:1;min-width:0;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.dkmore{flex:none;width:40px;min-height:40px;padding:0;border:0;background:none;color:var(--mute);font-size:20px;line-height:1}
+.dkst{margin:0 0 6px}.dkmvs{display:flex;gap:6px;flex:none;margin-left:auto}.dkmv:disabled{visibility:hidden}
+.dkacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.dkacts button{min-height:40px;padding:0 14px;font-size:14px;font-weight:500}
 .dkhd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.dkn{font-weight:600;text-align:left}
-.dkctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}.dkctl .chkrow{margin:0;flex:1}
-.dkhd .dkin{flex:1;min-width:0;min-height:40px}.kjdk{align-self:center}.dkmv{min-width:40px;min-height:36px;padding:0}.dkmv:disabled{opacity:.35}
+.dkctl{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}.dkctl .chkrow{margin:0;flex:1;min-width:0}.dkctl .chkrow span{white-space:nowrap}
+.dkt .dkin,.dkhd .dkin{flex:1;min-width:0;min-height:40px}.kjdk{align-self:center}.dkmv{min-width:44px;min-height:40px;padding:0}
 .sehist{margin:8px 0}.sehf{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:8px 0}.sehf span{display:block;color:var(--mute);font-size:12px}
 .sehtab{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}.sehtab th{text-align:left;color:var(--mute);font-weight:500}.sehtab td,.sehtab th{padding:4px 6px 4px 0;border-bottom:1px solid var(--line)}
 .srvmsg{margin:8px 16px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:14px}
@@ -803,9 +807,9 @@ html:root body .out,html:root body label.btnl.out{background:transparent!importa
 html:root body #srsGo.off{background:transparent!important;color:var(--mute)!important;border:0!important;box-shadow:none!important;width:auto;min-height:0;padding:4px 0;font-weight:400;font-size:16px;text-align:left;cursor:default;opacity:1}
 html:root body #qs:not([hidden])~.a-timer #tGo:not(:disabled){background:transparent!important;color:var(--acc,var(--grn))!important;border:1px solid var(--acc,var(--grn))!important}
 /* Rows that open on tap */
-details.fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:0;color:var(--ink);font-size:17px;font-weight:600}
+details.fold>summary{list-style:none;display:flex;align-items:flex-start;padding-top:4px;justify-content:space-between;gap:12px;min-height:48px;margin:0;color:var(--ink);font-size:17px;font-weight:600}
 details.fold>summary::-webkit-details-marker{display:none}
-details.fold>summary::after{content:"›";font-size:24px;line-height:1;color:var(--mute);transition:transform .15s}
+details.fold>summary::after{content:"›";font-size:24px;line-height:22px;color:var(--mute);transition:transform .15s}
 details.fold[open]>summary::after{transform:rotate(90deg)}
 details.fold>summary small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:2px}
 details.fold.sub{border:1px solid var(--line2);border-radius:6px;padding:0 14px;margin-top:14px}
@@ -839,7 +843,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .lyrwrap h2 .jp,body:not(.ja) .pfold h2
 .gear{position:relative}
 @media(max-width:759px){
  html:root body #sync{display:none!important}
- .gear[data-sync]:not([data-sync=local])::after{content:"";position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#a3a3a3;box-shadow:0 0 0 2px var(--card,#1b1640)}
+ .gear[data-sync=warn]::after,.gear[data-sync=bad]::after{content:"";position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#a3a3a3;box-shadow:0 0 0 2px var(--card,#1b1640)}
  .gear[data-sync=ok]::after{background:var(--grn)}.gear[data-sync=busy]::after{background:var(--srs)}.gear[data-sync=warn]::after{background:#fbbf24}.gear[data-sync=bad]::after{background:var(--red)}
 }
 /* First-run tour */

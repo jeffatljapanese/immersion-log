@@ -603,10 +603,14 @@ html[data-theme=day],html[data-theme=paper],html[data-theme=cday]{--gA:#dc2626;-
 .dictov{place-items:start center;padding:max(16px,env(safe-area-inset-top)) 12px 16px}.dictcard{max-width:560px;max-height:calc(100dvh - 32px);overflow:auto;padding:16px 18px 20px}
 .dictcard #srsQ{width:100%;font-size:18px}.dictcard .shead{margin-bottom:10px}
 .srsfl{display:flex;gap:10px}.srsfl .srsl{flex:1;min-width:0}.srsfl select{width:100%}
-.dkrow{padding:10px 0;border-bottom:1px solid var(--line)}.dkrow:last-child{border-bottom:0}.dkrow.off .dkn{color:var(--mute)}
+.dkrow{padding:12px 0;border-bottom:1px solid var(--line)}.dkrow:last-child{border-bottom:0}.dkrow.off .dkn{color:var(--mute)}
+.dkt{display:flex;align-items:center;gap:10px;min-height:40px}.dkt .dkn{flex:1;min-width:0;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.dkmore{flex:none;width:40px;min-height:40px;padding:0;border:0;background:none;color:var(--mute);font-size:20px;line-height:1}
+.dkst{margin:0 0 6px}.dkmvs{display:flex;gap:6px;flex:none;margin-left:auto}.dkmv:disabled{visibility:hidden}
+.dkacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.dkacts button{min-height:40px;padding:0 14px;font-size:14px;font-weight:500}
 .dkhd{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.dkn{font-weight:600;text-align:left}
-.dkctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px}.dkctl .chkrow{margin:0;flex:1}
-.dkhd .dkin{flex:1;min-width:0;min-height:40px}.kjdk{align-self:center}.dkmv{min-width:40px;min-height:36px;padding:0}.dkmv:disabled{opacity:.35}
+.dkctl{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}.dkctl .chkrow{margin:0;flex:1;min-width:0}.dkctl .chkrow span{white-space:nowrap}
+.dkt .dkin,.dkhd .dkin{flex:1;min-width:0;min-height:40px}.kjdk{align-self:center}.dkmv{min-width:44px;min-height:40px;padding:0}
 .sehist{margin:8px 0}.sehf{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;margin:8px 0}.sehf span{display:block;color:var(--mute);font-size:12px}
 .sehtab{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}.sehtab th{text-align:left;color:var(--mute);font-weight:500}.sehtab td,.sehtab th{padding:4px 6px 4px 0;border-bottom:1px solid var(--line)}
 .srvmsg{margin:8px 16px 0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:14px}
@@ -827,9 +831,9 @@ html:root body .out,html:root body label.btnl.out{background:transparent!importa
 html:root body #srsGo.off{background:transparent!important;color:var(--mute)!important;border:0!important;box-shadow:none!important;width:auto;min-height:0;padding:4px 0;font-weight:400;font-size:16px;text-align:left;cursor:default;opacity:1}
 html:root body #qs:not([hidden])~.a-timer #tGo:not(:disabled){background:transparent!important;color:var(--acc,var(--grn))!important;border:1px solid var(--acc,var(--grn))!important}
 /* Rows that open on tap */
-details.fold>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin:0;color:var(--ink);font-size:17px;font-weight:600}
+details.fold>summary{list-style:none;display:flex;align-items:flex-start;padding-top:4px;justify-content:space-between;gap:12px;min-height:48px;margin:0;color:var(--ink);font-size:17px;font-weight:600}
 details.fold>summary::-webkit-details-marker{display:none}
-details.fold>summary::after{content:"›";font-size:24px;line-height:1;color:var(--mute);transition:transform .15s}
+details.fold>summary::after{content:"›";font-size:24px;line-height:22px;color:var(--mute);transition:transform .15s}
 details.fold[open]>summary::after{transform:rotate(90deg)}
 details.fold>summary small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:2px}
 details.fold.sub{border:1px solid var(--line2);border-radius:6px;padding:0 14px;margin-top:14px}
@@ -863,7 +867,7 @@ body:not(.ja) .card h2 .jp,body:not(.ja) .lyrwrap h2 .jp,body:not(.ja) .pfold h2
 .gear{position:relative}
 @media(max-width:759px){
  html:root body #sync{display:none!important}
- .gear[data-sync]:not([data-sync=local])::after{content:"";position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#a3a3a3;box-shadow:0 0 0 2px var(--card,#1b1640)}
+ .gear[data-sync=warn]::after,.gear[data-sync=bad]::after{content:"";position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#a3a3a3;box-shadow:0 0 0 2px var(--card,#1b1640)}
  .gear[data-sync=ok]::after{background:var(--grn)}.gear[data-sync=busy]::after{background:var(--srs)}.gear[data-sync=warn]::after{background:#fbbf24}.gear[data-sync=bad]::after{background:var(--red)}
 }
 /* First-run tour */
@@ -1155,9 +1159,9 @@ ul.small li{margin:4px 0}}
       </details>
     </section>
     <section class="card">
-      <details class="fold" id="srsDeckFold"><summary><span>Decks<small>Which new cards come up, and in what order</small></span></summary>
-      <p class="mute small">New cards come from the top deck first. Turn a deck off to stop its new cards for now. Cards you've started stay in your reviews either way.</p>
+      <details class="fold" id="srsDeckFold"><summary><span>Decks<small>New cards come from the top deck first</small></span></summary>
       <div id="wlLists" class="wllists"></div>
+      <p class="mute small" style="margin:10px 0 0">Cards you've started stay in your reviews when a deck's new cards are off.</p>
       <button type="button" class="btnlink wlopen" id="wlOpen">Add a word list</button>
       </details>
     </section>
@@ -1443,7 +1447,7 @@ ul.small li{margin:4px 0}}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 221</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 222</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -3942,7 +3946,7 @@ function srsNextCard(now=Date.now(),ahead=false){const cs=sLive().filter(c=>!c.s
   if(k.nw>0&&k.nwOpen.length)return k.nwOpen[0];
   if(ahead){const la=cs.filter(c=>(c.q.st===1||c.q.st===3)&&c.q.due<=now+20*SMIN).sort((a,b)=>a.q.due-b.q.due);if(la.length)return la[0]}
   return null}
-function srsBadge(){const k=srsCounts(),n=k.lrnDue+k.rev+k.nw;document.querySelectorAll('.srsb').forEach(b=>{b.textContent=n>999?'999+':n;b.hidden=!n;b.setAttribute('aria-label',n+' card'+(n===1?'':'s')+' due');b.title=n+' card'+(n===1?'':'s')+' due'})}
+function srsBadge(){const k=srsCounts(),n=k.lrnDue+k.rev+k.nw;document.querySelectorAll('.srsb').forEach(b=>{b.textContent=n>99?'99+':n;b.hidden=!n;b.setAttribute('aria-label',n+' card'+(n===1?'':'s')+' due');b.title=n+' card'+(n===1?'':'s')+' due'})}
 
 // Review screen.
 let sv=null;
@@ -4158,12 +4162,14 @@ function srsJitenWire(){if(!sJfill){sJfill=1;SR.ready.then(()=>{srsKanjiFix().ca
 let sFilt='all',sQ='',sDkF='';
 // Deck rows: name, counts, new cards on or off, move up or down, show its cards, and for word lists, remove the unstarted cards.
 function sDkDraw(){const el=$('wlLists');if(!el)return;const ds=sDecks(),f=v=>v.toLocaleString();
-  el.innerHTML=ds.length?ds.map((d,i)=>`<div class="dkrow${d.off?' off':''}"><div class="dkhd"><button type="button" class="lnk dkn" data-dks="${esc(d.k)}" title="Show its cards">${esc(sDeckName(d.k))}</button>
-      <span class="mute small">${[d.n&&`${f(d.n)} word${d.n===1?'':'s'}`,d.kj&&`${f(d.kj)} kanji`].filter(Boolean).join(' · ')}${d.nw?` · ${f(d.nw)} new`:''}${d.lrn?` · ${f(d.lrn)} learning`:''}${d.due?` · ${f(d.due)} due`:''}</span></div>
-    <div class="dkctl"><label class="chkrow"><input type="checkbox" data-dko="${esc(d.k)}"${d.off?'':' checked'}><span>New cards</span></label>
-      <button type="button" class="dkmv" data-dkm="-1" data-dk="${esc(d.k)}" aria-label="Move ${esc(sDeckName(d.k))} up"${i?'':' disabled'}>↑</button><button type="button" class="dkmv" data-dkm="1" data-dk="${esc(d.k)}" aria-label="Move ${esc(sDeckName(d.k))} down"${i<ds.length-1?'':' disabled'}>↓</button>
-      <button type="button" class="lnk" data-dkr="${esc(d.k)}">Rename</button>
-      ${(d.k==='genki'||d.k.startsWith('f:'))&&d.nw?`<button type="button" class="lnk" data-wlrm="${esc(d.k)}">Remove ${d.nw===d.n?'list':'unstarted'}</button>`:''}</div></div>`).join('')
+  // Every row is laid out the same: name with a ⋯ for its other actions, one line of counts (always the same four), then the
+  // new-cards tick with the order arrows. An arrow that can't move is hidden, not greyed, so it doesn't read as a button.
+  el.innerHTML=ds.length?ds.map((d,i)=>{const nm=esc(sDeckName(d.k)),k=esc(d.k),rm=(d.k==='genki'||d.k.startsWith('f:'))&&d.nw;
+    return `<div class="dkrow${d.off?' off':''}"><div class="dkt"><b class="dkn">${nm}</b><button type="button" class="dkmore" data-dkx="${k}" aria-label="More for ${nm}" aria-expanded="false">⋯</button></div>
+      <div class="dkst mute small">${f(d.n||0)} word${d.n===1?'':'s'} · ${f(d.kj||0)} kanji · ${f(d.nw||0)} new · ${f((d.due||0)+(d.lrn||0))} due</div>
+      <div class="dkctl"><label class="chkrow"><input type="checkbox" data-dko="${k}"${d.off?'':' checked'}><span>Show new cards</span></label>
+        <span class="dkmvs"><button type="button" class="dkmv" data-dkm="-1" data-dk="${k}" aria-label="Move ${nm} up"${i?'':' disabled'}>↑</button><button type="button" class="dkmv" data-dkm="1" data-dk="${k}" aria-label="Move ${nm} down"${i<ds.length-1?'':' disabled'}>↓</button></span></div>
+      <div class="dkacts" hidden><button type="button" data-dks="${k}">Show cards</button><button type="button" data-dkr="${k}">Rename</button>${rm?`<button type="button" data-wlrm="${k}">Remove ${d.nw===d.n?'list':'unstarted'}</button>`:''}</div></div>`}).join('')
     :'<p class="mute small">No decks yet. Your decks show up here as you add cards: each word list is a deck, and so are words you mine, words from Jiten and words you add yourself.</p>';
   const sel=$('srsDk');if(sel){const v=sDkF;sel.innerHTML='<option value="">All decks</option>'+ds.map(d=>`<option value="${esc(d.k)}">${esc(sDeckName(d.k))}</option>`).join('');sel.value=ds.some(d=>d.k===v)?v:'';sDkF=sel.value}}
 function sDkSet(o){st.srs=Object.assign({},st.srs,o);save();srsDraw();srsBadge()}
@@ -4182,11 +4188,12 @@ function srsCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Wo
 (function srsBind(){const p=$('p-words');if(!p)return;
   $('srsGo').onclick=async()=>{await SR.ready;await srsKanjiAll();srsReview()};
   $('srsSeg').onchange=e=>{sFilt=e.target.value;srsDraw()};$('srsDk').onchange=e=>{sDkF=e.target.value;srsDraw()};
+  $('wlLists').addEventListener('click',e=>{const x=e.target.closest('[data-dkx]');if(!x)return;const a=x.closest('.dkrow').querySelector('.dkacts'),open=a.hidden;a.hidden=!open;x.setAttribute('aria-expanded',String(open))});
   $('wlLists').addEventListener('click',e=>{const s=e.target.closest('[data-dks]');if(s){sDkF=s.dataset.dks;sFilt='all';$('srsSeg').value='all';const f=$('srsCardsFold');f.open=true;srsDraw();if(f.scrollIntoView)f.scrollIntoView({behavior:'smooth',block:'start'});return}
     const m=e.target.closest('[data-dkm]');if(m){const ks=sDecks().map(d=>d.k),i=ks.indexOf(m.dataset.dk),j=i+ +m.dataset.dkm;if(i<0||j<0||j>=ks.length)return;[ks[i],ks[j]]=[ks[j],ks[i]];sDkSet({dko:ks});
       const b=[...$('wlLists').querySelectorAll('[data-dkm]')].find(x=>x.dataset.dk===m.dataset.dk&&x.dataset.dkm===m.dataset.dkm);if(b&&!b.disabled)b.focus()}});
-  $('wlLists').addEventListener('click',e=>{const r=e.target.closest('[data-dkr]');if(!r)return;const k=r.dataset.dkr,row=r.closest('.dkrow'),hd=row.querySelector('.dkhd');
-    hd.innerHTML=`<input class="dkin" aria-label="Deck name" maxlength="60" value="${esc(sDeckName(k))}"><button type="button" class="prim" data-dkok>Save</button>`;r.hidden=true;
+  $('wlLists').addEventListener('click',e=>{const r=e.target.closest('[data-dkr]');if(!r)return;const k=r.dataset.dkr,row=r.closest('.dkrow'),hd=row.querySelector('.dkt');row.querySelector('.dkacts').hidden=true;
+    hd.innerHTML=`<input class="dkin" aria-label="Deck name" maxlength="60" value="${esc(sDeckName(k))}"><button type="button" class="prim" data-dkok>Save</button>`;
     const inp=hd.querySelector('input'),ok=()=>{const v=inp.value.trim(),n=Object.assign({},sPref().dkn||{});if(v&&v!==(SDKN[k]||(k.startsWith('f:')?k.slice(2):k)))n[k]=v;else delete n[k];sDkSet({dkn:n})};
     inp.focus();inp.select();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();srsDraw()}};hd.querySelector('[data-dkok]').onclick=ok});
   $('wlLists').addEventListener('change',e=>{const c=e.target.closest('[data-dko]');if(!c)return;const off=new Set(sPref().dkx||[]);c.checked?off.delete(c.dataset.dko):off.add(c.dataset.dko);sDkSet({dkx:[...off]})});

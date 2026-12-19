@@ -182,7 +182,7 @@ function srsNextCard(now=Date.now(),ahead=false){const cs=sLive().filter(c=>!c.s
   if(k.nw>0&&k.nwOpen.length)return k.nwOpen[0];
   if(ahead){const la=cs.filter(c=>(c.q.st===1||c.q.st===3)&&c.q.due<=now+20*SMIN).sort((a,b)=>a.q.due-b.q.due);if(la.length)return la[0]}
   return null}
-function srsBadge(){const k=srsCounts(),n=k.lrnDue+k.rev+k.nw;document.querySelectorAll('.srsb').forEach(b=>{b.textContent=n>999?'999+':n;b.hidden=!n;b.setAttribute('aria-label',n+' card'+(n===1?'':'s')+' due');b.title=n+' card'+(n===1?'':'s')+' due'})}
+function srsBadge(){const k=srsCounts(),n=k.lrnDue+k.rev+k.nw;document.querySelectorAll('.srsb').forEach(b=>{b.textContent=n>99?'99+':n;b.hidden=!n;b.setAttribute('aria-label',n+' card'+(n===1?'':'s')+' due');b.title=n+' card'+(n===1?'':'s')+' due'})}
 
 // Review screen.
 let sv=null;
@@ -398,12 +398,14 @@ function srsJitenWire(){if(!sJfill){sJfill=1;SR.ready.then(()=>{srsKanjiFix().ca
 let sFilt='all',sQ='',sDkF='';
 // Deck rows: name, counts, new cards on or off, move up or down, show its cards, and for word lists, remove the unstarted cards.
 function sDkDraw(){const el=$('wlLists');if(!el)return;const ds=sDecks(),f=v=>v.toLocaleString();
-  el.innerHTML=ds.length?ds.map((d,i)=>`<div class="dkrow${d.off?' off':''}"><div class="dkhd"><button type="button" class="lnk dkn" data-dks="${esc(d.k)}" title="Show its cards">${esc(sDeckName(d.k))}</button>
-      <span class="mute small">${[d.n&&`${f(d.n)} word${d.n===1?'':'s'}`,d.kj&&`${f(d.kj)} kanji`].filter(Boolean).join(' · ')}${d.nw?` · ${f(d.nw)} new`:''}${d.lrn?` · ${f(d.lrn)} learning`:''}${d.due?` · ${f(d.due)} due`:''}</span></div>
-    <div class="dkctl"><label class="chkrow"><input type="checkbox" data-dko="${esc(d.k)}"${d.off?'':' checked'}><span>New cards</span></label>
-      <button type="button" class="dkmv" data-dkm="-1" data-dk="${esc(d.k)}" aria-label="Move ${esc(sDeckName(d.k))} up"${i?'':' disabled'}>↑</button><button type="button" class="dkmv" data-dkm="1" data-dk="${esc(d.k)}" aria-label="Move ${esc(sDeckName(d.k))} down"${i<ds.length-1?'':' disabled'}>↓</button>
-      <button type="button" class="lnk" data-dkr="${esc(d.k)}">Rename</button>
-      ${(d.k==='genki'||d.k.startsWith('f:'))&&d.nw?`<button type="button" class="lnk" data-wlrm="${esc(d.k)}">Remove ${d.nw===d.n?'list':'unstarted'}</button>`:''}</div></div>`).join('')
+  // Every row is laid out the same: name with a ⋯ for its other actions, one line of counts (always the same four), then the
+  // new-cards tick with the order arrows. An arrow that can't move is hidden, not greyed, so it doesn't read as a button.
+  el.innerHTML=ds.length?ds.map((d,i)=>{const nm=esc(sDeckName(d.k)),k=esc(d.k),rm=(d.k==='genki'||d.k.startsWith('f:'))&&d.nw;
+    return `<div class="dkrow${d.off?' off':''}"><div class="dkt"><b class="dkn">${nm}</b><button type="button" class="dkmore" data-dkx="${k}" aria-label="More for ${nm}" aria-expanded="false">⋯</button></div>
+      <div class="dkst mute small">${f(d.n||0)} word${d.n===1?'':'s'} · ${f(d.kj||0)} kanji · ${f(d.nw||0)} new · ${f((d.due||0)+(d.lrn||0))} due</div>
+      <div class="dkctl"><label class="chkrow"><input type="checkbox" data-dko="${k}"${d.off?'':' checked'}><span>Show new cards</span></label>
+        <span class="dkmvs"><button type="button" class="dkmv" data-dkm="-1" data-dk="${k}" aria-label="Move ${nm} up"${i?'':' disabled'}>↑</button><button type="button" class="dkmv" data-dkm="1" data-dk="${k}" aria-label="Move ${nm} down"${i<ds.length-1?'':' disabled'}>↓</button></span></div>
+      <div class="dkacts" hidden><button type="button" data-dks="${k}">Show cards</button><button type="button" data-dkr="${k}">Rename</button>${rm?`<button type="button" data-wlrm="${k}">Remove ${d.nw===d.n?'list':'unstarted'}</button>`:''}</div></div>`}).join('')
     :'<p class="mute small">No decks yet. Your decks show up here as you add cards: each word list is a deck, and so are words you mine, words from Jiten and words you add yourself.</p>';
   const sel=$('srsDk');if(sel){const v=sDkF;sel.innerHTML='<option value="">All decks</option>'+ds.map(d=>`<option value="${esc(d.k)}">${esc(sDeckName(d.k))}</option>`).join('');sel.value=ds.some(d=>d.k===v)?v:'';sDkF=sel.value}}
 function sDkSet(o){st.srs=Object.assign({},st.srs,o);save();srsDraw();srsBadge()}
@@ -422,11 +424,12 @@ function srsCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Wo
 (function srsBind(){const p=$('p-words');if(!p)return;
   $('srsGo').onclick=async()=>{await SR.ready;await srsKanjiAll();srsReview()};
   $('srsSeg').onchange=e=>{sFilt=e.target.value;srsDraw()};$('srsDk').onchange=e=>{sDkF=e.target.value;srsDraw()};
+  $('wlLists').addEventListener('click',e=>{const x=e.target.closest('[data-dkx]');if(!x)return;const a=x.closest('.dkrow').querySelector('.dkacts'),open=a.hidden;a.hidden=!open;x.setAttribute('aria-expanded',String(open))});
   $('wlLists').addEventListener('click',e=>{const s=e.target.closest('[data-dks]');if(s){sDkF=s.dataset.dks;sFilt='all';$('srsSeg').value='all';const f=$('srsCardsFold');f.open=true;srsDraw();if(f.scrollIntoView)f.scrollIntoView({behavior:'smooth',block:'start'});return}
     const m=e.target.closest('[data-dkm]');if(m){const ks=sDecks().map(d=>d.k),i=ks.indexOf(m.dataset.dk),j=i+ +m.dataset.dkm;if(i<0||j<0||j>=ks.length)return;[ks[i],ks[j]]=[ks[j],ks[i]];sDkSet({dko:ks});
       const b=[...$('wlLists').querySelectorAll('[data-dkm]')].find(x=>x.dataset.dk===m.dataset.dk&&x.dataset.dkm===m.dataset.dkm);if(b&&!b.disabled)b.focus()}});
-  $('wlLists').addEventListener('click',e=>{const r=e.target.closest('[data-dkr]');if(!r)return;const k=r.dataset.dkr,row=r.closest('.dkrow'),hd=row.querySelector('.dkhd');
-    hd.innerHTML=`<input class="dkin" aria-label="Deck name" maxlength="60" value="${esc(sDeckName(k))}"><button type="button" class="prim" data-dkok>Save</button>`;r.hidden=true;
+  $('wlLists').addEventListener('click',e=>{const r=e.target.closest('[data-dkr]');if(!r)return;const k=r.dataset.dkr,row=r.closest('.dkrow'),hd=row.querySelector('.dkt');row.querySelector('.dkacts').hidden=true;
+    hd.innerHTML=`<input class="dkin" aria-label="Deck name" maxlength="60" value="${esc(sDeckName(k))}"><button type="button" class="prim" data-dkok>Save</button>`;
     const inp=hd.querySelector('input'),ok=()=>{const v=inp.value.trim(),n=Object.assign({},sPref().dkn||{});if(v&&v!==(SDKN[k]||(k.startsWith('f:')?k.slice(2):k)))n[k]=v;else delete n[k];sDkSet({dkn:n})};
     inp.focus();inp.select();inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok()}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();srsDraw()}};hd.querySelector('[data-dkok]').onclick=ok});
   $('wlLists').addEventListener('change',e=>{const c=e.target.closest('[data-dko]');if(!c)return;const off=new Set(sPref().dkx||[]);c.checked?off.delete(c.dataset.dko):off.add(c.dataset.dko);sDkSet({dkx:[...off]})});
