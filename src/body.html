@@ -114,6 +114,7 @@
       <p class="wctot" id="wcTot"></p>
       <div class="wclist" id="wcList"></div>
       <p class="mute small" id="wcToday"></p>
+      <details class="fold sub" id="srsFc"><summary><span>Forecast<small>Reviews due over the next 30 days</small></span></summary><div id="srsFcBody"></div></details>
     </section>
     <section class="card wide" id="mockCard" hidden>
       <h2>Practice tests <span class="jp">模試</span></h2>
@@ -200,6 +201,7 @@
     <section class="card">
       <button type="button" class="prim srsgo" id="srsGo">Review</button>
       <p class="mute small" id="srsToday"></p>
+      <button type="button" class="linkbtn srsmorebtn" id="srsMoreGo">Study more</button>
       <p class="mute small" id="srsHelp">Tap a word in a book, manga or subtitle line to look it up, then press + Add. The card keeps the sentence you found it in. Review time counts toward SRS and Grammar.</p>
     </section>
     <section class="card" id="mnCard">
@@ -338,6 +340,8 @@
       <div class="knvset"><label class="srsl">Japanese voice<select id="kanaVoiceSet" aria-label="Japanese voice for kana and word audio"></select></label><button type="button" id="kanaVoiceTry" aria-label="Play a test sentence">▶</button></div>
       <p class="mute small" style="margin:6px 0 0">Plays anything that has no VOICEVOX recording.</p>
       <details id="srsFold" class="setfold"><summary><span>More review settings<small>Leeches, kanji first, what cards show</small></span></summary>
+      <label class="srsl">New cards come<select id="srsNo"><option value="after">After reviews</option><option value="mix">Mixed in with reviews</option><option value="before">Before reviews</option></select></label>
+      <div class="srsfit"><b class="small">Your schedule</b><p class="mute small" id="srsFitNow"></p><div class="srsrow"><button type="button" id="srsFit">Fit to my reviews</button><button type="button" id="srsFitOff" hidden>Use the default</button></div><div class="small srsfitst" id="srsFitSt" role="status"></div></div>
       <label class="srsl">Leech limit: suspend a card after you forget it this many times (0 turns it off)<input id="srsLc" type="number" min="0" max="99" inputmode="numeric"></label>
       <label class="chkrow"><input type="checkbox" id="srsO-kf"><span>Learn kanji first: a new word waits 3 days after you start its kanji</span></label>
       <p class="mute small">A kanji opens its words 3 days after you first study it, as long as it's out of learning by then. If you forget it later, its new words wait until you get it right again. Kanji you already know from your words can be marked known when you bring in cards from Jiten.</p>

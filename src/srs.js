@@ -28,7 +28,8 @@ function fStep(q,t,g){if(!q.S){const S=fCS(FW[g-1]);return{S,Sf:fCS(S*.8),D:fD0(
 function fDays(m,r){r=Math.min(.9999,Math.max(1e-4,r));let lo=0,hi=Math.max(m.S,m.Sf,1);while(fR(hi,m)>r&&hi<36500)hi=Math.min(36500,hi*2);for(let i=0;i<50;i++){const mid=(lo+hi)/2;if(fR(mid,m)>r)lo=mid;else hi=mid}return(lo+hi)/2}
 const SLS=[1,10],SRS_RL=[10];
 // kf: kanji and their parts before the words that use them. an: anchor words on kanji cards. tb: Tatoeba sentences. kp: kanji buttons on word cards.
-const sPref=()=>Object.assign({nw:10,ret:.9,kf:1,an:1,tb:1,kp:1,au:1,mx:0,lc:8},st.srs||{});
+// no: where new cards come in a session: after reviews, mixed in, or before. w: FSRS parameters fitted to your reviews (srsplus.js).
+const sPref=()=>{sApplyW();return Object.assign({nw:10,ret:.9,kf:1,an:1,tb:1,kp:1,au:1,mx:0,lc:8,no:'after'},st.srs||{})};
 // Decks: each word card belongs to one deck, from where it came: a word list, Jiten, mined from reading or watching, or added by hand.
 // Decks only decide which new cards come up and in what order; every card you've started stays in your reviews.
 const sDeckOf=c=>c.wl||(c.src==='Jiten'?'jiten':/^Genki L\d/.test(c.src||'')?'genki':c.src?'mined':'own');
@@ -67,7 +68,8 @@ function sNewList(cs,km){const ds=sDeckBase(),rk=new Map(ds.map((d,i)=>[d.k,d.of
 const sLeech=c=>{const T=sPref().lc;return !!T&&(c.q.lap||0)>=T};
 const sLeechNow=(c,before)=>{const T=sPref().lc,l=c.q.lap||0;return !!T&&l>(before.lap||0)&&l>=T&&(l-T)%Math.max(1,Math.ceil(T/2))===0};
 // Whole days until the next review at the chosen retention, with a little spread so cards added together don't stay together.
-function fIvl(m,fz){let n=Math.max(1,Math.round(fDays(m,sPref().ret)));if(fz&&n>=3){const f=Math.max(1,Math.round(n*.05));n+=Math.round((fz-.5)*2*f)}return Math.min(36500,Math.max(1,n))}
+// With a spread (fz), the day is the lightest one in that spread, so reviews even out across days.
+function fIvl(m,fz){let n=Math.max(1,Math.round(fDays(m,sPref().ret)));if(fz&&n>=3){const f=Math.max(1,Math.round(n*.05));n=sBalance(n-f,n+f,n+Math.round((fz-.5)*2*f))}return Math.min(36500,Math.max(1,n))}
 const sMid=ms=>{const d=new Date(ms);d.setHours(0,0,0,0);return d.getTime()};
 const sDayDue=(now,n)=>{const d=new Date(sMid(now));d.setDate(d.getDate()+n);return d.getTime()};
 // The card's next state after a grade (1 Again, 2 Hard, 3 Good, 4 Easy). Pure: returns a new state and the wait as text.
@@ -119,7 +121,8 @@ function srsLAShow(){try{const box=$('wcCard');if(!box)return;const x=srsStats()
     +row(x.a,'Acquired','Known without study. Out of reviews.')
     +(x.n?row(x.n,'New','Not studied yet.'):'')
     +(x.p?row(x.p,'Suspended','Paused. They don\'t come up.'):'');
-  $('wcToday').textContent=(td?`${td} review${td===1?'':'s'} today. `:'')+(m30.length>=20?`You remembered ${Math.round(m30.filter(r=>r.g>1).length/m30.length*100)}% of due cards in the last 30 days.`:'')}catch(e){}}
+  if($('srsFc')&&$('srsFc').open)srsForecast();
+  $('wcToday').textContent=(td?`${td} review${td===1?'':'s'} today. `:'')+(m30.length>=20?`You remembered ${Math.round(m30.filter(r=>r.g>1).length/m30.length*100)}% of due cards in the last 30 days. Your target is ${Math.round(sPref().ret*100)}%.`:'')}catch(e){}}
 let sSyncT=null;function srsChanged(){sGen++;srsLAShow();try{srsBadge();if(!$('p-words').hidden)srsDraw()}catch(e){}try{mnKnownChanged()}catch(e){}try{wcChanged()}catch(e){}
   try{if(window.__syncReady&&everSigned()&&tokenOk()){clearTimeout(sSyncT);sSyncT=setTimeout(()=>{if(!syncing)sync();else again=true},2000)}}catch(e){}}
 const sQ0=()=>({st:0,S:0,D:0,reps:0,lap:0,last:0,step:0,due:0});
@@ -178,8 +181,9 @@ function srsCounts(now=Date.now()){const cs=sLive().filter(c=>!c.sus&&!(c.bur>no
     mature:cs.filter(c=>c.q.st===2&&(c.q.ivl||0)>=21).length,tk}}
 function srsNextCard(now=Date.now(),ahead=false){const cs=sLive().filter(c=>!c.sus&&!(c.bur>now));
   const l=cs.filter(c=>(c.q.st===1||c.q.st===3)&&c.q.due<=now).sort((a,b)=>a.q.due-b.q.due);if(l.length)return l[0];
-  const k=srsCounts(now);if(k.rev>0){const r=cs.filter(c=>c.q.st===2&&c.q.due<=now).sort((a,b)=>a.q.due-b.q.due||a.a-b.a);if(r.length)return r[0]}
-  if(k.nw>0&&k.nwOpen.length)return k.nwOpen[0];
+  const k=srsCounts(now),no=sPref().no,rev=()=>k.rev>0?sRevOrder(cs.filter(c=>c.q.st===2&&c.q.due<=now),now,k)[0]||null:null,nw=()=>k.nw>0&&k.nwOpen.length?k.nwOpen[0]:null;
+  let pick;if(no==='before')pick=nw()||rev();else if(no==='mix'){const a=rev(),b=nw();pick=a&&b?(Math.random()<k.nw/(k.nw+k.rev)?b:a):a||b}else pick=rev()||nw();
+  if(pick)return pick;
   if(ahead){const la=cs.filter(c=>(c.q.st===1||c.q.st===3)&&c.q.due<=now+20*SMIN).sort((a,b)=>a.q.due-b.q.due);if(la.length)return la[0]}
   return null}
 function srsBadge(){const k=srsCounts(),n=k.lrnDue+k.rev+k.nw;document.querySelectorAll('.srsb').forEach(b=>{b.textContent=n>99?'99+':n;b.hidden=!n;b.setAttribute('aria-label',n+' card'+(n===1?'':'s')+' due');b.title=n+' card'+(n===1?'':'s')+' due'})}
@@ -190,10 +194,10 @@ function sHl(s,f,w){const e=esc(s);for(const x of [f,w])if(x&&s.includes(x)){con
 function srsCommit(final){if(!sv)return;const left=sv.ms-sv.done*SMIN,m=Math.floor(left/SMIN)+(final&&left%SMIN>=30e3?1:0);if(m<1)return;sv.done+=m;
   ssLog(0,m,{src:'Word reviews'});refresh()}
 function srsClose(){if(!sv)return;srsCommit(true);clearInterval(sv.tick);document.removeEventListener('keydown',sv.kd,true);sv.el.remove();sv=null;dClose();srsChanged()}
-function srsReview(){if(sv)return;const el=document.createElement('div');el.id='srv';el.className='srv';el.setAttribute('role','dialog');el.setAttribute('aria-label','Review');
+function srsReview(pq){if(sv)return;const el=document.createElement('div');el.id='srv';el.className='srv';el.setAttribute('role','dialog');el.setAttribute('aria-label','Review');
   el.innerHTML=`<div class="srvbar"><button type="button" class="srvx" aria-label="Close reviews">×</button><span class="srvn" id="srvN"></span><span class="srvt" id="srvT"></span><button type="button" id="srvU" disabled>Undo</button></div>
     <div class="srvp" aria-hidden="true"><i id="srvP"></i></div><p class="srvmsg" id="srvM" role="status" hidden></p><div class="srvc" id="srvC"></div><div class="srvf" id="srvF"></div>`;document.body.append(el);
-  sv={el,card:null,show:false,ms:0,done:0,last:Date.now(),seen:Date.now(),undo:null,n:0,kn:0};
+  sv={el,card:null,show:false,ms:0,done:0,last:Date.now(),seen:Date.now(),undo:null,n:0,kn:0,pq:Array.isArray(pq)?pq.slice():null};
   sv.tick=setInterval(()=>{if(!sv)return;const now=Date.now();if(document.visibilityState==='visible'&&now-sv.last<90e3){sv.ms+=1000;if(sv.ms-sv.done*SMIN>=SMIN*2)srsCommit(false)}
     const s=Math.floor(sv.ms/1000);$('srvT').textContent=Math.floor(s/60)+':'+pad(s%60)},1000);
   const act=()=>{if(sv)sv.last=Date.now()};el.addEventListener('pointerdown',act);
@@ -205,8 +209,10 @@ function srsReview(){if(sv)return;const el=document.createElement('div');el.id='
     // R plays the word again once the answer shows (on the front it would give the reading away).
     if((e.key==='r'||e.key==='R')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&sv.show){const b=$('srvB')&&$('srvB').querySelector('[data-say]');if(b){e.preventDefault();dSay(b.dataset.say)}}};document.addEventListener('keydown',sv.kd,true);
   el.querySelector('.srvx').onclick=srsClose;$('srvU').onclick=sUndo;sSwipe($('srvC'));sNext()}
-function sNext(){if(!sv)return;dClose();const now=Date.now(),c=srsNextCard(now,true),k=srsCounts(now);sv.card=c;sv.show=false;sv.seen=now;sv.fz=Math.random();
+function sNext(){if(!sv)return;dClose();const now=Date.now(),c=sv.pq?(sv.pq.shift()||null):srsNextCard(now,true),k=srsCounts(now);sv.card=c;sv.show=false;sv.seen=now;sv.fz=Math.random();
   sHead(k);
+  if(!c&&sv.pq){$('srvC').innerHTML=`<div class="srvdone"><b>Done</b><p class="mute">You practiced ${sv.n} card${sv.n===1?'':'s'}. Their schedules didn't change.</p></div>`;
+    $('srvF').innerHTML=`<button type="button" class="prim" id="srvEnd">Close</button>`;$('srvEnd').onclick=srsClose;return}
   if(!c){const later=sLive().filter(x=>!x.sus&&(x.q.st===1||x.q.st===3)).sort((a,b)=>a.q.due-b.q.due)[0];
     $('srvC').innerHTML=`<div class="srvdone"><b>${sv.n?'Done for now':'Nothing to review'}</b><p class="mute">${sv.n?`You reviewed ${sv.n} card${sv.n===1?'':'s'}.`:''}${later?` A card in learning comes back ${new Date(later.q.due).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}.`:k.revAll>k.rev?` You've reached today's review limit. ${k.revAll-k.rev} more wait until tomorrow.`:k.nwAll&&!k.nw?' You have reached today\'s new cards. You can change the number on the Words page.':''}</p></div>`;
     $('srvF').innerHTML=`<button type="button" class="prim" id="srvEnd">Close</button>`;$('srvEnd').onclick=srsClose;return}
@@ -218,16 +224,16 @@ function sFront(c){const tag=(c.t==='k'?'<span class="srvtag k">Kanji</span>':''
 // The next cards a review session will likely show, for fetching their example sentences ahead of time.
 function sUpcoming(n,now=Date.now()){const cs=sLive().filter(c=>!c.sus&&!(c.bur>now)),k=srsCounts(now);
   const l=cs.filter(c=>(c.q.st===1||c.q.st===3)&&c.q.due<=now+5*SMIN).sort((a,b)=>a.q.due-b.q.due);
-  const r=k.rev?cs.filter(c=>c.q.st===2&&c.q.due<=now).sort((a,b)=>a.q.due-b.q.due||a.a-b.a).slice(0,k.rev):[];
+  const r=k.rev?sRevOrder(cs.filter(c=>c.q.st===2&&c.q.due<=now),now,k).slice(0,k.rev):[];
   return [...l,...r,...k.nwOpen.slice(0,k.nw)].filter(c=>c.t!=='k').slice(0,n)}
 function sShow(quiet){if(!sv||!sv.card||sv.show)return;sv.show=true;const c=sv.card,now=Date.now(),b=$('srvB');
   b.hidden=false;b.innerHTML=sBack(c);sBackWire(b,c,true);
   const L=['Again','Hard','Good','Easy'],H=['<small class="swh">← swipe</small>','','<small class="swh">swipe →</small>',''];
-  $('srvF').innerHTML=`<div class="srvfw"><div class="srvg">${L.map((t,i)=>`<button type="button" data-g="${i+1}" class="g${i+1}"><span class="iv">${sWait(fNext(c.q,i+1,now,sv.fz),now)}</span><b>${t}</b>${H[i]}</button>`).join('')}</div>${sKnBtn}</div>`;
+  $('srvF').innerHTML=`<div class="srvfw"><div class="srvg">${L.map((t,i)=>`<button type="button" data-g="${i+1}" class="g${i+1}"><span class="iv">${sv.pq?'':sWait(fNext(c.q,i+1,now,sv.fz),now)}</span><b>${t}</b>${H[i]}</button>`).join('')}</div>${sKnBtn}</div>`;
   $('srvF').onclick=e=>{if(e.target.closest('#srvK')){sKnown();return}const x=e.target.closest('[data-g]');if(x)sGrade(+x.dataset.g)};
   if(!quiet&&sPref().au&&c.t!=='k')dSay(c.r||c.w)}
 // Header counts and the thin progress bar. Learning cards that are due count as due.
-function sHead(k){$('srvN').innerHTML=`<span class="b">${k.nw}</span> new · <span class="g">${k.lrnDue+k.rev}</span> due`;
+function sHead(k){$('srvN').innerHTML=sv&&sv.pq?`Practice · <span class="g">${sv.pq.length+(sv.card?1:0)}</span> left`:`<span class="b">${k.nw}</span> new · <span class="g">${k.lrnDue+k.rev}</span> due`;
   const done=sv.n+sv.kn,left=k.nw+k.lrnDue+k.rev,p=done+left?done/(done+left):0;$('srvP').style.width=Math.round(p*1000)/10+'%'}
 // "Acquired": the student understands the word without study, so it leaves reviews (sus 2, like a Jiten Mastered word).
 // Acquired words are their own count on the Words page; they don't change the known-words number on Stats.
@@ -247,7 +253,7 @@ function sSwipe(el){let x0=0,y0=0,dx=0,on=false,drag=false,pid=null;const W=()=>
     if(was){if(sv&&sv.show&&Math.abs(dx)>W())sGrade(dx<0?1:3);return}
     if(e.type==='pointerup'&&sv&&sv.card&&!sv.show&&!dPop&&!skip(e.target)&&!(window.getSelection&&String(getSelection()).length))sShow()};
   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}
-async function sGrade(g){if(!sv||!sv.card||!sv.show)return;const c=sv.card,now=Date.now(),before=JSON.parse(JSON.stringify(c));
+async function sGrade(g){if(!sv||!sv.card||!sv.show)return;if(sv.pq){if(g===1)sv.pq.push(sv.card);sv.n++;$('srvF').onclick=null;sNext();return}const c=sv.card,now=Date.now(),before=JSON.parse(JSON.stringify(c));
   const r={id:sId('r'),c:c.id,w:c.w,t:now,g,st:c.q.st,d:Math.min(120,Math.round((now-sv.seen)/1000)),sent:0};
   c.q=fNext(c.q,g,now,sv.fz);c.u=now;SR.revs.set(r.id,r);sv.undo={before,r};sv.n++;$('srvU').disabled=false;$('srvF').onclick=null;
   const m=$('srvM');m.hidden=true;if(sLeechNow(c,before.q)){c.sus=1;m.textContent=`You've forgotten ${c.w} ${c.q.lap} times, so it's suspended for now. It's under Leeches in Your cards, where you can edit it and bring it back.`;m.hidden=false}
@@ -272,7 +278,7 @@ function sBack(c){const pr=sPref();
       ${c.n?`<div class="srvnote">${esc(c.n)}</div>`:''}
       <div class="srvsrc mute small"><button type="button" class="lnk" data-kj="${esc(c.w)}">Stroke order and more</button> · <button type="button" class="lnk" data-ed>Edit card</button></div>`}
   const ks=[...new Set([...c.w])].filter(ch=>/[\u3400-\u4dbf\u4e00-\u9fff]/.test(ch));
-  return `<div class="srvr" lang="ja">${esc(c.r&&c.r!==c.w?c.r:'')}<button type="button" class="dlsay" aria-label="Say it" title="Play (R)" data-say="${esc(c.r||c.w)}">▶</button>${shWBtn(c.w,c.r)}</div><div class="srvm">${esc(c.m)}</div>${c.n?`<div class="srvnote">${esc(c.n)}</div>`:''}
+  return `<div class="srvr" lang="ja">${esc(c.r&&c.r!==c.w?c.r:'')}<button type="button" class="dlsay" aria-label="Say it" title="Play (R)" data-say="${esc(c.r||c.w)}">▶</button>${shWBtn(c.w,c.r)}</div><div class="srvm">${esc(c.m)}</div>${c.s?`<div class="srvsa"><button type="button" class="dlsay" data-say="${esc(c.s)}" aria-label="Play the sentence">▶</button><span class="mute small">Sentence</span></div>`:''}${c.n?`<div class="srvnote">${esc(c.n)}</div>`:''}
     ${pr.kp&&ks.length?`<div class="srvkj"><span class="mute small">Kanji</span> ${kjChips(ks)}</div>`:''}
     ${pr.tb?(c.s?'<details class="srvtbd"><summary>Tatoeba example</summary><div class="srvtb"></div></details>':'<div class="srvtb"></div>'):''}
     <div class="srvsrc mute small">${sMined(c)?'Mined from '+esc(c.src)+' · ':''}<button type="button" class="lnk" data-ed>Edit card</button></div>`}
@@ -417,8 +423,8 @@ function sDkDraw(){const el=$('wlLists');if(!el)return;const ds=sDecks(),f=v=>v.
   if(YC.dk&&!ds.some(d=>d.k===YC.dk))YC.dk=''}
 function sDkSet(o){st.srs=Object.assign({},st.srs,o);save();srsDraw();srsBadge()}
 function srsDraw(){const p=$('p-words');if(!p||p.hidden)return;const k=srsCounts(),pr=sPref();
-  {const n=k.rev+k.lrnDue+k.nw,g=$('srsGo');g.textContent=n?`Review ${n}`:'No reviews due right now.';g.classList.toggle('prim',!!n);g.classList.toggle('off',!n);g.disabled=!n;$('srsHelp').hidden=k.total>0}$('srsNw').value=pr.nw;$('srsMx').value=pr.mx||0;$('srsLc').value=pr.lc||0;$('srsRet').value=Math.round(pr.ret*100);$('srsLook').checked=dOn();['kf','an','tb','kp','au'].forEach(k=>{const e=$('srsO-'+k);if(e)e.checked=!!pr[k]});
-  $('srsToday').textContent=(k.nw?`${k.nw} new card${k.nw===1?'':'s'} left today.`:k.nwAll?(k.nwOpen.length?'No new cards left today.':'No new cards can come up right now. Their decks may be off.'):'')+(k.revAll>k.rev?` ${k.revAll-k.rev} due review${k.revAll-k.rev===1?' is':'s are'} over today's limit and will wait until tomorrow.`:'');
+  {const n=k.rev+k.lrnDue+k.nw,g=$('srsGo');g.textContent=n?`Review ${n} · about ${sMinutes(n)}`:'No reviews due right now.';g.classList.toggle('prim',!!n);g.classList.toggle('off',!n);g.disabled=!n;$('srsHelp').hidden=k.total>0}$('srsNw').value=pr.nw;$('srsMx').value=pr.mx||0;$('srsLc').value=pr.lc||0;$('srsRet').value=Math.round(pr.ret*100);$('srsNo').value=pr.no||'after';sFitShow();$('srsLook').checked=dOn();['kf','an','tb','kp','au'].forEach(k=>{const e=$('srsO-'+k);if(e)e.checked=!!pr[k]});
+  $('srsToday').textContent=(k.nw?`${k.nw} new card${k.nw===1?'':'s'} left today.`:k.nwAll?(k.nwOpen.length?'No new cards left today.':'No new cards can come up right now. Their decks may be off.'):'')+((()=>{const cu=sCatchUp(k);return cu?' '+cu:k.revAll>k.rev?` ${k.revAll-k.rev} due review${k.revAll-k.rev===1?' is':'s are'} over today's limit and will wait until tomorrow.`:''})());
   ycDraw(true);try{wlDraw()}catch(e){}}
 function srsCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Word','Reading','Meaning','Sentence','Source','Notes'],...sLive().map(c=>[c.w,c.r,c.m,c.s,c.src,c.n])];
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='tsumiage-cards.csv';document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
@@ -446,6 +452,8 @@ function srsCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Wo
   $('srsRet').onchange=async e=>{const v=Math.max(70,Math.min(97,Math.round(+e.target.value||90)));e.target.value=v;const was=sPref().ret;st.srs=Object.assign({},st.srs,{ret:v/100});save();await sRetResched(was,v/100);srsDraw();sRedrawCard()};
   $('srsLook').onchange=e=>{try{localStorage.setItem(STORE+'-look',e.target.checked?'1':'0')}catch(x){}uiPut()};
   $('srsCsv').onclick=srsCsv;srsJitenWire();
+  $('srsNo').onchange=e=>sDkSet({no:e.target.value});$('srsFit').onclick=sFitGo;$('srsFitOff').onclick=()=>{const o=Object.assign({},st.srs);delete o.w;delete o.wd;st.srs=o;save();sApplyW();sFitShow();$('srsFitSt').textContent='Back to the default schedule.';srsDraw()};
+  $('srsMoreGo').onclick=async()=>{await SR.ready;srsMore()};$('srsFc').ontoggle=()=>{if($('srsFc').open)srsForecast()};
   ['kf','an','tb','kp','au'].forEach(k=>{const e=$('srsO-'+k);if(e)e.onchange=async()=>{st.srs=Object.assign({},st.srs,{[k]:e.checked?1:0});save();if(k==='kf'&&e.checked){const ks=await srsKanjiAll();if(ks.length)banner(`Added ${ks.length} kanji card${ks.length===1?'':'s'} to learn before your words.`)}srsDraw();srsBadge();sRedrawCard()}})})();
 setInterval(()=>{try{srsBadge()}catch(e){}},60e3);
 

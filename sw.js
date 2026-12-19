@@ -1,5 +1,5 @@
 // Tsumiage service worker. Bump VERSION on every release so phones pick up the update.
-const VERSION = 'ts-2026-12-19-225';
+const VERSION = 'ts-2026-12-19-226';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'privacy.html',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 // cache:'reload' skips the browser's own short-term cache, so a new version never saves an older page.
