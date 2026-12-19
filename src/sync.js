@@ -152,6 +152,12 @@ async function tchFind(id){const r=await api(`${DRV}${id}/permissions?fields=per
 async function tchSheet(on){const id=ls.get(K.sid);if(!id)return;const p=await tchFind(id);
   if(on&&!p)await api(`${DRV}${id}/permissions?sendNotificationEmail=false`,{method:'POST',body:JSON.stringify({role:'reader',type:'user',emailAddress:TEACHER})});
   else if(!on&&p)await api(`${DRV}${id}/permissions/${p.id}`,{method:'DELETE'})}
+// Settings save the moment they change. A short "Saved" note confirms it, so nobody looks for a Save button.
+// Sharing, imports and backups show their own messages, so they're left out.
+let setSavedT=0;
+$('settings').addEventListener('change',e=>{const t=e.target;if(!t.matches('input,select')||t.type==='file')return;
+  if(t.closest('#pshSet,#viewSet,#dataSet,#extSet,#instSet'))return;
+  const m=$('setSaved');m.hidden=false;clearTimeout(setSavedT);setSavedT=setTimeout(()=>{m.hidden=true},1800)});
 function openSettings(){acct();$('settings').hidden=false;$('setClose').focus();pshDraw(true)}
 function closeSettings(){$('settings').hidden=true}
 $('sync').onclick=()=>{if(!everSigned())openSettings();else if(!tokenOk())connect(false);else{setSync('busy','Saving…');sync()}};

@@ -359,6 +359,7 @@ input.bad{border-color:var(--red)}
 .wcard small{font-size:11px;font-weight:700;letter-spacing:.18em;color:var(--pur)}.wcard h2{font-size:28px;font-weight:900;margin:4px 0 12px;display:block}
 .wcard p{margin:0 0 12px}.wcard .go{width:100%;margin-top:8px}.wcard .plain{width:100%;margin-top:10px;background:transparent}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:55;display:flex;gap:12px;align-items:center;background:#1f1f1f;border:1px solid var(--line2);border-radius:12px;padding:10px 10px 10px 16px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.setsaved{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));z-index:61;margin:0;padding:8px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line2);color:var(--ink);font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none}
 .toast[hidden]{display:none}.toast button{min-height:38px;background:var(--ver);border-color:var(--ver);color:#0b1033}
 @media(min-width:760px){.toast{bottom:24px}}
 [hidden]{display:none!important}
@@ -1252,6 +1253,7 @@ ul.small li{margin:4px 0}}
   </div>
 </div>
 <div class="welcome" id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <p id="setSaved" class="setsaved" role="status" aria-live="polite" hidden>✓ Saved</p>
   <div class="wcard scard">
     <div class="shead"><h2 id="setTitle">Settings <span class="jp">設定</span></h2><button type="button" class="x" id="setClose" aria-label="Close settings">×</button></div>
     <h3 class="sgrp">You</h3>
@@ -1432,7 +1434,7 @@ ul.small li{margin:4px 0}}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 217</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 218</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -8155,6 +8157,12 @@ async function tchFind(id){const r=await api(`${DRV}${id}/permissions?fields=per
 async function tchSheet(on){const id=ls.get(K.sid);if(!id)return;const p=await tchFind(id);
   if(on&&!p)await api(`${DRV}${id}/permissions?sendNotificationEmail=false`,{method:'POST',body:JSON.stringify({role:'reader',type:'user',emailAddress:TEACHER})});
   else if(!on&&p)await api(`${DRV}${id}/permissions/${p.id}`,{method:'DELETE'})}
+// Settings save the moment they change. A short "Saved" note confirms it, so nobody looks for a Save button.
+// Sharing, imports and backups show their own messages, so they're left out.
+let setSavedT=0;
+$('settings').addEventListener('change',e=>{const t=e.target;if(!t.matches('input,select')||t.type==='file')return;
+  if(t.closest('#pshSet,#viewSet,#dataSet,#extSet,#instSet'))return;
+  const m=$('setSaved');m.hidden=false;clearTimeout(setSavedT);setSavedT=setTimeout(()=>{m.hidden=true},1800)});
 function openSettings(){acct();$('settings').hidden=false;$('setClose').focus();pshDraw(true)}
 function closeSettings(){$('settings').hidden=true}
 $('sync').onclick=()=>{if(!everSigned())openSettings();else if(!tokenOk())connect(false);else{setSync('busy','Saving…');sync()}};
