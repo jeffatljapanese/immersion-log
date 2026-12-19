@@ -139,26 +139,20 @@
 </section>
 <section class="panel" id="p-read" hidden>
   <div class="ltop"><h2>Immersion <span class="jp">多読多聴</span></h2></div>
-  <div class="lseg" id="imSeg" role="tablist" aria-label="Immersion sections"><button type="button" role="tab" data-s="read" aria-selected="true">Read 読む</button><button type="button" role="tab" data-s="watch" aria-selected="false">Watch &amp; listen 視聴</button><button type="button" role="tab" data-s="listen" aria-selected="false" hidden>Listen 聴く</button></div>
+  <div class="lseg" id="imSeg" role="tablist" aria-label="Immersion sections"><button type="button" role="tab" data-s="read" aria-selected="true"><b lang="ja">読む</b><span>Read</span></button><button type="button" role="tab" data-s="watch" aria-selected="false"><b lang="ja">視聴</b><span>Watch &amp; listen</span></button><button type="button" role="tab" data-s="listen" aria-selected="false" hidden><b lang="ja">聴く</b><span>Listen</span></button></div>
   <div id="im-read">
     <div class="card imwp gmcard"><b>Game text</b><p class="mute small gmcardp">Lines from a game or visual novel, ready to look up. Works with YomiNinja on a computer.</p><div class="imwpf"><button type="button" class="prim" id="gmGo">Open</button></div></div>
-    <p class="mute small cvline">See how many of the words you know in a book or show before you start. <label class="btnl">Check a file<input type="file" id="cvF" accept=".epub,.srt,.vtt,.ass,.ssa,.mokuro,.txt" hidden></label></p>
-    <h3 class="imh">Free reading by level</h3>
-    <p class="mute small imkey">Time counts toward Reading.</p>
-    <div id="im-read-lv"></div>
+    <div class="card imwp"><b>Check a file</b><p class="mute small gmcardp">See how many of the words you know in a book or show before you start.</p><div class="imwpf"><label class="btnl out">Choose a file<input type="file" id="cvF" accept=".epub,.srt,.vtt,.ass,.ssa,.mokuro,.txt" hidden></label></div></div>
+    <div class="card imsec"><div class="imsech"><b>Free reading by level</b><span class="mute small">Time counts toward Reading</span></div><div id="im-read-lv"></div></div>
   </div>
   <div id="im-watch" hidden>
     <div class="card imwp"><b>Play a video</b>
       <div class="imwpf"><input id="ytQ" type="url" placeholder="YouTube link" aria-label="YouTube link"><button type="button" class="prim" id="ytGo">Play</button></div>
-      <div class="imwpf imwp2"><label class="btnl out">Video file<input type="file" id="scF" accept="video/*,.mkv,.mp4,.m4v,.webm,.mov" hidden></label><details class="how mute small"><summary>Scene loop</summary><p>An optional mode for video files. Work through one 2-minute scene: no subtitles, then Japanese subtitles, then line by line, then no subtitles again. Tap Scene loop under the video to start.</p></details></div></div>
-    <h3 class="imh">By level</h3>
-    <p class="mute small imkey">Time counts toward Listening.</p>
-    <div id="im-watch-lv"></div>
+      <div class="imwpf imwp2"><span class="mute small">Or play a file from this device</span><label class="btnl out">Video file<input type="file" id="scF" accept="video/*,.mkv,.mp4,.m4v,.webm,.mov" hidden></label></div></div>
+    <div class="card imsec"><div class="imsech"><b>By level</b><span class="mute small">Time counts toward Listening</span></div><div id="im-watch-lv"></div></div>
   </div>
   <div id="im-listen" hidden>
-    <h3 class="imh">By level</h3>
-    <p class="mute small">Tap a show to see its episodes, oldest first.</p>
-    <div id="im-listen-lv"></div>
+    <div class="card imsec"><div class="imsech"><b>By level</b><span class="mute small">Tap a show to see its episodes, oldest first</span></div><div id="im-listen-lv"></div></div>
   </div>
 </section>
 <section class="panel" id="p-grammar" hidden>

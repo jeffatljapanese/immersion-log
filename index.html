@@ -209,6 +209,9 @@ body.ja .jp,body.ja .nav button span{display:none}
 .lstk{position:absolute;left:4px;bottom:4px;background:var(--ver);color:#0b1033;border-radius:5px;font-size:11px;font-weight:900;padding:0 6px}
 .lseg{display:flex;background:#0a0a0a;border:1px solid var(--line2);border-radius:12px;padding:4px;gap:4px;margin:16px 0}
 .lseg button{flex:1;border:0;min-height:40px;border-radius:9px;color:var(--mute);font-size:15px}.lseg button[aria-selected=true]{background:var(--ind);color:#fff}
+#imSeg button{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25;min-height:52px;padding:4px 6px;white-space:nowrap}#imSeg button b{font-size:15px}#imSeg button span{font-size:13px}
+.card.imsec{padding:14px 0 0;overflow:hidden;margin-top:14px}.imsech{display:flex;flex-direction:column;gap:2px;padding:0 14px 10px}.imsech b{font-size:16px}
+.imsec [id$="-lv"],.imsec [id$="-lv"]:has(>details.imlvl){border:0;border-top:1px solid var(--line);border-radius:0;margin:0;background:none}
 .subnav{margin:14px 0 16px}#p-kana>.ltop,#p-grammar>.ltop{display:none}@media(min-width:760px){.subnav{max-width:460px}}.subnav[hidden],.subnav button[hidden]{display:none!important}.subnav button{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px}.subnav button b{font-weight:700}.subnav .nbadge{top:-7px;left:auto;right:-4px}body.ja .subnav button span{display:none}
 @media(max-width:600px){.subnav button{flex-direction:column;gap:0;font-size:13px;min-height:48px}.subnav button b{font-size:14px}}
 #p-read h3{margin:0}.imh{margin:22px 0 4px!important;font-size:17px}#im-read>.ltop{margin-top:6px}
@@ -842,7 +845,7 @@ details.fold.sub>summary{font-size:15px;font-weight:500}
 details.fold.sub[open]{padding-bottom:14px}
 .foldh{font-size:15px;margin:18px 0 8px}
 details.how{margin:4px 0 0}details.how>summary{display:inline;margin:0;color:var(--acc,var(--pur));font-size:14px}details.how>p{margin:6px 0 0}
-.imwp2{align-items:center;flex-wrap:wrap;gap:12px}.imwp2 details.how{margin:0;flex:1 1 200px}
+.imwp2{align-items:center;justify-content:space-between;gap:12px;margin-top:12px}.imwp2 .btnl{flex:none}
 .glink{display:inline-block;min-height:32px;padding:0;margin-top:8px;color:var(--acc,var(--pur));font-size:14px;background:none!important;border:0!important}
 #gBox[hidden]{display:none}
 .pempty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:14px 6px}
@@ -1077,26 +1080,20 @@ ul.small li{margin:4px 0}}
 </section>
 <section class="panel" id="p-read" hidden>
   <div class="ltop"><h2>Immersion <span class="jp">多読多聴</span></h2></div>
-  <div class="lseg" id="imSeg" role="tablist" aria-label="Immersion sections"><button type="button" role="tab" data-s="read" aria-selected="true">Read 読む</button><button type="button" role="tab" data-s="watch" aria-selected="false">Watch &amp; listen 視聴</button><button type="button" role="tab" data-s="listen" aria-selected="false" hidden>Listen 聴く</button></div>
+  <div class="lseg" id="imSeg" role="tablist" aria-label="Immersion sections"><button type="button" role="tab" data-s="read" aria-selected="true"><b lang="ja">読む</b><span>Read</span></button><button type="button" role="tab" data-s="watch" aria-selected="false"><b lang="ja">視聴</b><span>Watch &amp; listen</span></button><button type="button" role="tab" data-s="listen" aria-selected="false" hidden><b lang="ja">聴く</b><span>Listen</span></button></div>
   <div id="im-read">
     <div class="card imwp gmcard"><b>Game text</b><p class="mute small gmcardp">Lines from a game or visual novel, ready to look up. Works with YomiNinja on a computer.</p><div class="imwpf"><button type="button" class="prim" id="gmGo">Open</button></div></div>
-    <p class="mute small cvline">See how many of the words you know in a book or show before you start. <label class="btnl">Check a file<input type="file" id="cvF" accept=".epub,.srt,.vtt,.ass,.ssa,.mokuro,.txt" hidden></label></p>
-    <h3 class="imh">Free reading by level</h3>
-    <p class="mute small imkey">Time counts toward Reading.</p>
-    <div id="im-read-lv"></div>
+    <div class="card imwp"><b>Check a file</b><p class="mute small gmcardp">See how many of the words you know in a book or show before you start.</p><div class="imwpf"><label class="btnl out">Choose a file<input type="file" id="cvF" accept=".epub,.srt,.vtt,.ass,.ssa,.mokuro,.txt" hidden></label></div></div>
+    <div class="card imsec"><div class="imsech"><b>Free reading by level</b><span class="mute small">Time counts toward Reading</span></div><div id="im-read-lv"></div></div>
   </div>
   <div id="im-watch" hidden>
     <div class="card imwp"><b>Play a video</b>
       <div class="imwpf"><input id="ytQ" type="url" placeholder="YouTube link" aria-label="YouTube link"><button type="button" class="prim" id="ytGo">Play</button></div>
-      <div class="imwpf imwp2"><label class="btnl out">Video file<input type="file" id="scF" accept="video/*,.mkv,.mp4,.m4v,.webm,.mov" hidden></label><details class="how mute small"><summary>Scene loop</summary><p>An optional mode for video files. Work through one 2-minute scene: no subtitles, then Japanese subtitles, then line by line, then no subtitles again. Tap Scene loop under the video to start.</p></details></div></div>
-    <h3 class="imh">By level</h3>
-    <p class="mute small imkey">Time counts toward Listening.</p>
-    <div id="im-watch-lv"></div>
+      <div class="imwpf imwp2"><span class="mute small">Or play a file from this device</span><label class="btnl out">Video file<input type="file" id="scF" accept="video/*,.mkv,.mp4,.m4v,.webm,.mov" hidden></label></div></div>
+    <div class="card imsec"><div class="imsech"><b>By level</b><span class="mute small">Time counts toward Listening</span></div><div id="im-watch-lv"></div></div>
   </div>
   <div id="im-listen" hidden>
-    <h3 class="imh">By level</h3>
-    <p class="mute small">Tap a show to see its episodes, oldest first.</p>
-    <div id="im-listen-lv"></div>
+    <div class="card imsec"><div class="imsech"><b>By level</b><span class="mute small">Tap a show to see its episodes, oldest first</span></div><div id="im-listen-lv"></div></div>
   </div>
 </section>
 <section class="panel" id="p-grammar" hidden>
@@ -2986,7 +2983,7 @@ function imDoneUi(k,on){
 // ---- Drawing ----
 function imDraw(){if(!$('p-read')||$('p-read').hidden)return;const sec=imSec(imPref().sec);
   document.querySelectorAll('#imSeg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.s===sec));
-  const sl=document.querySelector('#imSeg [data-s="listen"]'),sw=document.querySelector('#imSeg [data-s="watch"]');if(sl&&sw){sl.hidden=IM_AV;sw.textContent=IM_AV?'Watch & listen 視聴':'Watch 見る'}
+  const sl=document.querySelector('#imSeg [data-s="listen"]'),sw=document.querySelector('#imSeg [data-s="watch"]');if(sl&&sw){sl.hidden=IM_AV;sw.innerHTML=IM_AV?'<b lang="ja">視聴</b><span>Watch &amp; listen</span>':'<b lang="ja">見る</b><span>Watch</span>'}
   ['read','watch','listen'].forEach(s=>{const el=$('im-'+s);if(el)el.hidden=s!==sec});
   imLevels(sec)}
 const imDrawListen=()=>imLevels(imSec('listen'));
@@ -7044,7 +7041,7 @@ const TOUR=[
   {tab:'words',sel:'#p-words .stack>section:first-child',h:'SRS 復習',x:'Your cards come from words you look up while you read or watch in Tsumiage, and each card keeps the sentence it came from. Ready to mine, below, lists words you have seen 3 times in immersion, which are the ones worth a card. A Jiten deck can come in from Settings.'},
   {tab:'read',sel:'.nav [data-tab="read"]',h:'Immersion 多読多聴',x:'Immersion is where you read and watch in Japanese inside Tsumiage. Any word can be looked up, and the time counts toward your goal by itself.'},
   {tab:'read',sel:'#imSeg',h:'Read and Watch & listen',x:'Read holds free reading sorted by level. Watch & listen holds YouTube, video files and podcasts, also sorted by level.'},
-  {tab:'read',fit:1,sel:['#im-read .imh','#im-read .imkey','#im-read-lv > details.imlvl > summary'],h:'Free reading by level',x:'This is free reading material sorted from N5 to N1, with your level open first.'},
+  {tab:'read',fit:1,sel:['#im-read .imsech','#im-read-lv > details.imlvl > summary'],h:'Free reading by level',x:'This is free reading material sorted from N5 to N1, with your level open first.'},
   {tab:'library',sel:'.nav [data-tab="library"]',h:'Titles 作品',x:'Titles is your shelf for everything you read, watch and play, in Tsumiage or anywhere else. Add a title adds a book, manga, show, movie, game or YouTube channel. It also takes files to read here: EPUB books, and manga as CBZ, ZIP or page images, with a .mokuro file if you have one.'},
   {tab:'library',sel:'#lmode',h:'Now and Finished',x:'Now holds what you are in the middle of. A title with a file has a Read button that opens it. Finished holds what you have completed, with the date you finished.'},
   {tab:'stats',sel:'.nav [data-tab="stats"]',h:'Stats 記録',x:'Stats shows how far you have come. It only shows numbers. Anything you can change, like your level, lives in Settings.'},
