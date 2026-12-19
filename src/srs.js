@@ -369,23 +369,31 @@ async function srsJiten(j,say){await SR.ready;const cards=Array.isArray(j.cards)
   const need=put.filter(c=>c.t!=='k'&&!c.m);if(need.length)srsMeanings(need,say).catch(()=>{});
   return res}
 // Fills in meanings from the dictionary, a few words at a time, saving as it goes.
-async function srsMeanings(list,say){let done=0,batch=[];const one=async c=>{try{const es=await dGet(c.w),rk=dHira(c.r||'');
+// Words the dictionary has no entry for are listed on this device (per dictionary version), so opening the app
+// doesn't look them up again every time.
+const SMF=STORE+'-mfill';
+function sMissGet(){try{const o=JSON.parse(localStorage.getItem(SMF)||'null');if(o&&o.v===DVER)return new Set(o.ids)}catch(e){}return new Set()}
+function sMissAdd(ids){if(!ids.length)return;const s=sMissGet();ids.forEach(i=>s.add(i));try{localStorage.setItem(SMF,JSON.stringify({v:DVER,ids:[...s]}))}catch(e){}}
+async function srsMeanings(list,say){let done=0,batch=[];const miss=[];const one=async c=>{try{const es=await dGet(c.w),rk=dHira(c.r||'');
     const vs=es.map(e=>dView({e,form:c.w})),v=vs.find(v=>c.seq&&v.seq===c.seq)||vs.find(v=>!rk||v.reads.some(x=>dHira(x)===rk))||vs[0];
-    if(v&&!c.m){c.m=dMeaning(v);c.seq=c.seq||v.seq;if(!c.r)c.r=v.r;c.u=Date.now();batch.push(c)}}catch(e){}done++};
+    if(v&&!c.m){c.m=dMeaning(v);c.seq=c.seq||v.seq;if(!c.r)c.r=v.r;c.u=Date.now();batch.push(c)}else if(!v)miss.push(c.id)}catch(e){}done++};
   for(let i=0;i<list.length;i+=8){await Promise.all(list.slice(i,i+8).map(one));
     if(batch.length>=100||i+8>=list.length){const b=batch;batch=[];await sPutCards(b);if(say)say(`Adding meanings: ${done.toLocaleString()} of ${list.length.toLocaleString()} words.`)}}
-  if(say)say(`Meanings added for ${done.toLocaleString()} words.`);srsChanged()}
+  sMissAdd(miss);if(say)say(`Meanings added for ${done.toLocaleString()} words.`);if(batch.length||list.length>miss.length)srsChanged()}
 // Brings kanji cards in line with the current kanji data: anchor words only where a common word exists, and no card of its own
 // for a part that isn't jōyō, unless it was studied already, came from Jiten, or is a kanji in one of your words.
-async function srsKanjiFix(){const ks=sLive().filter(c=>c.t==='k');if(!ks.length)return;try{await kjLoad()}catch(e){return}
+async function srsKanjiFix(){const ks=sLive().filter(c=>c.t==='k');if(!ks.length)return true;try{await kjLoad()}catch(e){return false}
   const inWords=new Set(sLive().filter(c=>c.t!=='k').flatMap(c=>[...c.w])),put=[],now=Date.now();
   for(const c of ks){const x=KJD[c.w];if(!x)continue;const an=x[9]?x[9].join('|'):'';let ch=false;
     if(c.src!=='Jiten'&&c.q.st===0&&!c.q.reps&&!kjTeach(c.w)&&!inWords.has(c.w)){c.x=1;ch=true}
     else{if(c.an!==an){c.an=an;ch=true}const p=kjParts(c.w).join('');if(c.p!==p){c.p=p;ch=true}}
     if(ch){c.u=now;put.push(c)}}
-  if(put.length){await sPutCards(put);srsChanged()}}
+  if(put.length){await sPutCards(put);srsChanged()}return true}
 let sJfill=0;
-function srsJitenWire(){if(!sJfill){sJfill=1;SR.ready.then(()=>{srsKanjiFix().catch(()=>{});const need=sLive().filter(c=>c.t!=='k'&&!c.m&&c.src==='Jiten');if(need.length)srsMeanings(need).catch(()=>{})})}const f=$('srsJf');if(!f)return;const out=$('srsJs'),say=t=>{out.classList.remove('err');out.textContent=t};
+// Clean-up jobs wait until the first screen is up and the phone is idle. The kanji clean-up runs once per kanji data version.
+const sIdle=f=>setTimeout(()=>'requestIdleCallback' in window?requestIdleCallback(f,{timeout:10000}):f(),3000);
+function srsJitenWire(){if(!sJfill){sJfill=1;SR.ready.then(()=>sIdle(()=>{const KF=STORE+'-kfix';if(localStorage.getItem(KF)!==String(KJV))srsKanjiFix().then(ok=>{if(ok)try{localStorage.setItem(KF,String(KJV))}catch(e){}}).catch(()=>{});
+  const miss=sMissGet(),need=sLive().filter(c=>c.t!=='k'&&!c.m&&c.src==='Jiten'&&!miss.has(c.id));if(need.length)srsMeanings(need).catch(()=>{})}))}const f=$('srsJf');if(!f)return;const out=$('srsJs'),say=t=>{out.classList.remove('err');out.textContent=t};
   f.onchange=async()=>{const file=f.files[0];if(!file)return;say('Reading the backup…');
     try{const j=JSON.parse(await file.text()),r=await srsJiten(j,say);if($('srsJk')&&$('srsJk').checked){say('Marking the kanji in words you know…');try{r.kk=await srsKanjiKnown()}catch(e){}}
       const parts=[r.add&&`${r.add.toLocaleString()} new word cards`,r.upd&&`${r.upd.toLocaleString()} word cards updated`,r.kan&&`${r.kan.toLocaleString()} kanji cards`,r.sent&&`${r.sent.toLocaleString()} of your sentences`,r.notes&&`${r.notes.toLocaleString()} notes`,r.logs&&`${r.logs.toLocaleString()} Jiten reviews into your card histories`,r.kk&&`${r.kk.toLocaleString()} kanji from words you know marked as known`].filter(Boolean);
