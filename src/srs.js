@@ -146,11 +146,14 @@ async function srsKanjiKnown(){await kjLoad();const km=sKMap(),now=Date.now(),pu
     SR.cards.set(c.id,c);km.set(k,c);put.push(c)}
   if(put.length){await sPutCards(put);srsChanged()}return put.length}
 async function srsKanjiAll(){if(!sPref().kf)return[];const cs=sLive().filter(c=>c.t!=='k'&&c.q.st===0&&kjAny(c.w));if(!cs.length)return[];try{return await srsKanjiFor(cs)}catch(e){return[]}}
-// A new target recall moves every review card's due date at once (like Anki's reschedule on change): same last review,
-// new wait for the new target. A card whose new date has passed is due now, so the review count changes right away.
-async function sRetResched(){await SR.ready;const put=[],now=Date.now();
-  for(const c of sLive()){const q=c.q;if(!q||q.st!==2||!q.last||!(q.S>0))continue;const n=fIvl(fM(q)),due=sDayDue(q.last,n);
-    if(due!==q.due){c.q=Object.assign({},q,{due,ivl:n});c.u=now;put.push(c)}}
+// A new target recall moves every review card's due date at once, keeping each card's own schedule in proportion: the wait
+// since its last review is stretched or shrunk by how much longer the card takes to fall to the new target than to the old one.
+// So a lower target only ever moves dates later and a higher one earlier, and dates that came from Jiten keep Jiten's spacing
+// (a full recompute with Tsumiage's model pulled many Jiten cards earlier, v218-v220).
+async function sRetResched(was,now){if(!(was>0)||!(now>0)||was===now)return 0;await SR.ready;const put=[],t=Date.now();
+  for(const c of sLive()){const q=c.q;if(!q||q.st!==2||!q.last||!q.due||!(q.S>0))continue;const m=fM(q),a=fDays(m,was),b=fDays(m,now);if(!(a>0)||!(b>0))continue;
+    const old=Math.max(1,(sMid(q.due)-sMid(q.last))/SDAY),n=Math.min(36500,Math.max(1,Math.round(old*b/a))),due=sDayDue(q.last,n);
+    if(due!==q.due){c.q=Object.assign({},q,{due,ivl:n});c.u=t;put.push(c)}}
   if(put.length){await sPutCards(put);srsChanged()}return put.length}
 // A new leech limit applies at once. Lower: cards already forgotten that many times are suspended now (only ones the old limit
 // hadn't reached, so a leech you brought back stays back). Higher or off: leeches the old limit suspended, now under the new one, come back.
@@ -324,7 +327,11 @@ async function srsJiten(j,say){await SR.ready;const cards=Array.isArray(j.cards)
   // A card already here keeps its schedule (and anything changed here, like Acquired or Suspended) unless Jiten has a newer review,
   // so bringing in the same backup again only adds the review history.
   const take=(c,x)=>{const q=sJq(x),st=+x.s,sus=st===4?3:st===5?2:st===6?1:0;
-    if(c.id&&SR.cards.has(c.id)&&(q.last||0)<=(c.q.last||0)){res.same++;return false}c.q=q;c.sus=sus;c.u=now;return true};
+    if(c.id&&SR.cards.has(c.id)&&(q.last||0)<=(c.q.last||0)){
+      // Same last review, so nothing was studied here since: put back Jiten's schedule if it was changed here (a target recall
+      // change before v221 recomputed Jiten's dates), and keep what was set here, like Acquired or Suspended.
+      if(q.last&&q.last===c.q.last&&q.st===c.q.st&&(q.due!==c.q.due||q.S!==c.q.S)){c.q=Object.assign({},c.q,{due:q.due,ivl:q.ivl,S:q.S,D:q.D,Sf:q.Sf,v:q.v});c.u=now;res.back=(res.back||0)+1;return true}
+      res.same++;return false}c.q=q;c.sus=sus;c.u=now;return true};
   // Each review done in Jiten goes into the card's history, marked jt and never sent to the Reviews tab. Ids come from the card,
   // the time and the answer, so the same backup brought in twice adds nothing twice.
   const revs=[],rid=new Set(),logs=(c,x)=>{for(const l of (Array.isArray(x.l)?x.l:[])){const t=sJt(l.dt),g=+l.r;if(!t||!(g>=1&&g<=4))continue;
@@ -382,7 +389,7 @@ function srsJitenWire(){if(!sJfill){sJfill=1;SR.ready.then(()=>{srsKanjiFix().ca
   f.onchange=async()=>{const file=f.files[0];if(!file)return;say('Reading the backup…');
     try{const j=JSON.parse(await file.text()),r=await srsJiten(j,say);if($('srsJk')&&$('srsJk').checked){say('Marking the kanji in words you know…');try{r.kk=await srsKanjiKnown()}catch(e){}}
       const parts=[r.add&&`${r.add.toLocaleString()} new word cards`,r.upd&&`${r.upd.toLocaleString()} word cards updated`,r.kan&&`${r.kan.toLocaleString()} kanji cards`,r.sent&&`${r.sent.toLocaleString()} of your sentences`,r.notes&&`${r.notes.toLocaleString()} notes`,r.logs&&`${r.logs.toLocaleString()} Jiten reviews into your card histories`,r.kk&&`${r.kk.toLocaleString()} kanji from words you know marked as known`].filter(Boolean);
-      let t=parts.length?'Brought in '+parts.join(', ')+'.':'Nothing new to bring in.';if(r.same)t+=` ${r.same.toLocaleString()} cards here were already up to date.`;
+      let t=parts.length?'Brought in '+parts.join(', ')+'.':'Nothing new to bring in.';if(r.same)t+=` ${r.same.toLocaleString()} cards here were already up to date.`;if(r.back)t+=` ${r.back.toLocaleString()} cards got Jiten's due dates back.`;
       if(r.noText)t+=` ${r.noText.toLocaleString()} words couldn't be found in the dictionary: export again with "Include word readings" ticked to bring them in.`;
       if(r.black)t+=` ${r.black.toLocaleString()} blacklisted word${r.black===1?'':'s'} came in blacklisted.`;t+=' '+sRetMsg(r);say(t);f.value=''}
     catch(e){out.classList.add('err');out.textContent="That doesn't look like a Jiten Complete Backup. On jiten.moe, go to Settings, then Vocabulary, switch Mode to Export, choose Complete Backup, tick Include word readings, and press Export Complete Vocabulary."}}}
@@ -435,7 +442,7 @@ function srsCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Wo
   $('srsNw').onchange=e=>{const v=Math.max(0,Math.min(200,Math.round(+e.target.value||0)));st.srs=Object.assign({},st.srs,{nw:v});save();srsDraw();srsBadge()};
   $('srsMx').onchange=e=>{const v=Math.max(0,Math.min(9999,Math.round(+e.target.value||0)));sDkSet({mx:v})};
   $('srsLc').onchange=async e=>{const v=Math.max(0,Math.min(99,Math.round(+e.target.value||0))),was=sPref().lc||0;sDkSet({lc:v});await sLeechResched(was,v);srsDraw();srsBadge()};
-  $('srsRet').onchange=async e=>{const v=Math.max(70,Math.min(97,Math.round(+e.target.value||90)));e.target.value=v;st.srs=Object.assign({},st.srs,{ret:v/100});save();await sRetResched();srsDraw();sRedrawCard()};
+  $('srsRet').onchange=async e=>{const v=Math.max(70,Math.min(97,Math.round(+e.target.value||90)));e.target.value=v;const was=sPref().ret;st.srs=Object.assign({},st.srs,{ret:v/100});save();await sRetResched(was,v/100);srsDraw();sRedrawCard()};
   $('srsLook').onchange=e=>{try{localStorage.setItem(STORE+'-look',e.target.checked?'1':'0')}catch(x){}uiPut()};
   $('srsCsv').onclick=srsCsv;srsJitenWire();
   ['kf','an','tb','kp','au'].forEach(k=>{const e=$('srsO-'+k);if(e)e.onchange=async()=>{st.srs=Object.assign({},st.srs,{[k]:e.checked?1:0});save();if(k==='kf'&&e.checked){const ks=await srsKanjiAll();if(ks.length)banner(`Added ${ks.length} kanji card${ks.length===1?'':'s'} to learn before your words.`)}srsDraw();srsBadge();sRedrawCard()}})})();
