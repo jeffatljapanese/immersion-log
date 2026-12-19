@@ -146,6 +146,12 @@ async function srsKanjiKnown(){await kjLoad();const km=sKMap(),now=Date.now(),pu
     SR.cards.set(c.id,c);km.set(k,c);put.push(c)}
   if(put.length){await sPutCards(put);srsChanged()}return put.length}
 async function srsKanjiAll(){if(!sPref().kf)return[];const cs=sLive().filter(c=>c.t!=='k'&&c.q.st===0&&kjAny(c.w));if(!cs.length)return[];try{return await srsKanjiFor(cs)}catch(e){return[]}}
+// A new target recall moves every review card's due date at once (like Anki's reschedule on change): same last review,
+// new wait for the new target. A card whose new date has passed is due now, so the review count changes right away.
+async function sRetResched(){await SR.ready;const put=[],now=Date.now();
+  for(const c of sLive()){const q=c.q;if(!q||q.st!==2||!q.last||!(q.S>0))continue;const n=fIvl(fM(q)),due=sDayDue(q.last,n);
+    if(due!==q.due){c.q=Object.assign({},q,{due,ivl:n});c.u=now;put.push(c)}}
+  if(put.length){await sPutCards(put);srsChanged()}return put.length}
 async function srsSave(c){c.u=Date.now();SR.cards.set(c.id,c);await sPutCards([c]);srsChanged()}
 
 // Today's queue: cards in learning that are due, then reviews, then new cards up to the daily limit.
@@ -413,7 +419,7 @@ function srsCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Wo
   $('srsNw').onchange=e=>{const v=Math.max(0,Math.min(200,Math.round(+e.target.value||0)));st.srs=Object.assign({},st.srs,{nw:v});save();srsDraw();srsBadge()};
   $('srsMx').onchange=e=>{const v=Math.max(0,Math.min(9999,Math.round(+e.target.value||0)));sDkSet({mx:v})};
   $('srsLc').onchange=e=>{const v=Math.max(0,Math.min(99,Math.round(+e.target.value||0)));sDkSet({lc:v})};
-  $('srsRet').onchange=e=>{const v=Math.max(70,Math.min(97,Math.round(+e.target.value||90)));st.srs=Object.assign({},st.srs,{ret:v/100});save();srsDraw()};
+  $('srsRet').onchange=async e=>{const v=Math.max(70,Math.min(97,Math.round(+e.target.value||90)));e.target.value=v;st.srs=Object.assign({},st.srs,{ret:v/100});save();await sRetResched();srsDraw()};
   $('srsLook').onchange=e=>{try{localStorage.setItem(STORE+'-look',e.target.checked?'1':'0')}catch(x){}};
   $('srsCsv').onclick=srsCsv;srsJitenWire();
   ['kf','an','tb','kp','au'].forEach(k=>{const e=$('srsO-'+k);if(e)e.onchange=async()=>{st.srs=Object.assign({},st.srs,{[k]:e.checked?1:0});save();if(k==='kf'&&e.checked){const ks=await srsKanjiAll();if(ks.length)banner(`Added ${ks.length} kanji card${ks.length===1?'':'s'} to learn before your words.`)}srsDraw();srsBadge()}})})();
