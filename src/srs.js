@@ -294,16 +294,16 @@ function sHist(c){const L=['Again','Hard','Good','Easy'],rs=[...SR.revs.values()
 // Edit a card.
 function srsEdit(id,inReview){const c=SR.cards.get(id);if(!c)return;dClose();
   const sh=lsheet(`<h3>${c.t==='k'?'Edit kanji card':'Edit card'}<button class="x" data-close aria-label="Close">×</button></h3>
-    <label class="srsl">Word<input id="seW" lang="ja" value="${esc(c.w)}"></label><label class="srsl">Reading<input id="seR" lang="ja" value="${esc(c.r)}"></label>
-    <label class="srsl">Meaning<textarea id="seM" rows="3">${esc(c.m)}</textarea></label><label class="srsl">Sentence<textarea id="seS" lang="ja" rows="2">${esc(c.s)}</textarea></label>
+    <label class="srsl">${c.t==='k'?'Kanji':'Word'}<input id="seW" lang="ja" value="${esc(c.w)}"></label><label class="srsl">Reading<input id="seR" lang="ja" value="${esc(c.r)}"></label>
+    <label class="srsl">Meaning<textarea id="seM" rows="3">${esc(c.m)}</textarea></label>${c.t==='k'&&!c.s?'':`<label class="srsl">Sentence<textarea id="seS" lang="ja" rows="2">${esc(c.s)}</textarea></label>`}
     <label class="srsl">Notes (a mnemonic, a hint)<textarea id="seN" rows="2">${esc(c.n||'')}</textarea></label>
-    <p class="mute small">${c.q.st===0?'New, not studied yet.':`Reviewed ${c.q.reps} time${c.q.reps===1?'':'s'}, forgotten ${c.q.lap}. ${c.q.st===2?'Next review '+new Date(c.q.due).toLocaleDateString()+'.':'In learning.'}`}${sMined(c)?' Mined from '+esc(c.src)+'.':''}${' Deck: '+esc(sDeckName(sDeckOfC(c)))+'.'}${sLeech(c)?' This card is a leech.':''}</p>
+    <p class="mute small">${c.sus===2?'Acquired: it stays out of your reviews.':c.q.st===0?'New, not studied yet.':`Reviewed ${c.q.reps} time${c.q.reps===1?'':'s'}, forgotten ${c.q.lap}. ${c.q.st===2?'Next review '+new Date(c.q.due).toLocaleDateString()+'.':'In learning.'}`}${sMined(c)?' Mined from '+esc(c.src)+'.':''}${' Deck: '+esc(sDeckName(sDeckOfC(c)))+'.'}${sLeech(c)?' This card is a leech.':''}</p>
     ${sHist(c)}
-    <div class="srsrow"><button type="button" class="prim" id="seOk">Save</button><button type="button" id="seSus">${c.sus===3?'Take off blacklist':c.sus===2?'Unmark as acquired':c.sus?'Unsuspend':'Suspend'}</button>${c.q.st===0?'<button type="button" id="seKn">I know this</button>':''}<button type="button" id="seRe">Start over</button><button type="button" class="danger" id="seDel">Delete</button></div>`);
+    <div class="srsrow"><button type="button" class="prim" id="seOk">Save</button><button type="button" id="seSus">${c.sus===3?'Take off blacklist':c.sus===2?'Take off Acquired':c.sus?'Unsuspend':'Suspend'}</button>${c.sus?'':'<button type="button" id="seKn" title="You understand it without studying it, so it leaves your reviews.">Acquire</button>'}<button type="button" id="seRe">Start over</button><button type="button" class="danger" id="seDel">Delete</button></div>`);
   const E=s=>sh.el.querySelector(s),done=async()=>{await srsSave(c);sh.close();if(inReview&&sv&&sv.card&&sv.card.id===c.id){if(c.x||c.sus)sNext();else{sv.show=false;sShow(1)}}};
-  E('#seOk').onclick=()=>{c.w=E('#seW').value.trim()||c.w;c.r=E('#seR').value.trim();c.m=E('#seM').value.trim();c.s=E('#seS').value.trim();c.n=E('#seN').value.trim();done()};
+  E('#seOk').onclick=()=>{c.w=E('#seW').value.trim()||c.w;c.r=E('#seR').value.trim();c.m=E('#seM').value.trim();if(E('#seS'))c.s=E('#seS').value.trim();c.n=E('#seN').value.trim();done()};
   E('#seSus').onclick=()=>{c.sus=c.sus?0:1;done()};
-  const kn=E('#seKn');if(kn)kn.onclick=()=>{const now=Date.now();c.q={st:2,S:30,D:5,reps:1,lap:0,last:now,step:0,due:sDayDue(now,30),ivl:30};done()};
+  const kn=E('#seKn');if(kn)kn.onclick=()=>{c.sus=2;done()};
   E('#seRe').onclick=()=>{if(confirm('Start this card over as a new card?')){c.q=sQ0();done()}};
   E('#seDel').onclick=()=>{if(confirm(`Delete the card for ${c.w}?`)){c.x=1;done()}}}
 
