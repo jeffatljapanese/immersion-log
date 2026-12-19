@@ -1,5 +1,5 @@
 // Tsumiage service worker. Bump VERSION on every release so phones pick up the update.
-const VERSION = 'ts-2026-12-19-218';
+const VERSION = 'ts-2026-12-19-219';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'privacy.html',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL))));

@@ -1434,7 +1434,7 @@ ul.small li{margin:4px 0}}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 218</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 219</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -3889,6 +3889,15 @@ async function sRetResched(){await SR.ready;const put=[],now=Date.now();
   for(const c of sLive()){const q=c.q;if(!q||q.st!==2||!q.last||!(q.S>0))continue;const n=fIvl(fM(q)),due=sDayDue(q.last,n);
     if(due!==q.due){c.q=Object.assign({},q,{due,ivl:n});c.u=now;put.push(c)}}
   if(put.length){await sPutCards(put);srsChanged()}return put.length}
+// A new leech limit applies at once. Lower: cards already forgotten that many times are suspended now (only ones the old limit
+// hadn't reached, so a leech you brought back stays back). Higher or off: leeches the old limit suspended, now under the new one, come back.
+async function sLeechResched(was,now){if(was===now)return 0;await SR.ready;const put=[],t=Date.now();
+  for(const c of sLive()){const l=c.q.lap||0;
+    if(now&&(!was||now<was)&&!c.sus&&l>=now&&(!was||l<was)){c.sus=1;c.u=t;put.push(c)}
+    else if(was&&(!now||now>was)&&c.sus===1&&l>=was&&(!now||l<now)){c.sus=0;c.u=t;put.push(c)}}
+  if(put.length){await sPutCards(put);srsChanged()}return put.length}
+// Card display options (anchor word, Tatoeba, kanji buttons, audio) redraw the card you're looking at if its back is showing.
+function sRedrawCard(){try{if(sv&&sv.card&&sv.show){sv.show=false;sShow(1)}}catch(e){}}
 async function srsSave(c){c.u=Date.now();SR.cards.set(c.id,c);await sPutCards([c]);srsChanged()}
 
 // Today's queue: cards in learning that are due, then reviews, then new cards up to the daily limit.
@@ -4155,11 +4164,11 @@ function srsCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Wo
     out.innerHTML=kv?`<p class="mute small dlrom">Looking up <span lang="ja">${esc(kv)}</span></p>`:'';if(!res){out.innerHTML=`<p class="mute small">No match${kv?' for <span lang="ja">'+esc(kv)+'</span>':''}. Type the word in Japanese (kana or kanji) or in romaji.</p>`;return}const el=dShow(res,null,out);el.classList.add('inline');dPop=null},300)};
   $('srsNw').onchange=e=>{const v=Math.max(0,Math.min(200,Math.round(+e.target.value||0)));st.srs=Object.assign({},st.srs,{nw:v});save();srsDraw();srsBadge()};
   $('srsMx').onchange=e=>{const v=Math.max(0,Math.min(9999,Math.round(+e.target.value||0)));sDkSet({mx:v})};
-  $('srsLc').onchange=e=>{const v=Math.max(0,Math.min(99,Math.round(+e.target.value||0)));sDkSet({lc:v})};
-  $('srsRet').onchange=async e=>{const v=Math.max(70,Math.min(97,Math.round(+e.target.value||90)));e.target.value=v;st.srs=Object.assign({},st.srs,{ret:v/100});save();await sRetResched();srsDraw()};
+  $('srsLc').onchange=async e=>{const v=Math.max(0,Math.min(99,Math.round(+e.target.value||0))),was=sPref().lc||0;sDkSet({lc:v});await sLeechResched(was,v);srsDraw();srsBadge()};
+  $('srsRet').onchange=async e=>{const v=Math.max(70,Math.min(97,Math.round(+e.target.value||90)));e.target.value=v;st.srs=Object.assign({},st.srs,{ret:v/100});save();await sRetResched();srsDraw();sRedrawCard()};
   $('srsLook').onchange=e=>{try{localStorage.setItem(STORE+'-look',e.target.checked?'1':'0')}catch(x){}};
   $('srsCsv').onclick=srsCsv;srsJitenWire();
-  ['kf','an','tb','kp','au'].forEach(k=>{const e=$('srsO-'+k);if(e)e.onchange=async()=>{st.srs=Object.assign({},st.srs,{[k]:e.checked?1:0});save();if(k==='kf'&&e.checked){const ks=await srsKanjiAll();if(ks.length)banner(`Added ${ks.length} kanji card${ks.length===1?'':'s'} to learn before your words.`)}srsDraw();srsBadge()}})})();
+  ['kf','an','tb','kp','au'].forEach(k=>{const e=$('srsO-'+k);if(e)e.onchange=async()=>{st.srs=Object.assign({},st.srs,{[k]:e.checked?1:0});save();if(k==='kf'&&e.checked){const ks=await srsKanjiAll();if(ks.length)banner(`Added ${ks.length} kanji card${ks.length===1?'':'s'} to learn before your words.`)}srsDraw();srsBadge();sRedrawCard()}})})();
 setInterval(()=>{try{srsBadge()}catch(e){}},60e3);
 
 // Sync: the sheet's Words tab holds one row per card (the newer edit of each card wins), and the Reviews tab is an append-only log.
