@@ -293,6 +293,14 @@
     <section class="card" id="shareCard">
       <h2>Share <span class="jp">共有</span></h2>
       <div class="share2"><button type="button" id="shareBtn">Copy my week</button><button type="button" id="lyCopy" hidden>Copy my year</button><button type="button" id="rpOpen2">Picture</button><button type="button" id="dcBtn" hidden>Post to Discord</button><span id="shareMsg" class="mute small"></span></div>
+      <div id="dcSetup" class="dcsetup" hidden>
+        <p class="mute small" style="margin:0 0 8px">Paste the posting link your teacher pinned in your class Discord. You only do this once.</p>
+        <label class="small mute" for="dcU2">Posting link</label>
+        <input id="dcU2" type="url" inputmode="url" placeholder="https://discord.com/api/webhooks/..." autocomplete="off" spellcheck="false">
+        <label class="small mute" for="dcN2" style="display:block;margin-top:8px">Name to post as</label>
+        <input id="dcN2" autocomplete="off" placeholder="Your Discord name">
+        <div class="share2" style="margin-top:10px"><button type="button" id="dcGo" class="prim">Post</button><button type="button" id="dcCancel">Cancel</button></div>
+      </div>
       <details class="shpv" style="margin:12px 0 0"><summary>Preview my week</summary><pre id="sharePrev" aria-label="What gets shared"></pre></details>
       <p class="mute small" id="dcHint" hidden></p>
     </section>
@@ -417,7 +425,7 @@
       </div>
       <div id="dcSet">
       <div class="small" style="margin:16px 0 6px"><b>Post to Discord</b></div>
-      <p class="mute small" style="margin:0 0 8px">Paste the posting link your teacher pinned in Discord. Then the Share card, under Stats &gt; Recap, gets a Post to Discord button. The link stays on your account and is only used when you press the button.</p>
+      <p class="mute small" style="margin:0 0 8px">The posting link your teacher pinned in Discord, for the Post to Discord button on the Share card under Stats &gt; Recap. Change or clear it here. The link stays on your account and is only used when you press the button.</p>
       <label class="small mute" for="dcUrl">Posting link</label>
       <input id="dcUrl" type="url" inputmode="url" placeholder="https://discord.com/api/webhooks/..." autocomplete="off" spellcheck="false">
       <label class="small mute" for="dcName" style="display:block;margin-top:8px">Name to post as</label>

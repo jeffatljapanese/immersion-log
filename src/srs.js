@@ -161,6 +161,8 @@ async function sLeechResched(was,now){if(was===now)return 0;await SR.ready;const
   if(put.length){await sPutCards(put);srsChanged()}return put.length}
 // Card display options (anchor word, Tatoeba, kanji buttons, audio) redraw the card you're looking at if its back is showing.
 function sRedrawCard(){try{if(sv&&sv.card&&sv.show){sv.show=false;sShow(1)}}catch(e){}}
+// What the import says about target recall.
+const sRetMsg=r=>r.ret?`Target recall is now ${r.ret}%, the rate Jiten scheduled your cards for. You can change it under Settings > Study > Reviews.`:`Jiten's backup doesn't include its target recall, so Tsumiage uses ${Math.round(sPref().ret*100)}%. If Jiten used another rate, set it under Settings > Study > Reviews.`;
 async function srsSave(c){c.u=Date.now();SR.cards.set(c.id,c);await sPutCards([c]);srsChanged()}
 
 // Today's queue: cards in learning that are due, then reviews, then new cards up to the daily limit.
@@ -352,6 +354,11 @@ async function srsJiten(j,say){await SR.ready;const cards=Array.isArray(j.cards)
   if(revs.length){if(say)say(`Adding ${revs.length.toLocaleString()} Jiten reviews to your card histories…`);revs.forEach(r=>SR.revs.set(r.id,r));
     for(let i=0;i<revs.length;i+=5000)await sPutRevs(revs.slice(i,i+5000))}
   srsChanged();
+  // Jiten's backup doesn't say what target recall it used, but its due dates do: the recall each review card is scheduled for,
+  // in Tsumiage's own memory model, sits close to that target. The middle value becomes Tsumiage's setting, so the due dates
+  // that came in and the ones Tsumiage sets from now on aim for the same thing. Too few review cards: keep the setting as it is.
+  {const rs=[];for(const x of cards||[]){if(!x||+x.s!==2||!(+x.st>0))continue;const q=sJq(x);const t=(q.due-q.last)/SDAY;if(q.st===2&&t>=1)rs.push(fR(t,fM(q)))}
+    if(rs.length>=30){rs.sort((a,b)=>a-b);const v=Math.max(70,Math.min(97,Math.round(rs[rs.length>>1]*100)));res.ret=v;st.srs=Object.assign({},st.srs,{ret:v/100});save()}else res.ret=0}
   const need=put.filter(c=>c.t!=='k'&&!c.m);if(need.length)srsMeanings(need,say).catch(()=>{});
   return res}
 // Fills in meanings from the dictionary, a few words at a time, saving as it goes.
@@ -377,7 +384,7 @@ function srsJitenWire(){if(!sJfill){sJfill=1;SR.ready.then(()=>{srsKanjiFix().ca
       const parts=[r.add&&`${r.add.toLocaleString()} new word cards`,r.upd&&`${r.upd.toLocaleString()} word cards updated`,r.kan&&`${r.kan.toLocaleString()} kanji cards`,r.sent&&`${r.sent.toLocaleString()} of your sentences`,r.notes&&`${r.notes.toLocaleString()} notes`,r.logs&&`${r.logs.toLocaleString()} Jiten reviews into your card histories`,r.kk&&`${r.kk.toLocaleString()} kanji from words you know marked as known`].filter(Boolean);
       let t=parts.length?'Brought in '+parts.join(', ')+'.':'Nothing new to bring in.';if(r.same)t+=` ${r.same.toLocaleString()} cards here were already up to date.`;
       if(r.noText)t+=` ${r.noText.toLocaleString()} words couldn't be found in the dictionary: export again with "Include word readings" ticked to bring them in.`;
-      if(r.black)t+=` ${r.black.toLocaleString()} blacklisted word${r.black===1?'':'s'} came in blacklisted.`;say(t);f.value=''}
+      if(r.black)t+=` ${r.black.toLocaleString()} blacklisted word${r.black===1?'':'s'} came in blacklisted.`;t+=' '+sRetMsg(r);say(t);f.value=''}
     catch(e){out.classList.add('err');out.textContent="That doesn't look like a Jiten Complete Backup. On jiten.moe, go to Settings, then Vocabulary, switch Mode to Export, choose Complete Backup, tick Include word readings, and press Export Complete Vocabulary."}}}
 
 // Words page.
@@ -429,7 +436,7 @@ function srsCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Wo
   $('srsMx').onchange=e=>{const v=Math.max(0,Math.min(9999,Math.round(+e.target.value||0)));sDkSet({mx:v})};
   $('srsLc').onchange=async e=>{const v=Math.max(0,Math.min(99,Math.round(+e.target.value||0))),was=sPref().lc||0;sDkSet({lc:v});await sLeechResched(was,v);srsDraw();srsBadge()};
   $('srsRet').onchange=async e=>{const v=Math.max(70,Math.min(97,Math.round(+e.target.value||90)));e.target.value=v;st.srs=Object.assign({},st.srs,{ret:v/100});save();await sRetResched();srsDraw();sRedrawCard()};
-  $('srsLook').onchange=e=>{try{localStorage.setItem(STORE+'-look',e.target.checked?'1':'0')}catch(x){}};
+  $('srsLook').onchange=e=>{try{localStorage.setItem(STORE+'-look',e.target.checked?'1':'0')}catch(x){}uiPut()};
   $('srsCsv').onclick=srsCsv;srsJitenWire();
   ['kf','an','tb','kp','au'].forEach(k=>{const e=$('srsO-'+k);if(e)e.onchange=async()=>{st.srs=Object.assign({},st.srs,{[k]:e.checked?1:0});save();if(k==='kf'&&e.checked){const ks=await srsKanjiAll();if(ks.length)banner(`Added ${ks.length} kanji card${ks.length===1?'':'s'} to learn before your words.`)}srsDraw();srsBadge();sRedrawCard()}})})();
 setInterval(()=>{try{srsBadge()}catch(e){}},60e3);

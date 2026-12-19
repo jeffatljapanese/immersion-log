@@ -31,4 +31,4 @@ function jaApply(){const on=jaOn();document.body.classList.toggle('ja',on);docum
   if(!on){jaRestore();return}jaWalk(document.body);
   jaObs=new MutationObserver(ms=>{jaObs.disconnect();ms.forEach(m=>{if(m.type==='characterData'){jaOrig.delete(m.target);jaWalk(m.target)}else m.addedNodes.forEach(jaWalk)});jaObs.observe(document.body,{subtree:true,childList:true,characterData:true})});
   jaObs.observe(document.body,{subtree:true,childList:true,characterData:true})}
-function jaInit(){const b=$('jaSet');if(b){b.checked=jaOn();b.onchange=()=>{try{localStorage.setItem(STORE+'-ja',b.checked?'1':'0')}catch(e){}jaApply()}}jaApply()}
+function jaInit(){const b=$('jaSet');if(b){b.checked=jaOn();b.onchange=()=>{try{localStorage.setItem(STORE+'-ja',b.checked?'1':'0')}catch(e){}jaApply();uiPut()}}jaApply()}

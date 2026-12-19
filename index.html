@@ -360,6 +360,7 @@ input.bad{border-color:var(--red)}
 .wcard p{margin:0 0 12px}.wcard .go{width:100%;margin-top:8px}.wcard .plain{width:100%;margin-top:10px;background:transparent}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:55;display:flex;gap:12px;align-items:center;background:#1f1f1f;border:1px solid var(--line2);border-radius:12px;padding:10px 10px 10px 16px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .setsaved{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));z-index:61;margin:0;padding:8px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line2);color:var(--ink);font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none}
+.dcsetup{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px}.dcsetup input{width:100%}
 .toast[hidden]{display:none}.toast button{min-height:38px;background:var(--ver);border-color:var(--ver);color:#0b1033}
 @media(min-width:760px){.toast{bottom:24px}}
 [hidden]{display:none!important}
@@ -1225,6 +1226,14 @@ ul.small li{margin:4px 0}}
     <section class="card" id="shareCard">
       <h2>Share <span class="jp">共有</span></h2>
       <div class="share2"><button type="button" id="shareBtn">Copy my week</button><button type="button" id="lyCopy" hidden>Copy my year</button><button type="button" id="rpOpen2">Picture</button><button type="button" id="dcBtn" hidden>Post to Discord</button><span id="shareMsg" class="mute small"></span></div>
+      <div id="dcSetup" class="dcsetup" hidden>
+        <p class="mute small" style="margin:0 0 8px">Paste the posting link your teacher pinned in your class Discord. You only do this once.</p>
+        <label class="small mute" for="dcU2">Posting link</label>
+        <input id="dcU2" type="url" inputmode="url" placeholder="https://discord.com/api/webhooks/..." autocomplete="off" spellcheck="false">
+        <label class="small mute" for="dcN2" style="display:block;margin-top:8px">Name to post as</label>
+        <input id="dcN2" autocomplete="off" placeholder="Your Discord name">
+        <div class="share2" style="margin-top:10px"><button type="button" id="dcGo" class="prim">Post</button><button type="button" id="dcCancel">Cancel</button></div>
+      </div>
       <details class="shpv" style="margin:12px 0 0"><summary>Preview my week</summary><pre id="sharePrev" aria-label="What gets shared"></pre></details>
       <p class="mute small" id="dcHint" hidden></p>
     </section>
@@ -1349,7 +1358,7 @@ ul.small li{margin:4px 0}}
       </div>
       <div id="dcSet">
       <div class="small" style="margin:16px 0 6px"><b>Post to Discord</b></div>
-      <p class="mute small" style="margin:0 0 8px">Paste the posting link your teacher pinned in Discord. Then the Share card, under Stats &gt; Recap, gets a Post to Discord button. The link stays on your account and is only used when you press the button.</p>
+      <p class="mute small" style="margin:0 0 8px">The posting link your teacher pinned in Discord, for the Post to Discord button on the Share card under Stats &gt; Recap. Change or clear it here. The link stays on your account and is only used when you press the button.</p>
       <label class="small mute" for="dcUrl">Posting link</label>
       <input id="dcUrl" type="url" inputmode="url" placeholder="https://discord.com/api/webhooks/..." autocomplete="off" spellcheck="false">
       <label class="small mute" for="dcName" style="display:block;margin-top:8px">Name to post as</label>
@@ -1434,7 +1443,7 @@ ul.small li{margin:4px 0}}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 219</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 220</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -1567,6 +1576,14 @@ const STAGES=[
 
 function load(){try{const s=JSON.parse(localStorage.getItem(STORE));if(s&&s.days)return Object.assign(blank(),s)}catch(e){}return blank()}
 const blank=()=>({days:[],goal:30,wgoal:2.5,words:0,kanji:0,kana:false,finished:[],bc:[],wH:[],kH:[],pace:false});
+// Theme, Japanese labels and the dictionary popup are kept on the device for a fast start, and copied into st.ui so they
+// follow the Google sign-in like the other settings. Only a change made here writes st.ui, so a new device takes the sheet's.
+const UIK={th:'-theme',ja:'-ja',lk:'-look'};
+function uiPut(){const u={};for(const k in UIK){try{const v=localStorage.getItem(STORE+UIK[k]);if(v!=null)u[k]=v}catch(e){}}st.ui=u;save()}
+function uiPull(){const u=st.ui;if(!u||typeof u!=='object')return;let ch=false;
+  for(const k in UIK){if(u[k]==null)continue;try{if(localStorage.getItem(STORE+UIK[k])!==String(u[k])){localStorage.setItem(STORE+UIK[k],String(u[k]));ch=true}}catch(e){}}
+  if(!ch)return;try{window.__theme&&window.__theme();window.__thUi&&window.__thUi();typeof draw==='function'&&draw()}catch(e){}
+  try{const j=$('jaSet');if(j)j.checked=jaOn();jaApply()}catch(e){}try{$('srsLook').checked=dOn()}catch(e){}}
 function save(){try{localStorage.setItem(STORE,JSON.stringify(st))}catch(e){}if(window.__syncReady)afterSave()}
 // New students see a simpler app: Charts shows up after 14 days with study, records after 7.
 function trim(){const n=st.days.filter(r=>r[1]||r[2]||r[3]).length,pc=$('p-charts');if(pc)pc.classList.toggle('few',n<14);const rc=$('recCard');if(rc)rc.hidden=n<7;const hb=document.querySelector('#subnav [data-sub=hist]');if(hb)hb.dataset.off=(st.ss||[]).length?'':'1';try{kanaNav()}catch(e){}}
@@ -2162,16 +2179,22 @@ function mockOpen(lvP){const lv0=lvP||((st.mock||[]).slice(-1)[0]||{}).lv||'N3';
 if($('mockAdd'))$('mockAdd').onclick=()=>mockOpen();
 // Post to Discord through a channel webhook the teacher pins in a members-only channel. Nothing is sent until the student presses the button.
 const DC_RE=/^https:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/\d+\/[\w-]+\/?$/;
-function dcShow(){const c=st.dc||{},ok=DC_RE.test(c.u||'');if($('dcBtn'))$('dcBtn').hidden=!ok;if($('dcHint'))$('dcHint').hidden=ok;
+function dcShow(){const c=st.dc||{},ok=DC_RE.test(c.u||'');if($('dcBtn'))$('dcBtn').hidden=false;if($('dcHint'))$('dcHint').hidden=true;if(ok&&$('dcSetup'))$('dcSetup').hidden=true;
   if($('dcUrl')&&document.activeElement!==$('dcUrl'))$('dcUrl').value=c.u||'';if($('dcName')&&document.activeElement!==$('dcName'))$('dcName').value=c.n||''}
 if($('dcUrl')){const upd=()=>{const u=$('dcUrl').value.trim(),n=$('dcName').value.trim();
     if(u&&!DC_RE.test(u)){$('dcSt').textContent="That doesn't look like a Discord posting link. It starts with https://discord.com/api/webhooks/";return}
-    st.dc=u?{u,n}:null;$('dcSt').textContent=u?'Saved. The Share card, on Progress, now has a Post to Discord button.':'';save();dcShow()};
+    st.dc=u?{u,n}:null;$('dcSt').textContent=u?'Saved.':'';save();dcShow()};
   $('dcUrl').onchange=upd;$('dcName').onchange=upd}
-if($('dcBtn'))$('dcBtn').onclick=async()=>{const c=st.dc||{},b=$('dcBtn'),m=$('shareMsg');if(!DC_RE.test(c.u||''))return;b.disabled=true;m.textContent='Posting…';
+// The button is always on the Share card. With no link yet, the first press opens a short setup right there.
+async function dcPost(){const c=st.dc||{},b=$('dcBtn'),m=$('shareMsg');if(!DC_RE.test(c.u||''))return;b.disabled=true;m.textContent='Posting…';
   try{const r=await fetch(c.u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({content:shareText().slice(0,1990),username:(c.n||'Tsumiage').slice(0,80),allowed_mentions:{parse:[]}})});
     m.textContent=r.ok?'Posted to Discord ✓':r.status===404?'That Discord link no longer works. Ask your teacher for the new one.':'Discord said no ('+r.status+'). Try again in a minute.';if(r.ok)pop(b)}
-  catch(e){m.textContent="Couldn't reach Discord. Check your connection."}b.disabled=false};
+  catch(e){m.textContent="Couldn't reach Discord. Check your connection."}b.disabled=false}
+if($('dcBtn'))$('dcBtn').onclick=()=>{if(DC_RE.test((st.dc||{}).u||''))return dcPost();const su=$('dcSetup');su.hidden=false;$('dcN2').value=(st.dc||{}).n||'';$('dcU2').focus()};
+if($('dcGo'))$('dcGo').onclick=()=>{const u=$('dcU2').value.trim(),n=$('dcN2').value.trim(),m=$('shareMsg');
+  if(!DC_RE.test(u)){m.textContent="That doesn't look like a Discord posting link. It starts with https://discord.com/api/webhooks/";$('dcU2').focus();return}
+  st.dc={u,n};save();dcShow();$('dcU2').value='';dcPost()};
+if($('dcCancel'))$('dcCancel').onclick=()=>{$('dcSetup').hidden=true;$('shareMsg').textContent=''};
 // Book reader: opens EPUB files, keeps them in this browser (IndexedDB), and logs reading time and characters while you read.
 // Lookups come from the Yomitan browser extension, which works on the page text like any other site.
 const RDB='tsumiage-books',RIDLE=300,RHOLD=180,CJ=/[0-9A-Z○◯々-〇〻ぁ-ゖゝ-ゞァ-ヺー０-９Ａ-Ｚｦ-ﾝ\p{Radical}\p{Unified_Ideograph}]/gu;
@@ -3898,6 +3921,8 @@ async function sLeechResched(was,now){if(was===now)return 0;await SR.ready;const
   if(put.length){await sPutCards(put);srsChanged()}return put.length}
 // Card display options (anchor word, Tatoeba, kanji buttons, audio) redraw the card you're looking at if its back is showing.
 function sRedrawCard(){try{if(sv&&sv.card&&sv.show){sv.show=false;sShow(1)}}catch(e){}}
+// What the import says about target recall.
+const sRetMsg=r=>r.ret?`Target recall is now ${r.ret}%, the rate Jiten scheduled your cards for. You can change it under Settings > Study > Reviews.`:`Jiten's backup doesn't include its target recall, so Tsumiage uses ${Math.round(sPref().ret*100)}%. If Jiten used another rate, set it under Settings > Study > Reviews.`;
 async function srsSave(c){c.u=Date.now();SR.cards.set(c.id,c);await sPutCards([c]);srsChanged()}
 
 // Today's queue: cards in learning that are due, then reviews, then new cards up to the daily limit.
@@ -4089,6 +4114,11 @@ async function srsJiten(j,say){await SR.ready;const cards=Array.isArray(j.cards)
   if(revs.length){if(say)say(`Adding ${revs.length.toLocaleString()} Jiten reviews to your card histories…`);revs.forEach(r=>SR.revs.set(r.id,r));
     for(let i=0;i<revs.length;i+=5000)await sPutRevs(revs.slice(i,i+5000))}
   srsChanged();
+  // Jiten's backup doesn't say what target recall it used, but its due dates do: the recall each review card is scheduled for,
+  // in Tsumiage's own memory model, sits close to that target. The middle value becomes Tsumiage's setting, so the due dates
+  // that came in and the ones Tsumiage sets from now on aim for the same thing. Too few review cards: keep the setting as it is.
+  {const rs=[];for(const x of cards||[]){if(!x||+x.s!==2||!(+x.st>0))continue;const q=sJq(x);const t=(q.due-q.last)/SDAY;if(q.st===2&&t>=1)rs.push(fR(t,fM(q)))}
+    if(rs.length>=30){rs.sort((a,b)=>a-b);const v=Math.max(70,Math.min(97,Math.round(rs[rs.length>>1]*100)));res.ret=v;st.srs=Object.assign({},st.srs,{ret:v/100});save()}else res.ret=0}
   const need=put.filter(c=>c.t!=='k'&&!c.m);if(need.length)srsMeanings(need,say).catch(()=>{});
   return res}
 // Fills in meanings from the dictionary, a few words at a time, saving as it goes.
@@ -4114,7 +4144,7 @@ function srsJitenWire(){if(!sJfill){sJfill=1;SR.ready.then(()=>{srsKanjiFix().ca
       const parts=[r.add&&`${r.add.toLocaleString()} new word cards`,r.upd&&`${r.upd.toLocaleString()} word cards updated`,r.kan&&`${r.kan.toLocaleString()} kanji cards`,r.sent&&`${r.sent.toLocaleString()} of your sentences`,r.notes&&`${r.notes.toLocaleString()} notes`,r.logs&&`${r.logs.toLocaleString()} Jiten reviews into your card histories`,r.kk&&`${r.kk.toLocaleString()} kanji from words you know marked as known`].filter(Boolean);
       let t=parts.length?'Brought in '+parts.join(', ')+'.':'Nothing new to bring in.';if(r.same)t+=` ${r.same.toLocaleString()} cards here were already up to date.`;
       if(r.noText)t+=` ${r.noText.toLocaleString()} words couldn't be found in the dictionary: export again with "Include word readings" ticked to bring them in.`;
-      if(r.black)t+=` ${r.black.toLocaleString()} blacklisted word${r.black===1?'':'s'} came in blacklisted.`;say(t);f.value=''}
+      if(r.black)t+=` ${r.black.toLocaleString()} blacklisted word${r.black===1?'':'s'} came in blacklisted.`;t+=' '+sRetMsg(r);say(t);f.value=''}
     catch(e){out.classList.add('err');out.textContent="That doesn't look like a Jiten Complete Backup. On jiten.moe, go to Settings, then Vocabulary, switch Mode to Export, choose Complete Backup, tick Include word readings, and press Export Complete Vocabulary."}}}
 
 // Words page.
@@ -4166,7 +4196,7 @@ function srsCsv(){const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',rows=[['Wo
   $('srsMx').onchange=e=>{const v=Math.max(0,Math.min(9999,Math.round(+e.target.value||0)));sDkSet({mx:v})};
   $('srsLc').onchange=async e=>{const v=Math.max(0,Math.min(99,Math.round(+e.target.value||0))),was=sPref().lc||0;sDkSet({lc:v});await sLeechResched(was,v);srsDraw();srsBadge()};
   $('srsRet').onchange=async e=>{const v=Math.max(70,Math.min(97,Math.round(+e.target.value||90)));e.target.value=v;st.srs=Object.assign({},st.srs,{ret:v/100});save();await sRetResched();srsDraw();sRedrawCard()};
-  $('srsLook').onchange=e=>{try{localStorage.setItem(STORE+'-look',e.target.checked?'1':'0')}catch(x){}};
+  $('srsLook').onchange=e=>{try{localStorage.setItem(STORE+'-look',e.target.checked?'1':'0')}catch(x){}uiPut()};
   $('srsCsv').onclick=srsCsv;srsJitenWire();
   ['kf','an','tb','kp','au'].forEach(k=>{const e=$('srsO-'+k);if(e)e.onchange=async()=>{st.srs=Object.assign({},st.srs,{[k]:e.checked?1:0});save();if(k==='kf'&&e.checked){const ks=await srsKanjiAll();if(ks.length)banner(`Added ${ks.length} kanji card${ks.length===1?'':'s'} to learn before your words.`)}srsDraw();srsBadge();sRedrawCard()}})})();
 setInterval(()=>{try{srsBadge()}catch(e){}},60e3);
@@ -6656,6 +6686,10 @@ if($('gmGo'))$('gmGo').onclick=gmOpen;
 // Log time manually is the card below, so it gets no button up here.
 const QS_VERB=y=>y==='Manga'||y==='Novel'||y==='Graded reader'?'Keep reading':y==='Podcast'?'Keep listening':y==='Game'?'Keep playing':'Keep watching';
 const qsTimerOn=()=>!!(st.timer&&(st.timer.start||st.timer.acc));
+// A title read in Tsumiage's reader on another device (its place syncs by file, with the file's name) but with no file here
+// and no copy in the Drive list: the tap says so and offers to add the file, rather than starting a timer.
+const qsElsewhere=x=>{if(!/^(manga|book)$/.test(KIND(x.y)))return false;const kt=lnowKey(x.t);if(kt.length<3)return false;
+  return Object.values(st.pos||{}).some(P=>{const kp=lnowKey((P&&P.n)||'');return kp.length>2&&(kp===kt||kp.includes(kt)||kt.includes(kp))})};
 function qsItems(){const out=[];
   // Kana, only while it's still on the student's Study menu.
   if(!st.kana&&subOn('kana')){const q=kQuick();if(q)out.push({id:'kana',t:q.t,s:q.s})}
@@ -6663,8 +6697,8 @@ function qsItems(){const out=[];
   const i=st.bc.findIndex(x=>!x.st);
   if(i>=0){const x=st.bc[i],el=$('lnow').querySelector(`.lni[data-li="${i}"] [data-rd]`);
     // "Keep reading" only when the tap opens the title's file. With no file it only times it, so the label says so.
-    const on=qsTimerOn()&&st.timer.t===x.t,k=KIND(x.y),rd=k==='manga'||k==='book'||k==='game';
-    out.push({id:'title',t:el?`${QS_VERB(x.y)} ${x.t}`:on?`Timer running: ${x.t}`:`Start timer: ${x.t}`,s:el?'Opens the reader':on?'':rd?'Counts as Reading':'Counts as Listening',i,rd:el?el.dataset.rd:''})}
+    const on=qsTimerOn()&&st.timer.t===x.t,pz=on&&!st.timer.start,k=KIND(x.y),rd=k==='manga'||k==='book'||k==='game',miss=!el&&!on&&qsElsewhere(x);
+    out.push({id:'title',t:el||miss?`${QS_VERB(x.y)} ${x.t}`:on?`${pz?'Timer paused':'Timer running'}: ${x.t}`:`Start timer: ${x.t}`,s:el?'Opens the reader':miss?'The file isn\'t on this device':on?'':rd?'Counts as Reading':'Counts as Listening',i,rd:el?el.dataset.rd:'',miss})}
   else if(st.kana)out.push({id:'find',t:'Find something to read',s:'Books and videos by level'});
   return out.slice(0,3)}
 function qsDraw(){const box=$('qs');if(!box)return;const it=qsItems();box._it=it;
@@ -6676,9 +6710,13 @@ $('qs').onclick=async e=>{const b=e.target.closest('[data-q]');if(!b)return;cons
   if(x.id==='find'){show('read');return}
   if(x.id==='title'){const t=st.bc[x.i];if(!t)return;
     if(x.rd){rdOpen(x.rd,null);return}
+    if(x.miss){const sh=lsheet(`<h3>${esc(t.t)} isn't on this device<button class="x" data-close aria-label="Close">×</button></h3><p class="mute small" style="margin:0 0 12px">You read it in Tsumiage on another device, and the file stays where you added it. Add the file here to keep reading from your place. A file added from Google Drive opens on every device you sign in on.</p><div class="share2"><button type="button" class="prim" data-m="drv">Google Drive</button><button type="button" data-m="dev">This device</button><button type="button" data-m="tm">Just time it</button></div>`,
+        (e,close)=>{const m=e.target.closest('[data-m]');if(!m)return;close();const v=m.dataset.m;if(v==='drv')drvPick();else if(v==='dev')rHome();else qsTime(t)});return}
+    qsTime(t)}};
+function qsTime(t){
     const tm=$('timer');tm.scrollIntoView({behavior:'smooth',block:'center'});
-    if(qsTimerOn()){if(st.timer.t!==t.t)banner('Your timer is already running. Stop and save it first.');pop(tm);return}
-    const k=KIND(t.y);setCat(k==='manga'||k==='book'||k==='game'?2:1);st.timer={acc:0,start:Date.now(),cat:tcat,t:t.t};save();tLoop();pop(tm)}};
+    if(qsTimerOn()){if(st.timer.t!==t.t)banner(st.timer.start?'Your timer is already running. Save it first.':'Your timer is paused. Save it first.');pop(tm);return}
+    const k=KIND(t.y);setCat(k==='manga'||k==='book'||k==='game'?2:1);st.timer={acc:0,start:Date.now(),cat:tcat,t:t.t};save();tLoop();pop(tm)}
 // Cards load from this browser's storage after the first draw, so draw again once they're in.
 SR.ready.then(()=>setTimeout(()=>{try{qsDraw()}catch(e){}},0));
 // ---------- sessions (Stats > History) ----------
@@ -7135,7 +7173,8 @@ $('nKanji').onchange=()=>{st.kanji=Math.max(0,parseInt($('nKanji').value.replace
   NM=(s,t)=>s==='classic'?{auto:'autoclassic',day:'cday',night:'classic'}[t]:s==='paper'?{auto:'autopaper',day:'paper',night:'pnight'}[t]:t;
   const cur=()=>{let c='auto';try{c=localStorage.getItem(STORE+'-theme')||'auto'}catch(e){}return c},
     ui=()=>{const c=cur();document.querySelectorAll('#thStyle [data-ts]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.ts===TS(c)));document.querySelectorAll('#thTime [data-tt]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tt===TT(c)))},
-    set=v=>{try{localStorage.setItem(STORE+'-theme',v)}catch(e){}window.__theme&&window.__theme();ui();typeof draw==='function'&&draw()};
+    set=v=>{try{localStorage.setItem(STORE+'-theme',v)}catch(e){}window.__theme&&window.__theme();ui();typeof draw==='function'&&draw();uiPut()};
+  window.__thUi=()=>{lastT=TT(cur());ui()};
   let lastT=TT(cur());ui();
   $('thStyle').onclick=e=>{const b=e.target.closest('[data-ts]');if(b)set(NM(b.dataset.ts,lastT))};
   $('thTime').onclick=e=>{const b=e.target.closest('[data-tt]');if(!b)return;lastT=b.dataset.tt;set(NM(TS(cur()),lastT))}}
@@ -7347,7 +7386,7 @@ function jaApply(){const on=jaOn();document.body.classList.toggle('ja',on);docum
   if(!on){jaRestore();return}jaWalk(document.body);
   jaObs=new MutationObserver(ms=>{jaObs.disconnect();ms.forEach(m=>{if(m.type==='characterData'){jaOrig.delete(m.target);jaWalk(m.target)}else m.addedNodes.forEach(jaWalk)});jaObs.observe(document.body,{subtree:true,childList:true,characterData:true})});
   jaObs.observe(document.body,{subtree:true,childList:true,characterData:true})}
-function jaInit(){const b=$('jaSet');if(b){b.checked=jaOn();b.onchange=()=>{try{localStorage.setItem(STORE+'-ja',b.checked?'1':'0')}catch(e){}jaApply()}}jaApply()}
+function jaInit(){const b=$('jaSet');if(b){b.checked=jaOn();b.onchange=()=>{try{localStorage.setItem(STORE+'-ja',b.checked?'1':'0')}catch(e){}jaApply();uiPut()}}jaApply()}
 
 let imp=null,impJ=null,impWords=0,impHist=null,impKanji=0,impKHist=null;
 // Jiten backup: known words, kanji counted from known words' written forms, and optionally past review time for history.
@@ -7388,7 +7427,7 @@ $('impGo').onclick=async()=>{const w=$('impW').checked&&impWords,k=$('impK').che
     if($('impCk').checked){say('Marking the kanji in words you know…');try{cr.kk=await srsKanjiKnown()}catch(e){}}}
   const res=t?mergeDays(impTimeRows().map(([d,m])=>[d,[m,null,null]]),$('impRep').checked):null;
   if(w){st.words=impWords;st.wH=impHist||snap(st.wH,impWords)}if(k){st.kanji=impKanji;st.kH=impKHist||snap(st.kH,impKanji)}refresh();
-  $('impStatus').textContent='Done: '+[cr&&`${(cr.add+cr.upd).toLocaleString()} cards added or updated in Study > SRS`+(cr.same?` (${cr.same.toLocaleString()} already up to date)`:''),cr&&cr.kk&&`${cr.kk.toLocaleString()} kanji from words you know marked as known`,w&&'known words updated',k&&'kanji updated',res&&doneMsg(res)].filter(Boolean).join(', ')+'.';confetti($('impGo').getBoundingClientRect(),40,1);impSummary()};
+  $('impStatus').textContent='Done: '+[cr&&`${(cr.add+cr.upd).toLocaleString()} cards added or updated in Study > SRS`+(cr.same?` (${cr.same.toLocaleString()} already up to date)`:''),cr&&cr.kk&&`${cr.kk.toLocaleString()} kanji from words you know marked as known`,w&&'known words updated',k&&'kanji updated',res&&doneMsg(res)].filter(Boolean).join(', ')+'.'+(cr?' '+sRetMsg(cr):'');confetti($('impGo').getBoundingClientRect(),40,1);impSummary()};
 // ---------- more imports: spreadsheet, AniList, MyAnimeList, WaniKani, JPDB, Anki ----------
 document.querySelectorAll('.srcs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.srcs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.ipan').forEach(p=>p.hidden=p.dataset.src!==b.dataset.src)});
 const ymd=(y,m,d)=>{if(!(m>=1&&m<=12&&d>=1&&d<=31&&y>=1980&&y<=2100))return null;const x=new Date(y,m-1,d);return x.getMonth()===m-1?key(x):null};
@@ -8070,7 +8109,7 @@ async function ensureSheet(){let id=ls.get(K.sid);freshSheet=false;
     await api(`https://www.googleapis.com/drive/v3/files/${id}`,{method:'PATCH',body:JSON.stringify({appProperties:{tsumiageApp:'1'}})})}
   ls.set(K.sid,id);sheetChecked=true;return id}
 
-const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH','noPath','mock','dc','tl','pos','drv','pre','rsHide','kanaL','gramL','shc','sw','genkiL','shd','lbr','lbv','mgoal','ygoal','rcp'];
+const PROF=['goal','wgoal','words','kanji','kana','pace','bd','wH','kH','noPath','mock','dc','tl','pos','drv','pre','rsHide','kanaL','gramL','shc','sw','genkiL','shd','lbr','lbv','mgoal','ygoal','rcp','srs','ui'];
 function proj(s){const days={};s.days.forEach(r=>{if(r[1]||r[2]||r[3])days[r[0]]=[+r[1]||0,+r[2]||0,+r[3]||0]});
   const prof={};PROF.forEach(k=>prof[k]=JSON.stringify(s[k]===undefined?null:s[k]));
   return{days,lib:JSON.stringify({bc:s.bc||[],fin:s.finished||[]}),prof,rs:JSON.stringify(rsNorm(s.rs)),ss:JSON.stringify(ssNorm(s.ss))}}
@@ -8103,6 +8142,7 @@ function merge(R){const L=proj(st),B=baseProj();
   if(!R.empty){const lb=JSON.parse(L.lib),bb=JSON.parse(B.lib);st.bc=mergeList(lb.bc,bb.bc,R.bc,b=>b.t);st.finished=mergeList(lb.fin,bb.fin,R.fin,f=>f[0]+'|'+f[1]+'|'+f[2])}
   {const P=s=>{try{return JSON.parse(s||'null')||[]}catch(e){return[]}};if(R.prof.drv!==undefined||st.drv)st.drv=mergeList(P(L.prof.drv),P(B.prof.drv),P(R.prof.drv),x=>x.i)}
   PROF.forEach(k=>{if(k!=='pos'&&k!=='drv'&&L.prof[k]===B.prof[k]&&R.prof[k]!==undefined){try{st[k]=JSON.parse(R.prof[k])}catch(e){}}});
+  try{uiPull()}catch(e){}
   let rp={};try{rp=JSON.parse(R.prof.pos||'null')||{}}catch(e){}st.pos=mergePos(st.pos,rp);
   if(R.rs)st.rs=rsNorm(mergeList(JSON.parse(L.rs),JSON.parse(B.rs),R.rs,x=>x[0]));
   if(R.ss)st.ss=ssNorm(mergeList(JSON.parse(L.ss),JSON.parse(B.ss),R.ss,x=>x[0]))}
