@@ -192,7 +192,7 @@ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.sta
 $('iosTip').hidden=!(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone);if(!$('iosTip').hidden)$('instSet').hidden=false;
 // ---------- updates ----------
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{
-  const ask=w=>{$('toastTxt').textContent='A new version is ready.';$('toast').hidden=false;$('toastBtn').onclick=()=>{w.postMessage('skip')}};
+  const ask=w=>{$('toastTxt').textContent='New version ready';$('toast').hidden=false;$('toastBtn').onclick=()=>{w.postMessage('skip')}};
   if(reg.waiting&&navigator.serviceWorker.controller)ask(reg.waiting);
   reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)ask(w)})});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{});

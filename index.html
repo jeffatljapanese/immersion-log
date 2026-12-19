@@ -361,6 +361,7 @@ input.bad{border-color:var(--red)}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:55;display:flex;gap:12px;align-items:center;background:#1f1f1f;border:1px solid var(--line2);border-radius:12px;padding:10px 10px 10px 16px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .setsaved{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom));z-index:61;margin:0;padding:8px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line2);color:var(--ink);font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none}
 .dcsetup{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px}.dcsetup input{width:100%}
+.toast{width:max-content;max-width:calc(100% - 24px)}.toast span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.toast button{flex:none;white-space:nowrap;padding:0 14px}
 .toast[hidden]{display:none}.toast button{min-height:38px;background:var(--ver);border-color:var(--ver);color:#0b1033}
 @media(min-width:760px){.toast{bottom:24px}}
 [hidden]{display:none!important}
@@ -592,10 +593,10 @@ html[data-theme=day],html[data-theme=paper],html[data-theme=cday]{--gA:#dc2626;-
 @media (prefers-reduced-motion:reduce){.srvc,.srvp i{transition:none}}
 .srvdone p{max-width:480px}
 @media(min-width:760px){.srvf{display:flex;justify-content:center}.srvf>*{width:min(640px,100%)}}
-.nav button{position:relative}.nbadge{position:absolute;top:6px;left:calc(50% + 12px);background:var(--red);color:#fff;border-radius:999px;font-size:11px;font-style:normal;font-weight:800;min-width:18px;height:18px;line-height:18px;padding:0 5px;text-align:center}.nbadge[hidden]{display:none}
+.nav button{position:relative}.nbadge{position:absolute;top:6px;left:calc(50% + 12px);background:var(--red);color:#fff;border-radius:999px;font-size:11px;font-style:normal;font-weight:800;min-width:18px;height:18px;line-height:18px;padding:0 5px;text-align:center}.nbadge[hidden]{display:none}.nav button[aria-selected=true] .nbadge,.subnav button[aria-selected=true] .nbadge{display:none}
 @media(min-width:760px){.nbadge{position:static;margin-left:2px}}
 @media(max-width:420px){.nav button b{font-size:14px}.nav button span{font-size:12px}}
-.srsgo{margin-top:12px}
+.srsgo{margin-top:12px}.card>.srsgo:first-child{margin-top:0}
 .wctot{margin:-4px 0 10px;color:var(--mute)}.wctot:empty{display:none}.wctot b{font-size:26px;color:var(--ink);margin-right:6px}
 .wclist{display:grid;gap:0}.wcrow{display:grid;grid-template-columns:5.2em 1fr;gap:12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line)}
 .wcrow>b{font-size:19px;text-align:right;font-variant-numeric:tabular-nums}.wcrow div{min-width:0}.wcrow div b{display:block;font-size:15px}.wcrow div span{display:block;font-size:13px;color:var(--mute);line-height:1.4}
@@ -1138,7 +1139,6 @@ ul.small li{margin:4px 0}}
 <section class="panel" id="p-words" hidden>
   <div class="stack">
     <section class="card">
-      <h2>SRS <span class="jp">復習</span></h2>
       <button type="button" class="prim srsgo" id="srsGo">Review</button>
       <p class="mute small" id="srsToday"></p>
       <p class="mute small" id="srsHelp">Tap a word in a book, manga or subtitle line to look it up, then press + Add. The card keeps the sentence you found it in. Review time counts toward SRS and Grammar.</p>
@@ -1447,7 +1447,7 @@ ul.small li{margin:4px 0}}
           <input type="file" id="mkFile" accept=".zip,.json,.events,application/zip,application/json" multiple aria-label="mokuro reader files" hidden>
           <p id="mkPickSt" class="mute small"></p>
           <p id="mkHeld" class="mute small" hidden></p>
-          <p class="mute small" style="opacity:.7">Tsumiage version 222</p>
+          <p class="mute small" style="opacity:.7">Tsumiage version 223</p>
           <div id="mkBox"></div>
         </div>
         <div class="ipan" data-src="csv" hidden>
@@ -8265,7 +8265,7 @@ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.sta
 $('iosTip').hidden=!(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!standalone);if(!$('iosTip').hidden)$('instSet').hidden=false;
 // ---------- updates ----------
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(reg=>{
-  const ask=w=>{$('toastTxt').textContent='A new version is ready.';$('toast').hidden=false;$('toastBtn').onclick=()=>{w.postMessage('skip')}};
+  const ask=w=>{$('toastTxt').textContent='New version ready';$('toast').hidden=false;$('toastBtn').onclick=()=>{w.postMessage('skip')}};
   if(reg.waiting&&navigator.serviceWorker.controller)ask(reg.waiting);
   reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)ask(w)})});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{});
